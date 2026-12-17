@@ -1,0 +1,63 @@
+name: Build CITY AWAKENING server pack
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Compile plugin
+        run: gradle --no-daemon clean build
+      - name: Download Paper 1.21.1
+        id: paper
+        shell: bash
+        run: |
+          set -euo pipefail
+          META="$(curl -fsSL https://api.papermc.io/v2/projects/paper/versions/1.21.1)"
+          BUILD="$(printf '%s' "$META" | jq -r '.builds[-1]')"
+          DETAILS="$(curl -fsSL "https://api.papermc.io/v2/projects/paper/versions/1.21.1/builds/$BUILD")"
+          NAME="$(printf '%s' "$DETAILS" | jq -r '.downloads.application.name')"
+          curl -fL "https://api.papermc.io/v2/projects/paper/versions/1.21.1/builds/$BUILD/downloads/$NAME" -o paper-1.21.1.jar
+          echo "build=$BUILD" >> "$GITHUB_OUTPUT"
+      - name: Paper startup smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p smoke/plugins
+          cp paper-1.21.1.jar smoke/paper.jar
+          cp build/libs/CITY-AWAKENING-0.2.0.jar smoke/plugins/
+          printf 'eula=true\n' > smoke/eula.txt
+          (cd smoke && timeout 100s java -Xms1G -Xmx2G -jar paper.jar --nogui > startup.log 2>&1 || true)
+          grep -q 'Done (' smoke/startup.log
+          grep -q 'CITY: AWAKENING enabled' smoke/startup.log
+      - name: Assemble server folder
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist/CITY-AWAKENING-Server/plugins dist/CITY-AWAKENING-Server/resourcepacks
+          cp paper-1.21.1.jar dist/CITY-AWAKENING-Server/paper-1.21.1.jar
+          cp build/libs/CITY-AWAKENING-0.2.0.jar dist/CITY-AWAKENING-Server/plugins/
+          cp server/start.bat server/start.sh server/eula.txt server/server.properties server/README-FIRST.txt dist/CITY-AWAKENING-Server/
+          mkdir -p resourcepack/assets/minecraft/lang
+          cp resourcepack/pack.mcmeta resourcepack/assets/minecraft/lang/ko_kr.json
+          (cd resourcepack && zip -qr ../dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip .)
+          printf 'Source commit: %s\nPaper version: 1.21.1 build %s\n' "$GITHUB_SHA" "$BUILD" > dist/CITY-AWAKENING-Server/BUILD-INFO.txt
+          (cd dist && zip -qr CITY-AWAKENING-Server-Pack.zip CITY-AWAKENING-Server)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CITY-AWAKENING-Server-Pack
+          path: dist/CITY-AWAKENING-Server-Pack.zip
+          if-no-files-found: error
+          retention-days: 14
