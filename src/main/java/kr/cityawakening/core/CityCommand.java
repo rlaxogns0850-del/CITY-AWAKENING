@@ -1,0 +1,81 @@
+package kr.cityawakening.core;
+
+import org.bukkit.ChatColor;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandExecutor;
+import org.bukkit.command.CommandSender;
+import org.bukkit.command.TabCompleter;
+import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+import java.util.Locale;
+
+public final class CityCommand implements CommandExecutor, TabCompleter {
+    private final CityAwakeningPlugin plugin;
+    public CityCommand(CityAwakeningPlugin plugin) { this.plugin = plugin; }
+
+    @Override
+    public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command,
+                             @NotNull String label, @NotNull String[] args) {
+        if (!sender.hasPermission("cityawakening.admin")) {
+            sender.sendMessage(ChatColor.RED + "권한이 없습니다.");
+            return true;
+        }
+        MatchManager manager = plugin.getMatchManager();
+        if (args.length == 0 || args[0].equalsIgnoreCase("status")) {
+            sender.sendMessage(ChatColor.AQUA + "[CITY: AWAKENING]");
+            sender.sendMessage(ChatColor.GRAY + "상태: " + ChatColor.WHITE + manager.getState());
+            sender.sendMessage(ChatColor.GRAY + "경기 방식: " + ChatColor.WHITE + manager.getMode());
+            sender.sendMessage(ChatColor.GRAY + "접속 인원: " + ChatColor.WHITE + plugin.getServer().getOnlinePlayers().size());
+            if (manager.getState() == MatchState.COUNTDOWN) sender.sendMessage(ChatColor.GRAY + "시작까지: " + ChatColor.WHITE + manager.getSecondsRemaining() + "초");
+            return true;
+        }
+        switch (args[0].toLowerCase(Locale.ROOT)) {
+            case "mode" -> {
+                if (args.length != 2) { sender.sendMessage(ChatColor.YELLOW + "사용법: /city mode <solo|team>"); return true; }
+                GameModeType mode;
+                try { mode = GameModeType.valueOf(args[1].toUpperCase(Locale.ROOT)); }
+                catch (IllegalArgumentException ex) { sender.sendMessage(ChatColor.RED + "모드는 solo 또는 team입니다."); return true; }
+                if (!manager.setMode(mode)) sender.sendMessage(ChatColor.RED + "경기 진행 중에는 방식을 변경할 수 없습니다.");
+                else sender.sendMessage(ChatColor.GREEN + "경기 방식이 " + mode + "로 설정되었습니다.");
+            }
+            case "start" -> {
+                if (manager.startCountdown()) sender.sendMessage(ChatColor.GREEN + "경기 카운트다운을 시작했습니다.");
+                else sender.sendMessage(ChatColor.RED + "시작할 수 없습니다. 대기실 상태인지, 최소 인원이 접속했는지 확인하세요.");
+            }
+            case "cancel" -> {
+                if (manager.getState() != MatchState.COUNTDOWN) sender.sendMessage(ChatColor.RED + "취소할 카운트다운이 없습니다.");
+                else { manager.cancelCountdown(); sender.sendMessage(ChatColor.YELLOW + "카운트다운을 취소했습니다."); }
+            }
+            case "stop" -> {
+                if (!manager.stopMatch()) sender.sendMessage(ChatColor.RED + "진행 중인 경기가 없습니다.");
+                else sender.sendMessage(ChatColor.GREEN + "경기를 종료하고 대기실로 이동시켰습니다.");
+            }
+            case "setlobby" -> {
+                if (!(sender instanceof Player player)) { sender.sendMessage("게임 내에서만 사용할 수 있습니다."); return true; }
+                var loc = player.getLocation();
+                plugin.getConfig().set("match.lobby-world", loc.getWorld().getName());
+                plugin.getConfig().set("match.lobby-spawn.x", loc.getX());
+                plugin.getConfig().set("match.lobby-spawn.y", loc.getY());
+                plugin.getConfig().set("match.lobby-spawn.z", loc.getZ());
+                plugin.getConfig().set("match.lobby-spawn.yaw", loc.getYaw());
+                plugin.getConfig().set("match.lobby-spawn.pitch", loc.getPitch());
+                plugin.saveConfig();
+                sender.sendMessage(ChatColor.GREEN + "현재 위치를 대기실 스폰으로 저장했습니다.");
+            }
+            case "reload" -> { plugin.reloadSettings(); sender.sendMessage(ChatColor.GREEN + "설정을 다시 불러왔습니다."); }
+            default -> sender.sendMessage(ChatColor.YELLOW + "사용법: /city <status|mode <solo|team>|start|cancel|stop|setlobby|reload>");
+        }
+        return true;
+    }
+
+    @Override
+    public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command,
+                                                @NotNull String alias, @NotNull String[] args) {
+        if (args.length == 1) return List.of("status", "mode", "start", "cancel", "stop", "setlobby", "reload").stream().filter(s -> s.startsWith(args[0].toLowerCase(Locale.ROOT))).toList();
+        if (args.length == 2 && args[0].equalsIgnoreCase("mode")) return List.of("solo", "team").stream().filter(s -> s.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
+        return List.of();
+    }
+}
