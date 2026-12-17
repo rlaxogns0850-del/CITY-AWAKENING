@@ -25,12 +25,18 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          META="$(curl -fsSL https://api.papermc.io/v2/projects/paper/versions/1.21.1)"
-          BUILD="$(printf '%s' "$META" | jq -r '.builds[-1]')"
-          DETAILS="$(curl -fsSL "https://api.papermc.io/v2/projects/paper/versions/1.21.1/builds/$BUILD")"
-          NAME="$(printf '%s' "$DETAILS" | jq -r '.downloads.application.name')"
-          curl -fL "https://api.papermc.io/v2/projects/paper/versions/1.21.1/builds/$BUILD/downloads/$NAME" -o paper-1.21.1.jar
+          API="https://fill.papermc.io/v3/projects/paper/versions/1.21.1/builds?channel=STABLE"
+          BUILDS="$(curl -fsSL -H 'User-Agent: CITY-AWAKENING/0.2.0 (https://github.com/rlaxogns0850-del/CITY-AWAKENING)' "$API")"
+          BUILD_JSON="$(printf '%s' "$BUILDS" | jq -c 'first(.[] | select(.channel == "STABLE"))')"
+          test "$BUILD_JSON" != "null"
+          BUILD="$(printf '%s' "$BUILD_JSON" | jq -r '.id')"
+          NAME="$(printf '%s' "$BUILD_JSON" | jq -r '.downloads["server:default"].name')"
+          URL="$(printf '%s' "$BUILD_JSON" | jq -r '.downloads["server:default"].url')"
+          SHA="$(printf '%s' "$BUILD_JSON" | jq -r '.downloads["server:default"].checksums.sha256')"
+          curl -fL -H 'User-Agent: CITY-AWAKENING/0.2.0 (https://github.com/rlaxogns0850-del/CITY-AWAKENING)' "$URL" -o paper-1.21.1.jar
+          echo "$SHA  paper-1.21.1.jar" | sha256sum -c -
           echo "build=$BUILD" >> "$GITHUB_OUTPUT"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
       - name: Paper startup smoke test
         shell: bash
         run: |
