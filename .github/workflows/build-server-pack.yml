@@ -52,7 +52,6 @@ jobs:
           cp paper-1.21.1.jar dist/CITY-AWAKENING-Server/paper-1.21.1.jar
           cp build/libs/CITY-AWAKENING-0.2.0.jar dist/CITY-AWAKENING-Server/plugins/
           cp server/start.bat server/start.sh server/eula.txt server/server.properties server/README-FIRST.txt dist/CITY-AWAKENING-Server/
-          cp resourcepack/pack.mcmeta resourcepack/assets/minecraft/lang/ko_kr.json dist/CITY-AWAKENING-Server/resourcepacks/
           (cd resourcepack && zip -qr ../dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip .)
           printf 'Source commit: %s\nPaper version: 1.21.1 build %s\n' "$GITHUB_SHA" "$PAPER_BUILD" > dist/CITY-AWAKENING-Server/BUILD-INFO.txt
           (cd dist && zip -qr CITY-AWAKENING-Server-Pack.zip CITY-AWAKENING-Server)
