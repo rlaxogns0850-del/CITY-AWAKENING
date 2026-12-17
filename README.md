@@ -1,3 +1,25 @@
 # CITY: AWAKENING
 
-Paper 1.21.1 / Java 21 project. Development is in progress.
+Paper 1.21.1 / Java 21 기반 미래형 능력 배틀 플러그인 프로젝트입니다.
+
+## 현재 버전: 0.2.0 — 로비 및 경기 시작 흐름
+
+### 구현 내용
+- `/city status`: 경기 상태, 모드, 접속 인원 확인
+- `/city mode solo|team`: 대기실에서 개인전/팀전 선택 및 설정 저장
+- `/city start`: 최소 인원 확인 후 카운트다운 시작
+- `/city cancel`: 카운트다운 취소
+- `/city stop`: 경기 종료 및 대기실 스폰 복귀
+- `/city setlobby`: 현재 위치를 대기실 스폰으로 저장
+- `/city reload`: 설정 다시 불러오기
+- 경기 시작 시 접속자를 무작위 순서로 배치하고 경기 월드 스폰 주변으로 이동
+
+### 현재 한계
+- 팀전은 현재 A/B팀을 임시 안내하는 단계이며, 실제 팀 식별·팀킬 제한·팀 점수는 미구현입니다.
+- 능력 50종, 드래프트 UI, 패시브/액티브/궁극기, 다운/구조/부활, 자기장, 보급품, 전적, 도시 월드, 리소스팩은 이후 단계입니다.
+
+## 빌드
+Java 21 및 Gradle 8.8 이상 환경에서 `gradle clean build` 실행.
+산출물: `build/libs/CITY-AWAKENING-0.2.0.jar`
+
+실제 Paper API 컴파일과 서버 구동 테스트를 통과하기 전까지 실행 검증 완료로 간주하지 않습니다.
