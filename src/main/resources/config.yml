@@ -1,0 +1,20 @@
+match:
+  default-mode: SOLO
+  minimum-players: 2
+  maximum-players: 16
+  countdown-seconds: 15
+  lobby-world: world
+  lobby-spawn:
+    x: 0.5
+    y: 80.0
+    z: 0.5
+    yaw: 0.0
+    pitch: 0.0
+  arena-world: world
+  draft:
+    choices-per-player: 3
+    seconds-per-pick: 20
+  arena:
+    border-start-size: 300
+    border-final-size: 24
+    shrink-duration-seconds: 600
