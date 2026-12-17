@@ -1,0 +1,47 @@
+package kr.cityawakening.core;
+
+import org.bukkit.command.PluginCommand;
+import org.bukkit.plugin.java.JavaPlugin;
+
+public final class CityAwakeningPlugin extends JavaPlugin {
+    private MatchManager matchManager;
+
+    @Override
+    public void onEnable() {
+        saveDefaultConfig();
+        GameModeType initialMode = parseMode(getConfig().getString("match.default-mode", "SOLO"));
+        matchManager = new MatchManager(this, initialMode);
+        PluginCommand command = getCommand("city");
+        if (command == null) {
+            getLogger().severe("Command 'city' is missing from plugin.yml. Disabling plugin.");
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
+        CityCommand executor = new CityCommand(this);
+        command.setExecutor(executor);
+        command.setTabCompleter(executor);
+        getLogger().info("CITY: AWAKENING enabled. State=LOBBY, mode=" + matchManager.getMode());
+    }
+
+    @Override
+    public void onDisable() {
+        if (matchManager != null) matchManager.cancelCountdown();
+    }
+
+    public MatchManager getMatchManager() { return matchManager; }
+
+    public void reloadSettings() {
+        reloadConfig();
+        if (matchManager != null && matchManager.getState() == MatchState.LOBBY) {
+            matchManager.setMode(parseMode(getConfig().getString("match.default-mode", "SOLO")));
+        }
+    }
+
+    private GameModeType parseMode(String value) {
+        try { return GameModeType.valueOf(value == null ? "SOLO" : value.toUpperCase()); }
+        catch (IllegalArgumentException ex) {
+            getLogger().warning("Invalid match.default-mode; using SOLO.");
+            return GameModeType.SOLO;
+        }
+    }
+}
