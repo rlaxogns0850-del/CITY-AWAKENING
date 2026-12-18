@@ -28,7 +28,7 @@ public final class CityAwakeningPlugin extends JavaPlugin {
     @Override
     public void onDisable() {
         if (matchManager != null) matchManager.shutdown();
-        if (cityMapBuilder != null) cityMapBuilder.cancelBuild("플러그인이 종료되어 도시 건축을 중단했습니다.");
+        if (cityMapBuilder != null && cityMapBuilder.isRunning()) cityMapBuilder.cancelBuild("플러그인이 종료되어 도시 건축을 중단했습니다.");
     }
     public MatchManager getMatchManager() { return matchManager; }
     public TeamManager getTeamManager() { return teamManager; }
