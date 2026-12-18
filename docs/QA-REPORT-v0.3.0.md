@@ -1,8 +1,8 @@
 # CITY: AWAKENING v0.3.0 — QA Report
 
 Date: 2026-12-18
-Source commit: 2ec77493fef67ac439262bcae705320f8646ac16
-Workflow run: https://github.com/rlaxogns0850-del/CITY-AWAKENING/actions/runs/50203103477
+Source commit: f0c17588b6d2cb685f5cfa4bf49c202a40b01eb1
+Workflow run: https://github.com/rlaxogns0850-del/CITY-AWAKENING/actions/runs/50204372724
 
 ## Review passes
 
@@ -36,7 +36,7 @@ Workflow run: https://github.com/rlaxogns0850-del/CITY-AWAKENING/actions/runs/50
 ### Pass 5 — Final server package
 - Final server ZIP passed `unzip -t`.
 - Included Paper JAR, CITY plugin JAR, WorldEdit, WorldGuard, launcher scripts, properties, EULA and notices.
-- Final ZIP SHA-256: `28d33621b0f3f0924fa7ae7f0ddf66a1672604ae17d051bd58b3bb779aaf6930`.
+- Final ZIP SHA-256: `0d5cca28311266817498277b70ad8f329a12d078bd969a3697be87405d39f4c2`.
 
 ## Known limitations / not yet verified
 - No real multi-client session was run; friendly-fire behavior is compiled and wired to Bukkit events but still needs in-game PvP testing.
