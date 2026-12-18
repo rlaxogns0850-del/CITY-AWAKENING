@@ -31,6 +31,7 @@ public final class CityMapBuilder implements Listener {
     private BukkitTask task;
     private UUID owner;
     private World world;
+    private Location returnLocation;
     private int ox, oy, oz;
     private int scanIndex;
     private int scanTotal = 256 * 256 * HEIGHT;
@@ -55,7 +56,8 @@ public final class CityMapBuilder implements Listener {
 
     public boolean start(Player player) {
         if (isRunning()) return false;
-        // Always target a dedicated void world; never build over the survival world.
+        // Preserve the administrator's original position; never build over the survival world.
+        returnLocation = player.getLocation();
         world = Bukkit.getWorld("city_build");
         if (world == null) {
             world = Bukkit.createWorld(new WorldCreator("city_build").generator(new CityVoidChunkGenerator()));
@@ -128,6 +130,7 @@ public final class CityMapBuilder implements Listener {
                     cancel();
                     task = null;
                     p.sendMessage(ChatColor.GREEN + "도시 1차 건축 완료. 배치 블록: " + placed + "개. 실내·조명·동선 현장 검수는 별도로 진행해야 합니다.");
+                    p.teleport(new Location(world, 0.5, 103.0, 0.5));
                     restoreFlight(p);
                     plugin.getLogger().info("City build completed in " + world.getName() + " at " + ox + "," + oy + "," + oz + "; blocks=" + placed);
                 }
@@ -139,7 +142,11 @@ public final class CityMapBuilder implements Listener {
     public void cancelBuild(String reason) {
         if (task != null) { task.cancel(); task = null; }
         Player p = owner == null ? null : Bukkit.getPlayer(owner);
-        if (p != null) { restoreFlight(p); p.sendMessage(ChatColor.RED + reason); }
+        if (p != null) {
+            if (returnLocation != null && p.getWorld().equals(world)) p.teleport(returnLocation);
+            restoreFlight(p);
+            p.sendMessage(ChatColor.RED + reason);
+        }
         plugin.getLogger().warning("City build stopped: " + reason);
     }
 
