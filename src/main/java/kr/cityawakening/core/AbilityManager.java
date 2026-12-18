@@ -1,0 +1,272 @@
+package kr.cityawakening.core;
+
+import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
+import org.bukkit.Material;
+import org.bukkit.Particle;
+import org.bukkit.Sound;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.NamespacedKey;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
+import org.bukkit.util.Vector;
+
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+
+public final class AbilityManager implements Listener {
+    private enum Skill { DASH, BLAST, HEAL, SHIELD, HASTE, FLAME, PULL, SMOKE, SCAN, LEAP }
+    private record Ability(String id, String name, String weapon, Material icon, Skill skill, int cooldown) {}
+
+    private static final String DRAFT_TITLE = ChatColor.DARK_AQUA + "CITY 능력 드래프트";
+    private final CityAwakeningPlugin plugin;
+    private final NamespacedKey abilityKey;
+    private final Map<UUID, List<Ability>> offers = new HashMap<>();
+    private final Map<UUID, Ability> selected = new HashMap<>();
+    private final Map<UUID, Map<String, Long>> cooldowns = new HashMap<>();
+    private final List<Ability> abilities = new ArrayList<>();
+
+    public AbilityManager(CityAwakeningPlugin plugin) {
+        this.plugin = plugin;
+        this.abilityKey = new NamespacedKey(plugin, "city_ability");
+        registerAbilities();
+        Bukkit.getScheduler().runTaskTimer(plugin, this::applyPassives, 20L, 20L);
+    }
+
+    public int abilityCount() { return abilities.size(); }
+    public int selectedCount() { return selected.size(); }
+
+    private void registerAbilities() {
+        String[][] rows = {
+            {"aether","아이테르","성운의 창", "TRIDENT","DASH","12"},
+            {"atlas","아틀라스","천축 건틀릿","IRON_AXE","SHIELD","18"},
+            {"helios","헬리오스","태양광 검","GOLDEN_SWORD","FLAME","16"},
+            {"selene","셀레네","월광 활","BOW","SCAN","14"},
+            {"nyx","닉스","암야 단검","NETHERITE_SWORD","SMOKE","15"},
+            {"zephyr","제피로스","질풍 쌍검","DIAMOND_SWORD","DASH","10"},
+            {"gaia","가이아","대지 분쇄기","DIAMOND_AXE","BLAST","18"},
+            {"poseidon","포세이돈","해일 삼지창","TRIDENT","PULL","17"},
+            {"ares","아레스","전쟁 도끼","NETHERITE_AXE","BLAST","14"},
+            {"athena","아테나","현자의 방패","SHIELD","SHIELD","20"},
+            {"hermes","헤르메스","전령의 단검","GOLDEN_SWORD","DASH","9"},
+            {"artemis","아르테미스","월식 장궁","CROSSBOW","SCAN","15"},
+            {"hephaestus","헤파이스토스","용광로 망치","MACE","FLAME","20"},
+            {"demeter","데메테르","생명의 낫","IRON_HOE","HEAL","20"},
+            {"dionysus","디오니소스","환희의 지팡이","BLAZE_ROD","SMOKE","18"},
+            {"hades","하데스","명계의 낫","NETHERITE_HOE","PULL","20"},
+            {"persephone","페르세포네","회생의 꽃검","IRON_SWORD","HEAL","22"},
+            {"thor","토르","천둥 망치","MACE","BLAST","16"},
+            {"freya","프레이야","여신의 깃털","FEATHER","LEAP","14"},
+            {"odin","오딘","현자의 창","TRIDENT","SCAN","18"},
+            {"loki","로키","변화의 단검","GOLDEN_SWORD","SMOKE","13"},
+            {"fenrir","펜리르","늑대 송곳니","IRON_SWORD","DASH","12"},
+            {"jormungandr","요르문간드","세계뱀의 사슬","CHAIN","PULL","20"},
+            {"valkyrie","발키리","선봉의 창","IRON_SPEAR","LEAP","16"},
+            {"ra","라","새벽의 홀","BLAZE_ROD","FLAME","18"},
+            {"anubis","아누비스","심판의 낫","GOLDEN_HOE","SCAN","18"},
+            {"isis","이시스","부활의 지팡이","AMETHYST_SHARD","HEAL","22"},
+            {"horus","호루스","매의 발톱","IRON_SWORD","DASH","11"},
+            {"set","세트","폭풍의 철퇴","IRON_AXE","BLAST","17"},
+            {"osiris","오시리스","재생의 검","DIAMOND_SWORD","SHIELD","20"},
+            {"amaterasu","아마테라스","천조의 칼날","GOLDEN_SWORD","FLAME","16"},
+            {"susanoo","스사노오","폭풍검","DIAMOND_SWORD","PULL","17"},
+            {"tsukuyomi","츠쿠요미","월영의 부채","PHANTOM_MEMBRANE","SMOKE","16"},
+            {"izanagi","이자나기","창세의 창","TRIDENT","HEAL","22"},
+            {"izanami","이자나미","황천의 낫","NETHERITE_HOE","BLAST","19"},
+            {"indra","인드라","바즈라","LIGHTNING_ROD","BLAST","15"},
+            {"agni","아그니","화염의 창","BLAZE_ROD","FLAME","14"},
+            {"varuna","바루나","심해의 사슬","HEART_OF_THE_SEA","PULL","18"},
+            {"vayu","바유","질풍의 활","BOW","DASH","10"},
+            {"kali","칼리","종말의 칼날","NETHERITE_SWORD","BLAST","20"},
+            {"shiva","시바","윤회의 삼지창","TRIDENT","SHIELD","20"},
+            {"ganesha","가네샤","수호의 방패","SHIELD","HEAL","20"},
+            {"fenice","피닉스","불사조의 깃","FEATHER","LEAP","14"},
+            {"griffin","그리핀","천공의 발톱","IRON_AXE","SCAN","15"},
+            {"kraken","크라켄","심연의 촉수","FISHING_ROD","PULL","18"},
+            {"chimera","키메라","삼중의 송곳니","GOLDEN_SWORD","FLAME","17"},
+            {"cerberus","케르베로스","삼두의 파쇄기","IRON_AXE","BLAST","18"},
+            {"pegasus","페가수스","비상의 창","TRIDENT","LEAP","12"},
+            {"titan","티탄","거신의 주먹","IRON_BLOCK","SHIELD","22"},
+            {"oracle","오라클","예지의 수정","AMETHYST_SHARD","SCAN","18"}
+        };
+        for (String[] row : rows) {
+            Material icon = Material.matchMaterial(row[3]);
+            if (icon == null) icon = Material.BLAZE_ROD;
+            abilities.add(new Ability(row[0], row[1], row[2], icon, Skill.valueOf(row[4]), Integer.parseInt(row[5])));
+        }
+        if (abilities.size() != 50) throw new IllegalStateException("Expected 50 abilities, got " + abilities.size());
+    }
+
+    public void startDraft(Collection<Player> players, Runnable onComplete) {
+        offers.clear();
+        selected.clear();
+        List<Player> pending = new ArrayList<>(players);
+        for (Player player : pending) {
+            List<Ability> choices = new ArrayList<>(abilities);
+            Collections.shuffle(choices);
+            choices = new ArrayList<>(choices.subList(0, 3));
+            offers.put(player.getUniqueId(), choices);
+            openDraft(player, choices);
+        }
+        if (pending.isEmpty()) { onComplete.run(); return; }
+        final int[] seconds = {Math.max(10, plugin.getConfig().getInt("match.draft.seconds-per-pick", 20))};
+        final org.bukkit.scheduler.BukkitTask[] task = new org.bukkit.scheduler.BukkitTask[1];
+        task[0] = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+            seconds[0]--;
+            if (offers.isEmpty() || seconds[0] <= 0) {
+                for (Player player : pending) {
+                    if (!selected.containsKey(player.getUniqueId())) {
+                        List<Ability> choices = offers.get(player.getUniqueId());
+                        if (choices != null && !choices.isEmpty()) choose(player, choices.get(0));
+                    }
+                }
+                task[0].cancel();
+                onComplete.run();
+            }
+        }, 20L, 20L);
+    }
+
+    private void openDraft(Player player, List<Ability> choices) {
+        Inventory inventory = Bukkit.createInventory(null, 9, DRAFT_TITLE);
+        int[] slots = {2, 4, 6};
+        for (int i = 0; i < choices.size(); i++) inventory.setItem(slots[i], createAbilityItem(choices.get(i), true));
+        player.openInventory(inventory);
+        player.sendMessage(ChatColor.AQUA + "능력 3개 중 하나를 선택하세요. 제한 시간이 지나면 첫 번째 능력이 자동 선택됩니다.");
+    }
+
+    @EventHandler
+    public void onDraftClick(InventoryClickEvent event) {
+        if (!(event.getWhoClicked() instanceof Player player)) return;
+        if (!DRAFT_TITLE.equals(event.getView().getTitle())) return;
+        event.setCancelled(true);
+        List<Ability> choices = offers.get(player.getUniqueId());
+        if (choices == null) return;
+        int index = switch (event.getRawSlot()) { case 2 -> 0; case 4 -> 1; case 6 -> 2; default -> -1; };
+        if (index < 0 || index >= choices.size()) return;
+        choose(player, choices.get(index));
+        player.closeInventory();
+    }
+
+    private void choose(Player player, Ability ability) {
+        if (selected.containsKey(player.getUniqueId())) return;
+        offers.remove(player.getUniqueId());
+        selected.put(player.getUniqueId(), ability);
+        player.getInventory().addItem(createAbilityItem(ability, false));
+        player.sendMessage(ChatColor.GREEN + "선택한 능력: " + ability.name + " / 무기: " + ability.weapon);
+        player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.2f);
+    }
+
+    private ItemStack createAbilityItem(Ability ability, boolean draft) {
+        ItemStack item = new ItemStack(ability.icon);
+        ItemMeta meta = item.getItemMeta();
+        meta.setDisplayName(ChatColor.GOLD + ability.name + (draft ? ChatColor.YELLOW + " — 선택" : ChatColor.GRAY + " — " + ability.weapon));
+        meta.setLore(List.of(ChatColor.GRAY + "무기: " + ability.weapon, ChatColor.GRAY + "우클릭: 능력 발동",
+            ChatColor.GRAY + "재사용 대기시간: " + ability.cooldown + "초"));
+        if (!draft) meta.getPersistentDataContainer().set(abilityKey, PersistentDataType.STRING, ability.id);
+        item.setItemMeta(meta);
+        return item;
+    }
+
+    @EventHandler
+    public void onAbilityUse(PlayerInteractEvent event) {
+        Action action = event.getAction();
+        if (action != Action.RIGHT_CLICK_AIR && action != Action.RIGHT_CLICK_BLOCK) return;
+        ItemStack item = event.getItem();
+        if (item == null || !item.hasItemMeta()) return;
+        String id = item.getItemMeta().getPersistentDataContainer().get(abilityKey, PersistentDataType.STRING);
+        if (id == null) return;
+        event.setCancelled(true);
+        Player player = event.getPlayer();
+        Ability ability = abilities.stream().filter(a -> a.id.equals(id)).findFirst().orElse(null);
+        if (ability == null) return;
+        long now = System.currentTimeMillis();
+        long ready = cooldowns.getOrDefault(player.getUniqueId(), Map.of()).getOrDefault(id, 0L);
+        if (ready > now) {
+            player.sendMessage(ChatColor.RED + "재사용 대기: " + Math.max(1, (ready - now + 999) / 1000) + "초");
+            return;
+        }
+        activate(player, ability);
+        cooldowns.computeIfAbsent(player.getUniqueId(), k -> new HashMap<>()).put(id, now + ability.cooldown * 1000L);
+    }
+
+    private void activate(Player player, Ability ability) {
+        switch (ability.skill) {
+            case DASH -> player.setVelocity(player.getLocation().getDirection().multiply(1.65).setY(0.45));
+            case BLAST -> {
+                player.getWorld().spawnParticle(Particle.EXPLOSION, player.getLocation(), 1);
+                for (var entity : player.getNearbyEntities(5, 3, 5))
+                    if (entity instanceof LivingEntity target && target != player) target.damage(5.0, player);
+            }
+            case HEAL -> {
+                player.setHealth(Math.min(player.getAttribute(Attribute.MAX_HEALTH).getValue(), player.getHealth() + 6.0));
+                player.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 100, 1));
+            }
+            case SHIELD -> player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 120, 1));
+            case HASTE -> player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 120, 1));
+            case FLAME -> {
+                player.addPotionEffect(new PotionEffect(PotionEffectType.FIRE_RESISTANCE, 160, 0));
+                for (var entity : player.getNearbyEntities(4, 3, 4))
+                    if (entity instanceof LivingEntity target && target != player) target.setFireTicks(60);
+            }
+            case PULL -> {
+                for (var entity : player.getNearbyEntities(8, 5, 8))
+                    if (entity instanceof LivingEntity target && target != player) {
+                        Vector pull = player.getLocation().toVector().subtract(target.getLocation().toVector()).normalize().multiply(0.8);
+                        target.setVelocity(pull);
+                    }
+            }
+            case SMOKE -> {
+                player.getWorld().spawnParticle(Particle.CLOUD, player.getLocation(), 80, 2, 1, 2, 0.08);
+                player.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, 60, 0));
+            }
+            case SCAN -> {
+                player.addPotionEffect(new PotionEffect(PotionEffectType.NIGHT_VISION, 200, 0));
+                for (var entity : player.getNearbyEntities(20, 10, 20))
+                    if (entity instanceof Player target && target != player) target.setGlowing(true);
+                Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                    for (Player target : Bukkit.getOnlinePlayers()) target.setGlowing(false);
+                }, 100L);
+            }
+            case LEAP -> player.setVelocity(player.getLocation().getDirection().multiply(1.1).setY(1.15));
+        }
+        player.getWorld().spawnParticle(Particle.END_ROD, player.getLocation().add(0, 1, 0), 24, 0.5, 0.5, 0.5, 0.04);
+        player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.8f, 1.5f);
+    }
+
+    private void applyPassives() {
+        for (Map.Entry<UUID, Ability> entry : selected.entrySet()) {
+            Player player = Bukkit.getPlayer(entry.getKey());
+            if (player == null || !player.isOnline()) continue;
+            switch (entry.getValue().skill) {
+                case HEAL -> player.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 45, 0, true, false, false));
+                case SHIELD -> player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 45, 0, true, false, false));
+                case HASTE, DASH -> player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 45, 0, true, false, false));
+                case FLAME -> player.addPotionEffect(new PotionEffect(PotionEffectType.FIRE_RESISTANCE, 45, 0, true, false, false));
+                case SCAN -> player.addPotionEffect(new PotionEffect(PotionEffectType.NIGHT_VISION, 245, 0, true, false, false));
+                default -> { }
+            }
+        }
+    }
+
+    public void clearPlayer(UUID id) {
+        offers.remove(id);
+        selected.remove(id);
+        cooldowns.remove(id);
+    }
+    public void clearAll() {
+        offers.clear();
+        selected.clear();
+        cooldowns.clear();
+    }
+}
