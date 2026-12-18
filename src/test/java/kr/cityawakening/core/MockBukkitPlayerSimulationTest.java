@@ -32,7 +32,15 @@ class MockBukkitPlayerSimulationTest {
 
     @AfterEach
     void tearDown() {
-        if (MockBukkit.isMocked()) MockBukkit.unmock();
+        if (MockBukkit.isMocked()) {
+            try {
+                MockBukkit.unmock();
+            } catch (Throwable failure) {
+                System.err.println("CITY: AWAKENING MockBukkit teardown failure:");
+                failure.printStackTrace(System.err);
+                throw failure;
+            }
+        }
     }
 
     @Test
