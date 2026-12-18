@@ -32,7 +32,7 @@
 
 ## Important limitations — not yet verified
 - Source code, a successful server boot, and a generated world are verified separately. The CI run generated the city world and cleanly saved it.
-- A real `city_build` world was generated in the Paper 1.21.1 CI smoke test and included in the v0.4.0 server-pack artifact. The generated world contains four Anvil region files and a saved `level.dat`.
+- A real `city_build` world was generated in the Paper 1.21.1 CI smoke test and included in the v0.4.0 server-pack artifact. The generated world contains Anvil region data and a saved `level.dat`.
 - The generated build placed 159,371 blocks. No human in-game visual inspection has yet been performed for interiors, roof coverage, lighting, collision, stair navigation, or combat routes.
 - Some furniture and interior partitions are first-pass block arrangements, not polished room-by-room architecture.
 - No real multiplayer combat session has been tested on the city map.
