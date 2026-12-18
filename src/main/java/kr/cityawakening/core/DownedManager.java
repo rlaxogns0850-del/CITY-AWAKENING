@@ -80,6 +80,7 @@ public final class DownedManager implements Listener {
         MatchManager match = plugin.getMatchManager();
         if (match == null || match.getState() != MatchState.ACTIVE
             || !match.isParticipant(reviver.getUniqueId())
+            || downed.contains(reviver.getUniqueId())
             || !plugin.getTeamManager().isSameTeam(reviver.getUniqueId(), targetId)) return;
         event.setCancelled(true);
         if (reviveTasks.containsKey(targetId)) {
