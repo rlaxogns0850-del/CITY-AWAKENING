@@ -28,6 +28,7 @@ CITY: AWAKENING - 서버 시작 안내 (v0.6.0)
 - /city buildcancel 은 진행 중인 건축을 취소하지만 이미 설치된 블록을 자동으로 되돌리지는 않습니다.
 
 관리 명령어:
+- /city stats [플레이어|top]
 - /city status
 - /city mode solo|team
 - /city start
