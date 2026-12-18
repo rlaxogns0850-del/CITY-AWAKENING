@@ -241,22 +241,20 @@ public final class MatchManager {
         Set<UUID> returning = new LinkedHashSet<>(participants);
         returning.addAll(lateJoiners);
         returning.addAll(eliminated);
-        if (lobby != null) {
-            for (UUID id : returning) {
-                Player player = Bukkit.getPlayer(id);
-                if (player != null) {
-                    if (lobby != null) player.teleport(lobby);
-                    MatchPlayerSnapshot snapshot = playerSnapshots.get(id);
-                    if (!player.isDead() && snapshot != null) {
-                        snapshot.restore(player);
-                        playerSnapshots.remove(id);
-                    } else if (!player.isDead()) {
-                        player.setGameMode(GameMode.ADVENTURE);
-                        player.setHealth(player.getMaxHealth());
-                        player.setFoodLevel(20);
-                        player.setSaturation(20.0f);
-                        player.setFireTicks(0);
-                    }
+        for (UUID id : returning) {
+            Player player = Bukkit.getPlayer(id);
+            if (player != null) {
+                if (lobby != null) player.teleport(lobby);
+                MatchPlayerSnapshot snapshot = playerSnapshots.get(id);
+                if (!player.isDead() && snapshot != null) {
+                    snapshot.restore(player);
+                    playerSnapshots.remove(id);
+                } else if (!player.isDead()) {
+                    player.setGameMode(GameMode.ADVENTURE);
+                    player.setHealth(player.getMaxHealth());
+                    player.setFoodLevel(20);
+                    player.setSaturation(20.0f);
+                    player.setFireTicks(0);
                 }
             }
         }
@@ -323,15 +321,14 @@ public final class MatchManager {
 
     public void handleJoin(Player player) {
         plugin.getAbilityManager().clearPlayer(player.getUniqueId());
-        MatchPlayerSnapshot snapshot = playerSnapshots.remove(player.getUniqueId());
-        if (snapshot != null && state != MatchState.ACTIVE && state != MatchState.DRAFT)
-            snapshot.restore(player);
         if (state == MatchState.ACTIVE || state == MatchState.DRAFT || state == MatchState.ENDING) {
             lateJoiners.add(player.getUniqueId());
             player.setGameMode(GameMode.SPECTATOR);
             player.sendMessage(ChatColor.YELLOW + "경기 진행 중입니다. 다음 경기를 기다려 주세요.");
             return;
         }
+        MatchPlayerSnapshot snapshot = playerSnapshots.remove(player.getUniqueId());
+        if (snapshot != null) snapshot.restore(player);
         Location lobby = getLobbySpawn();
         if (lobby != null) Bukkit.getScheduler().runTask(plugin, () -> {
             player.teleport(lobby);
@@ -352,6 +349,10 @@ public final class MatchManager {
 
     public void shutdown() {
         cancelCountdown();
+        for (Map.Entry<UUID, MatchPlayerSnapshot> entry : playerSnapshots.entrySet()) {
+            Player player = Bukkit.getPlayer(entry.getKey());
+            if (player != null && !player.isDead()) entry.getValue().restore(player);
+        }
         if (activeBorder != null) {
             activeBorder.setSize(previousBorderSize);
             if (previousBorderCenter != null)
