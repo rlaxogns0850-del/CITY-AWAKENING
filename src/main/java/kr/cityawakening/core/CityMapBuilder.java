@@ -1,0 +1,292 @@
+package kr.cityawakening.core;
+
+import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.entity.Player;
+import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.scheduler.BukkitTask;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * Deterministic coordinate-based voxel city generator.
+ * It only builds in a verified air volume and writes blocks in bounded batches.
+ */
+public final class CityMapBuilder {
+    private static final int HALF = 128;
+    private static final int HEIGHT = 52;
+    private static final int BLOCKS_PER_TICK = 2400;
+
+    private final CityAwakeningPlugin plugin;
+    private BukkitTask task;
+    private UUID owner;
+    private World world;
+    private int ox, oy, oz;
+    private int scanIndex;
+    private int scanTotal = 256 * 256 * HEIGHT;
+    private final List<Cuboid> jobs = new ArrayList<>();
+    private int jobIndex;
+    private int x, y, z;
+    private long placed;
+    private boolean scanning;
+
+    public CityMapBuilder(CityAwakeningPlugin plugin) { this.plugin = plugin; }
+
+    public boolean isRunning() { return task != null; }
+
+    public boolean start(Player player) {
+        if (isRunning()) return false;
+        Location at = player.getLocation();
+        world = at.getWorld();
+        if (world == null || world.getName().equalsIgnoreCase("world")) {
+            player.sendMessage(ChatColor.RED + "기본 월드에서는 도시를 생성하지 않습니다. 전용 빈 월드에서 실행하세요.");
+            return false;
+        }
+        ox = (at.getBlockX() >> 4) * 16;
+        oz = (at.getBlockZ() >> 4) * 16;
+        oy = at.getBlockY();
+        if (oy < world.getMinHeight() || oy + HEIGHT >= world.getMaxHeight()) {
+            player.sendMessage(ChatColor.RED + "현재 높이에서는 도시를 생성할 수 없습니다.");
+            return false;
+        }
+        owner = player.getUniqueId();
+        scanIndex = 0;
+        jobIndex = 0;
+        placed = 0;
+        scanning = true;
+        jobs.clear();
+        buildPlan();
+        player.sendMessage(ChatColor.YELLOW + "도시 생성 전 256x256x52 공간을 검사합니다. 전체가 비어 있어야 진행됩니다.");
+        task = new BukkitRunnable() {
+            @Override public void run() {
+                Player p = Bukkit.getPlayer(owner);
+                if (p == null || !p.isOnline()) { cancelBuild("실행한 관리자가 접속을 종료해 작업을 중단했습니다."); return; }
+                if (scanning) {
+                    int checked = 0;
+                    while (scanIndex < scanTotal && checked < 18000) {
+                        int i = scanIndex++;
+                        int dx = i % 256 - HALF;
+                        int dz = (i / 256) % 256 - HALF;
+                        int dy = i / (256 * 256);
+                        if (!world.getBlockAt(ox + dx, oy + dy, oz + dz).getType().isAir()) {
+                            cancelBuild("건축 영역에 기존 블록이 있어 중단했습니다. 월드를 비우거나 다른 위치를 선택하세요.");
+                            return;
+                        }
+                        checked++;
+                    }
+                    if (scanIndex >= scanTotal) {
+                        scanning = false;
+                        p.sendMessage(ChatColor.GREEN + "공간 검사 완료. 좌표 기반 도시 건축을 시작합니다.");
+                    }
+                    return;
+                }
+                int budget = BLOCKS_PER_TICK;
+                while (budget > 0 && jobIndex < jobs.size()) {
+                    Cuboid c = jobs.get(jobIndex);
+                    if (y > c.y2) { jobIndex++; if (jobIndex < jobs.size()) resetCursor(jobs.get(jobIndex)); continue; }
+                    Block b = world.getBlockAt(ox + x, oy + y, oz + z);
+                    b.setType(c.material, false);
+                    placed++;
+                    budget--;
+                    advance(c);
+                }
+                if (jobIndex >= jobs.size()) {
+                    cancel();
+                    task = null;
+                    p.sendMessage(ChatColor.GREEN + "도시 1차 건축 완료. 배치 블록: " + placed + "개. 실내·조명·동선 현장 검수는 별도로 진행해야 합니다.");
+                    plugin.getLogger().info("City build completed in " + world.getName() + " at " + ox + "," + oy + "," + oz + "; blocks=" + placed);
+                }
+            }
+        }.runTaskTimer(plugin, 1L, 1L);
+        return true;
+    }
+
+    public void cancelBuild(String reason) {
+        if (task != null) { task.cancel(); task = null; }
+        Player p = owner == null ? null : Bukkit.getPlayer(owner);
+        if (p != null) p.sendMessage(ChatColor.RED + reason);
+        plugin.getLogger().warning("City build stopped: " + reason);
+    }
+
+    private void resetCursor(Cuboid c) { x = c.x1; y = c.y1; z = c.z1; }
+
+    private void advance(Cuboid c) {
+        x++;
+        if (x > c.x2) { x = c.x1; z++; }
+        if (z > c.z2) { z = c.z1; y++; }
+    }
+
+    private void box(int x1, int y1, int z1, int x2, int y2, int z2, Material m) {
+        jobs.add(new Cuboid(x1, y1, z1, x2, y2, z2, m));
+    }
+
+    private void buildPlan() {
+        // Streets, sidewalks and a hard-surface central plaza.
+        box(-128,0,-128,127,0,127,Material.STONE);
+        box(-11,0,-128,10,0,127,Material.BLACK_CONCRETE);
+        box(-128,0,-11,127,0,10,Material.BLACK_CONCRETE);
+        box(-15,0,-128,-12,0,127,Material.LIGHT_GRAY_CONCRETE);
+        box(11,0,-128,14,0,127,Material.LIGHT_GRAY_CONCRETE);
+        box(-128,0,-15,127,0,-12,Material.LIGHT_GRAY_CONCRETE);
+        box(-128,0,11,127,0,14,Material.LIGHT_GRAY_CONCRETE);
+        box(-30,0,-30,30,0,30,Material.SMOOTH_STONE);
+        box(-28,0,-28,28,0,28,Material.POLISHED_ANDESITE);
+        // Crosswalk markings and boulevard lane dividers.
+        for (int i=-120;i<=120;i+=8) {
+            box(-10,0,i,-1,0,i+2,Material.WHITE_CONCRETE);
+            box(1,0,i,10,0,i+2,Material.WHITE_CONCRETE);
+            box(i,0,-10,i+2,0,-1,Material.WHITE_CONCRETE);
+            box(i,0,1,i+2,0,10,Material.WHITE_CONCRETE);
+        }
+        // Central transit / command hub, 3 floors plus roof.
+        building(-19,-19,19,19,3,Material.SMOOTH_QUARTZ,Material.CYAN_STAINED_GLASS,Material.LIGHT_GRAY_CONCRETE);
+        roomFurniture(-16,-16,16,16,1);
+        // NW office tower: 7 floors.
+        building(-105,-105,-78,-78,7,Material.GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
+        for (int f=1;f<=7;f++) officeFloor(-102,-102,-81,-81,f);
+        // NE shopping and food hall: 2 floors.
+        building(78,-105,113,-80,2,Material.WHITE_CONCRETE,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
+        shopFloor(81,-102,110,-83,1);
+        shopFloor(81,-102,110,-83,2);
+        // SW residential block: 5 floors.
+        building(-112,78,-83,103,5,Material.LIGHT_GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
+        for (int f=1;f<=5;f++) apartmentFloor(-109,81,-86,100,f);
+        // SE research / medical center: 4 floors.
+        building(78,78,109,105,4,Material.QUARTZ_BLOCK,Material.TINTED_GLASS,Material.SMOOTH_STONE);
+        for (int f=1;f<=4;f++) labFloor(81,81,106,102,f);
+        // West parking garage: 3 levels.
+        building(-116,-35,-82,-15,3,Material.GRAY_CONCRETE,Material.BLACK_STAINED_GLASS,Material.STONE);
+        for (int f=1;f<=3;f++) garageFloor(-113,-32,-85,-18,f);
+        // East security / utilities.
+        building(82,15,109,39,3,Material.DEEPSLATE_TILES,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
+        for (int f=1;f<=3;f++) controlFloor(85,18,106,36,f);
+        // Alley service kiosks.
+        kiosk(-52,-52); kiosk(52,-52); kiosk(-52,52); kiosk(52,52);
+        // Street lights: poles with bright heads; no flowers or foliage.
+        for (int q=-112;q<=112;q+=32) {
+            if (Math.abs(q)<32) continue;
+            lamp(-18,q); lamp(18,q); lamp(q,-18); lamp(q,18);
+        }
+    }
+
+    private void building(int x1,int z1,int x2,int z2,int floors,Material wall,Material glass,Material floor) {
+        int h=floors*6+3;
+        box(x1,0,z1,x2,0,z2,Material.DEEPSLATE_TILES);
+        for(int f=0;f<floors;f++) {
+            int fy=1+f*6;
+            box(x1,fy,z1,x2,fy,z2,floor);
+            box(x1,fy+1,z1,x2,fy+4,z1,wall);
+            box(x1,fy+1,z2,x2,fy+4,z2,wall);
+            box(x1,fy+1,z1,x1,fy+4,z2,wall);
+            box(x2,fy+1,z1,x2,fy+4,z2,wall);
+            // Recessed window bands on all four facades.
+            for(int wx=x1+2;wx<x2-1;wx+=4) {
+                box(wx,fy+2,z1,wx+1,fy+3,z1,glass);
+                box(wx,fy+2,z2,wx+1,fy+3,z2,glass);
+            }
+            for(int wz=z1+2;wz<z2-1;wz+=4) {
+                box(x1,fy+2,wz,x1,fy+3,wz+1,glass);
+                box(x2,fy+2,wz,x2,fy+3,wz+1,glass);
+            }
+            // Interior service core and stairwell landings.
+            box((x1+x2)/2-1,fy+1,(z1+z2)/2-1,(x1+x2)/2+1,fy+4,(z1+z2)/2+1,Material.IRON_BLOCK);
+            box(x1+2,fy+1,z1+2,x1+3,fy+1,z1+3,Material.SEA_LANTERN);
+        }
+        int roof=1+floors*6;
+        box(x1,roof,z1,x2,roof,z2,Material.SMOOTH_STONE);
+        box(x1,roof+1,z1,x2,roof+1,z1,Material.IRON_BLOCK);
+        box(x1,roof+1,z2,x2,roof+1,z2,Material.IRON_BLOCK);
+        box(x1,roof+1,z1,x1,roof+1,z2,Material.IRON_BLOCK);
+        box(x2,roof+1,z1,x2,roof+1,z2,Material.IRON_BLOCK);
+        box((x1+x2)/2-2,roof+1,(z1+z2)/2-2,(x1+x2)/2+2,roof+3,(z1+z2)/2+2,Material.IRON_BLOCK);
+        // Entry opening and interior circulation shaft.
+        box((x1+x2)/2-1,1,z1,(x1+x2)/2+1,3,z1,Material.AIR);
+        box((x1+x2)/2-1,1,(z1+z2)/2-1,(x1+x2)/2+1,floors*6-1,(z1+z2)/2+1,Material.AIR);
+        for(int f=0;f<floors;f++) {
+            int sy=2+f*6;
+            for(int s=0;s<5;s++) box((x1+x2)/2-1,sy+s,(z1+z2)/2+3+s,(x1+x2)/2+1,sy+s,(z1+z2)/2+4+s,Material.STONE_BRICK_STAIRS);
+        }
+    }
+
+    private void roomFurniture(int x1,int z1,int x2,int z2,int floor) {
+        int yy=2+(floor-1)*6;
+        box(x1+3,yy,z1+3,x1+6,yy,z1+3,Material.IRON_BLOCK);
+        box(x2-6,yy,z1+3,x2-3,yy,z1+3,Material.IRON_BLOCK);
+        box(x1+3,yy,z2-4,x1+7,yy,z2-4,Material.DARK_OAK_PLANKS);
+        box(x2-7,yy,z2-4,x2-3,yy,z2-4,Material.DARK_OAK_PLANKS);
+        box(x1+8,yy,z1+8,x1+9,yy,z1+9,Material.SEA_LANTERN);
+    }
+
+    private void officeFloor(int x1,int z1,int x2,int z2,int f) {
+        int yy=2+(f-1)*6;
+        box(x1+3,yy,z1+5,x2-3,yy,z1+5,Material.GLASS);
+        box(x1+4,yy,z1+8,x1+8,yy,z1+9,Material.DARK_OAK_PLANKS);
+        box(x2-8,yy,z2-9,x2-4,yy,z2-8,Material.DARK_OAK_PLANKS);
+        box(x1+4,yy,z2-5,x2-4,yy,z2-5,Material.SEA_LANTERN);
+    }
+    private void shopFloor(int x1,int z1,int x2,int z2,int f) {
+        int yy=2+(f-1)*6;
+        for(int x=x1+2;x<x2-3;x+=7) {
+            box(x,yy,z1+3,x+4,yy,z1+5,Material.SPRUCE_PLANKS);
+            box(x+1,yy+1,z1+4,x+3,yy+1,z1+4,Material.IRON_BLOCK);
+        }
+        box(x1+3,yy,z2-5,x2-3,yy,z2-5,Material.SEA_LANTERN);
+        box(x1+3,yy,z1+9,x2-3,yy,z1+9,Material.SMOOTH_QUARTZ);
+    }
+    private void apartmentFloor(int x1,int z1,int x2,int z2,int f) {
+        int yy=2+(f-1)*6;
+        int mid=(x1+x2)/2;
+        box(mid,yy+1,z1+2,mid,yy+4,z2-2,Material.WHITE_CONCRETE);
+        for(int side=0;side<2;side++) {
+            int ax=side==0?x1+3:mid+2, bx=side==0?mid-2:x2-3;
+            box(ax,yy,z1+4,bx,yy,z1+6,Material.DARK_OAK_PLANKS);
+            box(ax,yy,z2-7,bx,yy,z2-5,Material.SMOOTH_QUARTZ);
+            box(ax+1,yy+1,z1+9,ax+2,yy+1,z1+10,Material.SEA_LANTERN);
+        }
+    }
+    private void labFloor(int x1,int z1,int x2,int z2,int f) {
+        int yy=2+(f-1)*6;
+        for(int z=z1+4;z<z2-3;z+=7) {
+            box(x1+4,yy,z,x2-4,yy,z+2,Material.IRON_BLOCK);
+            box(x1+6,yy+1,z,x1+7,yy+1,z+1,Material.SEA_LANTERN);
+        }
+        box(x1+4,yy,z1+4,x1+7,yy,z1+7,Material.GLASS);
+    }
+    private void garageFloor(int x1,int z1,int x2,int z2,int f) {
+        int yy=2+(f-1)*6;
+        for(int x=x1+4;x<x2-2;x+=8) {
+            box(x,yy,z1+3,x+1,yy+3,z1+4,Material.IRON_BLOCK);
+            box(x,yy,z2-4,x+1,yy+3,z2-3,Material.IRON_BLOCK);
+            box(x+2,yy,z1+8,x+5,yy,z1+12,Material.YELLOW_CONCRETE);
+        }
+    }
+    private void controlFloor(int x1,int z1,int x2,int z2,int f) {
+        int yy=2+(f-1)*6;
+        box(x1+3,yy,z1+3,x2-3,yy,z1+5,Material.BLACK_CONCRETE);
+        box(x1+5,yy+1,z1+3,x2-5,yy+1,z1+3,Material.CYAN_CONCRETE);
+        box(x1+3,yy,z2-5,x2-3,yy,z2-5,Material.SEA_LANTERN);
+    }
+    private void kiosk(int cx,int cz) {
+        box(cx-5,0,cz-4,cx+5,0,cz+4,Material.DEEPSLATE_TILES);
+        box(cx-5,1,cz-4,cx+5,4,cz-4,Material.GRAY_CONCRETE);
+        box(cx-5,1,cz+4,cx+5,4,cz+4,Material.GRAY_CONCRETE);
+        box(cx-5,1,cz-4,cx-5,4,cz+4,Material.GRAY_CONCRETE);
+        box(cx+5,1,cz-4,cx+5,4,cz+4,Material.GRAY_CONCRETE);
+        box(cx-4,2,cz-4,cx+4,3,cz-4,Material.CYAN_STAINED_GLASS);
+        box(cx-6,5,cz-5,cx+6,5,cz+5,Material.IRON_BLOCK);
+        box(cx-2,1,cz-1,cx+2,1,cz+1,Material.SPRUCE_PLANKS);
+    }
+    private void lamp(int px,int pz) {
+        box(px,1,pz,px,5,pz,Material.IRON_BARS);
+        box(px-1,6,pz-1,px+1,6,pz+1,Material.SEA_LANTERN);
+        box(px,7,pz,px,7,pz,Material.CYAN_STAINED_GLASS);
+    }
+
+    private record Cuboid(int x1,int y1,int z1,int x2,int y2,int z2,Material material) {}
+}
