@@ -1,4 +1,4 @@
-CITY: AWAKENING - 서버 시작 안내 (v0.5.0)
+CITY: AWAKENING - 서버 시작 안내 (v0.6.0)
 
 필요 환경:
 - Minecraft Java 1.21.1
@@ -13,7 +13,7 @@ CITY: AWAKENING - 서버 시작 안내 (v0.5.0)
 
 포함된 구성:
 - Paper 1.21.1
-- CITY: AWAKENING 플러그인 0.5.0
+- CITY: AWAKENING 플러그인 0.6.0
 - 생성 완료된 city_build 도시 월드 (256 x 256 기반, Anvil region 데이터 포함)
 - WorldEdit 7.3.8: 도시/전장 건축 및 schematic 편집
 - WorldGuard 7.0.12: 로비/전장 구역 보호
