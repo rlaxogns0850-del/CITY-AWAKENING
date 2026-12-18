@@ -149,3 +149,10 @@
 - [x] 경기 전적 생성과 /city status 16명 확인
 - [x] /city stop 후 LOBBY 복귀 확인
 - [ ] 실제 Minecraft 앱 2~16개를 이용한 GUI/렌더링/사람 조작 테스트
+
+
+## v0.9.11 드래프트 인벤토리 입력 검증
+- [x] 첫 번째 프로토콜 봇의 드래프트 창/콘텐츠 패킷 수신
+- [x] 2번 슬롯의 능력 아이템을 읽고 window_click 패킷 전송
+- [x] 서버 close_window 수신으로 InventoryClickEvent 처리 확인
+- [ ] 실제 Minecraft GUI에서 이용자가 능력 선택을 수행하는 인게임 확인

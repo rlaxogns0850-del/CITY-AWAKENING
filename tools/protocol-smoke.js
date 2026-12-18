@@ -34,6 +34,8 @@ function connectBot(index) {
   const username = `CityBot${String(index).padStart(2, '0')}`;
   return new Promise((resolve, reject) => {
     let settled = false;
+    let draftClickSent = false;
+    let draftWindowId = null;
     const client = minecraft.createClient({
       host,
       port,
@@ -60,9 +62,58 @@ function connectBot(index) {
     }, timeoutMs);
 
     client.once('login', () => finish());
-    client.once('error', error => finish(
-      new Error(`Protocol login failed for ${username}: ${error.message}`)
-    ));
+
+    if (index === 1) {
+      client.on('open_window', packet => {
+        // CITY opens a nine-slot inventory titled "CITY 능력 드래프트".
+        // The first choice is at raw slot 2.
+        draftWindowId = packet.windowId;
+      });
+
+      client.on('window_items', packet => {
+        if (draftClickSent || draftWindowId === null
+            || packet.windowId !== draftWindowId
+            || !Array.isArray(packet.items) || packet.items.length < 7) return;
+        const selectedItem = packet.items[2];
+        if (!selectedItem || selectedItem.itemCount <= 0) {
+          console.error('Draft slot 2 did not contain an ability item.');
+          return;
+        }
+
+        client.write('window_click', {
+          windowId: packet.windowId,
+          stateId: packet.stateId,
+          slot: 2,
+          mouseButton: 0,
+          mode: 0,
+          changedSlots: [{ location: 2, item: { itemCount: 0 } }],
+          cursorItem: selectedItem
+        });
+        draftClickSent = true;
+        marker('bots-draft-click.sent', JSON.stringify({
+          username,
+          windowId: packet.windowId,
+          stateId: packet.stateId,
+          slot: 2
+        }));
+        console.log('BOT_DRAFT_CLICK_SENT=' + username);
+      });
+
+      client.on('close_window', packet => {
+        if (!draftClickSent) return;
+        marker('bots-draft-click.accepted', JSON.stringify({
+          username,
+          windowId: packet.windowId
+        }));
+        console.log('BOT_DRAFT_CLICK_ACCEPTED=' + username);
+      });
+    }
+
+    client.once('error', error => {
+      const wrapped = new Error(`Protocol client error for ${username}: ${error.message}`);
+      if (!settled) finish(wrapped);
+      else console.error(wrapped.stack || wrapped);
+    });
     client.once('end', reason => {
       if (!settled) finish(new Error(
         `Connection ended before login for ${username}: ${reason || 'unknown'}`

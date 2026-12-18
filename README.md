@@ -2,7 +2,7 @@
 
 Paper 1.21.1 / Java 21 기반 미래형 능력 배틀 서버 프로젝트입니다.
 
-## 현재 개발 버전: 0.9.10
+## 현재 개발 버전: 0.9.11
 
 ### 구현된 기능
 - 개인전/팀전, RED/BLUE 팀 균형 배정 및 아군 공격 방지
@@ -37,14 +37,19 @@ Paper 1.21.1 / Java 21 기반 미래형 능력 배틀 서버 프로젝트입니�
 - WorldEdit / WorldGuard 로드 및 도시 월드 생성 확인
 - 50개 3D 형상, 50개 텍스처 셀, JSON/PNG 및 ZIP 무결성 검사
 
-최신 패키지는 GitHub Actions의 `CITY-AWAKENING-Server-Pack-v0.9.10` artifact로 생성됩니다.
+최신 패키지는 GitHub Actions의 `CITY-AWAKENING-Server-Pack-v0.9.11` artifact로 생성됩니다.
 
 경기 시작 시 백업 파일 저장에 실패하면 플레이어 인벤토리를 변경하지 않고 시작을 취소합니다.
+
+## v0.9.11 변경 사항
+- 첫 번째 프로토콜 봇이 드래프트 창의 두 번째 선택지(슬롯 2)를 실제 window_click 패킷으로 선택
+- Paper가 close_window를 보냈는지 확인해 서버의 인벤토리 클릭 수락을 검증
+- 나머지 15개 봇은 자동 선택되어 16명 경기 시작을 이어서 검사
 
 ## v0.9.10 변경 사항
 - CI 전용 Paper 서버에 minecraft-protocol 1.68.0 기반 오프라인 프로토콜 봇 접속 테스트 추가
 - 1명 접속에서는 경기 시작 거부, 16명 접속에서는 팀전 드래프트 후 ACTIVE 경기까지 진행
-- `/city status`, 전적 생성, `/city stop` 후 LOBBY 복귀까지 확인
+- /city status, 전적 생성, /city stop 후 LOBBY 복귀까지 확인
 - 실제 Minecraft 앱의 렌더링/사람 조작 테스트와는 구분
 
 ## v0.9.9 변경 사항
