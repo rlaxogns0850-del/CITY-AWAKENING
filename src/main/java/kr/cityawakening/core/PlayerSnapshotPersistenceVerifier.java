@@ -26,7 +26,7 @@ import java.util.stream.Stream;
 final class PlayerSnapshotPersistenceVerifier {
     private PlayerSnapshotPersistenceVerifier() {}
 
-    static void verify(JavaPlugin plugin) throws IOException {
+    static void verify(JavaPlugin plugin) {
         Path directory = plugin.getDataFolder().toPath().resolve("snapshot-persistence-smoke");
         UUID playerId = UUID.randomUUID();
         try {
@@ -87,8 +87,17 @@ final class PlayerSnapshotPersistenceVerifier {
         } finally {
             if (Files.exists(directory)) {
                 try (Stream<Path> files = Files.walk(directory)) {
-                    for (Path path : files.sorted(Comparator.reverseOrder()).toList())
-                        Files.deleteIfExists(path);
+                    for (Path path : files.sorted(Comparator.reverseOrder()).toList()) {
+                        try {
+                            Files.deleteIfExists(path);
+                        } catch (IOException cleanupError) {
+                            plugin.getLogger().warning("Could not remove snapshot verification file " + path
+                                + ": " + cleanupError.getMessage());
+                        }
+                    }
+                } catch (IOException cleanupError) {
+                    plugin.getLogger().warning("Could not clean snapshot verification directory: "
+                        + cleanupError.getMessage());
                 }
             }
         }
