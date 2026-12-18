@@ -184,20 +184,49 @@ public final class AbilityManager implements Listener {
         return item;
     }
 
+    private ItemStack createUltimateItem(Ability ability) {
+        ItemStack item = new ItemStack(Material.NETHER_STAR);
+        ItemMeta meta = item.getItemMeta();
+        meta.setDisplayName(ChatColor.LIGHT_PURPLE + ability.name + " — 궁극기");
+        meta.setLore(List.of(ChatColor.GRAY + "우클릭: 궁극기 발동",
+            ChatColor.GRAY + "재사용 대기시간: 90초",
+            ChatColor.DARK_PURPLE + "능력: " + ability.name));
+        meta.getPersistentDataContainer().set(ultimateKey, PersistentDataType.STRING, ability.id);
+        item.setItemMeta(meta);
+        return item;
+    }
+
     @EventHandler
     public void onAbilityUse(PlayerInteractEvent event) {
         Action action = event.getAction();
         if (action != Action.RIGHT_CLICK_AIR && action != Action.RIGHT_CLICK_BLOCK) return;
         ItemStack item = event.getItem();
         if (item == null || !item.hasItemMeta()) return;
-        String id = item.getItemMeta().getPersistentDataContainer().get(abilityKey, PersistentDataType.STRING);
+        var data = item.getItemMeta().getPersistentDataContainer();
+        String id = data.get(abilityKey, PersistentDataType.STRING);
+        boolean ultimate = false;
+        if (id == null) {
+            id = data.get(ultimateKey, PersistentDataType.STRING);
+            ultimate = id != null;
+        }
         if (id == null) return;
         event.setCancelled(true);
         Player player = event.getPlayer();
-        if (plugin.getMatchManager() == null || plugin.getMatchManager().getState() != MatchState.ACTIVE) return;
-        Ability ability = abilities.stream().filter(a -> a.id.equals(id)).findFirst().orElse(null);
-        if (ability == null) return;
+        if (plugin.getMatchManager() == null || plugin.getMatchManager().getState() != MatchState.ACTIVE
+            || !plugin.getMatchManager().isParticipant(player.getUniqueId())) return;
+        Ability ability = selected.get(player.getUniqueId());
+        if (ability == null || !ability.id.equals(id)) return;
         long now = System.currentTimeMillis();
+        if (ultimate) {
+            long ready = ultimateCooldowns.getOrDefault(player.getUniqueId(), 0L);
+            if (ready > now) {
+                player.sendMessage(ChatColor.RED + "궁극기 재사용 대기: " + Math.max(1, (ready - now + 999) / 1000) + "초");
+                return;
+            }
+            activateUltimate(player, ability);
+            ultimateCooldowns.put(player.getUniqueId(), now + 90_000L);
+            return;
+        }
         long ready = cooldowns.getOrDefault(player.getUniqueId(), Map.of()).getOrDefault(id, 0L);
         if (ready > now) {
             player.sendMessage(ChatColor.RED + "재사용 대기: " + Math.max(1, (ready - now + 999) / 1000) + "초");
