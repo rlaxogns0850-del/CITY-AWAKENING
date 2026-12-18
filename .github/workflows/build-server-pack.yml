@@ -97,7 +97,11 @@ jobs:
             if ! kill -0 "$SERVER_PID" 2>/dev/null; then cat smoke/startup.log; exit 1; fi
             sleep 1
           done
-          grep -q 'City build completed in city_build' smoke/startup.log
+          if ! grep -q 'City build completed in city_build' smoke/startup.log; then
+            echo 'City generation did not finish; Paper log follows:'
+            cat smoke/startup.log
+            exit 1
+          fi
           test -f smoke/city_build/level.dat
           test -d smoke/city_build/region
           echo 'stop' >&3
