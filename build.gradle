@@ -1,7 +1,7 @@
 plugins { id 'java' }
 
 group = 'kr.cityawakening'
-version = '0.2.0'
+version = '0.3.0'
 
 repositories {
     mavenCentral()
@@ -10,6 +10,7 @@ repositories {
 
 dependencies {
     compileOnly 'io.papermc.paper:paper-api:1.21.1-R0.1-SNAPSHOT'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
 }
 
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
@@ -18,4 +19,6 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.release = 21
 }
+
+test { useJUnitPlatform() }
 processResources { filteringCharset = 'UTF-8' }
