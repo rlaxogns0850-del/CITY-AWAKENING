@@ -5,6 +5,9 @@ import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.WorldBorder;
+import org.bukkit.boss.BossBar;
+import org.bukkit.boss.BarColor;
+import org.bukkit.boss.BarStyle;
 import org.bukkit.WorldCreator;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitTask;
@@ -32,6 +35,8 @@ public final class MatchManager {
     private WorldBorder activeBorder;
     private double previousBorderSize;
     private Location previousBorderCenter;
+    private BossBar matchBossBar;
+    private org.bukkit.scheduler.BukkitTask hudTask;
 
     public MatchManager(CityAwakeningPlugin plugin, GameModeType initialMode, TeamManager teamManager) {
         this.plugin = plugin;
@@ -162,6 +167,7 @@ public final class MatchManager {
         }
         beginWorldBorder(arena, spawn);
         plugin.getSupplyDropManager().start(arena, spawn);
+        startMatchHud();
         broadcast(ChatColor.GOLD + "CITY: AWAKENING 경기가 시작되었습니다! 방식: " + mode
             + " / 참가자: " + participants.size() + "명");
     }
@@ -264,6 +270,7 @@ public final class MatchManager {
         eliminated.clear();
         teamManager.clearAssignments();
         plugin.getAbilityManager().clearAll();
+        clearMatchHud();
         state = MatchState.LOBBY;
         return true;
     }
@@ -282,6 +289,7 @@ public final class MatchManager {
 
     public void handleQuit(Player player) {
         UUID id = player.getUniqueId();
+        if (matchBossBar != null) matchBossBar.removePlayer(player);
         boolean wasParticipant = participants.remove(id);
         lateJoiners.remove(id);
         teamManager.remove(player);
@@ -322,6 +330,7 @@ public final class MatchManager {
 
     public void handleJoin(Player player) {
         plugin.getAbilityManager().clearPlayer(player.getUniqueId());
+        if (matchBossBar != null && state == MatchState.ACTIVE) matchBossBar.addPlayer(player);
         if (state == MatchState.ACTIVE || state == MatchState.DRAFT || state == MatchState.ENDING) {
             lateJoiners.add(player.getUniqueId());
             player.setGameMode(GameMode.SPECTATOR);
@@ -350,6 +359,7 @@ public final class MatchManager {
 
     public void shutdown() {
         cancelCountdown();
+        clearMatchHud();
         for (Map.Entry<UUID, MatchPlayerSnapshot> entry : playerSnapshots.entrySet()) {
             Player player = Bukkit.getPlayer(entry.getKey());
             if (player != null && !player.isDead()) entry.getValue().restore(player);
