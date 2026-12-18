@@ -149,6 +149,7 @@ public final class MatchManager {
             player.getInventory().setItemInOffHand(null);
             for (org.bukkit.potion.PotionEffect effect : player.getActivePotionEffects())
                 player.removePotionEffect(effect.getType());
+            plugin.getAbilityManager().giveLoadout(player);
             double angle = (Math.PI * 2 * index) / players.size();
             Location target = spawn.clone().add(Math.cos(angle) * 10, 0, Math.sin(angle) * 10);
             player.teleport(target);
