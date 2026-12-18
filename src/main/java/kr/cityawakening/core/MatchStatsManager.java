@@ -39,6 +39,15 @@ public final class MatchStatsManager {
         save();
     }
 
+    public void recordWins(Collection<UUID> winners) {
+        for (UUID id : winners) {
+            String path = path(id);
+            data.set(path + ".wins", data.getInt(path + ".wins") + 1);
+            data.set(path + ".name", nameOf(id));
+        }
+        save();
+    }
+
     public void recordDamage(UUID attacker, UUID victim, double damage, long nowMillis) {
         if (attacker == null || victim == null || attacker.equals(victim)
             || !Double.isFinite(damage) || damage <= 0.0) return;
