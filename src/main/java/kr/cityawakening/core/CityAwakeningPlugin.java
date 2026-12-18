@@ -4,11 +4,13 @@ import org.bukkit.plugin.java.JavaPlugin;
 public final class CityAwakeningPlugin extends JavaPlugin {
     private MatchManager matchManager;
     private TeamManager teamManager;
+    private CityMapBuilder cityMapBuilder;
     @Override
     public void onEnable() {
         saveDefaultConfig();
         GameModeType initialMode = parseMode(getConfig().getString("match.default-mode", "SOLO"));
         teamManager = new TeamManager();
+        cityMapBuilder = new CityMapBuilder(this);
         matchManager = new MatchManager(this, initialMode, teamManager);
         getServer().getPluginManager().registerEvents(new MatchListener(this), this);
         PluginCommand command = getCommand("city");
@@ -25,9 +27,11 @@ public final class CityAwakeningPlugin extends JavaPlugin {
     @Override
     public void onDisable() {
         if (matchManager != null) matchManager.shutdown();
+        if (cityMapBuilder != null) cityMapBuilder.cancelBuild("플러그인이 종료되어 도시 건축을 중단했습니다.");
     }
     public MatchManager getMatchManager() { return matchManager; }
     public TeamManager getTeamManager() { return teamManager; }
+    public CityMapBuilder getCityMapBuilder() { return cityMapBuilder; }
     public void reloadSettings() {
         reloadConfig();
         if (matchManager != null && matchManager.getState() == MatchState.LOBBY)
