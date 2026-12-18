@@ -1,0 +1,1 @@
+{"parent":"minecraft:item/handheld","textures":{"layer0":"cityawakening:item/weapon_atlas"},"elements":[{"from":[0,0,7.5],"to":[16,16,8.5],"faces":{"north":{"uv":[12.8,0,14.4,3.2],"texture":"#layer0"},"south":{"uv":[12.8,0,14.4,3.2],"texture":"#layer0"}}}]}
