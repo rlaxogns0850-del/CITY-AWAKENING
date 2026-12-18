@@ -2,6 +2,7 @@
 
 ## Implemented in source
 - `/city build` creates or loads the dedicated `city_build` world, teleports the administrator to its build origin, and starts the build.
+- `/city visit` loads the completed city world and teleports any player with `cityawakening.visit` permission (default true).
 - A custom void chunk generator is used when `city_build` does not exist.
 - Before writing any city blocks, the generator checks the full 256 x 256 x 52 build volume for air. Existing blocks cause a safe abort.
 - The build is split into 1,200 block writes per server tick to reduce long main-thread stalls.
@@ -30,9 +31,9 @@
 5. The resulting world is named `city_build` and is saved by Minecraft when the server shuts down cleanly.
 
 ## Important limitations — not yet verified
-- Source code and CI compilation are not the same as a completed generated world.
-- No finished `city_build` world export is committed yet.
-- No in-game visual inspection has been performed for the building interiors, roof coverage, lighting, collision, stair navigation, or combat routes.
+- Source code, a successful server boot, and a generated world are verified separately. The CI run generated the city world and cleanly saved it.
+- A real `city_build` world was generated in the Paper 1.21.1 CI smoke test and included in the v0.4.0 server-pack artifact. The generated world contains four Anvil region files and a saved `level.dat`.
+- The generated build placed 159,371 blocks. No human in-game visual inspection has yet been performed for interiors, roof coverage, lighting, collision, stair navigation, or combat routes.
 - Some furniture and interior partitions are first-pass block arrangements, not polished room-by-room architecture.
 - No real multiplayer combat session has been tested on the city map.
 - If generation is interrupted after placement begins, the partial world is not automatically rolled back.
