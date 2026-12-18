@@ -1,0 +1,21 @@
+CITY: AWAKENING - Third-party open-source components
+
+Bundled components:
+1. WorldEdit 7.3.8 (Bukkit; Minecraft 1.21.1)
+   Project: https://github.com/EngineHub/WorldEdit
+   Release: https://modrinth.com/plugin/worldedit/version/ecqqLKUO
+   License: GPL-3.0-only
+2. WorldGuard 7.0.12 (Minecraft 1.21-1.21.1)
+   Project: https://github.com/EngineHub/WorldGuard
+   Release: https://modrinth.com/plugin/worldguard/version/J66QOTLZ
+   License: LGPL-3.0-only
+3. Paper server software
+   Project: https://github.com/PaperMC/Paper
+   Refer to the upstream repository for source, license and notices.
+
+The third-party plugin JARs are distributed unmodified. Refer to each upstream project for complete license texts, source code, notices and redistribution terms.
+
+CITY: AWAKENING's own source is published publicly at:
+https://github.com/rlaxogns0850-del/CITY-AWAKENING
+
+Important: The original CITY: AWAKENING code does not yet have a separately selected reuse license. Public visibility alone does not grant permission to reuse or redistribute that code.
