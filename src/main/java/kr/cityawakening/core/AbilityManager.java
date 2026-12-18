@@ -263,8 +263,8 @@ public final class AbilityManager implements Listener {
         var world = player.getWorld();
         switch (ability.skill) {
             case DASH -> {
-                player.setVelocity(player.getLocation().getDirection().multiply(2.5).setY(0.8));
-                damageNearby(player, 4.0, 3.0, 4.0, 8.0);
+                player.setVelocity(player.getLocation().getDirection().multiply(2.0 + ability.power).setY(0.6 + ability.power * 0.2));
+                damageNearby(player, ability.radius, 3.0, ability.radius, 5.0 * ability.power);
             }
             case BLAST -> {
                 world.spawnParticle(Particle.EXPLOSION, player.getLocation(), 5, 1.5, 0.5, 1.5, 0.1);
