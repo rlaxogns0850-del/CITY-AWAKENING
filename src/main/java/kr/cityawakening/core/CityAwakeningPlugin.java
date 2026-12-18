@@ -1,16 +1,16 @@
 package kr.cityawakening.core;
-
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
-
 public final class CityAwakeningPlugin extends JavaPlugin {
     private MatchManager matchManager;
-
+    private TeamManager teamManager;
     @Override
     public void onEnable() {
         saveDefaultConfig();
         GameModeType initialMode = parseMode(getConfig().getString("match.default-mode", "SOLO"));
-        matchManager = new MatchManager(this, initialMode);
+        teamManager = new TeamManager();
+        matchManager = new MatchManager(this, initialMode, teamManager);
+        getServer().getPluginManager().registerEvents(new MatchListener(this), this);
         PluginCommand command = getCommand("city");
         if (command == null) {
             getLogger().severe("Command 'city' is missing from plugin.yml. Disabling plugin.");
@@ -22,21 +22,17 @@ public final class CityAwakeningPlugin extends JavaPlugin {
         command.setTabCompleter(executor);
         getLogger().info("CITY: AWAKENING enabled. State=LOBBY, mode=" + matchManager.getMode());
     }
-
     @Override
     public void onDisable() {
-        if (matchManager != null) matchManager.cancelCountdown();
+        if (matchManager != null) matchManager.shutdown();
     }
-
     public MatchManager getMatchManager() { return matchManager; }
-
+    public TeamManager getTeamManager() { return teamManager; }
     public void reloadSettings() {
         reloadConfig();
-        if (matchManager != null && matchManager.getState() == MatchState.LOBBY) {
+        if (matchManager != null && matchManager.getState() == MatchState.LOBBY)
             matchManager.setMode(parseMode(getConfig().getString("match.default-mode", "SOLO")));
-        }
     }
-
     private GameModeType parseMode(String value) {
         try { return GameModeType.valueOf(value == null ? "SOLO" : value.toUpperCase()); }
         catch (IllegalArgumentException ex) {
