@@ -4,6 +4,7 @@ match:
   maximum-players: 16
   countdown-seconds: 15
   lobby-world: world
+  lobby-spawn-set: false
   lobby-spawn:
     x: 0.5
     y: 80.0
