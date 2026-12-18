@@ -55,6 +55,7 @@ public final class CityCommand implements CommandExecutor, TabCompleter {
                 if (!(sender instanceof Player player)) { sender.sendMessage("게임 내에서만 사용할 수 있습니다."); return true; }
                 var loc = player.getLocation();
                 plugin.getConfig().set("match.lobby-world", loc.getWorld().getName());
+                plugin.getConfig().set("match.lobby-spawn-set", true);
                 plugin.getConfig().set("match.lobby-spawn.x", loc.getX());
                 plugin.getConfig().set("match.lobby-spawn.y", loc.getY());
                 plugin.getConfig().set("match.lobby-spawn.z", loc.getZ());
