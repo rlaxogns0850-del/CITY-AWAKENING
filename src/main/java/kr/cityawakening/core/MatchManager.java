@@ -139,6 +139,7 @@ public final class MatchManager {
             return;
         }
         state = MatchState.ACTIVE;
+        plugin.getMatchStatsManager().recordMatchStarted(participants);
         Location spawn = arena.getSpawnLocation();
         for (int index = 0; index < players.size(); index++) {
             Player player = players.get(index);
@@ -177,10 +178,11 @@ public final class MatchManager {
         broadcast(ChatColor.YELLOW + "자기장이 " + (int)start + "블록에서 " + (int)end + "블록까지 " + duration + "초 동안 축소됩니다.");
     }
 
-    public void handleDeath(Player player) {
+    public void handleDeath(Player player, Player killer) {
         UUID id = player.getUniqueId();
         if (state != MatchState.ACTIVE || !participants.remove(id)) return;
         MatchTeam eliminatedTeam = teamManager.getTeam(id);
+        plugin.getMatchStatsManager().recordElimination(killer == null ? null : killer.getUniqueId(), id);
         teamManager.remove(player);
         plugin.getDownedManager().clearPlayer(id);
         eliminated.add(id);
@@ -196,6 +198,7 @@ public final class MatchManager {
         if (mode == GameModeType.SOLO) {
             if (participants.size() <= 1) {
                 String winner = participants.isEmpty() ? "승자 없음" : Bukkit.getOfflinePlayer(participants.iterator().next()).getName();
+                if (!participants.isEmpty()) plugin.getMatchStatsManager().recordWins(participants);
                 broadcast(ChatColor.GOLD + "경기 종료! 최후의 생존자: " + (winner == null ? "알 수 없음" : winner));
                 stopMatch();
             }
@@ -208,7 +211,13 @@ public final class MatchManager {
             if (team == MatchTeam.BLUE) blueAlive = true;
         }
         if (!redAlive || !blueAlive) {
-            String winner = redAlive ? "RED 팀" : blueAlive ? "BLUE 팀" : "무승부";
+            MatchTeam winningTeam = redAlive ? MatchTeam.RED : blueAlive ? MatchTeam.BLUE : null;
+            String winner = winningTeam == MatchTeam.RED ? "RED 팀" : winningTeam == MatchTeam.BLUE ? "BLUE 팀" : "무승부";
+            if (winningTeam != null) {
+                List<UUID> winners = participants.stream()
+                    .filter(id -> teamManager.getTeam(id) == winningTeam).toList();
+                plugin.getMatchStatsManager().recordWins(winners);
+            }
             broadcast(ChatColor.GOLD + "경기 종료! 승리: " + winner);
             stopMatch();
         }
