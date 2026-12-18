@@ -71,7 +71,7 @@ public final class AbilityManager implements Listener {
             {"loki","로키","변화의 단검","GOLDEN_SWORD","SMOKE","13"},
             {"fenrir","펜리르","늑대 송곳니","IRON_SWORD","DASH","12"},
             {"jormungandr","요르문간드","세계뱀의 사슬","CHAIN","PULL","20"},
-            {"valkyrie","발키리","선봉의 창","IRON_SPEAR","LEAP","16"},
+            {"valkyrie","발키리","선봉의 창","TRIDENT","LEAP","16"},
             {"ra","라","새벽의 홀","BLAZE_ROD","FLAME","18"},
             {"anubis","아누비스","심판의 낫","GOLDEN_HOE","SCAN","18"},
             {"isis","이시스","부활의 지팡이","AMETHYST_SHARD","HEAL","22"},
@@ -187,6 +187,7 @@ public final class AbilityManager implements Listener {
         if (id == null) return;
         event.setCancelled(true);
         Player player = event.getPlayer();
+        if (plugin.getMatchManager() == null || plugin.getMatchManager().getState() != MatchState.ACTIVE) return;
         Ability ability = abilities.stream().filter(a -> a.id.equals(id)).findFirst().orElse(null);
         if (ability == null) return;
         long now = System.currentTimeMillis();
@@ -244,6 +245,7 @@ public final class AbilityManager implements Listener {
     }
 
     private void applyPassives() {
+        if (plugin.getMatchManager() == null || plugin.getMatchManager().getState() != MatchState.ACTIVE) return;
         for (Map.Entry<UUID, Ability> entry : selected.entrySet()) {
             Player player = Bukkit.getPlayer(entry.getKey());
             if (player == null || !player.isOnline()) continue;
