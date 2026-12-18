@@ -332,7 +332,7 @@ public final class MatchManager {
         Location lobby = getLobbySpawn();
         if (lobby != null) Bukkit.getScheduler().runTask(plugin, () -> {
             player.teleport(lobby);
-            player.setGameMode(GameMode.ADVENTURE);
+            if (snapshot == null) player.setGameMode(GameMode.ADVENTURE);
         });
     }
 
