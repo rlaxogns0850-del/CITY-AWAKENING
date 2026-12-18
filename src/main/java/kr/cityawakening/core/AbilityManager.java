@@ -172,11 +172,19 @@ public final class AbilityManager implements Listener {
         if (selected.containsKey(player.getUniqueId())) return;
         offers.remove(player.getUniqueId());
         selected.put(player.getUniqueId(), ability);
-        player.getInventory().addItem(createAbilityItem(ability, false));
-        player.getInventory().addItem(createUltimateItem(ability));
         player.sendMessage(ChatColor.GREEN + "선택한 능력: " + ability.name + " / 무기: " + ability.weapon);
         player.sendMessage(ChatColor.LIGHT_PURPLE + "우클릭: 액티브 / 궁극기 아이템 우클릭: 궁극기 (90초 재사용 대기시간)");
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.2f);
+    }
+
+    public void giveLoadout(Player player) {
+        Ability ability = selected.get(player.getUniqueId());
+        if (ability == null) {
+            player.sendMessage(ChatColor.RED + "선택된 능력이 없어 기본 무기만 지급됩니다.");
+            return;
+        }
+        player.getInventory().addItem(createAbilityItem(ability, false));
+        player.getInventory().addItem(createUltimateItem(ability));
     }
 
     private ItemStack createAbilityItem(Ability ability, boolean draft) {
