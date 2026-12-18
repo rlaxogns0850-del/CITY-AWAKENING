@@ -29,7 +29,8 @@ class PlayerSnapshotStoreTest {
         ItemStack[] storage = new ItemStack[36];
         ItemStack[] armor = new ItemStack[4];
         MatchPlayerSnapshot original = new MatchPlayerSnapshot(
-            storage, armor, null,
+            storage, armor, null, null,
+            4, true, false,
             GameMode.SURVIVAL, 16.5, 13, 5.25f,
             9, 0.75f, 111, 40, List.of()
         );
