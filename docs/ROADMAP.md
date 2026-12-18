@@ -139,3 +139,13 @@
 - [x] 테스트만 별도 규칙을 만들지 않고 실제 MatchManager에서 쓰는 인원 정책 클래스로 통합
 - [x] 시작/카운트다운 유지 인원 검사를 같은 정책으로 통일
 - [x] 2~16명 플레이어 집합과 팀 밸런스 시뮬레이션
+
+
+## v0.9.10 네트워크 프로토콜 플레이어 테스트
+- [x] CI 전용 Paper 서버만 offline-mode로 시작 (배포용 server.properties는 online-mode=true 유지)
+- [x] 1개 프로토콜 클라이언트에서 카운트다운 거부 확인
+- [x] 16개 Minecraft 1.21.1 protocol client 연결 확인
+- [x] 16명 팀전 드래프트 자동 선택 후 ACTIVE 진입 확인
+- [x] 경기 전적 생성과 /city status 16명 확인
+- [x] /city stop 후 LOBBY 복귀 확인
+- [ ] 실제 Minecraft 앱 2~16개를 이용한 GUI/렌더링/사람 조작 테스트
