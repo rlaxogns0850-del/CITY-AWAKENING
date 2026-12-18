@@ -174,9 +174,10 @@ public final class AbilityManager implements Listener {
     }
 
     private ItemStack createAbilityItem(Ability ability, boolean draft) {
-        ItemStack item = new ItemStack(ability.icon);
+        ItemStack item = new ItemStack(Material.IRON_SWORD);
         ItemMeta meta = item.getItemMeta();
         meta.setDisplayName(ChatColor.GOLD + ability.name + (draft ? ChatColor.YELLOW + " — 선택" : ChatColor.GRAY + " — " + ability.weapon));
+        meta.setCustomModelData(abilities.indexOf(ability) + 1);
         meta.setLore(List.of(ChatColor.GRAY + "무기: " + ability.weapon, ChatColor.GRAY + "우클릭: 능력 발동",
             ChatColor.GRAY + "재사용 대기시간: " + ability.cooldown + "초"));
         if (!draft) meta.getPersistentDataContainer().set(abilityKey, PersistentDataType.STRING, ability.id);
