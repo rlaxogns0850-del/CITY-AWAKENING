@@ -252,12 +252,13 @@ public final class AbilityManager implements Listener {
             case HEAL -> {
                 player.setHealth(Math.min(player.getMaxHealth(), player.getHealth() + 10.0));
                 player.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 160, 1));
-                for (var entity : player.getNearbyEntities(8, 5, 8)) {
-                    if (entity instanceof Player ally && ally != player
-                        && (plugin.getMatchManager().getMode() != GameModeType.TEAM
-                            || plugin.getTeamManager().isSameTeam(player.getUniqueId(), ally.getUniqueId()))) {
-                        ally.setHealth(Math.min(ally.getMaxHealth(), ally.getHealth() + 6.0));
-                        ally.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 100, 0));
+                if (plugin.getMatchManager().getMode() == GameModeType.TEAM) {
+                    for (var entity : player.getNearbyEntities(8, 5, 8)) {
+                        if (entity instanceof Player ally && ally != player
+                            && plugin.getTeamManager().isSameTeam(player.getUniqueId(), ally.getUniqueId())) {
+                            ally.setHealth(Math.min(ally.getMaxHealth(), ally.getHealth() + 6.0));
+                            ally.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 100, 0));
+                        }
                     }
                 }
             }
