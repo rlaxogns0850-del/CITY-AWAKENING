@@ -13,6 +13,8 @@ import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 import java.nio.file.Files;
 
@@ -22,6 +24,7 @@ public final class MatchManager {
     private final Set<UUID> participants = new LinkedHashSet<>();
     private final Set<UUID> lateJoiners = new LinkedHashSet<>();
     private final Set<UUID> eliminated = new LinkedHashSet<>();
+    private final Map<UUID, MatchPlayerSnapshot> playerSnapshots = new HashMap<>();
     private MatchState state = MatchState.LOBBY;
     private GameModeType mode;
     private BukkitTask countdownTask;
@@ -139,6 +142,12 @@ public final class MatchManager {
         Location spawn = arena.getSpawnLocation();
         for (int index = 0; index < players.size(); index++) {
             Player player = players.get(index);
+            playerSnapshots.putIfAbsent(player.getUniqueId(), MatchPlayerSnapshot.capture(player));
+            player.getInventory().clear();
+            player.getInventory().setArmorContents(new org.bukkit.inventory.ItemStack[4]);
+            player.getInventory().setItemInOffHand(null);
+            for (org.bukkit.potion.PotionEffect effect : player.getActivePotionEffects())
+                player.removePotionEffect(effect.getType());
             double angle = (Math.PI * 2 * index) / players.size();
             Location target = spawn.clone().add(Math.cos(angle) * 10, 0, Math.sin(angle) * 10);
             player.teleport(target);
@@ -227,9 +236,13 @@ public final class MatchManager {
             for (UUID id : returning) {
                 Player player = Bukkit.getPlayer(id);
                 if (player != null) {
-                    player.teleport(lobby);
-                    player.setGameMode(GameMode.ADVENTURE);
-                    if (!player.isDead()) {
+                    if (lobby != null) player.teleport(lobby);
+                    MatchPlayerSnapshot snapshot = playerSnapshots.get(id);
+                    if (!player.isDead() && snapshot != null) {
+                        snapshot.restore(player);
+                        playerSnapshots.remove(id);
+                    } else if (!player.isDead()) {
+                        player.setGameMode(GameMode.ADVENTURE);
                         player.setHealth(player.getMaxHealth());
                         player.setFoodLevel(20);
                         player.setSaturation(20.0f);
@@ -280,23 +293,30 @@ public final class MatchManager {
     public void handleRespawn(org.bukkit.event.player.PlayerRespawnEvent event) {
         Player player = event.getPlayer();
         if (state == MatchState.ACTIVE && eliminated.contains(player.getUniqueId())) {
-            World arena = Bukkit.getWorld(plugin.getConfig().getString("match.arena-world", "world"));
+            World arena = Bukkit.getWorld(plugin.getConfig().getString("match.arena-world", "city_build"));
             if (arena != null) event.setRespawnLocation(arena.getSpawnLocation());
             Bukkit.getScheduler().runTask(plugin, () -> player.setGameMode(GameMode.SPECTATOR));
         } else if (state == MatchState.LOBBY) {
             Location lobby = getLobbySpawn();
             if (lobby != null) event.setRespawnLocation(lobby);
             Bukkit.getScheduler().runTask(plugin, () -> {
-                player.setGameMode(GameMode.ADVENTURE);
-                player.setHealth(player.getMaxHealth());
-                player.setFoodLevel(20);
-                player.setSaturation(20.0f);
+                MatchPlayerSnapshot snapshot = playerSnapshots.remove(player.getUniqueId());
+                if (snapshot != null) snapshot.restore(player);
+                else {
+                    player.setGameMode(GameMode.ADVENTURE);
+                    player.setHealth(player.getMaxHealth());
+                    player.setFoodLevel(20);
+                    player.setSaturation(20.0f);
+                }
             });
         }
     }
 
     public void handleJoin(Player player) {
         plugin.getAbilityManager().clearPlayer(player.getUniqueId());
+        MatchPlayerSnapshot snapshot = playerSnapshots.remove(player.getUniqueId());
+        if (snapshot != null && state != MatchState.ACTIVE && state != MatchState.DRAFT)
+            snapshot.restore(player);
         if (state == MatchState.ACTIVE || state == MatchState.DRAFT || state == MatchState.ENDING) {
             lateJoiners.add(player.getUniqueId());
             player.setGameMode(GameMode.SPECTATOR);
@@ -330,6 +350,7 @@ public final class MatchManager {
         }
         participants.clear();
         lateJoiners.clear();
+        playerSnapshots.clear();
         teamManager.shutdown();
         if (plugin.getAbilityManager() != null) plugin.getAbilityManager().clearAll();
         if (plugin.getDownedManager() != null) plugin.getDownedManager().clearAll();
