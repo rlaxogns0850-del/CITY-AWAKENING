@@ -333,6 +333,15 @@ public final class CityMapBuilder implements Listener {
                 box(x1,fy+2,wz,x1,fy+3,wz+1,glass);
                 box(x2,fy+2,wz,x2,fy+3,wz+1,glass);
             }
+            // Facade fins and floor bands add depth and break up the plain box silhouette.
+            box(x1+1,fy+1,z1,x1+1,fy+4,z1,Material.CYAN_CONCRETE);
+            box(x2-1,fy+1,z1,x2-1,fy+4,z1,Material.CYAN_CONCRETE);
+            box(x1+1,fy+1,z2,x1+1,fy+4,z2,Material.CYAN_CONCRETE);
+            box(x2-1,fy+1,z2,x2-1,fy+4,z2,Material.CYAN_CONCRETE);
+            box(x1+1,fy+4,z1,x2-1,fy+4,z1,Material.LIGHT_GRAY_CONCRETE);
+            box(x1+1,fy+4,z2,x2-1,fy+4,z2,Material.LIGHT_GRAY_CONCRETE);
+            box(x1,fy+4,z1+1,x1,fy+4,z2-1,Material.LIGHT_GRAY_CONCRETE);
+            box(x2,fy+4,z1+1,x2,fy+4,z2-1,Material.LIGHT_GRAY_CONCRETE);
             // Interior service core and stairwell landings.
             box((x1+x2)/2-1,fy+1,(z1+z2)/2-1,(x1+x2)/2+1,fy+4,(z1+z2)/2+1,Material.IRON_BLOCK);
             box(x1+2,fy+1,z1+2,x1+3,fy+1,z1+3,Material.SEA_LANTERN);
@@ -347,12 +356,27 @@ public final class CityMapBuilder implements Listener {
         box(x1,roof+1,z2,x2,roof+1,z2,Material.IRON_BLOCK);
         box(x1,roof+1,z1,x1,roof+1,z2,Material.IRON_BLOCK);
         box(x2,roof+1,z1,x2,roof+1,z2,Material.IRON_BLOCK);
-        box((x1+x2)/2-2,roof+1,(z1+z2)/2-2,(x1+x2)/2+2,roof+3,(z1+z2)/2+2,Material.IRON_BLOCK);
+        int midX=(x1+x2)/2, midZ=(z1+z2)/2;
+        box(midX-2,roof+1,midZ-2,midX+2,roof+3,midZ+2,Material.IRON_BLOCK);
+        // Roof equipment, skylight and a short illuminated antenna make the skyline readable.
+        box(x1+3,roof+1,z1+3,x1+6,roof+2,z1+6,Material.DEEPSLATE_TILES);
+        box(x1+4,roof+3,z1+4,x1+5,roof+3,z1+5,Material.CYAN_STAINED_GLASS);
+        box(x2-6,roof+1,z2-6,x2-3,roof+2,z2-3,Material.DEEPSLATE_TILES);
+        box(x2-5,roof+3,z2-5,x2-4,roof+3,z2-4,Material.CYAN_STAINED_GLASS);
+        box(midX,roof+4,midZ,midX,roof+5,midZ,Material.IRON_BARS);
+        box(midX,roof+6,midZ,midX,roof+6,midZ,Material.SEA_LANTERN);
         // Roof hatch aligns with the final stair run for rooftop access.
-        box((x1+x2)/2-1,roof,(z1+z2)/2+6,(x1+x2)/2+1,roof,(z1+z2)/2+8,Material.AIR);
-        // Entry opening and interior circulation shaft.
-        box((x1+x2)/2-1,1,z1,(x1+x2)/2+1,3,z1,Material.AIR);
-        box((x1+x2)/2-1,1,(z1+z2)/2-1,(x1+x2)/2+1,floors*6-1,(z1+z2)/2+1,Material.AIR);
+        box(midX-1,roof,midZ+6,midX+1,roof,midZ+8,Material.AIR);
+        // Entry opening, lit doorway pillars and an overhanging glass canopy.
+        box(midX-1,1,z1,midX+1,3,z1,Material.AIR);
+        box(midX-2,1,z1,midX-2,3,z1,Material.IRON_BARS);
+        box(midX+2,1,z1,midX+2,3,z1,Material.IRON_BARS);
+        box(midX-3,4,z1-2,midX+3,4,z1-1,Material.CYAN_STAINED_GLASS);
+        box(midX-2,5,z1-2,midX+2,5,z1-2,Material.IRON_BLOCK);
+        box(midX-2,2,z1-1,midX-2,3,z1-1,Material.SEA_LANTERN);
+        box(midX+2,2,z1-1,midX+2,3,z1-1,Material.SEA_LANTERN);
+        // Interior circulation shaft.
+        box(midX-1,1,(z1+z2)/2-1,midX+1,floors*6-1,(z1+z2)/2+1,Material.AIR);
         for(int f=0;f<floors;f++) {
             int sy=2+f*6;
             for(int s=0;s<5;s++) box((x1+x2)/2-1,sy+s,(z1+z2)/2+3+s,(x1+x2)/2+1,sy+s,(z1+z2)/2+4+s,Material.STONE_BRICK_STAIRS);
