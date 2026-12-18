@@ -63,7 +63,8 @@ public final class CityMapBuilder implements Listener {
         if (world == null) {
             world = Bukkit.createWorld(new WorldCreator("city_build").generator(new CityVoidChunkGenerator()));
             if (world == null) {
-                player.sendMessage(ChatColor.RED + "전용 도시 월드(city_build)를 생성하지 못했습니다.");
+                sender.sendMessage(ChatColor.RED + "전용 도시 월드(city_build)를 생성하지 못했습니다.");
+                reporter = null;
                 return false;
             }
         }
