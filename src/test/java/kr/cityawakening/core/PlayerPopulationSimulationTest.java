@@ -16,11 +16,12 @@ class PlayerPopulationSimulationTest {
     @Test
     void simulatesEveryAllowedPlayerCountFromTwoThroughSixteen() {
         for (int count = 2; count <= 16; count++) {
-            assertTrue(MatchPopulationPolicy.allows(count, 2, 16),
-                "Lobby must accept " + count + " players");
-            List<UUID> players = java.util.stream.IntStream.range(0, count)
+            final int simulatedCount = count;
+            assertTrue(MatchPopulationPolicy.allows(simulatedCount, 2, 16),
+                "Lobby must accept " + simulatedCount + " players");
+            List<UUID> players = java.util.stream.IntStream.range(0, simulatedCount)
                 .mapToObj(i -> UUID.nameUUIDFromBytes(
-                    ("simulation-" + count + "-" + i).getBytes(StandardCharsets.UTF_8)))
+                    ("simulation-" + simulatedCount + "-" + i).getBytes(StandardCharsets.UTF_8)))
                 .toList();
 
             var teams = TeamBalancer.assignBalanced(players);
