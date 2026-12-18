@@ -36,6 +36,8 @@ public final class CityMapBuilder {
     private int x, y, z;
     private long placed;
     private boolean scanning;
+    private boolean previousAllowFlight;
+    private boolean previousFlying;
 
     public CityMapBuilder(CityAwakeningPlugin plugin) { this.plugin = plugin; }
 
@@ -65,6 +67,10 @@ public final class CityMapBuilder {
             return false;
         }
         owner = player.getUniqueId();
+        previousAllowFlight = player.getAllowFlight();
+        previousFlying = player.isFlying();
+        player.setAllowFlight(true);
+        player.setFlying(true);
         scanIndex = 0;
         jobIndex = 0;
         placed = 0;
@@ -110,6 +116,7 @@ public final class CityMapBuilder {
                     cancel();
                     task = null;
                     p.sendMessage(ChatColor.GREEN + "도시 1차 건축 완료. 배치 블록: " + placed + "개. 실내·조명·동선 현장 검수는 별도로 진행해야 합니다.");
+                    restoreFlight(p);
                     plugin.getLogger().info("City build completed in " + world.getName() + " at " + ox + "," + oy + "," + oz + "; blocks=" + placed);
                 }
             }
@@ -120,8 +127,13 @@ public final class CityMapBuilder {
     public void cancelBuild(String reason) {
         if (task != null) { task.cancel(); task = null; }
         Player p = owner == null ? null : Bukkit.getPlayer(owner);
-        if (p != null) p.sendMessage(ChatColor.RED + reason);
+        if (p != null) { restoreFlight(p); p.sendMessage(ChatColor.RED + reason); }
         plugin.getLogger().warning("City build stopped: " + reason);
+    }
+
+    private void restoreFlight(Player p) {
+        p.setFlying(previousFlying && previousAllowFlight);
+        p.setAllowFlight(previousAllowFlight);
     }
 
     private void resetCursor(Cuboid c) { x = c.x1; y = c.y1; z = c.z1; }
