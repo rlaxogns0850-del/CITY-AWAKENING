@@ -16,6 +16,6 @@ match:
     choices-per-player: 3
     seconds-per-pick: 20
   arena:
-    border-start-size: 300
+    border-start-size: 240
     border-final-size: 24
     shrink-duration-seconds: 600
