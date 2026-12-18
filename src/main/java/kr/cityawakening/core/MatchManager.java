@@ -162,7 +162,7 @@ public final class MatchManager {
         teamManager.remove(player);
         eliminated.add(id);
         plugin.getAbilityManager().clearPlayer(id);
-        Bukkit.getScheduler().runTask(plugin, () => {
+        Bukkit.getScheduler().runTask(plugin, () -> {
             if (player.isOnline()) player.setGameMode(GameMode.SPECTATOR);
             checkWinner(eliminatedTeam);
         });
