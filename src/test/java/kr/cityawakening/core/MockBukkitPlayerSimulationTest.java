@@ -21,7 +21,7 @@ class MockBukkitPlayerSimulationTest {
     private CityAwakeningPlugin plugin;
 
     @BeforeEach
-    void setUp() {
+    void setUp() throws Exception {
         server = MockBukkit.mock();
         File pluginJar = new File("build/libs/CITY-AWAKENING-0.9.8.jar");
         assertTrue(pluginJar.isFile(), "The Gradle plugin JAR must exist before MockBukkit loads it");
