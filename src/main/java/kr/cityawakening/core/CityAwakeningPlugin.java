@@ -6,6 +6,8 @@ public final class CityAwakeningPlugin extends JavaPlugin {
     private TeamManager teamManager;
     private CityMapBuilder cityMapBuilder;
     private AbilityManager abilityManager;
+    private DownedManager downedManager;
+    private SupplyDropManager supplyDropManager;
     @Override
     public void onEnable() {
         saveDefaultConfig();
@@ -13,8 +15,11 @@ public final class CityAwakeningPlugin extends JavaPlugin {
         teamManager = new TeamManager();
         cityMapBuilder = new CityMapBuilder(this);
         abilityManager = new AbilityManager(this);
+        downedManager = new DownedManager(this);
+        supplyDropManager = new SupplyDropManager(this);
         getServer().getPluginManager().registerEvents(cityMapBuilder, this);
         getServer().getPluginManager().registerEvents(abilityManager, this);
+        getServer().getPluginManager().registerEvents(downedManager, this);
         matchManager = new MatchManager(this, initialMode, teamManager);
         getServer().getPluginManager().registerEvents(new MatchListener(this), this);
         PluginCommand command = getCommand("city");
@@ -33,12 +38,16 @@ public final class CityAwakeningPlugin extends JavaPlugin {
     public void onDisable() {
         if (matchManager != null) matchManager.shutdown();
         if (abilityManager != null) abilityManager.clearAll();
+        if (downedManager != null) downedManager.clearAll();
+        if (supplyDropManager != null) supplyDropManager.stop();
         if (cityMapBuilder != null && cityMapBuilder.isRunning()) cityMapBuilder.cancelBuild("플러그인이 종료되어 도시 건축을 중단했습니다.");
     }
     public MatchManager getMatchManager() { return matchManager; }
     public TeamManager getTeamManager() { return teamManager; }
     public CityMapBuilder getCityMapBuilder() { return cityMapBuilder; }
     public AbilityManager getAbilityManager() { return abilityManager; }
+    public DownedManager getDownedManager() { return downedManager; }
+    public SupplyDropManager getSupplyDropManager() { return supplyDropManager; }
     public void reloadSettings() {
         reloadConfig();
         if (matchManager != null && matchManager.getState() == MatchState.LOBBY)
