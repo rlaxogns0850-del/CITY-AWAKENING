@@ -5,6 +5,7 @@ import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.WorldBorder;
+import org.bukkit.WorldCreator;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitTask;
 import java.util.ArrayList;
@@ -113,7 +114,11 @@ public final class MatchManager {
             stopMatch();
             return;
         }
-        World arena = Bukkit.getWorld(plugin.getConfig().getString("match.arena-world", "world"));
+        String arenaName = plugin.getConfig().getString("match.arena-world", "city_build");
+        World arena = Bukkit.getWorld(arenaName);
+        if (arena == null) {
+            arena = Bukkit.createWorld(new WorldCreator(arenaName).generator(new CityVoidChunkGenerator()));
+        }
         if (arena == null) {
             state = MatchState.LOBBY;
             broadcast(ChatColor.RED + "경기 월드를 찾지 못했습니다. match.arena-world 설정을 확인하세요.");
