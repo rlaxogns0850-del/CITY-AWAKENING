@@ -31,14 +31,19 @@ public final class AbilityManager implements Listener {
     private static final String DRAFT_TITLE = ChatColor.DARK_AQUA + "CITY 능력 드래프트";
     private final CityAwakeningPlugin plugin;
     private final NamespacedKey abilityKey;
+    private final NamespacedKey ultimateKey;
     private final Map<UUID, List<Ability>> offers = new HashMap<>();
     private final Map<UUID, Ability> selected = new HashMap<>();
     private final Map<UUID, Map<String, Long>> cooldowns = new HashMap<>();
+    private final Map<UUID, Long> ultimateCooldowns = new HashMap<>();
+    private final Map<UUID, Integer> revealCounts = new HashMap<>();
+    private final Map<UUID, Boolean> originalGlow = new HashMap<>();
     private final List<Ability> abilities = new ArrayList<>();
 
     public AbilityManager(CityAwakeningPlugin plugin) {
         this.plugin = plugin;
         this.abilityKey = new NamespacedKey(plugin, "city_ability");
+        this.ultimateKey = new NamespacedKey(plugin, "city_ultimate");
         registerAbilities();
         Bukkit.getScheduler().runTaskTimer(plugin, this::applyPassives, 20L, 20L);
     }
@@ -162,7 +167,9 @@ public final class AbilityManager implements Listener {
         offers.remove(player.getUniqueId());
         selected.put(player.getUniqueId(), ability);
         player.getInventory().addItem(createAbilityItem(ability, false));
+        player.getInventory().addItem(createUltimateItem(ability));
         player.sendMessage(ChatColor.GREEN + "선택한 능력: " + ability.name + " / 무기: " + ability.weapon);
+        player.sendMessage(ChatColor.LIGHT_PURPLE + "우클릭: 액티브 / 궁극기 아이템 우클릭: 궁극기 (90초 재사용 대기시간)");
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.2f);
     }
 
@@ -265,7 +272,8 @@ public final class AbilityManager implements Listener {
         for (int slot = 0; slot < inventory.getSize(); slot++) {
             ItemStack item = inventory.getItem(slot);
             if (item == null || !item.hasItemMeta()) continue;
-            if (item.getItemMeta().getPersistentDataContainer().has(abilityKey, PersistentDataType.STRING))
+            var data = item.getItemMeta().getPersistentDataContainer();
+            if (data.has(abilityKey, PersistentDataType.STRING) || data.has(ultimateKey, PersistentDataType.STRING))
                 inventory.setItem(slot, null);
         }
     }
@@ -274,6 +282,7 @@ public final class AbilityManager implements Listener {
         offers.remove(id);
         selected.remove(id);
         cooldowns.remove(id);
+        ultimateCooldowns.remove(id);
         Player player = Bukkit.getPlayer(id);
         if (player != null) removeAbilityItems(player);
     }
@@ -283,5 +292,8 @@ public final class AbilityManager implements Listener {
         offers.clear();
         selected.clear();
         cooldowns.clear();
+        ultimateCooldowns.clear();
+        revealCounts.clear();
+        originalGlow.clear();
     }
 }
