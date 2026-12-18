@@ -32,6 +32,7 @@ public final class CityMapBuilder implements Listener {
     private final CityAwakeningPlugin plugin;
     private BukkitTask task;
     private UUID owner;
+    private CommandSender reporter;
     private World world;
     private Location returnLocation;
     private int ox, oy, oz;
