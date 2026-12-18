@@ -14,6 +14,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.nio.file.Files;
 
 public final class MatchManager {
     private final CityAwakeningPlugin plugin;
@@ -126,6 +127,12 @@ public final class MatchManager {
             participants.clear();
             teamManager.clearAssignments();
             plugin.getAbilityManager().clearAll();
+            return;
+        }
+        if ("city_build".equalsIgnoreCase(arenaName)
+            && !Files.exists(arena.getWorldFolder().toPath().resolve("CITY-AWAKENING-GENERATED"))) {
+            broadcast(ChatColor.RED + "도시 전장이 아직 생성되지 않았습니다. 관리자에게 /city build 실행을 요청하세요.");
+            stopMatch();
             return;
         }
         state = MatchState.ACTIVE;
