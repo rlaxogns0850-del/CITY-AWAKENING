@@ -547,7 +547,8 @@ public final class AbilityManager implements Listener {
         if (plugin.getMatchManager() == null || plugin.getMatchManager().getState() != MatchState.ACTIVE) return;
         for (Map.Entry<UUID, Ability> entry : selected.entrySet()) {
             Player player = Bukkit.getPlayer(entry.getKey());
-            if (player == null || !player.isOnline()) continue;
+            if (player == null || !player.isOnline()
+                || plugin.getDownedManager().isDowned(player.getUniqueId())) continue;
             uniqueAbilityEngine.tickPassive(player, entry.getValue().id);
         }
     }

@@ -2,7 +2,7 @@
 
 Paper 1.21.1 / Java 21 기반 미래형 능력 배틀 서버 프로젝트입니다.
 
-## 현재 개발 버전: 0.9.1
+## 현재 개발 버전: 0.9.2
 
 ### 구현된 기능
 - 개인전/팀전, RED/BLUE 팀 균형 배정 및 아군 공격 방지
@@ -33,7 +33,7 @@ Paper 1.21.1 / Java 21 기반 미래형 능력 배틀 서버 프로젝트입니�
 - WorldEdit / WorldGuard 로드 및 도시 월드 생성 확인
 - 50개 3D 형상, 50개 텍스처 셀, JSON/PNG 및 ZIP 무결성 검사
 
-최신 패키지는 GitHub Actions의 `CITY-AWAKENING-Server-Pack-v0.9.1` artifact로 생성됩니다.
+최신 패키지는 GitHub Actions의 `CITY-AWAKENING-Server-Pack-v0.9.2` artifact로 생성됩니다.
 
 ## 1.0.0 이전에 남은 검증
 - 2~16인 실제 접속으로 개인전/팀전의 전체 경기 흐름 검증

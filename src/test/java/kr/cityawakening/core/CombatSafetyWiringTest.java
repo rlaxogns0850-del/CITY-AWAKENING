@@ -33,6 +33,8 @@ class CombatSafetyWiringTest {
 
         assertTrue(ability.contains("쓰러진 상태에서는 능력을 사용할 수 없습니다."),
             "Ability use must be blocked while downed");
+        assertTrue(ability.contains("plugin.getDownedManager().isDowned(player.getUniqueId())"),
+            "Passive effects must pause while downed");
         assertTrue(listener.contains("isDowned(attacker.getUniqueId())"),
             "Melee/projectile attacks from downed players must be cancelled");
     }

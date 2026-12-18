@@ -56,11 +56,12 @@ class CityLayoutCoverageTest {
             new Footprint(-15, -128, -12, 127),
             new Footprint(11, -128, 14, 127),
             new Footprint(-128, -15, 127, -12),
-            new Footprint(-128, 11, 127, 14)
+            new Footprint(-128, 11, 127, 14),
+            new Footprint(-30, -30, 30, 30)
         );
         for (Footprint building : buildings) {
             for (Footprint road : roads) {
-                assertFalse(building.overlaps(road), "A city building overlaps a road or sidewalk");
+                assertFalse(building.overlaps(road), "A city building overlaps a road, sidewalk or central plaza");
             }
         }
 

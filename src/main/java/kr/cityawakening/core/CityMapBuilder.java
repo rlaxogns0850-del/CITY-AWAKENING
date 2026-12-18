@@ -254,8 +254,8 @@ public final class CityMapBuilder implements Listener {
             box(i,0,1,i+2,0,10,Material.WHITE_CONCRETE);
         }
         // Central transit / command hub, 3 floors plus roof.
-        building(-60,-40,-24,-19,3,Material.SMOOTH_QUARTZ,Material.CYAN_STAINED_GLASS,Material.LIGHT_GRAY_CONCRETE);
-        roomFurniture(-57,-37,-27,-22,1);
+        building(-60,-58,-24,-37,3,Material.SMOOTH_QUARTZ,Material.CYAN_STAINED_GLASS,Material.LIGHT_GRAY_CONCRETE);
+        roomFurniture(-57,-55,-27,-40,1);
         // NW office tower: 7 floors.
         building(-105,-105,-78,-78,7,Material.GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=7;f++) officeFloor(-102,-102,-81,-81,f);
@@ -293,10 +293,10 @@ public final class CityMapBuilder implements Listener {
         for (int f=1;f<=3;f++) shopFloor(-116,26,-91,51,f);
         building(23,76,54,108,5,Material.LIGHT_GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=5;f++) apartmentFloor(26,79,51,105,f);
-        building(-43,23,-18,54,4,Material.GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
-        for (int f=1;f<=4;f++) officeFloor(-40,26,-21,51,f);
-        building(18,23,44,44,4,Material.QUARTZ_BLOCK,Material.TINTED_GLASS,Material.SMOOTH_STONE);
-        for (int f=1;f<=4;f++) labFloor(21,26,41,41,f);
+        building(-56,23,-31,44,4,Material.GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
+        for (int f=1;f<=4;f++) officeFloor(-53,26,-34,41,f);
+        building(31,23,56,44,4,Material.QUARTZ_BLOCK,Material.TINTED_GLASS,Material.SMOOTH_STONE);
+        for (int f=1;f<=4;f++) labFloor(34,26,53,41,f);
         building(-56,76,-27,108,3,Material.QUARTZ_BLOCK,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=3;f++) apartmentFloor(-53,79,-30,105,f);
 
@@ -306,7 +306,7 @@ public final class CityMapBuilder implements Listener {
         shopFloor(81,48,106,55,2);
 
         // Alley service kiosks.
-        kiosk(-52,-52); kiosk(52,-52); kiosk(-52,52); kiosk(52,52);
+        kiosk(-52,-74); kiosk(52,-52); kiosk(-52,52); kiosk(52,52);
         // Street lights: poles with bright heads; no flowers or foliage.
         for (int q=-112;q<=112;q+=32) {
             if (Math.abs(q)<32) continue;
