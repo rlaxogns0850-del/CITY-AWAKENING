@@ -87,10 +87,10 @@ jobs:
             if ! kill -0 "$SERVER_PID" 2>/dev/null; then cat smoke/startup.log; exit 1; fi
             sleep 1
           done
-          grep -q 'Done (' smoke/startup.log
-          grep -q 'CITY: AWAKENING enabled' smoke/startup.log
-          grep -Eqi 'Enabling WorldEdit v7.3.8|Loading server plugin WorldEdit v7.3.8' smoke/startup.log
-          grep -Eqi 'Enabling WorldGuard v7.0.12|Loading server plugin WorldGuard v7.0.12' smoke/startup.log
+          if ! grep -q 'Done (' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
+          if ! grep -q 'CITY: AWAKENING enabled' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
+          if ! grep -Eqi 'Enabling WorldEdit v7.3.8|Loading server plugin WorldEdit v7.3.8' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
+          if ! grep -Eqi 'Enabling WorldGuard v7.0.12|Loading server plugin WorldGuard v7.0.12' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
           echo 'city build' >&3
           for _ in $(seq 1 180); do
             if grep -q 'City build completed in city_build' smoke/startup.log 2>/dev/null; then break; fi
@@ -102,12 +102,19 @@ jobs:
             cat smoke/startup.log
             exit 1
           fi
-          test -f smoke/city_build/level.dat
-          test -d smoke/city_build/region
+          if ! test -f smoke/city_build/level.dat || ! test -d smoke/city_build/region; then
+            echo 'Generated world files missing; directory listing follows:'
+            find smoke/city_build -maxdepth 2 -type f -print 2>/dev/null || true
+            cat smoke/startup.log
+            exit 1
+          fi
           echo 'stop' >&3
           exec 3>&-
           wait "$SERVER_PID"
-          test -f smoke/city_build/level.dat
+          if ! test -f smoke/city_build/level.dat || ! test -d smoke/city_build/region; then
+            find smoke/city_build -maxdepth 2 -type f -print 2>/dev/null || true
+            exit 1
+          fi
       - name: Validate resource pack
         shell: bash
         run: |
