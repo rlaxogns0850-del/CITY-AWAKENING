@@ -20,6 +20,10 @@ final class MatchPlayerSnapshot {
     private final ItemStack[] storage;
     private final ItemStack[] armor;
     private final ItemStack offhand;
+    private final ItemStack cursor;
+    private final int heldSlot;
+    private final boolean allowFlight;
+    private final boolean flying;
     private final GameMode gameMode;
     private final double health;
     private final int food;
@@ -35,6 +39,10 @@ final class MatchPlayerSnapshot {
             player.getInventory().getStorageContents(),
             player.getInventory().getArmorContents(),
             player.getInventory().getItemInOffHand(),
+            player.getItemOnCursor(),
+            player.getInventory().getHeldItemSlot(),
+            player.getAllowFlight(),
+            player.isFlying(),
             player.getGameMode(),
             player.getHealth(),
             player.getFoodLevel(),
@@ -47,13 +55,18 @@ final class MatchPlayerSnapshot {
         );
     }
 
-    MatchPlayerSnapshot(ItemStack[] storage, ItemStack[] armor, ItemStack offhand,
+    MatchPlayerSnapshot(ItemStack[] storage, ItemStack[] armor, ItemStack offhand, ItemStack cursor,
+                        int heldSlot, boolean allowFlight, boolean flying,
                         GameMode gameMode, double health, int food, float saturation,
                         int level, float exp, int totalExp, int fireTicks,
                         Collection<PotionEffect> effects) {
         this.storage = cloneItems(storage);
         this.armor = cloneItems(armor);
         this.offhand = cloneItem(offhand);
+        this.cursor = cloneItem(cursor);
+        this.heldSlot = Math.max(0, Math.min(8, heldSlot));
+        this.allowFlight = allowFlight;
+        this.flying = flying && allowFlight;
         this.gameMode = gameMode == null ? GameMode.ADVENTURE : gameMode;
         this.health = health;
         this.food = food;
@@ -79,6 +92,9 @@ final class MatchPlayerSnapshot {
         section.set("exp", exp);
         section.set("total-exp", totalExp);
         section.set("fire-ticks", fireTicks);
+        section.set("held-slot", heldSlot);
+        section.set("allow-flight", allowFlight);
+        section.set("flying", flying);
 
         section.set("storage-size", storage.length);
         ConfigurationSection storageSection = section.createSection("storage");
@@ -93,6 +109,7 @@ final class MatchPlayerSnapshot {
         }
 
         section.set("offhand", offhand);
+        section.set("cursor", cursor);
         ConfigurationSection effectSection = section.createSection("effects");
         int index = 0;
         for (PotionEffect effect : effects) {
@@ -152,6 +169,10 @@ final class MatchPlayerSnapshot {
             storage,
             armor,
             section.getItemStack("offhand"),
+            section.getItemStack("cursor"),
+            Math.max(0, Math.min(8, section.getInt("held-slot", 0))),
+            section.getBoolean("allow-flight", false),
+            section.getBoolean("flying", false),
             mode,
             section.getDouble("health", 20.0),
             section.getInt("food", 20),
@@ -169,7 +190,11 @@ final class MatchPlayerSnapshot {
         player.getInventory().setStorageContents(cloneItems(storage));
         player.getInventory().setArmorContents(cloneItems(armor));
         player.getInventory().setItemInOffHand(cloneItem(offhand));
+        player.setItemOnCursor(cloneItem(cursor));
+        player.getInventory().setHeldItemSlot(heldSlot);
         player.setGameMode(gameMode);
+        player.setAllowFlight(allowFlight);
+        player.setFlying(flying && allowFlight);
         player.setFoodLevel(food);
         player.setSaturation(saturation);
         player.setLevel(level);

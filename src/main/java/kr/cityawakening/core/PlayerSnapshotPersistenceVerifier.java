@@ -37,13 +37,15 @@ final class PlayerSnapshotPersistenceVerifier {
             ItemStack[] armor = new ItemStack[4];
             armor[3] = new ItemStack(Material.DIAMOND_HELMET, 1);
             ItemStack offhand = new ItemStack(Material.SHIELD, 1);
+            ItemStack cursor = new ItemStack(Material.ENDER_PEARL, 2);
 
             PotionEffectType speed = Registry.POTION_EFFECT_TYPE.get(NamespacedKey.minecraft("speed"));
             if (speed == null) throw new IllegalStateException("Paper registry did not provide minecraft:speed");
             PotionEffect speedEffect = new PotionEffect(speed, 160, 1, false, true, true);
 
             MatchPlayerSnapshot original = new MatchPlayerSnapshot(
-                storage, armor, offhand,
+                storage, armor, offhand, cursor,
+                5, true, false,
                 GameMode.SURVIVAL, 16.5, 13, 5.25f,
                 9, 0.75f, 111, 40, List.of(speedEffect)
             );
@@ -72,6 +74,14 @@ final class PlayerSnapshotPersistenceVerifier {
             if (verification.getItemStack("snapshot.offhand") == null
                 || verification.getItemStack("snapshot.offhand").getType() != Material.SHIELD)
                 throw new IllegalStateException("Offhand did not survive snapshot serialization");
+            if (verification.getItemStack("snapshot.cursor") == null
+                || verification.getItemStack("snapshot.cursor").getType() != Material.ENDER_PEARL
+                || verification.getItemStack("snapshot.cursor").getAmount() != 2)
+                throw new IllegalStateException("Cursor item did not survive snapshot serialization");
+            if (verification.getInt("snapshot.held-slot") != 5
+                || !verification.getBoolean("snapshot.allow-flight")
+                || verification.getBoolean("snapshot.flying"))
+                throw new IllegalStateException("Selected slot or flight state did not survive snapshot serialization");
             if (!"minecraft:speed".equals(verification.getString("snapshot.effects.0.type")))
                 throw new IllegalStateException("Potion effects did not survive snapshot serialization");
             if (verification.getInt("snapshot.effects.0.duration") != 160)

@@ -63,6 +63,10 @@ class PlayerSnapshotStoreTest {
         assertTrue(section.getConfigurationSection("storage").getKeys(false).isEmpty());
         assertTrue(section.getConfigurationSection("armor").getKeys(false).isEmpty());
         assertNull(section.getItemStack("offhand"));
+        assertNull(section.getItemStack("cursor"));
+        assertEquals(4, section.getInt("held-slot"));
+        assertTrue(section.getBoolean("allow-flight"));
+        assertFalse(section.getBoolean("flying"));
 
         afterRestart.remove(playerId);
         PlayerSnapshotStore afterConsume = new PlayerSnapshotStore(temporaryDirectory.toFile(), logger);
