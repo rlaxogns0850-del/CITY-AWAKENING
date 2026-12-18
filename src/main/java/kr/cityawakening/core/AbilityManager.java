@@ -5,7 +5,6 @@ import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
-import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -209,7 +208,7 @@ public final class AbilityManager implements Listener {
                     if (entity instanceof LivingEntity target && target != player) target.damage(5.0, player);
             }
             case HEAL -> {
-                player.setHealth(Math.min(player.getAttribute(Attribute.MAX_HEALTH).getValue(), player.getHealth() + 6.0));
+                player.setHealth(Math.min(player.getMaxHealth(), player.getHealth() + 6.0));
                 player.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 100, 1));
             }
             case SHIELD -> player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 120, 1));
