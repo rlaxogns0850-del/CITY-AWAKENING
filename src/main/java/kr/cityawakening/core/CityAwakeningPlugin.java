@@ -24,6 +24,9 @@ public final class CityAwakeningPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(downedManager, this);
         matchManager = new MatchManager(this, initialMode, teamManager);
         getServer().getPluginManager().registerEvents(new MatchListener(this), this);
+        if (Boolean.getBoolean("city.snapshot.selftest")) {
+            PlayerSnapshotPersistenceVerifier.verify(this);
+        }
         PluginCommand command = getCommand("city");
         if (command == null) {
             getLogger().severe("Command 'city' is missing from plugin.yml. Disabling plugin.");

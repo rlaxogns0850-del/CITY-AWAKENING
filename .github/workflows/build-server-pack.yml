@@ -42,6 +42,7 @@ jobs:
           jar tf build/libs/CITY-AWAKENING-0.9.4.jar | grep -q 'UniqueAbilityEngine.class'
           jar tf build/libs/CITY-AWAKENING-0.9.4.jar | grep -q 'MatchCombatPolicy.class'
           jar tf build/libs/CITY-AWAKENING-0.9.4.jar | grep -q 'PlayerSnapshotStore.class'
+          jar tf build/libs/CITY-AWAKENING-0.9.4.jar | grep -q 'PlayerSnapshotPersistenceVerifier.class'
           jar tf build/libs/CITY-AWAKENING-0.9.4.jar | grep -q 'DownedManager.class'
           jar tf build/libs/CITY-AWAKENING-0.9.4.jar | grep -q 'SupplyDropManager.class'
           jar tf build/libs/CITY-AWAKENING-0.9.4.jar | grep -q 'MatchStatsManager.class'
@@ -88,7 +89,7 @@ jobs:
           cp build/libs/CITY-AWAKENING-0.9.4.jar downloaded-plugins/*.jar smoke/plugins/
           printf 'eula=true\n' > smoke/eula.txt
           mkfifo smoke/console
-          (cd smoke && timeout 240s java -Xms1G -Xmx3G -jar paper.jar --nogui < console > startup.log 2>&1) &
+          (cd smoke && timeout 240s java -Dcity.snapshot.selftest=true -Xms1G -Xmx3G -jar paper.jar --nogui < console > startup.log 2>&1) &
           SERVER_PID=$!
           exec 3>smoke/console
           for _ in $(seq 1 120); do
@@ -99,6 +100,7 @@ jobs:
           if ! grep -q 'Done (' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
           if ! grep -q 'CITY: AWAKENING enabled' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
           if ! grep -q 'abilities=50' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
+          if ! grep -q 'Player snapshot persistence self-test passed' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
           if ! grep -Eqi 'Enabling WorldEdit v7.3.8|Loading server plugin WorldEdit v7.3.8' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
           if ! grep -Eqi 'Enabling WorldGuard v7.0.12|Loading server plugin WorldGuard v7.0.12' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
           echo 'city build' >&3
