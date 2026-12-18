@@ -130,6 +130,7 @@ public final class MatchManager {
     public Location getLobbySpawn() {
         World world = Bukkit.getWorld(plugin.getConfig().getString("match.lobby-world", "world"));
         if (world == null) return null;
+        if (!plugin.getConfig().getBoolean("match.lobby-spawn-set", false)) return world.getSpawnLocation();
         return new Location(world,
             plugin.getConfig().getDouble("match.lobby-spawn.x", 0.5),
             plugin.getConfig().getDouble("match.lobby-spawn.y", 80.0),
