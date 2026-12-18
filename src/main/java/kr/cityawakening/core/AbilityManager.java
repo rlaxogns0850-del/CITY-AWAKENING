@@ -359,9 +359,7 @@ public final class AbilityManager implements Listener {
                 world.spawnParticle(Particle.CLOUD, player.getLocation(), 180, 4, 2, 4, 0.12);
                 player.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, 100 + ability.cooldown * 3, 0));
                 for (var entity : player.getNearbyEntities(7, 4, 7)) {
-                    if (entity instanceof Player enemy && enemy != player
-                        && (plugin.getMatchManager().getMode() != GameModeType.TEAM
-                            || !plugin.getTeamManager().isSameTeam(player.getUniqueId(), enemy.getUniqueId())))
+                    if (entity instanceof Player enemy && isEnemyTarget(player, enemy))
                         enemy.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 60, 0));
                 }
             }
@@ -377,9 +375,12 @@ public final class AbilityManager implements Listener {
     private boolean isEnemyTarget(Player source, LivingEntity target) {
         if (target.equals(source)) return false;
         MatchManager match = plugin.getMatchManager();
-        return !(target instanceof Player player && match != null
-            && match.getMode() == GameModeType.TEAM
-            && plugin.getTeamManager().isSameTeam(source.getUniqueId(), player.getUniqueId()));
+        if (target instanceof Player player) {
+            if (match == null || !match.isParticipant(player.getUniqueId())) return false;
+            if (match.getMode() == GameModeType.TEAM
+                && plugin.getTeamManager().isSameTeam(source.getUniqueId(), player.getUniqueId())) return false;
+        }
+        return true;
     }
 
     private void damageNearby(Player source, double x, double y, double z, double damage) {
@@ -389,12 +390,15 @@ public final class AbilityManager implements Listener {
     }
 
     private void revealEnemies(Player scanner, double radius, long durationTicks) {
+        MatchManager match = plugin.getMatchManager();
+        if (match == null || !match.isParticipant(scanner.getUniqueId())) return;
         for (var entity : scanner.getNearbyEntities(radius, radius / 2.0, radius)) {
             if (!(entity instanceof Player target) || target == scanner) continue;
-            if (plugin.getMatchManager().getMode() == GameModeType.TEAM
+            if (!match.isParticipant(target.getUniqueId())) continue;
+            if (match.getMode() == GameModeType.TEAM
                 && plugin.getTeamManager().isSameTeam(scanner.getUniqueId(), target.getUniqueId())) continue;
             UUID id = target.getUniqueId();
-            originalGlow.putIfAbsent(id, target.isGlowing());
+            originalGlow.putIfAbsent(id, target.isGlowing() && !plugin.getDownedManager().isDowned(id));
             revealCounts.merge(id, 1, Integer::sum);
             target.setGlowing(true);
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
@@ -532,6 +536,7 @@ public final class AbilityManager implements Listener {
         if (match == null) return;
         for (var entity : source.getNearbyEntities(radius, Math.max(4.0, radius / 2.0), radius)) {
             if (!(entity instanceof Player target) || target.equals(source)) continue;
+            if (!match.isParticipant(target.getUniqueId())) continue;
             if (match.getMode() == GameModeType.TEAM
                 && plugin.getTeamManager().isSameTeam(source.getUniqueId(), target.getUniqueId())) continue;
             target.addPotionEffect(new PotionEffect(effect, duration, amplifier));

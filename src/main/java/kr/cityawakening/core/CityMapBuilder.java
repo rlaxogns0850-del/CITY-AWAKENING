@@ -174,7 +174,7 @@ public final class CityMapBuilder implements Listener {
                     }
                     world.setSpawnLocation(0, 101, 0);
                     try {
-                        Files.writeString(world.getWorldFolder().toPath().resolve("CITY-AWAKENING-GENERATED"), "CITY: AWAKENING city map v0.4.0");
+                        Files.writeString(world.getWorldFolder().toPath().resolve("CITY-AWAKENING-GENERATED"), "CITY: AWAKENING city map v0.5.0");
                     } catch (IOException ex) {
                         plugin.getLogger().warning("Could not write city generation marker: " + ex.getMessage());
                     }
@@ -254,8 +254,8 @@ public final class CityMapBuilder implements Listener {
             box(i,0,1,i+2,0,10,Material.WHITE_CONCRETE);
         }
         // Central transit / command hub, 3 floors plus roof.
-        building(-60,-19,-24,19,3,Material.SMOOTH_QUARTZ,Material.CYAN_STAINED_GLASS,Material.LIGHT_GRAY_CONCRETE);
-        roomFurniture(-57,-16,-27,16,1);
+        building(-60,-40,-24,-19,3,Material.SMOOTH_QUARTZ,Material.CYAN_STAINED_GLASS,Material.LIGHT_GRAY_CONCRETE);
+        roomFurniture(-57,-37,-27,-22,1);
         // NW office tower: 7 floors.
         building(-105,-105,-78,-78,7,Material.GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=7;f++) officeFloor(-102,-102,-81,-81,f);
@@ -270,11 +270,41 @@ public final class CityMapBuilder implements Listener {
         building(78,78,109,105,4,Material.QUARTZ_BLOCK,Material.TINTED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=4;f++) labFloor(81,81,106,102,f);
         // West parking garage: 3 levels.
-        building(-116,-35,-82,-15,3,Material.GRAY_CONCRETE,Material.BLACK_STAINED_GLASS,Material.STONE);
+        building(-116,-35,-82,-18,3,Material.GRAY_CONCRETE,Material.BLACK_STAINED_GLASS,Material.STONE);
         for (int f=1;f<=3;f++) garageFloor(-113,-32,-85,-18,f);
         // East security / utilities.
         building(82,15,109,39,3,Material.DEEPSLATE_TILES,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=3;f++) controlFloor(85,18,106,36,f);
+        // Additional city blocks make the 256x256 arena read as a dense urban district.
+        // Inner north-west office and north-east residential towers.
+        building(-56,-112,-27,-84,4,Material.WHITE_CONCRETE,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
+        for (int f=1;f<=4;f++) officeFloor(-53,-109,-30,-87,f);
+        building(23,-112,54,-84,5,Material.LIGHT_GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
+        for (int f=1;f<=5;f++) apartmentFloor(26,-109,51,-87,f);
+
+        // Outer north-west shopping block and north-east utility building.
+        building(-119,-58,-88,-39,3,Material.WHITE_CONCRETE,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
+        for (int f=1;f<=3;f++) shopFloor(-116,-55,-91,-42,f);
+        building(78,-56,109,-28,4,Material.DEEPSLATE_TILES,Material.TINTED_GLASS,Material.SMOOTH_STONE);
+        for (int f=1;f<=4;f++) controlFloor(81,-53,106,-31,f);
+
+        // Outer south-west market, south-east apartment tower and inner south blocks.
+        building(-119,23,-88,54,3,Material.WHITE_CONCRETE,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
+        for (int f=1;f<=3;f++) shopFloor(-116,26,-91,51,f);
+        building(23,76,54,108,5,Material.LIGHT_GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
+        for (int f=1;f<=5;f++) apartmentFloor(26,79,51,105,f);
+        building(-43,23,-18,54,4,Material.GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
+        for (int f=1;f<=4;f++) officeFloor(-40,26,-21,51,f);
+        building(18,23,44,44,4,Material.QUARTZ_BLOCK,Material.TINTED_GLASS,Material.SMOOTH_STONE);
+        for (int f=1;f<=4;f++) labFloor(21,26,41,41,f);
+        building(-56,76,-27,108,3,Material.QUARTZ_BLOCK,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
+        for (int f=1;f<=3;f++) apartmentFloor(-53,79,-30,105,f);
+
+        // East-side commercial frontage completes the lower avenue block.
+        building(78,45,109,58,2,Material.WHITE_CONCRETE,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
+        shopFloor(81,48,106,55,1);
+        shopFloor(81,48,106,55,2);
+
         // Alley service kiosks.
         kiosk(-52,-52); kiosk(52,-52); kiosk(-52,52); kiosk(52,52);
         // Street lights: poles with bright heads; no flowers or foliage.

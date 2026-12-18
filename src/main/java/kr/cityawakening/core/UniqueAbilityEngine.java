@@ -1,6 +1,7 @@
 package kr.cityawakening.core;
 
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
@@ -122,14 +123,14 @@ public final class UniqueAbilityEngine {
             case "nyx" -> { if (player.getLocation().getBlock().getLightLevel() <= 7) buff(player, PotionEffectType.SPEED, 30, 0); }
             case "zephyr" -> buff(player, PotionEffectType.SPEED, 30, 0);
             case "gaia" -> { if (player.isOnGround()) buff(player, PotionEffectType.RESISTANCE, 25, 0); }
-            case "poseidon" -> { if (player.getLocation().getBlock().isLiquid()) buff(player, PotionEffectType.WATER_BREATHING, 35, 0); }
+            case "poseidon" -> { if (player.getLocation().getBlock().getType() == Material.WATER) buff(player, PotionEffectType.WATER_BREATHING, 35, 0); }
             case "ares" -> { if (player.getHealth() <= player.getMaxHealth() * 0.65) buff(player, PotionEffectType.STRENGTH, 25, 0); }
             case "athena" -> { if (player.getHealth() >= player.getMaxHealth() * 0.8) buff(player, PotionEffectType.RESISTANCE, 25, 0); }
             case "hermes" -> { if (player.isSprinting()) buff(player, PotionEffectType.SPEED, 30, 1); }
             case "artemis" -> buff(player, PotionEffectType.NIGHT_VISION, 260, 0);
             case "hephaestus" -> { buff(player, PotionEffectType.FIRE_RESISTANCE, 30, 0); if (player.getFireTicks() > 0) player.setFireTicks(0); }
             case "demeter" -> { if (player.getHealth() < player.getMaxHealth()) buff(player, PotionEffectType.REGENERATION, 35, 0); }
-            case "dionysus" -> { if (player.getFoodLevel() >= 16) buff(player, PotionEffectType.SATURATION, 25, 0); }
+            case "dionysus" -> { if (player.getFoodLevel() >= 16) buff(player, PotionEffectType.JUMP_BOOST, 25, 0); }
             case "hades" -> { if (player.getHealth() <= player.getMaxHealth() * 0.5) buff(player, PotionEffectType.RESISTANCE, 25, 0); }
             case "persephone" -> { if (player.getHealth() <= player.getMaxHealth() * 0.7) buff(player, PotionEffectType.REGENERATION, 30, 0); }
             case "thor" -> { if (player.getWorld().isThundering()) buff(player, PotionEffectType.STRENGTH, 30, 0); }
@@ -137,7 +138,7 @@ public final class UniqueAbilityEngine {
             case "odin" -> buff(player, PotionEffectType.NIGHT_VISION, 260, 0);
             case "loki" -> { if (player.getLocation().getBlock().getLightLevel() <= 6) buff(player, PotionEffectType.INVISIBILITY, 25, 0); }
             case "fenrir" -> { if (player.getHealth() <= player.getMaxHealth() * 0.55) buff(player, PotionEffectType.STRENGTH, 25, 0); }
-            case "jormungandr" -> { if (player.getLocation().getBlock().isLiquid()) buff(player, PotionEffectType.RESISTANCE, 30, 0); }
+            case "jormungandr" -> { if (player.getLocation().getBlock().getType() == Material.WATER) buff(player, PotionEffectType.RESISTANCE, 30, 0); }
             case "valkyrie" -> { if (!player.isOnGround()) buff(player, PotionEffectType.STRENGTH, 25, 0); }
             case "ra" -> buff(player, PotionEffectType.FIRE_RESISTANCE, 30, 0);
             case "anubis" -> { if (player.getLocation().getBlock().getLightLevel() <= 7) buff(player, PotionEffectType.NIGHT_VISION, 260, 0); }
@@ -152,14 +153,14 @@ public final class UniqueAbilityEngine {
             case "izanami" -> { if (player.getHealth() <= player.getMaxHealth() * 0.5) buff(player, PotionEffectType.RESISTANCE, 30, 0); }
             case "indra" -> { if (player.getWorld().isThundering()) buff(player, PotionEffectType.SPEED, 30, 1); }
             case "agni" -> { buff(player, PotionEffectType.FIRE_RESISTANCE, 30, 0); if (player.getFireTicks() > 0) player.setFireTicks(0); }
-            case "varuna" -> { if (player.getLocation().getBlock().isLiquid()) { buff(player, PotionEffectType.WATER_BREATHING, 35, 0); buff(player, PotionEffectType.SPEED, 30, 0); } }
+            case "varuna" -> { if (player.getLocation().getBlock().getType() == Material.WATER) { buff(player, PotionEffectType.WATER_BREATHING, 35, 0); buff(player, PotionEffectType.SPEED, 30, 0); } }
             case "vayu" -> { if (player.isSprinting()) buff(player, PotionEffectType.SPEED, 30, 1); }
             case "kali" -> { if (player.getHealth() <= player.getMaxHealth() * 0.4) buff(player, PotionEffectType.STRENGTH, 25, 1); }
             case "shiva" -> { if (player.getHealth() <= player.getMaxHealth() * 0.65) buff(player, PotionEffectType.RESISTANCE, 30, 1); }
             case "ganesha" -> { if (!allies(player, 8).isEmpty()) buff(player, PotionEffectType.ABSORPTION, 30, 0); }
             case "fenice" -> { if (player.getHealth() <= player.getMaxHealth() * 0.6) buff(player, PotionEffectType.REGENERATION, 30, 0); if (!player.isOnGround()) buff(player, PotionEffectType.SLOW_FALLING, 35, 0); }
             case "griffin" -> { if (player.isOnGround()) buff(player, PotionEffectType.JUMP_BOOST, 30, 0); }
-            case "kraken" -> { if (player.getLocation().getBlock().isLiquid()) { buff(player, PotionEffectType.WATER_BREATHING, 35, 0); buff(player, PotionEffectType.RESISTANCE, 25, 0); } }
+            case "kraken" -> { if (player.getLocation().getBlock().getType() == Material.WATER) { buff(player, PotionEffectType.WATER_BREATHING, 35, 0); buff(player, PotionEffectType.RESISTANCE, 25, 0); } }
             case "chimera" -> { buff(player, PotionEffectType.FIRE_RESISTANCE, 30, 0); player.removePotionEffect(PotionEffectType.POISON); }
             case "cerberus" -> { if (player.getHealth() <= player.getMaxHealth() * 0.75) buff(player, PotionEffectType.RESISTANCE, 30, 0); }
             case "pegasus" -> { if (!player.isOnGround()) { buff(player, PotionEffectType.SLOW_FALLING, 35, 0); buff(player, PotionEffectType.SPEED, 30, 0); } }
@@ -247,7 +248,7 @@ public final class UniqueAbilityEngine {
     private void mark(Player source, double radius, int duration, PotionEffectType debuff) {
         for (Player target : enemies(source, radius, Math.max(4, radius/2))) {
             java.util.UUID id = target.getUniqueId();
-            previousGlow.putIfAbsent(id, target.isGlowing());
+            previousGlow.putIfAbsent(id, target.isGlowing() && !plugin.getDownedManager().isDowned(id));
             glowCounts.merge(id, 1, Integer::sum);
             target.setGlowing(true);
             if (debuff != null) target.addPotionEffect(effect(debuff, duration, 0));
