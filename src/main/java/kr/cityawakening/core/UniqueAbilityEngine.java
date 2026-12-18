@@ -26,7 +26,7 @@ public final class UniqueAbilityEngine {
         "amaterasu","susanoo","tsukuyomi","izanagi","izanami","indra","agni","varuna","vayu","kali",
         "shiva","ganesha","fenice","griffin","kraken","chimera","cerberus","pegasus","titan","oracle"
     );
-    private final Map<java.util.UUID, Integer> glowCounts = new HashMap<>();
+    private final TimedMarkerTracker markerTracker = new TimedMarkerTracker();
     private final Map<java.util.UUID, Boolean> previousGlow = new HashMap<>();
     private final CityAwakeningPlugin plugin;
 
@@ -35,7 +35,7 @@ public final class UniqueAbilityEngine {
     }
 
     public void clearPlayer(java.util.UUID id) {
-        glowCounts.remove(id);
+        markerTracker.clear(id);
         Player player = Bukkit.getPlayer(id);
         Boolean wasGlowing = previousGlow.remove(id);
         if (player != null && wasGlowing != null)
@@ -49,7 +49,7 @@ public final class UniqueAbilityEngine {
                 || plugin.getDownedManager().isDowned(entry.getKey()));
         }
         previousGlow.clear();
-        glowCounts.clear();
+        markerTracker.clearAll();
     }
 
     public UniqueAbilityEngine(CityAwakeningPlugin plugin) {
@@ -248,20 +248,15 @@ public final class UniqueAbilityEngine {
     private void mark(Player source, double radius, int duration, PotionEffectType debuff) {
         for (Player target : enemies(source, radius, Math.max(4, radius/2))) {
             java.util.UUID id = target.getUniqueId();
+            TimedMarkerTracker.Token token = markerTracker.begin(id);
             previousGlow.putIfAbsent(id, target.isGlowing() && !plugin.getDownedManager().isDowned(id));
-            glowCounts.merge(id, 1, Integer::sum);
             target.setGlowing(true);
             if (debuff != null) target.addPotionEffect(effect(debuff, duration, 0));
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
-                int count = glowCounts.getOrDefault(id, 1) - 1;
-                if (count <= 0) {
-                    glowCounts.remove(id);
-                    Boolean wasGlowing = previousGlow.remove(id);
-                    if (target.isOnline() && wasGlowing != null)
-                        target.setGlowing(wasGlowing || plugin.getDownedManager().isDowned(id));
-                } else {
-                    glowCounts.put(id, count);
-                }
+                if (!markerTracker.expire(token)) return;
+                Boolean wasGlowing = previousGlow.remove(id);
+                if (target.isOnline() && wasGlowing != null)
+                    target.setGlowing(wasGlowing || plugin.getDownedManager().isDowned(id));
             }, duration);
         }
         source.getWorld().spawnParticle(Particle.END_ROD, source.getLocation(), 35, radius/3, 1, radius/3, 0.03);
@@ -293,7 +288,8 @@ public final class UniqueAbilityEngine {
         source.addPotionEffect(effect(PotionEffectType.SLOW_FALLING, 100, 0));
     }
 
-    private void reveal(Player source, double radius, int duration) {
+    public void reveal(Player source, double radius, long durationTicks) {
+        int duration = (int) Math.max(1L, Math.min(Integer.MAX_VALUE, durationTicks));
         mark(source, radius, duration, null);
     }
 

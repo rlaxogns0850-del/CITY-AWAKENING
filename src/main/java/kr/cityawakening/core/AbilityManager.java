@@ -39,8 +39,6 @@ public final class AbilityManager implements Listener {
     private final Map<UUID, Ability> selected = new HashMap<>();
     private final Map<UUID, Map<String, Long>> cooldowns = new HashMap<>();
     private final Map<UUID, Long> ultimateCooldowns = new HashMap<>();
-    private final Map<UUID, Integer> revealCounts = new HashMap<>();
-    private final Map<UUID, Boolean> originalGlow = new HashMap<>();
     private final List<Ability> abilities = new ArrayList<>();
 
     public AbilityManager(CityAwakeningPlugin plugin) {
@@ -390,30 +388,7 @@ public final class AbilityManager implements Listener {
     }
 
     private void revealEnemies(Player scanner, double radius, long durationTicks) {
-        MatchManager match = plugin.getMatchManager();
-        if (match == null || !match.isParticipant(scanner.getUniqueId())) return;
-        for (var entity : scanner.getNearbyEntities(radius, radius / 2.0, radius)) {
-            if (!(entity instanceof Player target) || target == scanner) continue;
-            if (!match.isParticipant(target.getUniqueId())) continue;
-            if (match.getMode() == GameModeType.TEAM
-                && plugin.getTeamManager().isSameTeam(scanner.getUniqueId(), target.getUniqueId())) continue;
-            UUID id = target.getUniqueId();
-            originalGlow.putIfAbsent(id, target.isGlowing() && !plugin.getDownedManager().isDowned(id));
-            revealCounts.merge(id, 1, Integer::sum);
-            target.setGlowing(true);
-            Bukkit.getScheduler().runTaskLater(plugin, () -> {
-                int remaining = revealCounts.getOrDefault(id, 1) - 1;
-                if (remaining <= 0) {
-                    revealCounts.remove(id);
-                    Boolean wasGlowing = originalGlow.remove(id);
-                    Player online = Bukkit.getPlayer(id);
-                    if (online != null && wasGlowing != null) online.setGlowing(wasGlowing
-                        || plugin.getDownedManager().isDowned(id));
-                } else {
-                    revealCounts.put(id, remaining);
-                }
-            }, durationTicks);
-        }
+        uniqueAbilityEngine.reveal(scanner, radius, durationTicks);
     }
 
     private void activate(Player player, Ability ability) {
@@ -570,28 +545,16 @@ public final class AbilityManager implements Listener {
         cooldowns.remove(id);
         ultimateCooldowns.remove(id);
         uniqueAbilityEngine.clearPlayer(id);
-        Boolean wasGlowing = originalGlow.remove(id);
-        revealCounts.remove(id);
         Player player = Bukkit.getPlayer(id);
-        if (player != null) {
-            removeAbilityItems(player);
-            if (wasGlowing != null) player.setGlowing(wasGlowing || plugin.getDownedManager().isDowned(id));
-        }
+        if (player != null) removeAbilityItems(player);
     }
 
     public void clearAll() {
         uniqueAbilityEngine.clearAll();
         for (Player player : Bukkit.getOnlinePlayers()) removeAbilityItems(player);
-        for (Map.Entry<UUID, Boolean> entry : originalGlow.entrySet()) {
-            Player player = Bukkit.getPlayer(entry.getKey());
-            if (player != null) player.setGlowing(Boolean.TRUE.equals(entry.getValue())
-                || plugin.getDownedManager().isDowned(entry.getKey()));
-        }
         offers.clear();
         selected.clear();
         cooldowns.clear();
         ultimateCooldowns.clear();
-        revealCounts.clear();
-        originalGlow.clear();
     }
 }
