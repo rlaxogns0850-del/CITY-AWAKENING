@@ -4,7 +4,7 @@
 - `/city build` creates or loads the dedicated `city_build` world, teleports the administrator to its build origin, and starts the build.
 - A custom void chunk generator is used when `city_build` does not exist.
 - Before writing any city blocks, the generator checks the full 256 x 256 x 52 build volume for air. Existing blocks cause a safe abort.
-- The build is split into 2,400 block writes per server tick to reduce long main-thread stalls.
+- The build is split into 1,200 block writes per server tick to reduce long main-thread stalls.
 - `/city buildcancel` stops the current operation. If cancelled after block placement starts, already placed blocks remain; the world must be recreated manually before a fresh build.
 - The builder stops if its owner disconnects or the plugin shuts down.
 - The administrator receives temporary flight during generation to avoid falling into the void; previous flight settings are restored on completion/cancellation.
