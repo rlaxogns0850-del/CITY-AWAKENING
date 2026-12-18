@@ -70,7 +70,7 @@ jobs:
           }
           download_modrinth ecqqLKUO worldedit-bukkit-7.3.8.jar
           download_modrinth J66QOTLZ worldguard-bukkit-7.0.12.jar
-      - name: Paper startup and plugin integration test
+      - name: Paper startup, generate city world, and integration test
         shell: bash
         run: |
           set -euo pipefail
@@ -78,11 +78,32 @@ jobs:
           cp paper-1.21.1.jar smoke/paper.jar
           cp build/libs/CITY-AWAKENING-0.4.0.jar downloaded-plugins/*.jar smoke/plugins/
           printf 'eula=true\n' > smoke/eula.txt
-          (cd smoke && timeout 120s java -Xms1G -Xmx3G -jar paper.jar --nogui > startup.log 2>&1 || true)
+          mkfifo smoke/console
+          (cd smoke && timeout 240s java -Xms1G -Xmx3G -jar paper.jar --nogui < console > startup.log 2>&1) &
+          SERVER_PID=$!
+          exec 3>smoke/console
+          for _ in $(seq 1 120); do
+            if grep -q 'Done (' smoke/startup.log 2>/dev/null; then break; fi
+            if ! kill -0 "$SERVER_PID" 2>/dev/null; then cat smoke/startup.log; exit 1; fi
+            sleep 1
+          done
           grep -q 'Done (' smoke/startup.log
           grep -q 'CITY: AWAKENING enabled' smoke/startup.log
           grep -Eqi 'Enabling WorldEdit v7.3.8|Loading server plugin WorldEdit v7.3.8' smoke/startup.log
           grep -Eqi 'Enabling WorldGuard v7.0.12|Loading server plugin WorldGuard v7.0.12' smoke/startup.log
+          echo 'city build' >&3
+          for _ in $(seq 1 180); do
+            if grep -q 'City build completed in city_build' smoke/startup.log 2>/dev/null; then break; fi
+            if ! kill -0 "$SERVER_PID" 2>/dev/null; then cat smoke/startup.log; exit 1; fi
+            sleep 1
+          done
+          grep -q 'City build completed in city_build' smoke/startup.log
+          test -f smoke/city_build/level.dat
+          test -d smoke/city_build/region
+          echo 'stop' >&3
+          exec 3>&-
+          wait "$SERVER_PID"
+          test -f smoke/city_build/level.dat
       - name: Validate resource pack
         shell: bash
         run: |
@@ -100,6 +121,7 @@ jobs:
           cp paper-1.21.1.jar dist/CITY-AWAKENING-Server/paper-1.21.1.jar
           cp build/libs/CITY-AWAKENING-0.4.0.jar downloaded-plugins/*.jar dist/CITY-AWAKENING-Server/plugins/
           cp server/start.bat server/start.sh server/eula.txt server/server.properties server/README-FIRST.txt server/OPEN-SOURCE-NOTICES.txt dist/CITY-AWAKENING-Server/
+          cp -a smoke/city_build dist/CITY-AWAKENING-Server/city_build
           (cd resourcepack && zip -qr ../dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip .)
           printf 'Source commit: %s\nPaper version: 1.21.1 build %s\nCITY plugin: 0.4.0\nWorldEdit: 7.3.8\nWorldGuard: 7.0.12\n' "$GITHUB_SHA" "$PAPER_BUILD" > dist/CITY-AWAKENING-Server/BUILD-INFO.txt
           (cd dist && zip -qr CITY-AWAKENING-Server-Pack.zip CITY-AWAKENING-Server)
