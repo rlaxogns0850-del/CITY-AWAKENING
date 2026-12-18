@@ -19,6 +19,9 @@ import org.bukkit.scheduler.BukkitTask;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.io.IOException;
 
 /**
  * Deterministic coordinate-based voxel city generator.
@@ -73,6 +76,11 @@ public final class CityMapBuilder implements Listener {
                 reporter = null;
                 return false;
             }
+        }
+        if (Files.exists(world.getWorldFolder().toPath().resolve("CITY-AWAKENING-GENERATED"))) {
+            sender.sendMessage(ChatColor.YELLOW + "도시는 이미 생성되어 있습니다. /city visit 으로 이동하세요.");
+            reporter = null;
+            return false;
         }
         if (player != null) {
             Location target = new Location(world, 0.5, 100.0, 0.5);
@@ -165,6 +173,11 @@ public final class CityMapBuilder implements Listener {
                         restoreFlight(p);
                     }
                     world.setSpawnLocation(0, 101, 0);
+                    try {
+                        Files.writeString(world.getWorldFolder().toPath().resolve("CITY-AWAKENING-GENERATED"), "CITY: AWAKENING city map v0.4.0");
+                    } catch (IOException ex) {
+                        plugin.getLogger().warning("Could not write city generation marker: " + ex.getMessage());
+                    }
                     reporter = null;
                     owner = null;
                     returnLocation = null;
@@ -173,6 +186,17 @@ public final class CityMapBuilder implements Listener {
             }
         }.runTaskTimer(plugin, 1L, 1L);
         return true;
+    }
+
+    public boolean visit(Player player) {
+        World city = Bukkit.getWorld("city_build");
+        if (city == null) city = Bukkit.createWorld(new WorldCreator("city_build").generator(new CityVoidChunkGenerator()));
+        if (city == null || !Files.exists(city.getWorldFolder().toPath().resolve("CITY-AWAKENING-GENERATED"))) {
+            player.sendMessage(ChatColor.RED + "완성된 도시 월드를 찾지 못했습니다.");
+            return false;
+        }
+        Location spawn = city.getSpawnLocation();
+        return player.teleport(new Location(city, spawn.getX() + 0.5, Math.max(101, spawn.getY()), spawn.getZ() + 0.5));
     }
 
     public void cancelBuild(String reason) {
