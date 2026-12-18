@@ -260,12 +260,26 @@ public final class AbilityManager implements Listener {
         }
     }
 
+    private void removeAbilityItems(Player player) {
+        var inventory = player.getInventory();
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            ItemStack item = inventory.getItem(slot);
+            if (item == null || !item.hasItemMeta()) continue;
+            if (item.getItemMeta().getPersistentDataContainer().has(abilityKey, PersistentDataType.STRING))
+                inventory.setItem(slot, null);
+        }
+    }
+
     public void clearPlayer(UUID id) {
         offers.remove(id);
         selected.remove(id);
         cooldowns.remove(id);
+        Player player = Bukkit.getPlayer(id);
+        if (player != null) removeAbilityItems(player);
     }
+
     public void clearAll() {
+        for (Player player : Bukkit.getOnlinePlayers()) removeAbilityItems(player);
         offers.clear();
         selected.clear();
         cooldowns.clear();
