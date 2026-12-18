@@ -8,6 +8,12 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
+java -XshowSettings:properties -version 2>&1 | findstr /c:"java.specification.version = 21" >nul
+if errorlevel 1 (
+  echo Java 21이 필요합니다. 현재 Java 버전을 확인해 주세요.
+  pause
+  exit /b 1
+)
 if not exist "eula.txt" (
   echo eula.txt 파일이 없습니다.
   pause
