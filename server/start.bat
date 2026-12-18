@@ -13,9 +13,9 @@ if not exist "eula.txt" (
   pause
   exit /b 1
 )
-findstr /i "eula=true" eula.txt >nul
+findstr /i /r "^eula=true$" eula.txt >nul
 if errorlevel 1 (
-  echo Minecraft EULA를 읽고 동의한 경우에만 eula.txt를 eula=true로 바꾸세요.
+  echo Minecraft EULA를 읽고 동의한 경우에만 eula.txt의 실제 설정을 eula=true로 바꾸세요.
   pause
   exit /b 1
 )
