@@ -8,8 +8,10 @@ commands:
   city:
     description: "CITY: AWAKENING match administration"
     usage: "/city <status|mode|start|cancel|stop|setlobby|build|buildcancel|visit|reload>"
-    permission: cityawakening.admin
 permissions:
+  cityawakening.visit:
+    description: "Allows players to visit the completed city world"
+    default: true
   cityawakening.admin:
     description: "Allows administration of CITY: AWAKENING"
     default: op
