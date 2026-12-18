@@ -32,6 +32,7 @@ public final class AbilityManager implements Listener {
 
     private static final String DRAFT_TITLE = ChatColor.DARK_AQUA + "CITY 능력 드래프트";
     private final CityAwakeningPlugin plugin;
+    private final UniqueAbilityEngine uniqueAbilityEngine;
     private final NamespacedKey abilityKey;
     private final NamespacedKey ultimateKey;
     private final Map<UUID, List<Ability>> offers = new HashMap<>();
@@ -44,6 +45,7 @@ public final class AbilityManager implements Listener {
 
     public AbilityManager(CityAwakeningPlugin plugin) {
         this.plugin = plugin;
+        this.uniqueAbilityEngine = new UniqueAbilityEngine(plugin);
         this.abilityKey = new NamespacedKey(plugin, "city_ability");
         this.ultimateKey = new NamespacedKey(plugin, "city_ultimate");
         registerAbilities();
@@ -129,6 +131,8 @@ public final class AbilityManager implements Listener {
             {"oracle","오라클","예지의 수정","AMETHYST_SHARD","SCAN","18"}
         };
         for (String[] row : rows) {
+            if (!UniqueAbilityEngine.supportedIds().contains(row[0]))
+                throw new IllegalStateException("Missing unique active/ultimate implementation for " + row[0]);
             Material icon = Material.matchMaterial(row[3]);
             if (icon == null) icon = Material.BLAZE_ROD;
             int index = abilities.size();
@@ -270,6 +274,10 @@ public final class AbilityManager implements Listener {
         Player player = event.getPlayer();
         if (plugin.getMatchManager() == null || plugin.getMatchManager().getState() != MatchState.ACTIVE
             || !plugin.getMatchManager().isParticipant(player.getUniqueId())) return;
+        if (plugin.getDownedManager().isDowned(player.getUniqueId())) {
+            player.sendMessage(ChatColor.RED + "쓰러진 상태에서는 능력을 사용할 수 없습니다.");
+            return;
+        }
         Ability ability = selected.get(player.getUniqueId());
         if (ability == null || !ability.id.equals(id)) return;
         long now = System.currentTimeMillis();
@@ -359,6 +367,7 @@ public final class AbilityManager implements Listener {
             }
             case SCAN -> revealEnemies(player, ability.radius + 18.0, 160L + ability.cooldown * 3L);
         }
+        uniqueAbilityEngine.cast(player, ability.id, true);
         applySignatureEffects(player, ability, true);
         world.spawnParticle(Particle.TOTEM_OF_UNDYING, player.getLocation().add(0, 1, 0), 50, 1, 1, 1, 0.1);
         world.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 0.7f);
@@ -439,6 +448,7 @@ public final class AbilityManager implements Listener {
             }
             case LEAP -> player.setVelocity(player.getLocation().getDirection().multiply(0.9 + ability.power * 0.4).setY(0.9 + ability.power * 0.25));
         }
+        uniqueAbilityEngine.cast(player, ability.id, false);
         applySignatureEffects(player, ability, false);
         player.getWorld().spawnParticle(Particle.END_ROD, player.getLocation().add(0, 1, 0), 24, 0.5, 0.5, 0.5, 0.04);
         player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.8f, 1.5f);
@@ -533,14 +543,7 @@ public final class AbilityManager implements Listener {
         for (Map.Entry<UUID, Ability> entry : selected.entrySet()) {
             Player player = Bukkit.getPlayer(entry.getKey());
             if (player == null || !player.isOnline()) continue;
-            switch (entry.getValue().skill) {
-                case HEAL -> player.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 45, 0, true, false, false));
-                case SHIELD -> player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 45, 0, true, false, false));
-                case HASTE, DASH -> player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 45, 0, true, false, false));
-                case FLAME -> player.addPotionEffect(new PotionEffect(PotionEffectType.FIRE_RESISTANCE, 45, 0, true, false, false));
-                case SCAN -> player.addPotionEffect(new PotionEffect(PotionEffectType.NIGHT_VISION, 245, 0, true, false, false));
-                default -> { }
-            }
+            uniqueAbilityEngine.tickPassive(player, entry.getValue().id);
         }
     }
 
@@ -560,6 +563,7 @@ public final class AbilityManager implements Listener {
         selected.remove(id);
         cooldowns.remove(id);
         ultimateCooldowns.remove(id);
+        uniqueAbilityEngine.clearPlayer(id);
         Boolean wasGlowing = originalGlow.remove(id);
         revealCounts.remove(id);
         Player player = Bukkit.getPlayer(id);
@@ -570,6 +574,7 @@ public final class AbilityManager implements Listener {
     }
 
     public void clearAll() {
+        uniqueAbilityEngine.clearAll();
         for (Player player : Bukkit.getOnlinePlayers()) removeAbilityItems(player);
         for (Map.Entry<UUID, Boolean> entry : originalGlow.entrySet()) {
             Player player = Bukkit.getPlayer(entry.getKey());
