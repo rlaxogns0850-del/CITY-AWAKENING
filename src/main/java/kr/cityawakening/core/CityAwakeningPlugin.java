@@ -8,6 +8,7 @@ public final class CityAwakeningPlugin extends JavaPlugin {
     private AbilityManager abilityManager;
     private DownedManager downedManager;
     private SupplyDropManager supplyDropManager;
+    private MatchStatsManager matchStatsManager;
     @Override
     public void onEnable() {
         saveDefaultConfig();
@@ -17,6 +18,7 @@ public final class CityAwakeningPlugin extends JavaPlugin {
         abilityManager = new AbilityManager(this);
         downedManager = new DownedManager(this);
         supplyDropManager = new SupplyDropManager(this);
+        matchStatsManager = new MatchStatsManager(this);
         getServer().getPluginManager().registerEvents(cityMapBuilder, this);
         getServer().getPluginManager().registerEvents(abilityManager, this);
         getServer().getPluginManager().registerEvents(downedManager, this);
@@ -48,6 +50,7 @@ public final class CityAwakeningPlugin extends JavaPlugin {
     public AbilityManager getAbilityManager() { return abilityManager; }
     public DownedManager getDownedManager() { return downedManager; }
     public SupplyDropManager getSupplyDropManager() { return supplyDropManager; }
+    public MatchStatsManager getMatchStatsManager() { return matchStatsManager; }
     public void reloadSettings() {
         reloadConfig();
         if (matchManager != null && matchManager.getState() == MatchState.LOBBY)
