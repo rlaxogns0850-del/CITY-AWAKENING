@@ -207,17 +207,28 @@ jobs:
           fi
           echo 'city stats top' >&3
           sleep 2
-          if grep -q '아직 기록이 없습니다' smoke/startup.log; then
-            echo 'Match statistics should have been recorded after activation.'
+          # The first pre-match stats query intentionally wrote the "no records" message.
+          # Check for the new per-player match=1 row instead of searching the entire old log
+          # for the earlier no-records message.
+          if ! grep -qF '| 경기 1' smoke/startup.log; then
+            echo 'Match statistics were not recorded after activation.'
             cat smoke/startup.log
             exit 1
           fi
 
           echo 'city stop' >&3
-          sleep 2
+          # Restoring sixteen durable snapshots performs file I/O; allow up to 20 seconds.
+          for _ in $(seq 1 20); do
+            if grep -q '상태: LOBBY' smoke/startup.log; then break; fi
+            if ! kill -0 "$SERVER_PID" 2>/dev/null; then cat smoke/startup.log; exit 1; fi
+            sleep 1
+          done
           echo 'city status' >&3
-          sleep 2
-          if ! grep -q '상태: .*LOBBY' smoke/startup.log; then
+          for _ in $(seq 1 5); do
+            if grep -q '상태: LOBBY' smoke/startup.log; then break; fi
+            sleep 1
+          done
+          if ! grep -q '상태: LOBBY' smoke/startup.log; then
             echo 'Match stop did not return the server to the lobby.'
             cat smoke/startup.log
             exit 1
