@@ -64,15 +64,25 @@ public final class CityCommand implements CommandExecutor, TabCompleter {
                 plugin.saveConfig();
                 sender.sendMessage(ChatColor.GREEN + "현재 위치를 대기실 스폰으로 저장했습니다.");
             }
+            case "build" -> {
+                if (!(sender instanceof Player player)) { sender.sendMessage("게임 내에서만 사용할 수 있습니다."); return true; }
+                if (plugin.getCityMapBuilder().start(player))
+                    sender.sendMessage(ChatColor.YELLOW + "도시 생성 요청을 접수했습니다. 빈 공간 검사 후 자동 건축합니다.");
+                else sender.sendMessage(ChatColor.RED + "도시 생성기를 시작하지 못했습니다. 실행 중인지, 전용 빈 월드인지 확인하세요.");
+            }
+            case "buildcancel" -> {
+                if (!plugin.getCityMapBuilder().isRunning()) sender.sendMessage(ChatColor.RED + "진행 중인 도시 건축이 없습니다.");
+                else { plugin.getCityMapBuilder().cancelBuild("관리자가 도시 건축을 취소했습니다."); sender.sendMessage(ChatColor.YELLOW + "도시 건축을 취소했습니다."); }
+            }
             case "reload" -> { plugin.reloadSettings(); sender.sendMessage(ChatColor.GREEN + "설정을 다시 불러왔습니다."); }
-            default -> sender.sendMessage(ChatColor.YELLOW + "사용법: /city <status|mode <solo|team>|start|cancel|stop|setlobby|reload>");
+            default -> sender.sendMessage(ChatColor.YELLOW + "사용법: /city <status|mode <solo|team>|start|cancel|stop|setlobby|build|buildcancel|reload>");
         }
         return true;
     }
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command,
                                                 @NotNull String alias, @NotNull String[] args) {
-        if (args.length == 1) return List.of("status", "mode", "start", "cancel", "stop", "setlobby", "reload")
+        if (args.length == 1) return List.of("status", "mode", "start", "cancel", "stop", "setlobby", "build", "buildcancel", "reload")
             .stream().filter(s -> s.startsWith(args[0].toLowerCase(Locale.ROOT))).toList();
         if (args.length == 2 && args[0].equalsIgnoreCase("mode"))
             return List.of("solo", "team").stream().filter(s -> s.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
