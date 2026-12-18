@@ -5,13 +5,16 @@ public final class CityAwakeningPlugin extends JavaPlugin {
     private MatchManager matchManager;
     private TeamManager teamManager;
     private CityMapBuilder cityMapBuilder;
+    private AbilityManager abilityManager;
     @Override
     public void onEnable() {
         saveDefaultConfig();
         GameModeType initialMode = parseMode(getConfig().getString("match.default-mode", "SOLO"));
         teamManager = new TeamManager();
         cityMapBuilder = new CityMapBuilder(this);
+        abilityManager = new AbilityManager(this);
         getServer().getPluginManager().registerEvents(cityMapBuilder, this);
+        getServer().getPluginManager().registerEvents(abilityManager, this);
         matchManager = new MatchManager(this, initialMode, teamManager);
         getServer().getPluginManager().registerEvents(new MatchListener(this), this);
         PluginCommand command = getCommand("city");
@@ -23,16 +26,19 @@ public final class CityAwakeningPlugin extends JavaPlugin {
         CityCommand executor = new CityCommand(this);
         command.setExecutor(executor);
         command.setTabCompleter(executor);
-        getLogger().info("CITY: AWAKENING enabled. State=LOBBY, mode=" + matchManager.getMode());
+        getLogger().info("CITY: AWAKENING enabled. State=LOBBY, mode=" + matchManager.getMode()
+            + ", abilities=" + abilityManager.abilityCount());
     }
     @Override
     public void onDisable() {
         if (matchManager != null) matchManager.shutdown();
+        if (abilityManager != null) abilityManager.clearAll();
         if (cityMapBuilder != null && cityMapBuilder.isRunning()) cityMapBuilder.cancelBuild("플러그인이 종료되어 도시 건축을 중단했습니다.");
     }
     public MatchManager getMatchManager() { return matchManager; }
     public TeamManager getTeamManager() { return teamManager; }
     public CityMapBuilder getCityMapBuilder() { return cityMapBuilder; }
+    public AbilityManager getAbilityManager() { return abilityManager; }
     public void reloadSettings() {
         reloadConfig();
         if (matchManager != null && matchManager.getState() == MatchState.LOBBY)
