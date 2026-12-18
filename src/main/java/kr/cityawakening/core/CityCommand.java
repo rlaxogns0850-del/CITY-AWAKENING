@@ -1,5 +1,4 @@
 package kr.cityawakening.core;
-
 import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -8,14 +7,11 @@ import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-
 import java.util.List;
 import java.util.Locale;
-
 public final class CityCommand implements CommandExecutor, TabCompleter {
     private final CityAwakeningPlugin plugin;
     public CityCommand(CityAwakeningPlugin plugin) { this.plugin = plugin; }
-
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command,
                              @NotNull String label, @NotNull String[] args) {
@@ -29,7 +25,9 @@ public final class CityCommand implements CommandExecutor, TabCompleter {
             sender.sendMessage(ChatColor.GRAY + "상태: " + ChatColor.WHITE + manager.getState());
             sender.sendMessage(ChatColor.GRAY + "경기 방식: " + ChatColor.WHITE + manager.getMode());
             sender.sendMessage(ChatColor.GRAY + "접속 인원: " + ChatColor.WHITE + plugin.getServer().getOnlinePlayers().size());
-            if (manager.getState() == MatchState.COUNTDOWN) sender.sendMessage(ChatColor.GRAY + "시작까지: " + ChatColor.WHITE + manager.getSecondsRemaining() + "초");
+            sender.sendMessage(ChatColor.GRAY + "경기 참가자: " + ChatColor.WHITE + manager.getParticipantCount());
+            if (manager.getState() == MatchState.COUNTDOWN)
+                sender.sendMessage(ChatColor.GRAY + "시작까지: " + ChatColor.WHITE + manager.getSecondsRemaining() + "초");
             return true;
         }
         switch (args[0].toLowerCase(Locale.ROOT)) {
@@ -43,7 +41,7 @@ public final class CityCommand implements CommandExecutor, TabCompleter {
             }
             case "start" -> {
                 if (manager.startCountdown()) sender.sendMessage(ChatColor.GREEN + "경기 카운트다운을 시작했습니다.");
-                else sender.sendMessage(ChatColor.RED + "시작할 수 없습니다. 대기실 상태인지, 최소 인원이 접속했는지 확인하세요.");
+                else sender.sendMessage(ChatColor.RED + "시작할 수 없습니다. 최소/최대 인원과 대기실 상태를 확인하세요.");
             }
             case "cancel" -> {
                 if (manager.getState() != MatchState.COUNTDOWN) sender.sendMessage(ChatColor.RED + "취소할 카운트다운이 없습니다.");
@@ -51,7 +49,7 @@ public final class CityCommand implements CommandExecutor, TabCompleter {
             }
             case "stop" -> {
                 if (!manager.stopMatch()) sender.sendMessage(ChatColor.RED + "진행 중인 경기가 없습니다.");
-                else sender.sendMessage(ChatColor.GREEN + "경기를 종료하고 대기실로 이동시켰습니다.");
+                else sender.sendMessage(ChatColor.GREEN + "경기를 종료하고 참가자만 대기실로 이동시켰습니다.");
             }
             case "setlobby" -> {
                 if (!(sender instanceof Player player)) { sender.sendMessage("게임 내에서만 사용할 수 있습니다."); return true; }
@@ -70,12 +68,13 @@ public final class CityCommand implements CommandExecutor, TabCompleter {
         }
         return true;
     }
-
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command,
                                                 @NotNull String alias, @NotNull String[] args) {
-        if (args.length == 1) return List.of("status", "mode", "start", "cancel", "stop", "setlobby", "reload").stream().filter(s -> s.startsWith(args[0].toLowerCase(Locale.ROOT))).toList();
-        if (args.length == 2 && args[0].equalsIgnoreCase("mode")) return List.of("solo", "team").stream().filter(s -> s.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
+        if (args.length == 1) return List.of("status", "mode", "start", "cancel", "stop", "setlobby", "reload")
+            .stream().filter(s -> s.startsWith(args[0].toLowerCase(Locale.ROOT))).toList();
+        if (args.length == 2 && args[0].equalsIgnoreCase("mode"))
+            return List.of("solo", "team").stream().filter(s -> s.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
         return List.of();
     }
 }
