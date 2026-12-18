@@ -190,13 +190,15 @@ public final class AbilityManager implements Listener {
         int index = switch (event.getRawSlot()) { case 2 -> 0; case 4 -> 1; case 6 -> 2; default -> -1; };
         if (index < 0 || index >= choices.size()) return;
         choose(player, choices.get(index));
-        player.closeInventory();
     }
 
     private void choose(Player player, Ability ability) {
-        if (selected.containsKey(player.getUniqueId())) return;
-        offers.remove(player.getUniqueId());
-        selected.put(player.getUniqueId(), ability);
+        UUID playerId = player.getUniqueId();
+        if (selected.containsKey(playerId)) return;
+        offers.remove(playerId);
+        if (!player.isOnline()) return;
+        selected.put(playerId, ability);
+        player.closeInventory();
         player.sendMessage(ChatColor.GREEN + "선택한 능력: " + ability.name + " / 무기: " + ability.weapon);
         player.sendMessage(ChatColor.LIGHT_PURPLE + "우클릭: 액티브 / 궁극기 아이템 우클릭: 궁극기 (90초 재사용 대기시간)");
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.2f);

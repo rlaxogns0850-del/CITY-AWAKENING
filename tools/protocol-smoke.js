@@ -65,13 +65,29 @@ function connectBot(index) {
 
     client.once('login', () => finish());
 
-    if (index === 1) {
-      client.on('open_window', packet => {
-        // CITY opens a nine-slot inventory titled "CITY 능력 드래프트".
-        // The first choice is at raw slot 2.
-        draftWindowId = packet.windowId;
-      });
+    client.on('open_window', packet => {
+      // CITY opens a nine-slot inventory for the three-choice draft.
+      draftWindowId = packet.windowId;
+    });
 
+    client.on('close_window', packet => {
+      if (draftWindowId !== null && packet.windowId === draftWindowId) {
+        marker(`bots-draft-${index}-closed.ready`, JSON.stringify({
+          username,
+          windowId: packet.windowId
+        }));
+        console.log('BOT_DRAFT_WINDOW_CLOSED=' + username);
+      }
+      if (index === 1 && draftClickSent) {
+        marker('bots-draft-click.accepted', JSON.stringify({
+          username,
+          windowId: packet.windowId
+        }));
+        console.log('BOT_DRAFT_CLICK_ACCEPTED=' + username);
+      }
+    });
+
+    if (index === 1) {
       client.on('window_items', packet => {
         if (draftClickSent || draftWindowId === null
             || packet.windowId !== draftWindowId
@@ -99,15 +115,6 @@ function connectBot(index) {
           slot: 2
         }));
         console.log('BOT_DRAFT_CLICK_SENT=' + username);
-      });
-
-      client.on('close_window', packet => {
-        if (!draftClickSent) return;
-        marker('bots-draft-click.accepted', JSON.stringify({
-          username,
-          windowId: packet.windowId
-        }));
-        console.log('BOT_DRAFT_CLICK_ACCEPTED=' + username);
       });
 
       client.on('system_chat', packet => {
@@ -156,6 +163,7 @@ async function main() {
     await waitForSignal('use-ability.signal');
     if (clients.length < 1) throw new Error('The first protocol client is missing.');
     const firstClient = clients[0];
+    firstClient.citySmokeAbilityUseSent = true;
     firstClient.write('held_item_slot', { slotId: 0 });
     await delay(250);
     firstClient.write('use_item', {
@@ -163,7 +171,6 @@ async function main() {
       sequence: 1,
       rotation: { x: 0, y: 0 }
     });
-    firstClient.citySmokeAbilityUseSent = true;
     marker('bots-ability-use.sent', 'main-hand slot 0');
     console.log('BOT_ACTIVE_ABILITY_SENT=CityBot01');
     await waitForSignal('bots-ability-used.ready', 10000);
