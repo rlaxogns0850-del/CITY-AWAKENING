@@ -22,5 +22,12 @@ tasks.withType(JavaCompile).configureEach {
     options.release = 21
 }
 
-test { useJUnitPlatform() }
+test {
+    useJUnitPlatform()
+    testLogging {
+        events "failed"
+        exceptionFormat "full"
+        showStandardStreams = true
+    }
+}
 processResources { filteringCharset = 'UTF-8' }
