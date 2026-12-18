@@ -295,6 +295,7 @@ public final class AbilityManager implements Listener {
             return;
         }
         activate(player, ability);
+        player.sendMessage(ChatColor.GREEN + "능력 발동: " + ability.name);
         cooldowns.computeIfAbsent(player.getUniqueId(), k -> new HashMap<>()).put(id, now + ability.cooldown * 1000L);
     }
 

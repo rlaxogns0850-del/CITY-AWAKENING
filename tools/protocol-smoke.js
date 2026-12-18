@@ -36,6 +36,7 @@ function connectBot(index) {
     let settled = false;
     let draftClickSent = false;
     let draftWindowId = null;
+    let abilityUseSent = false;
     const client = minecraft.createClient({
       host,
       port,
@@ -107,6 +108,16 @@ function connectBot(index) {
         }));
         console.log('BOT_DRAFT_CLICK_ACCEPTED=' + username);
       });
+
+      client.on('system_chat', packet => {
+        if (!abilityUseSent) return;
+        if (!JSON.stringify(packet).includes('능력 발동:')) return;
+        marker('bots-ability-used.ready', JSON.stringify({
+          username,
+          feedback: packet.content
+        }));
+        console.log('BOT_ACTIVE_ABILITY_SUCCESS=' + username);
+      });
     }
 
     client.once('error', error => {
@@ -149,6 +160,21 @@ async function main() {
     await delay(1500);
     marker('bots-stage-16.ready', '16');
     console.log('BOT_LOGIN_SUCCESS=16');
+
+    await waitForSignal('use-ability.signal');
+    if (clients.length < 1) throw new Error('The first protocol client is missing.');
+    const firstClient = clients[0];
+    firstClient.write('held_item_slot', { slotId: 0 });
+    await delay(250);
+    firstClient.write('use_item', {
+      hand: 0,
+      sequence: 1,
+      rotation: { x: 0, y: 0 }
+    });
+    abilityUseSent = true;
+    marker('bots-ability-use.sent', 'main-hand slot 0');
+    console.log('BOT_ACTIVE_ABILITY_SENT=CityBot01');
+    await waitForSignal('bots-ability-used.ready', 10000);
 
     await waitForSignal('disconnect.signal', 120000);
     await closeClients();

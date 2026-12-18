@@ -156,3 +156,10 @@
 - [x] 2번 슬롯의 능력 아이템을 읽고 window_click 패킷 전송
 - [x] 서버 close_window 수신으로 InventoryClickEvent 처리 확인
 - [ ] 실제 Minecraft GUI에서 이용자가 능력 선택을 수행하는 인게임 확인
+
+
+## v0.9.12 액티브 발동 프로토콜 테스트
+- [x] 정상 액티브 발동 후 선택한 능력 이름을 플레이어 채팅에 피드백
+- [x] 프로토콜 봇이 held_item_slot(0)과 use_item(주 손 우클릭)을 전송
+- [x] 서버 system_chat에서 능력 발동 피드백 수신 확인
+- [ ] 실제 Minecraft 클라이언트에서 능력별 애니메이션/효과 체감 확인
