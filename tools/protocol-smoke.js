@@ -147,20 +147,11 @@ async function main() {
     marker('bots-stage-1.ready', '1');
     console.log('BOT_LOGIN_SUCCESS=1');
 
-    await waitForSignal('connect-rest.signal');
-
-    for (let index = 2; index <= 16; index++) {
-      await connectBot(index);
-      // Spread the handshakes slightly so the server can finish each login
-      // before the next bot adds another connection to the accept queue.
-      await delay(120);
-    }
-    if (clients.length !== 16) {
-      throw new Error(`Expected sixteen connected clients; got ${clients.length}`);
-    }
-    await delay(1500);
-    marker('bots-stage-16.ready', '16');
-    console.log('BOT_LOGIN_SUCCESS=16');
+    await waitForSignal('connect-second.signal');
+    await connectBot(2);
+    await delay(1000);
+    marker('bots-stage-2.ready', '2');
+    console.log('BOT_LOGIN_SUCCESS=2');
 
     await waitForSignal('use-ability.signal');
     if (clients.length < 1) throw new Error('The first protocol client is missing.');
@@ -176,6 +167,19 @@ async function main() {
     marker('bots-ability-use.sent', 'main-hand slot 0');
     console.log('BOT_ACTIVE_ABILITY_SENT=CityBot01');
     await waitForSignal('bots-ability-used.ready', 10000);
+
+    await waitForSignal('connect-rest.signal');
+    for (let index = 3; index <= 16; index++) {
+      await connectBot(index);
+      // Spread the handshakes slightly so Paper can finish each login.
+      await delay(120);
+    }
+    if (clients.length !== 16) {
+      throw new Error(`Expected sixteen connected clients; got ${clients.length}`);
+    }
+    await delay(1500);
+    marker('bots-stage-16.ready', '16');
+    console.log('BOT_LOGIN_SUCCESS=16');
 
     await waitForSignal('disconnect.signal', 120000);
     await closeClients();

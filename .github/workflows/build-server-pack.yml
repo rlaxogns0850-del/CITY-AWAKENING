@@ -38,31 +38,31 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -f build/libs/CITY-AWAKENING-0.9.12.jar
-          jar tf build/libs/CITY-AWAKENING-0.9.12.jar | grep -q 'plugin.yml'
-          unzip -p build/libs/CITY-AWAKENING-0.9.12.jar plugin.yml | grep -q "version: 0.9.12"
-          jar tf build/libs/CITY-AWAKENING-0.9.12.jar | grep -q 'AbilityManager.class'
-          jar tf build/libs/CITY-AWAKENING-0.9.12.jar | grep -q 'UniqueAbilityEngine.class'
-          jar tf build/libs/CITY-AWAKENING-0.9.12.jar | grep -q 'MatchCombatPolicy.class'
-          jar tf build/libs/CITY-AWAKENING-0.9.12.jar | grep -q 'PlayerSnapshotStore.class'
-          jar tf build/libs/CITY-AWAKENING-0.9.12.jar | grep -q 'PlayerSnapshotPersistenceVerifier.class'
-          jar tf build/libs/CITY-AWAKENING-0.9.12.jar | grep -q 'DownedManager.class'
-          jar tf build/libs/CITY-AWAKENING-0.9.12.jar | grep -q 'SupplyDropManager.class'
-          jar tf build/libs/CITY-AWAKENING-0.9.12.jar | grep -q 'MatchStatsManager.class'
-          jar tf build/libs/CITY-AWAKENING-0.9.12.jar | grep -q 'MatchPlayerSnapshot.class'
+          test -f build/libs/CITY-AWAKENING-0.9.13.jar
+          jar tf build/libs/CITY-AWAKENING-0.9.13.jar | grep -q 'plugin.yml'
+          unzip -p build/libs/CITY-AWAKENING-0.9.13.jar plugin.yml | grep -q "version: 0.9.13"
+          jar tf build/libs/CITY-AWAKENING-0.9.13.jar | grep -q 'AbilityManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.9.13.jar | grep -q 'UniqueAbilityEngine.class'
+          jar tf build/libs/CITY-AWAKENING-0.9.13.jar | grep -q 'MatchCombatPolicy.class'
+          jar tf build/libs/CITY-AWAKENING-0.9.13.jar | grep -q 'PlayerSnapshotStore.class'
+          jar tf build/libs/CITY-AWAKENING-0.9.13.jar | grep -q 'PlayerSnapshotPersistenceVerifier.class'
+          jar tf build/libs/CITY-AWAKENING-0.9.13.jar | grep -q 'DownedManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.9.13.jar | grep -q 'SupplyDropManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.9.13.jar | grep -q 'MatchStatsManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.9.13.jar | grep -q 'MatchPlayerSnapshot.class'
       - name: Download Paper 1.21.1
         id: paper
         shell: bash
         run: |
           set -euo pipefail
           API="https://fill.papermc.io/v3/projects/paper/versions/1.21.1/builds?channel=STABLE"
-          BUILDS="$(curl -fsSL -H 'User-Agent: CITY-AWAKENING/0.9.12 (https://github.com/rlaxogns0850-del/CITY-AWAKENING)' "$API")"
+          BUILDS="$(curl -fsSL -H 'User-Agent: CITY-AWAKENING/0.9.13 (https://github.com/rlaxogns0850-del/CITY-AWAKENING)' "$API")"
           BUILD_JSON="$(printf '%s' "$BUILDS" | jq -c 'first(.[] | select(.channel == "STABLE"))')"
           test "$BUILD_JSON" != "null"
           BUILD="$(printf '%s' "$BUILD_JSON" | jq -r '.id')"
           URL="$(printf '%s' "$BUILD_JSON" | jq -r '.downloads["server:default"].url')"
           SHA="$(printf '%s' "$BUILD_JSON" | jq -r '.downloads["server:default"].checksums.sha256')"
-          curl -fL -H 'User-Agent: CITY-AWAKENING/0.9.12 (https://github.com/rlaxogns0850-del/CITY-AWAKENING)' "$URL" -o paper-1.21.1.jar
+          curl -fL -H 'User-Agent: CITY-AWAKENING/0.9.13 (https://github.com/rlaxogns0850-del/CITY-AWAKENING)' "$URL" -o paper-1.21.1.jar
           echo "$SHA  paper-1.21.1.jar" | sha256sum -c -
           echo "build=$BUILD" >> "$GITHUB_OUTPUT"
       - name: Download compatible open-source tools
@@ -74,7 +74,7 @@ jobs:
             local version_id="$1"
             local output="$2"
             local metadata url sha
-            metadata="$(curl -fsSL -H 'User-Agent: CITY-AWAKENING/0.9.12 (https://github.com/rlaxogns0850-del/CITY-AWAKENING)' "https://api.modrinth.com/v2/version/$version_id")"
+            metadata="$(curl -fsSL -H 'User-Agent: CITY-AWAKENING/0.9.13 (https://github.com/rlaxogns0850-del/CITY-AWAKENING)' "https://api.modrinth.com/v2/version/$version_id")"
             url="$(printf '%s' "$metadata" | jq -r '.files[] | select(.primary == true) | .url' | head -n1)"
             sha="$(printf '%s' "$metadata" | jq -r '.files[] | select(.primary == true) | .hashes.sha512' | head -n1)"
             test -n "$url" && test "$url" != "null"
@@ -110,7 +110,7 @@ jobs:
           enable-command-block=false
           PROPERTIES
           cp paper-1.21.1.jar smoke/paper.jar
-          cp build/libs/CITY-AWAKENING-0.9.12.jar downloaded-plugins/*.jar smoke/plugins/
+          cp build/libs/CITY-AWAKENING-0.9.13.jar downloaded-plugins/*.jar smoke/plugins/
           printf 'eula=true\n' > smoke/eula.txt
           mkfifo smoke/console
           (cd smoke && timeout 240s java -Dcity.snapshot.selftest=true -Xms1G -Xmx3G -jar paper.jar --nogui < console > startup.log 2>&1) &
@@ -169,30 +169,30 @@ jobs:
             exit 1
           fi
 
-          # Add fifteen more clients and run a complete team match.
-          touch smoke/connect-rest.signal
-          for _ in $(seq 1 60); do
-            if test -f smoke/bots-stage-16.ready; then break; fi
+          # Verify the minimum valid population (two players) in solo mode.
+          touch smoke/connect-second.signal
+          for _ in $(seq 1 30); do
+            if test -f smoke/bots-stage-2.ready; then break; fi
             if ! kill -0 "$BOT_PID" 2>/dev/null; then cat smoke/protocol-bots.log; exit 1; fi
             sleep 1
           done
-          if ! test -f smoke/bots-stage-16.ready; then cat smoke/protocol-bots.log; exit 1; fi
-          if [ "$(grep -c 'joined the game' smoke/startup.log || true)" -lt 16 ]; then
-            echo 'Paper did not register all sixteen protocol clients.'
+          if ! test -f smoke/bots-stage-2.ready; then cat smoke/protocol-bots.log; exit 1; fi
+          if [ "$(grep -c 'joined the game' smoke/startup.log || true)" -lt 2 ]; then
+            echo 'Paper did not register both solo-mode clients.'
             cat smoke/startup.log
             cat smoke/protocol-bots.log
             exit 1
           fi
 
-          echo 'city mode team' >&3
+          echo 'city mode solo' >&3
           echo 'city start' >&3
           for _ in $(seq 1 60); do
-            if grep -q 'CITY: AWAKENING 경기가 시작되었습니다! 방식: TEAM / 참가자: 16명' smoke/startup.log; then break; fi
+            if grep -q 'CITY: AWAKENING 경기가 시작되었습니다! 방식: SOLO / 참가자: 2명' smoke/startup.log; then break; fi
             if ! kill -0 "$SERVER_PID" 2>/dev/null; then cat smoke/startup.log; exit 1; fi
             sleep 1
           done
-          if ! grep -q 'CITY: AWAKENING 경기가 시작되었습니다! 방식: TEAM / 참가자: 16명' smoke/startup.log; then
-            echo 'Sixteen protocol clients did not complete the team-match draft.'
+          if ! grep -q 'CITY: AWAKENING 경기가 시작되었습니다! 방식: SOLO / 참가자: 2명' smoke/startup.log; then
+            echo 'The two-player solo match did not become active.'
             cat smoke/startup.log
             cat smoke/protocol-bots.log
             exit 1
@@ -206,8 +206,8 @@ jobs:
 
           echo 'city status' >&3
           sleep 2
-          if ! grep -q '상태: .*ACTIVE' smoke/startup.log || ! grep -q '경기 참가자: .*16' smoke/startup.log; then
-            echo 'Expected ACTIVE match with sixteen participants.'
+          if ! grep -q '상태: .*ACTIVE' smoke/startup.log || ! grep -q '경기 참가자: .*2' smoke/startup.log; then
+            echo 'Expected ACTIVE solo match with two participants.'
             cat smoke/startup.log
             exit 1
           fi
@@ -225,29 +225,79 @@ jobs:
           fi
           echo 'city stats top' >&3
           sleep 2
-          # The first pre-match stats query intentionally wrote the "no records" message.
-          # Check for the new per-player match=1 row instead of searching the entire old log
-          # for the earlier no-records message.
           if ! grep -qF '| 경기 1' smoke/startup.log; then
-            echo 'Match statistics were not recorded after activation.'
+            echo 'Solo match statistics were not recorded.'
             cat smoke/startup.log
             exit 1
           fi
 
           echo 'city stop' >&3
-          # Restoring sixteen durable snapshots performs file I/O; allow up to 20 seconds.
+          echo 'city status' >&3
           for _ in $(seq 1 20); do
             if grep -q '상태: LOBBY' smoke/startup.log; then break; fi
             if ! kill -0 "$SERVER_PID" 2>/dev/null; then cat smoke/startup.log; exit 1; fi
             sleep 1
           done
+          if ! grep -q '상태: LOBBY' smoke/startup.log; then
+            echo 'Solo match stop did not return the server to the lobby.'
+            cat smoke/startup.log
+            exit 1
+          fi
+
+          # Add fourteen more clients, bringing the still-connected group to sixteen.
+          touch smoke/connect-rest.signal
+          for _ in $(seq 1 60); do
+            if test -f smoke/bots-stage-16.ready; then break; fi
+            if ! kill -0 "$BOT_PID" 2>/dev/null; then cat smoke/protocol-bots.log; exit 1; fi
+            sleep 1
+          done
+          if ! test -f smoke/bots-stage-16.ready; then cat smoke/protocol-bots.log; exit 1; fi
+          if [ "$(grep -c 'joined the game' smoke/startup.log || true)" -lt 16 ]; then
+            echo 'Paper did not register all sixteen protocol clients.'
+            cat smoke/startup.log
+            cat smoke/protocol-bots.log
+            exit 1
+          fi
+
+          # Run a full sixteen-player team match after the two-player solo match.
+          echo 'city mode team' >&3
+          echo 'city start' >&3
+          for _ in $(seq 1 60); do
+            if grep -q 'CITY: AWAKENING 경기가 시작되었습니다! 방식: TEAM / 참가자: 16명' smoke/startup.log; then break; fi
+            if ! kill -0 "$SERVER_PID" 2>/dev/null; then cat smoke/startup.log; exit 1; fi
+            sleep 1
+          done
+          if ! grep -q 'CITY: AWAKENING 경기가 시작되었습니다! 방식: TEAM / 참가자: 16명' smoke/startup.log; then
+            echo 'Sixteen protocol clients did not complete the team-match draft.'
+            cat smoke/startup.log
+            cat smoke/protocol-bots.log
+            exit 1
+          fi
+
           echo 'city status' >&3
-          for _ in $(seq 1 5); do
+          sleep 2
+          if ! grep -q '상태: .*ACTIVE' smoke/startup.log || ! grep -q '경기 참가자: .*16' smoke/startup.log; then
+            echo 'Expected ACTIVE team match with sixteen participants.'
+            cat smoke/startup.log
+            exit 1
+          fi
+          echo 'city stats top' >&3
+          sleep 2
+          if ! grep -qF '| 경기 2' smoke/startup.log; then
+            echo 'Players from the solo match did not receive a second match record.'
+            cat smoke/startup.log
+            exit 1
+          fi
+
+          echo 'city stop' >&3
+          echo 'city status' >&3
+          for _ in $(seq 1 20); do
             if grep -q '상태: LOBBY' smoke/startup.log; then break; fi
+            if ! kill -0 "$SERVER_PID" 2>/dev/null; then cat smoke/startup.log; exit 1; fi
             sleep 1
           done
           if ! grep -q '상태: LOBBY' smoke/startup.log; then
-            echo 'Match stop did not return the server to the lobby.'
+            echo 'Team match stop did not return the server to the lobby.'
             cat smoke/startup.log
             exit 1
           fi
@@ -355,19 +405,19 @@ jobs:
           set -euo pipefail
           mkdir -p dist/CITY-AWAKENING-Server/plugins dist/CITY-AWAKENING-Server/resourcepacks
           cp paper-1.21.1.jar dist/CITY-AWAKENING-Server/paper-1.21.1.jar
-          cp build/libs/CITY-AWAKENING-0.9.12.jar downloaded-plugins/*.jar dist/CITY-AWAKENING-Server/plugins/
+          cp build/libs/CITY-AWAKENING-0.9.13.jar downloaded-plugins/*.jar dist/CITY-AWAKENING-Server/plugins/
           cp server/start.bat server/start.sh server/eula.txt server/server.properties server/README-FIRST.txt server/OPEN-SOURCE-NOTICES.txt dist/CITY-AWAKENING-Server/
           cp -a smoke/city_build dist/CITY-AWAKENING-Server/city_build
           (cd resourcepack && zip -qr ../dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip .)
-          printf 'Source commit: %s\nPaper version: 1.21.1 build %s\nCITY plugin: 0.9.12\nWorldEdit: 7.3.8\nWorldGuard: 7.0.12\n' "$GITHUB_SHA" "$PAPER_BUILD" > dist/CITY-AWAKENING-Server/BUILD-INFO.txt
-          test -f dist/CITY-AWAKENING-Server/plugins/CITY-AWAKENING-0.9.12.jar
+          printf 'Source commit: %s\nPaper version: 1.21.1 build %s\nCITY plugin: 0.9.13\nWorldEdit: 7.3.8\nWorldGuard: 7.0.12\n' "$GITHUB_SHA" "$PAPER_BUILD" > dist/CITY-AWAKENING-Server/BUILD-INFO.txt
+          test -f dist/CITY-AWAKENING-Server/plugins/CITY-AWAKENING-0.9.13.jar
           test -f dist/CITY-AWAKENING-Server/city_build/CITY-AWAKENING-GENERATED
           unzip -t dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip
-          (cd dist && zip -qr CITY-AWAKENING-Server-Pack-v0.9.12.zip CITY-AWAKENING-Server)
-          unzip -t dist/CITY-AWAKENING-Server-Pack-v0.9.12.zip
+          (cd dist && zip -qr CITY-AWAKENING-Server-Pack-v0.9.13.zip CITY-AWAKENING-Server)
+          unzip -t dist/CITY-AWAKENING-Server-Pack-v0.9.13.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: CITY-AWAKENING-Server-Pack-v0.9.12
-          path: dist/CITY-AWAKENING-Server-Pack-v0.9.12.zip
+          name: CITY-AWAKENING-Server-Pack-v0.9.13
+          path: dist/CITY-AWAKENING-Server-Pack-v0.9.13.zip
           if-no-files-found: error
           retention-days: 14
