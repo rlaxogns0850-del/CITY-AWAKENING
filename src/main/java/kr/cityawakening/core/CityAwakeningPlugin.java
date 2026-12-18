@@ -11,6 +11,7 @@ public final class CityAwakeningPlugin extends JavaPlugin {
         GameModeType initialMode = parseMode(getConfig().getString("match.default-mode", "SOLO"));
         teamManager = new TeamManager();
         cityMapBuilder = new CityMapBuilder(this);
+        getServer().getPluginManager().registerEvents(cityMapBuilder, this);
         matchManager = new MatchManager(this, initialMode, teamManager);
         getServer().getPluginManager().registerEvents(new MatchListener(this), this);
         PluginCommand command = getCommand("city");
