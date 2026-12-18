@@ -32,7 +32,7 @@ public final class MatchListener implements Listener {
             event.getDrops().clear();
             event.setDroppedExp(0);
         }
-        plugin.getMatchManager().handleDeath(player);
+        plugin.getMatchManager().handleDeath(player, player.getKiller());
     }
 
     @EventHandler
