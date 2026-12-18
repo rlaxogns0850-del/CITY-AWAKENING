@@ -15,8 +15,11 @@ final class CombatLedger {
     void record(UUID victim, UUID attacker, double damage, long nowMillis) {
         if (victim == null || attacker == null || victim.equals(attacker)
             || !Double.isFinite(damage) || damage <= 0.0) return;
-        byVictim.computeIfAbsent(victim, ignored -> new HashMap<>())
-            .computeIfAbsent(attacker, ignored -> new Contribution())
+        Map<UUID, Contribution> contributors = byVictim.computeIfAbsent(victim, ignored -> new HashMap<>());
+        long cutoff = nowMillis - 45_000L;
+        for (Contribution old : contributors.values())
+            old.hits.removeIf(hit -> hit.atMillis < cutoff);
+        contributors.computeIfAbsent(attacker, ignored -> new Contribution())
             .hits.add(new Hit(damage, nowMillis));
     }
 
@@ -57,6 +60,8 @@ final class CombatLedger {
             .map(Map.Entry::getKey).toList();
         return new Resolution(creditedKiller, assists, Map.copyOf(sortedDamage));
     }
+
+    void clearVictim(UUID victim) { byVictim.remove(victim); }
 
     void clear() { byVictim.clear(); }
 

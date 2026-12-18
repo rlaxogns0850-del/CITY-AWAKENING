@@ -101,7 +101,8 @@ class Canvas:
 
 def weapon_icon(index):
     canvas = Canvas()
-    accent, dark, light = PALETTES[index % len(PALETTES)]
+    tier = index // 10
+    accent, dark, light = PALETTES[(index * 7 + tier * 3) % len(PALETTES)]
     outline = (20, 28, 48, 255)
     metal = (198, 220, 238, 255)
     gold = (255, 210, 111, 255)
@@ -110,6 +111,35 @@ def weapon_icon(index):
     canvas.circle(32, 30, 25, rgba(dark, 62))
     canvas.circle(32, 30, 25, rgba(accent, 150), fill=False, thickness=2)
     canvas.circle(32, 30, 20, (255, 255, 255, 22), fill=False, thickness=1)
+
+    # Five visual tiers add distinct silhouettes instead of repeating ten icons
+    # with only palette changes.
+    if tier == 1:
+        canvas.polygon([(5,18),(13,12),(19,22),(13,26)], rgba(accent,170))
+        canvas.polygon([(59,18),(51,12),(45,22),(51,26)], rgba(accent,170))
+        canvas.line(8, 38, 16, 43, light_c, 2)
+        canvas.line(56, 38, 48, 43, light_c, 2)
+    elif tier == 2:
+        canvas.circle(32, 30, 16, rgba(light,110), fill=False, thickness=2)
+        canvas.polygon([(32,3),(36,10),(32,14),(28,10)], rgba(accent,220))
+        canvas.polygon([(32,57),(36,50),(32,46),(28,50)], rgba(accent,220))
+        canvas.circle(12, 30, 3, rgba(light,210))
+        canvas.circle(52, 30, 3, rgba(light,210))
+    elif tier == 3:
+        canvas.line(8, 16, 17, 7, accent_c, 3)
+        canvas.line(56, 16, 47, 7, accent_c, 3)
+        canvas.line(8, 44, 17, 53, light_c, 3)
+        canvas.line(56, 44, 47, 53, light_c, 3)
+        canvas.circle(12, 12, 3, rgba(light,220))
+        canvas.circle(52, 12, 3, rgba(light,220))
+        canvas.circle(12, 48, 3, rgba(accent,220))
+        canvas.circle(52, 48, 3, rgba(accent,220))
+    elif tier == 4:
+        canvas.polygon([(18,8),(23,14),(27,5),(32,14),(37,5),(41,14),(46,8),(42,19),(22,19)],
+                       rgba(accent,190), dark_c, 1)
+        canvas.line(7, 30, 14, 30, light_c, 3)
+        canvas.line(50, 30, 57, 30, light_c, 3)
+        canvas.circle(32, 30, 4, rgba(light,220), fill=False, thickness=2)
 
     shape = index % 10
     if shape == 0:  # sword
@@ -268,6 +298,23 @@ def make_model(index):
             cube([7, 8, 7], [9, 9, 9], uv),
             cube([6, 9, 6], [10, 13, 10], uv),
             cube([4, 13, 5], [12, 16, 11], uv)]
+
+    # Tier-specific guard, wing, crystal or rune fittings create 50 distinct
+    # 3D silhouettes across the ten base weapon families.
+    tier_fittings = {
+        0: [cube([6, 7, 6], [10, 9, 10], uv)],
+        1: [cube([2, 8, 6], [6, 11, 10], uv),
+            cube([10, 8, 6], [14, 11, 10], uv)],
+        2: [cube([5, 5, 6], [11, 7, 10], uv),
+            cube([6, 13, 6], [10, 15, 10], uv)],
+        3: [cube([3, 6, 6], [5, 10, 10], uv, {"angle": 22.5, "axis": "z", "origin": [4, 8, 8]}),
+            cube([11, 6, 6], [13, 10, 10], uv, {"angle": -22.5, "axis": "z", "origin": [12, 8, 8]})],
+        4: [cube([5, 12, 5], [11, 15, 11], uv),
+            cube([6, 3, 6], [10, 5, 10], uv),
+            cube([3, 8, 6], [5, 10, 10], uv),
+            cube([11, 8, 6], [13, 10, 10], uv)]
+    }
+    elements.extend(tier_fittings[tier])
     return {
         "parent": "minecraft:item/handheld",
         "textures": {"layer0": "cityawakening:item/weapon_atlas"},

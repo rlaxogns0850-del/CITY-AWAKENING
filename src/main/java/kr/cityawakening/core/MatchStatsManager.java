@@ -15,7 +15,7 @@ import java.util.Map;
 import java.util.UUID;
 
 public final class MatchStatsManager {
-    private static final long ASSIST_WINDOW_MILLIS = 30_000L;
+    private static final long ASSIST_WINDOW_MILLIS = 35_000L;
     private final JavaPlugin plugin;
     private final File file;
     private final YamlConfiguration data;
@@ -76,6 +76,10 @@ public final class MatchStatsManager {
         }
         save();
         return killer;
+    }
+
+    public void clearCombatHistory(UUID victim) {
+        combatLedger.clearVictim(victim);
     }
 
     public void recordRevive(UUID reviver) {

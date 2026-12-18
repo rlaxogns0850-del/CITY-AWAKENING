@@ -329,7 +329,7 @@ public final class AbilityManager implements Listener {
             case FLAME -> {
                 player.addPotionEffect(new PotionEffect(PotionEffectType.FIRE_RESISTANCE, 240, 0));
                 for (var entity : player.getNearbyEntities(ability.radius + 2.0, 4, ability.radius + 2.0)) {
-                    if (entity instanceof LivingEntity target && target != player) {
+                    if (entity instanceof LivingEntity target && isEnemyTarget(player, target)) {
                         target.setFireTicks((int)(60 + ability.power * 60));
                         target.damage(4.0 * ability.power, player);
                     }
@@ -338,7 +338,7 @@ public final class AbilityManager implements Listener {
             }
             case PULL -> {
                 for (var entity : player.getNearbyEntities(ability.radius + 6.0, 7, ability.radius + 6.0)) {
-                    if (entity instanceof LivingEntity target && target != player) {
+                    if (entity instanceof LivingEntity target && isEnemyTarget(player, target)) {
                         Vector pull = player.getLocation().toVector().subtract(target.getLocation().toVector())
                             .normalize().multiply(0.8 + ability.power * 0.5).setY(0.25 + ability.power * 0.1);
                         target.setVelocity(pull);
@@ -365,9 +365,18 @@ public final class AbilityManager implements Listener {
         player.sendMessage(ChatColor.LIGHT_PURPLE + "궁극기 발동: " + ability.name);
     }
 
+    private boolean isEnemyTarget(Player source, LivingEntity target) {
+        if (target.equals(source)) return false;
+        MatchManager match = plugin.getMatchManager();
+        return !(target instanceof Player player && match != null
+            && match.getMode() == GameModeType.TEAM
+            && plugin.getTeamManager().isSameTeam(source.getUniqueId(), player.getUniqueId()));
+    }
+
     private void damageNearby(Player source, double x, double y, double z, double damage) {
         for (var entity : source.getNearbyEntities(x, y, z))
-            if (entity instanceof LivingEntity target && target != source) target.damage(damage, source);
+            if (entity instanceof LivingEntity target && isEnemyTarget(source, target))
+                target.damage(damage, source);
     }
 
     private void revealEnemies(Player scanner, double radius, long durationTicks) {
@@ -400,7 +409,7 @@ public final class AbilityManager implements Listener {
             case BLAST -> {
                 player.getWorld().spawnParticle(Particle.EXPLOSION, player.getLocation(), 1);
                 for (var entity : player.getNearbyEntities(ability.radius, 3, ability.radius))
-                    if (entity instanceof LivingEntity target && target != player) target.damage(3.0 + ability.power * 2.0, player);
+                    if (entity instanceof LivingEntity target && isEnemyTarget(player, target)) target.damage(3.0 + ability.power * 2.0, player);
             }
             case HEAL -> {
                 player.setHealth(Math.min(player.getMaxHealth(), player.getHealth() + 4.0 + ability.power * 2.0));
@@ -411,11 +420,11 @@ public final class AbilityManager implements Listener {
             case FLAME -> {
                 player.addPotionEffect(new PotionEffect(PotionEffectType.FIRE_RESISTANCE, 160, 0));
                 for (var entity : player.getNearbyEntities(ability.radius, 3, ability.radius))
-                    if (entity instanceof LivingEntity target && target != player) target.setFireTicks((int)(40 + ability.power * 40));
+                    if (entity instanceof LivingEntity target && isEnemyTarget(player, target)) target.setFireTicks((int)(40 + ability.power * 40));
             }
             case PULL -> {
                 for (var entity : player.getNearbyEntities(8, 5, 8))
-                    if (entity instanceof LivingEntity target && target != player) {
+                    if (entity instanceof LivingEntity target && isEnemyTarget(player, target)) {
                         Vector pull = player.getLocation().toVector().subtract(target.getLocation().toVector()).normalize().multiply(0.4 + ability.power * 0.35);
                         target.setVelocity(pull);
                     }

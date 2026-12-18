@@ -325,8 +325,9 @@ public final class MatchManager {
         UUID id = player.getUniqueId();
         if (state != MatchState.ACTIVE || !participants.remove(id)) return;
         MatchTeam eliminatedTeam = teamManager.getTeam(id);
-        UUID creditedKiller = plugin.getMatchStatsManager().recordElimination(
-            killer == null ? null : killer.getUniqueId(), id);
+        UUID reportedKiller = killer != null && participants.contains(killer.getUniqueId())
+            ? killer.getUniqueId() : null;
+        UUID creditedKiller = plugin.getMatchStatsManager().recordElimination(reportedKiller, id);
         if (creditedKiller != null && !creditedKiller.equals(id) && mode == GameModeType.TEAM) {
             MatchTeam killerTeam = teamManager.getTeam(creditedKiller);
             if (killerTeam == MatchTeam.RED && eliminatedTeam != MatchTeam.RED) redKills++;

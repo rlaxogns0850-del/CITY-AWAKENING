@@ -9,6 +9,8 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.entity.Projectile;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -46,8 +48,28 @@ public final class DownedManager implements Listener {
         if (match == null || match.getState() != MatchState.ACTIVE
             || match.getMode() != GameModeType.TEAM || !match.isParticipant(player.getUniqueId())) return;
         if (player.getHealth() - event.getFinalDamage() > 0.0) return;
+        recordLethalPlayerHit(event, player);
         event.setCancelled(true);
         putDown(player);
+    }
+
+
+    private void recordLethalPlayerHit(EntityDamageEvent event, Player victim) {
+        if (!(event instanceof EntityDamageByEntityEvent byEntity)) return;
+        Player attacker = null;
+        if (byEntity.getDamager() instanceof Player direct) attacker = direct;
+        else if (byEntity.getDamager() instanceof Projectile projectile
+            && projectile.getShooter() instanceof Player shooter) attacker = shooter;
+        if (attacker == null || attacker.equals(victim)) return;
+
+        MatchManager match = plugin.getMatchManager();
+        if (match == null || match.getState() != MatchState.ACTIVE
+            || !match.isParticipant(victim.getUniqueId())
+            || !match.isParticipant(attacker.getUniqueId())
+            || plugin.getTeamManager().isSameTeam(attacker.getUniqueId(), victim.getUniqueId())) return;
+
+        plugin.getMatchStatsManager().recordDamage(attacker.getUniqueId(), victim.getUniqueId(),
+            event.getFinalDamage(), System.currentTimeMillis());
     }
 
     private void putDown(Player player) {
@@ -126,6 +148,7 @@ public final class DownedManager implements Listener {
         target.setHealth(Math.min(target.getMaxHealth(), 8.0));
         target.setFoodLevel(Math.max(target.getFoodLevel(), 8));
         target.setGameMode(GameMode.ADVENTURE);
+        plugin.getMatchStatsManager().clearCombatHistory(id);
         target.sendMessage(ChatColor.GREEN + "구조되었습니다! 다시 전투에 참여할 수 있습니다.");
         plugin.getMatchStatsManager().recordRevive(reviver.getUniqueId());
         reviver.sendMessage(ChatColor.GREEN + target.getName() + " 플레이어를 구조했습니다.");

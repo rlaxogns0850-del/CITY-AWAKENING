@@ -60,4 +60,31 @@ class CombatLedgerTest {
         assertFalse(result.assists().contains(assistant));
         assertEquals(1.0, result.recentDamage().get(assistant), 0.0001);
     }
+
+    @Test
+    void clearVictimRemovesDamageBeforeTheNextFight() {
+        CombatLedger ledger = new CombatLedger();
+        UUID victim = UUID.randomUUID();
+        UUID oldAttacker = UUID.randomUUID();
+        UUID newAttacker = UUID.randomUUID();
+        ledger.record(victim, oldAttacker, 15.0, 1_000L);
+        ledger.clearVictim(victim);
+        ledger.record(victim, newAttacker, 6.0, 2_000L);
+
+        var result = ledger.resolve(victim, null, 2_100L, 35_000L, 4.0);
+        assertEquals(newAttacker, result.killer());
+        assertTrue(result.assists().isEmpty());
+        assertEquals(6.0, result.recentDamage().get(newAttacker), 0.0001);
+    }
+
+    @Test
+    void attributesDamageWithinTheExtendedDownTimerWindow() {
+        CombatLedger ledger = new CombatLedger();
+        UUID victim = UUID.randomUUID();
+        UUID attacker = UUID.randomUUID();
+        ledger.record(victim, attacker, 5.0, 1_000L);
+        var result = ledger.resolve(victim, null, 35_500L, 35_000L, 4.0);
+        assertEquals(attacker, result.killer());
+    }
+
 }
