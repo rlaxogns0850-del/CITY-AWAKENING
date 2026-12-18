@@ -24,6 +24,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.nio.file.Files;
+import java.io.IOException;
 
 public final class MatchManager {
     private final CityAwakeningPlugin plugin;
@@ -32,6 +33,7 @@ public final class MatchManager {
     private final Set<UUID> lateJoiners = new LinkedHashSet<>();
     private final Set<UUID> eliminated = new LinkedHashSet<>();
     private final Map<UUID, MatchPlayerSnapshot> playerSnapshots = new HashMap<>();
+    private final PlayerSnapshotStore snapshotStore;
     private MatchState state = MatchState.LOBBY;
     private GameModeType mode;
     private BukkitTask countdownTask;
@@ -51,6 +53,8 @@ public final class MatchManager {
         this.plugin = plugin;
         this.mode = initialMode;
         this.teamManager = teamManager;
+        this.snapshotStore = new PlayerSnapshotStore(plugin.getDataFolder(), plugin.getLogger());
+        this.playerSnapshots.putAll(snapshotStore.loadAll());
     }
     public MatchState getState() { return state; }
     public GameModeType getMode() { return mode; }
@@ -154,12 +158,33 @@ public final class MatchManager {
             stopMatch();
             return;
         }
+        Map<UUID, MatchPlayerSnapshot> newlyCaptured = new HashMap<>();
+        for (Player player : players) {
+            UUID id = player.getUniqueId();
+            if (!playerSnapshots.containsKey(id)) {
+                MatchPlayerSnapshot snapshot = MatchPlayerSnapshot.capture(player);
+                playerSnapshots.put(id, snapshot);
+                newlyCaptured.put(id, snapshot);
+            }
+        }
+        try {
+            snapshotStore.saveAll(newlyCaptured);
+        } catch (IOException ex) {
+            for (UUID id : newlyCaptured.keySet()) playerSnapshots.remove(id);
+            plugin.getLogger().severe("Could not durably save pre-match player snapshots; match start aborted. " + ex.getMessage());
+            broadcast(ChatColor.RED + "플레이어 인벤토리 복구 데이터를 저장하지 못해 경기를 시작하지 않았습니다. 인벤토리는 변경되지 않았습니다.");
+            participants.clear();
+            teamManager.clearAssignments();
+            plugin.getAbilityManager().clearAll();
+            state = MatchState.LOBBY;
+            return;
+        }
+
         state = MatchState.ACTIVE;
         plugin.getMatchStatsManager().recordMatchStarted(participants);
         Location spawn = arena.getSpawnLocation();
         for (int index = 0; index < players.size(); index++) {
             Player player = players.get(index);
-            playerSnapshots.putIfAbsent(player.getUniqueId(), MatchPlayerSnapshot.capture(player));
             player.getInventory().clear();
             player.getInventory().setArmorContents(new org.bukkit.inventory.ItemStack[4]);
             player.getInventory().setItemInOffHand(null);
@@ -399,7 +424,7 @@ public final class MatchManager {
                 MatchPlayerSnapshot snapshot = playerSnapshots.get(id);
                 if (!player.isDead() && snapshot != null) {
                     snapshot.restore(player);
-                    playerSnapshots.remove(id);
+                    consumeSnapshot(id);
                 } else if (!player.isDead()) {
                     player.setGameMode(GameMode.ADVENTURE);
                     player.setHealth(player.getMaxHealth());
@@ -417,6 +442,17 @@ public final class MatchManager {
         clearMatchHud();
         state = MatchState.LOBBY;
         return true;
+    }
+
+
+    private void consumeSnapshot(UUID id) {
+        playerSnapshots.remove(id);
+        try {
+            snapshotStore.remove(id);
+        } catch (IOException ex) {
+            plugin.getLogger().severe("Player state was restored but its recovery snapshot could not be removed for "
+                + id + ". A later restart may retry recovery. " + ex.getMessage());
+        }
     }
 
     public Location getLobbySpawn() {
@@ -466,9 +502,13 @@ public final class MatchManager {
             Location lobby = getLobbySpawn();
             if (lobby != null) event.setRespawnLocation(lobby);
             Bukkit.getScheduler().runTask(plugin, () -> {
-                MatchPlayerSnapshot snapshot = playerSnapshots.remove(player.getUniqueId());
-                if (snapshot != null) snapshot.restore(player);
-                else {
+                UUID id = player.getUniqueId();
+                MatchPlayerSnapshot snapshot = playerSnapshots.get(id);
+                if (snapshot == null) snapshot = snapshotStore.load(id);
+                if (snapshot != null) {
+                    snapshot.restore(player);
+                    consumeSnapshot(id);
+                } else {
                     player.setGameMode(GameMode.ADVENTURE);
                     player.setHealth(player.getMaxHealth());
                     player.setFoodLevel(20);
@@ -487,12 +527,20 @@ public final class MatchManager {
             player.sendMessage(ChatColor.YELLOW + "경기 진행 중입니다. 다음 경기를 기다려 주세요.");
             return;
         }
-        MatchPlayerSnapshot snapshot = playerSnapshots.remove(player.getUniqueId());
-        if (snapshot != null) snapshot.restore(player);
+        UUID id = player.getUniqueId();
+        MatchPlayerSnapshot snapshot = playerSnapshots.get(id);
+        if (snapshot == null) snapshot = snapshotStore.load(id);
+        if (snapshot != null && !player.isDead()) {
+            snapshot.restore(player);
+            consumeSnapshot(id);
+        }
+        final boolean recoveredSnapshot = snapshot != null;
         Location lobby = getLobbySpawn();
         if (lobby != null) Bukkit.getScheduler().runTask(plugin, () -> {
-            player.teleport(lobby);
-            if (snapshot == null) player.setGameMode(GameMode.ADVENTURE);
+            if (player.isOnline() && !player.isDead()) {
+                player.teleport(lobby);
+                if (!recoveredSnapshot) player.setGameMode(GameMode.ADVENTURE);
+            }
         });
     }
 
@@ -510,9 +558,13 @@ public final class MatchManager {
     public void shutdown() {
         cancelCountdown();
         clearMatchHud();
-        for (Map.Entry<UUID, MatchPlayerSnapshot> entry : playerSnapshots.entrySet()) {
+        for (Map.Entry<UUID, MatchPlayerSnapshot> entry : new HashMap<>(playerSnapshots).entrySet()) {
             Player player = Bukkit.getPlayer(entry.getKey());
-            if (player != null && !player.isDead()) entry.getValue().restore(player);
+            if (player != null && !player.isDead()) {
+                entry.getValue().restore(player);
+                consumeSnapshot(entry.getKey());
+            }
+            // Offline or dead players keep their durable snapshot for the next join/respawn.
         }
         if (activeBorder != null) {
             activeBorder.setSize(previousBorderSize);
