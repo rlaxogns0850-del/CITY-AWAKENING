@@ -138,7 +138,7 @@ jobs:
           assert len(iron['overrides']) == 50, f'expected 50 overrides, found {len(iron["overrides"])}'
           with open('resourcepack/assets/cityawakening/textures/item/weapon_atlas.png', 'rb') as f:
               header = f.read(24)
-          assert header[:8] == b'\\x89PNG\\r\\n\\x1a\\n', 'weapon atlas is not a PNG'
+          assert header[:8] == b'\x89PNG\r\n\x1a\n', 'weapon atlas is not a PNG'
           width, height = struct.unpack('>II', header[16:24])
           assert (width, height) == (160, 80), f'unexpected atlas dimensions: {width}x{height}'
           print('Validated 50 custom weapon models and 160x80 texture atlas')
