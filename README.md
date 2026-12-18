@@ -2,13 +2,14 @@
 
 Paper 1.21.1 / Java 21 기반 미래형 능력 배틀 서버 프로젝트입니다.
 
-## 현재 개발 버전: 0.9.2
+## 현재 개발 버전: 0.9.3
 
 ### 구현된 기능
 - 개인전/팀전, RED/BLUE 팀 균형 배정 및 아군 공격 방지
 - /city start, /city cancel, /city stop, /city mode solo|team
 - /city build 및 /city visit: 좌표 기반 256×256 도시 월드 생성/방문(주요 건물 17개)
 - 50개 능력·무기 선택지, 3지선다 드래프트
+- 일반 PvP는 진행 중인 경기의 참가자끼리만 허용(로비/관전자/외부 방문자 차단)
 - **능력 50개 각각에 독립 액티브/궁극기 동작과 개별 패시브 조건**
 - 능력별 근접 추가 피해, 위력/범위/쿨다운, 고유 효과 범위
 - 팀전 다운(30초) 및 5초 구조/부활
@@ -33,7 +34,7 @@ Paper 1.21.1 / Java 21 기반 미래형 능력 배틀 서버 프로젝트입니�
 - WorldEdit / WorldGuard 로드 및 도시 월드 생성 확인
 - 50개 3D 형상, 50개 텍스처 셀, JSON/PNG 및 ZIP 무결성 검사
 
-최신 패키지는 GitHub Actions의 `CITY-AWAKENING-Server-Pack-v0.9.2` artifact로 생성됩니다.
+최신 패키지는 GitHub Actions의 `CITY-AWAKENING-Server-Pack-v0.9.3` artifact로 생성됩니다.
 
 ## 1.0.0 이전에 남은 검증
 - 2~16인 실제 접속으로 개인전/팀전의 전체 경기 흐름 검증

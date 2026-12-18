@@ -69,12 +69,19 @@ public final class MatchListener implements Listener {
         else if (event.getDamager() instanceof Projectile projectile
             && projectile.getShooter() instanceof Player player) attacker = player;
         if (attacker == null) return;
-        if (plugin.getDownedManager().isDowned(attacker.getUniqueId())) {
-            event.setCancelled(true);
-            return;
-        }
-        if (!attacker.getUniqueId().equals(victim.getUniqueId())
-            && plugin.getTeamManager().isSameTeam(attacker.getUniqueId(), victim.getUniqueId())) {
+
+        MatchManager match = plugin.getMatchManager();
+        boolean activeMatch = match != null && match.getState() == MatchState.ACTIVE;
+        boolean attackerParticipant = activeMatch && match.isParticipant(attacker.getUniqueId());
+        boolean victimParticipant = activeMatch && match.isParticipant(victim.getUniqueId());
+        boolean friendlyFire = activeMatch && match.getMode() == GameModeType.TEAM
+            && plugin.getTeamManager().isSameTeam(attacker.getUniqueId(), victim.getUniqueId());
+        boolean attackerDowned = plugin.getDownedManager().isDowned(attacker.getUniqueId());
+        boolean victimDowned = plugin.getDownedManager().isDowned(victim.getUniqueId());
+        boolean selfDamage = attacker.getUniqueId().equals(victim.getUniqueId());
+
+        if (!MatchCombatPolicy.canDamage(activeMatch, attackerParticipant, victimParticipant,
+            friendlyFire, attackerDowned, victimDowned, selfDamage)) {
             event.setCancelled(true);
         }
     }
