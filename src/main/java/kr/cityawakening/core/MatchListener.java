@@ -25,7 +25,14 @@ public final class MatchListener implements Listener {
 
     @EventHandler
     public void onDeath(PlayerDeathEvent event) {
-        plugin.getMatchManager().handleDeath(event.getEntity());
+        Player player = event.getEntity();
+        if (plugin.getMatchManager().getState() == MatchState.ACTIVE
+            && plugin.getMatchManager().isParticipant(player.getUniqueId())) {
+            event.setKeepInventory(true);
+            event.getDrops().clear();
+            event.setDroppedExp(0);
+        }
+        plugin.getMatchManager().handleDeath(player);
     }
 
     @EventHandler
