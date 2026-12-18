@@ -16,6 +16,7 @@ public final class MatchManager {
     private final CityAwakeningPlugin plugin;
     private final TeamManager teamManager;
     private final Set<UUID> participants = new LinkedHashSet<>();
+    private final Set<UUID> lateJoiners = new LinkedHashSet<>();
     private MatchState state = MatchState.LOBBY;
     private GameModeType mode;
     private BukkitTask countdownTask;
@@ -114,7 +115,9 @@ public final class MatchManager {
         broadcast(ChatColor.RED + "경기가 관리자에 의해 종료되었습니다.");
         Location lobby = getLobbySpawn();
         if (lobby != null) {
-            for (UUID id : new ArrayList<>(participants)) {
+            Set<UUID> returning = new LinkedHashSet<>(participants);
+            returning.addAll(lateJoiners);
+            for (UUID id : returning) {
                 Player player = Bukkit.getPlayer(id);
                 if (player != null) {
                     player.teleport(lobby);
@@ -123,6 +126,7 @@ public final class MatchManager {
             }
         }
         participants.clear();
+        lateJoiners.clear();
         teamManager.clearAssignments();
         state = MatchState.LOBBY;
         return true;
@@ -140,11 +144,13 @@ public final class MatchManager {
     }
     public void handleQuit(Player player) {
         participants.remove(player.getUniqueId());
+        lateJoiners.remove(player.getUniqueId());
         teamManager.remove(player);
         Bukkit.getScheduler().runTask(plugin, this::checkCountdownPopulation);
     }
     public void handleJoin(Player player) {
         if (state == MatchState.ACTIVE || state == MatchState.ENDING) {
+            lateJoiners.add(player.getUniqueId());
             player.setGameMode(GameMode.SPECTATOR);
             player.sendMessage(ChatColor.YELLOW + "경기 진행 중입니다. 다음 경기를 기다려 주세요.");
             return;
@@ -165,6 +171,7 @@ public final class MatchManager {
     public void shutdown() {
         cancelCountdown();
         participants.clear();
+        lateJoiners.clear();
         teamManager.shutdown();
     }
     private void broadcast(String message) {
