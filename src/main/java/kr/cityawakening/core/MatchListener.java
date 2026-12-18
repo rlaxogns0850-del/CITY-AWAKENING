@@ -25,7 +25,9 @@ public final class MatchListener implements Listener {
         else if (event.getDamager() instanceof Projectile projectile
             && projectile.getShooter() instanceof Player player) attacker = player;
         if (attacker == null) return;
-        if (plugin.getTeamManager().isSameTeam(attacker.getUniqueId(), victim.getUniqueId()))
+        if (!attacker.getUniqueId().equals(victim.getUniqueId())
+            && plugin.getTeamManager().isSameTeam(attacker.getUniqueId(), victim.getUniqueId())) {
             event.setCancelled(true);
+        }
     }
 }
