@@ -5,6 +5,7 @@ import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
+import org.bukkit.WorldCreator;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -42,15 +43,23 @@ public final class CityMapBuilder {
 
     public boolean start(Player player) {
         if (isRunning()) return false;
-        Location at = player.getLocation();
-        world = at.getWorld();
-        if (world == null || world.getName().equalsIgnoreCase("world")) {
-            player.sendMessage(ChatColor.RED + "기본 월드에서는 도시를 생성하지 않습니다. 전용 빈 월드에서 실행하세요.");
+        // Always target a dedicated void world; never build over the survival world.
+        world = Bukkit.getWorld("city_build");
+        if (world == null) {
+            world = Bukkit.createWorld(new WorldCreator("city_build").generator(new CityVoidChunkGenerator()));
+            if (world == null) {
+                player.sendMessage(ChatColor.RED + "전용 도시 월드(city_build)를 생성하지 못했습니다.");
+                return false;
+            }
+        }
+        Location target = new Location(world, 0.5, 100.0, 0.5);
+        if (!player.teleport(target)) {
+            player.sendMessage(ChatColor.RED + "도시 월드로 이동하지 못했습니다.");
             return false;
         }
-        ox = (at.getBlockX() >> 4) * 16;
-        oz = (at.getBlockZ() >> 4) * 16;
-        oy = at.getBlockY();
+        ox = 0;
+        oz = 0;
+        oy = 100;
         if (oy < world.getMinHeight() || oy + HEIGHT >= world.getMaxHeight()) {
             player.sendMessage(ChatColor.RED + "현재 높이에서는 도시를 생성할 수 없습니다.");
             return false;
