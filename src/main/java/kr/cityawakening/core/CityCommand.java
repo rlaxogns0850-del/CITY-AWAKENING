@@ -15,6 +15,19 @@ public final class CityCommand implements CommandExecutor, TabCompleter {
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command,
                              @NotNull String label, @NotNull String[] args) {
+        if (args.length > 0 && args[0].equalsIgnoreCase("visit")) {
+            if (!sender.hasPermission("cityawakening.visit")) {
+                sender.sendMessage(ChatColor.RED + "도시 방문 권한이 없습니다.");
+                return true;
+            }
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage("게임 내에서만 사용할 수 있습니다.");
+                return true;
+            }
+            if (plugin.getCityMapBuilder().visit(player))
+                sender.sendMessage(ChatColor.GREEN + "도시 월드로 이동했습니다.");
+            return true;
+        }
         if (!sender.hasPermission("cityawakening.admin")) {
             sender.sendMessage(ChatColor.RED + "권한이 없습니다.");
             return true;
@@ -71,10 +84,6 @@ public final class CityCommand implements CommandExecutor, TabCompleter {
                 if (started)
                     sender.sendMessage(ChatColor.YELLOW + "도시 생성 요청을 접수했습니다. 빈 공간 검사 후 자동 건축합니다.");
                 else sender.sendMessage(ChatColor.RED + "도시 생성기를 시작하지 못했습니다. 이미 실행 중인지 확인하세요.");
-            }
-            case "visit" -> {
-                if (!(sender instanceof Player player)) { sender.sendMessage("게임 내에서만 사용할 수 있습니다."); return true; }
-                if (plugin.getCityMapBuilder().visit(player)) sender.sendMessage(ChatColor.GREEN + "도시 월드로 이동했습니다.");
             }
             case "buildcancel" -> {
                 if (!plugin.getCityMapBuilder().isRunning()) sender.sendMessage(ChatColor.RED + "진행 중인 도시 건축이 없습니다.");
