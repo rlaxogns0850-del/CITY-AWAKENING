@@ -263,6 +263,8 @@ public final class CityMapBuilder implements Listener {
         box(x1,roof+1,z1,x1,roof+1,z2,Material.IRON_BLOCK);
         box(x2,roof+1,z1,x2,roof+1,z2,Material.IRON_BLOCK);
         box((x1+x2)/2-2,roof+1,(z1+z2)/2-2,(x1+x2)/2+2,roof+3,(z1+z2)/2+2,Material.IRON_BLOCK);
+        // Roof hatch aligns with the final stair run for rooftop access.
+        box((x1+x2)/2-1,roof,(z1+z2)/2+6,(x1+x2)/2+1,roof,(z1+z2)/2+8,Material.AIR);
         // Entry opening and interior circulation shaft.
         box((x1+x2)/2-1,1,z1,(x1+x2)/2+1,3,z1,Material.AIR);
         box((x1+x2)/2-1,1,(z1+z2)/2-1,(x1+x2)/2+1,floors*6-1,(z1+z2)/2+1,Material.AIR);
