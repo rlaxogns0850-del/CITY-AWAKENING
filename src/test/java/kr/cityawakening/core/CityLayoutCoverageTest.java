@@ -115,6 +115,14 @@ class CityLayoutCoverageTest {
             new Footprint(-15,-128,-12,127), new Footprint(11,-128,14,127),
             new Footprint(-128,-15,127,-12), new Footprint(-128,11,127,14),
             new Footprint(-30,-30,30,30));
+        Matcher kioskMatcher = Pattern.compile("kiosk\\((-?\\d+),(-?\\d+)\\)").matcher(source);
+        List<Footprint> kiosks = new ArrayList<>();
+        while (kioskMatcher.find()) {
+            int x = Integer.parseInt(kioskMatcher.group(1));
+            int z = Integer.parseInt(kioskMatcher.group(2));
+            kiosks.add(new Footprint(x - 5, z - 4, x + 5, z + 4));
+        }
+        assertEquals(4, kiosks.size(), "Expected four corner service kiosks");
         List<Footprint> canopies = new ArrayList<>();
         for (Footprint b : buildings) {
             if (Math.abs(b.z1()) <= 17) continue;
