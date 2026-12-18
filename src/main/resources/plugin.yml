@@ -7,7 +7,7 @@ description: "Futuristic ability battle game for Paper 1.21.1"
 commands:
   city:
     description: "CITY: AWAKENING match administration"
-    usage: "/city <status|mode|start|cancel|stop|setlobby|build|buildcancel|reload>"
+    usage: "/city <status|mode|start|cancel|stop|setlobby|build|buildcancel|visit|reload>"
     permission: cityawakening.admin
 permissions:
   cityawakening.admin:
