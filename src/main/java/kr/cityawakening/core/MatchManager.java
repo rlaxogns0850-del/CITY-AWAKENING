@@ -19,6 +19,7 @@ public final class MatchManager {
     private final TeamManager teamManager;
     private final Set<UUID> participants = new LinkedHashSet<>();
     private final Set<UUID> lateJoiners = new LinkedHashSet<>();
+    private final Set<UUID> eliminated = new LinkedHashSet<>();
     private MatchState state = MatchState.LOBBY;
     private GameModeType mode;
     private BukkitTask countdownTask;
@@ -91,6 +92,7 @@ public final class MatchManager {
         }
         Collections.shuffle(players);
         participants.clear();
+        eliminated.clear();
         for (Player player : players) participants.add(player.getUniqueId());
         if (mode == GameModeType.TEAM) teamManager.assignBalanced(players);
         else teamManager.clearAssignments();
@@ -158,8 +160,9 @@ public final class MatchManager {
         if (state != MatchState.ACTIVE || !participants.remove(id)) return;
         MatchTeam eliminatedTeam = teamManager.getTeam(id);
         teamManager.remove(player);
+        eliminated.add(id);
         plugin.getAbilityManager().clearPlayer(id);
-        Bukkit.getScheduler().runTask(plugin, () -> {
+        Bukkit.getScheduler().runTask(plugin, () => {
             if (player.isOnline()) player.setGameMode(GameMode.SPECTATOR);
             checkWinner(eliminatedTeam);
         });
@@ -203,6 +206,7 @@ public final class MatchManager {
         Location lobby = getLobbySpawn();
         Set<UUID> returning = new LinkedHashSet<>(participants);
         returning.addAll(lateJoiners);
+        returning.addAll(eliminated);
         if (lobby != null) {
             for (UUID id : returning) {
                 Player player = Bukkit.getPlayer(id);
@@ -215,6 +219,7 @@ public final class MatchManager {
         }
         participants.clear();
         lateJoiners.clear();
+        eliminated.clear();
         teamManager.clearAssignments();
         plugin.getAbilityManager().clearAll();
         state = MatchState.LOBBY;
@@ -248,6 +253,19 @@ public final class MatchManager {
             Bukkit.getScheduler().runTask(plugin, () -> checkWinner(null));
         }
         Bukkit.getScheduler().runTask(plugin, this::checkCountdownPopulation);
+    }
+
+    public void handleRespawn(org.bukkit.event.player.PlayerRespawnEvent event) {
+        Player player = event.getPlayer();
+        if (state == MatchState.ACTIVE && eliminated.contains(player.getUniqueId())) {
+            World arena = Bukkit.getWorld(plugin.getConfig().getString("match.arena-world", "world"));
+            if (arena != null) event.setRespawnLocation(arena.getSpawnLocation());
+            Bukkit.getScheduler().runTask(plugin, () -> player.setGameMode(GameMode.SPECTATOR));
+        } else if (state == MatchState.LOBBY) {
+            Location lobby = getLobbySpawn();
+            if (lobby != null) event.setRespawnLocation(lobby);
+            Bukkit.getScheduler().runTask(plugin, () -> player.setGameMode(GameMode.ADVENTURE));
+        }
     }
 
     public void handleJoin(Player player) {
