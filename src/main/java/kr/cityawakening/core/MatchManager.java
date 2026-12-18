@@ -284,6 +284,7 @@ public final class MatchManager {
     }
 
     public void handleJoin(Player player) {
+        plugin.getAbilityManager().clearPlayer(player.getUniqueId());
         if (state == MatchState.ACTIVE || state == MatchState.DRAFT || state == MatchState.ENDING) {
             lateJoiners.add(player.getUniqueId());
             player.setGameMode(GameMode.SPECTATOR);
