@@ -1,0 +1,31 @@
+package kr.cityawakening.core;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+public final class MatchListener implements Listener {
+    private final CityAwakeningPlugin plugin;
+    public MatchListener(CityAwakeningPlugin plugin) { this.plugin = plugin; }
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        plugin.getMatchManager().handleJoin(event.getPlayer());
+    }
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        plugin.getMatchManager().handleQuit(event.getPlayer());
+    }
+    @EventHandler(ignoreCancelled = true)
+    public void onFriendlyFire(EntityDamageByEntityEvent event) {
+        if (!(event.getEntity() instanceof Player victim)) return;
+        Player attacker = null;
+        if (event.getDamager() instanceof Player player) attacker = player;
+        else if (event.getDamager() instanceof Projectile projectile
+            && projectile.getShooter() instanceof Player player) attacker = player;
+        if (attacker == null) return;
+        if (plugin.getTeamManager().isSameTeam(attacker.getUniqueId(), victim.getUniqueId()))
+            event.setCancelled(true);
+    }
+}
