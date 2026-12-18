@@ -217,7 +217,12 @@ public final class MatchManager {
                 if (player != null) {
                     player.teleport(lobby);
                     player.setGameMode(GameMode.ADVENTURE);
-                    player.setHealth(Math.max(1.0, player.getHealth()));
+                    if (!player.isDead()) {
+                        player.setHealth(player.getMaxHealth());
+                        player.setFoodLevel(20);
+                        player.setSaturation(20.0f);
+                        player.setFireTicks(0);
+                    }
                 }
             }
         }
@@ -269,7 +274,12 @@ public final class MatchManager {
         } else if (state == MatchState.LOBBY) {
             Location lobby = getLobbySpawn();
             if (lobby != null) event.setRespawnLocation(lobby);
-            Bukkit.getScheduler().runTask(plugin, () -> player.setGameMode(GameMode.ADVENTURE));
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                player.setGameMode(GameMode.ADVENTURE);
+                player.setHealth(player.getMaxHealth());
+                player.setFoodLevel(20);
+                player.setSaturation(20.0f);
+            });
         }
     }
 
@@ -281,7 +291,10 @@ public final class MatchManager {
             return;
         }
         Location lobby = getLobbySpawn();
-        if (lobby != null) Bukkit.getScheduler().runTask(plugin, () -> player.teleport(lobby));
+        if (lobby != null) Bukkit.getScheduler().runTask(plugin, () -> {
+            player.teleport(lobby);
+            player.setGameMode(GameMode.ADVENTURE);
+        });
     }
 
     private void checkCountdownPopulation() {
