@@ -138,6 +138,7 @@ public final class MatchManager {
             player.setFallDistance(0.0f);
         }
         beginWorldBorder(arena, spawn);
+        plugin.getSupplyDropManager().start(arena, spawn);
         broadcast(ChatColor.GOLD + "CITY: AWAKENING 경기가 시작되었습니다! 방식: " + mode
             + " / 참가자: " + participants.size() + "명");
     }
@@ -160,6 +161,7 @@ public final class MatchManager {
         if (state != MatchState.ACTIVE || !participants.remove(id)) return;
         MatchTeam eliminatedTeam = teamManager.getTeam(id);
         teamManager.remove(player);
+        plugin.getDownedManager().clearPlayer(id);
         eliminated.add(id);
         plugin.getAbilityManager().clearPlayer(id);
         Bukkit.getScheduler().runTask(plugin, () -> {
@@ -195,6 +197,8 @@ public final class MatchManager {
         if (state == MatchState.LOBBY) return false;
         cancelCountdown();
         state = MatchState.ENDING;
+        plugin.getSupplyDropManager().stop();
+        plugin.getDownedManager().clearAll();
         broadcast(ChatColor.RED + "경기가 종료되었습니다.");
         if (activeBorder != null) {
             activeBorder.setSize(previousBorderSize);
@@ -244,6 +248,7 @@ public final class MatchManager {
         lateJoiners.remove(id);
         teamManager.remove(player);
         plugin.getAbilityManager().clearPlayer(id);
+        plugin.getDownedManager().clearPlayer(id);
         if (state == MatchState.DRAFT && wasParticipant) {
             // A disconnected drafter is removed; the draft timer completes the remaining picks.
             Bukkit.getScheduler().runTask(plugin, () -> {
@@ -301,6 +306,8 @@ public final class MatchManager {
         lateJoiners.clear();
         teamManager.shutdown();
         if (plugin.getAbilityManager() != null) plugin.getAbilityManager().clearAll();
+        if (plugin.getDownedManager() != null) plugin.getDownedManager().clearAll();
+        if (plugin.getSupplyDropManager() != null) plugin.getSupplyDropManager().stop();
     }
 
     private void broadcast(String message) {
