@@ -25,7 +25,7 @@ import java.util.UUID;
 public final class CityMapBuilder implements Listener {
     private static final int HALF = 128;
     private static final int HEIGHT = 52;
-    private static final int BLOCKS_PER_TICK = 2400;
+    private static final int BLOCKS_PER_TICK = 1200;
 
     private final CityAwakeningPlugin plugin;
     private BukkitTask task;
@@ -38,6 +38,7 @@ public final class CityMapBuilder implements Listener {
     private int jobIndex;
     private int x, y, z;
     private long placed;
+    private long plannedBlocks;
     private boolean scanning;
     private boolean previousAllowFlight;
     private boolean previousFlying;
@@ -86,6 +87,7 @@ public final class CityMapBuilder implements Listener {
         scanning = true;
         jobs.clear();
         buildPlan();
+        plannedBlocks = jobs.stream().mapToLong(j -> (long)(j.x2-j.x1+1)*(j.y2-j.y1+1)*(j.z2-j.z1+1)).sum();
         player.sendMessage(ChatColor.YELLOW + "도시 생성 전 256x256x52 공간을 검사합니다. 전체가 비어 있어야 진행됩니다.");
         task = new BukkitRunnable() {
             @Override public void run() {
@@ -93,7 +95,7 @@ public final class CityMapBuilder implements Listener {
                 if (p == null || !p.isOnline()) { cancelBuild("실행한 관리자가 접속을 종료해 작업을 중단했습니다."); return; }
                 if (scanning) {
                     int checked = 0;
-                    while (scanIndex < scanTotal && checked < 18000) {
+                    while (scanIndex < scanTotal && checked < 8000) {
                         int i = scanIndex++;
                         int dx = i % 256 - HALF;
                         int dz = (i / 256) % 256 - HALF;
@@ -118,6 +120,7 @@ public final class CityMapBuilder implements Listener {
                     Block b = world.getBlockAt(ox + x, oy + y, oz + z);
                     b.setType(c.material, false);
                     placed++;
+                    if (placed % 50000 == 0) p.sendMessage(ChatColor.GRAY + "도시 건축 진행: " + placed + " / " + plannedBlocks + " 블록");
                     budget--;
                     advance(c);
                 }
