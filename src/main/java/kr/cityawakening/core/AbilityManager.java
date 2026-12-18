@@ -327,7 +327,7 @@ public final class AbilityManager implements Listener {
                     revealCounts.remove(id);
                     Boolean wasGlowing = originalGlow.remove(id);
                     Player online = Bukkit.getPlayer(id);
-                    if (online != null) online.setGlowing(Boolean.TRUE.equals(wasGlowing)
+                    if (online != null && wasGlowing != null) online.setGlowing(wasGlowing
                         || plugin.getDownedManager().isDowned(id));
                 } else {
                     revealCounts.put(id, remaining);
@@ -408,12 +408,22 @@ public final class AbilityManager implements Listener {
         selected.remove(id);
         cooldowns.remove(id);
         ultimateCooldowns.remove(id);
+        Boolean wasGlowing = originalGlow.remove(id);
+        revealCounts.remove(id);
         Player player = Bukkit.getPlayer(id);
-        if (player != null) removeAbilityItems(player);
+        if (player != null) {
+            removeAbilityItems(player);
+            if (wasGlowing != null) player.setGlowing(wasGlowing || plugin.getDownedManager().isDowned(id));
+        }
     }
 
     public void clearAll() {
         for (Player player : Bukkit.getOnlinePlayers()) removeAbilityItems(player);
+        for (Map.Entry<UUID, Boolean> entry : originalGlow.entrySet()) {
+            Player player = Bukkit.getPlayer(entry.getKey());
+            if (player != null) player.setGlowing(Boolean.TRUE.equals(entry.getValue())
+                || plugin.getDownedManager().isDowned(entry.getKey()));
+        }
         offers.clear();
         selected.clear();
         cooldowns.clear();
