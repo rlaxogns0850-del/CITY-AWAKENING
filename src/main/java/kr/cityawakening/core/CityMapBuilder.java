@@ -199,8 +199,8 @@ public final class CityMapBuilder implements Listener {
             box(i,0,1,i+2,0,10,Material.WHITE_CONCRETE);
         }
         // Central transit / command hub, 3 floors plus roof.
-        building(-68,-19,-30,19,3,Material.SMOOTH_QUARTZ,Material.CYAN_STAINED_GLASS,Material.LIGHT_GRAY_CONCRETE);
-        roomFurniture(-65,-16,-33,16,1);
+        building(-60,-19,-24,19,3,Material.SMOOTH_QUARTZ,Material.CYAN_STAINED_GLASS,Material.LIGHT_GRAY_CONCRETE);
+        roomFurniture(-57,-16,-27,16,1);
         // NW office tower: 7 floors.
         building(-105,-105,-78,-78,7,Material.GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=7;f++) officeFloor(-102,-102,-81,-81,f);
