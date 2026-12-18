@@ -4,6 +4,7 @@ import org.bukkit.ChatColor;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.WorldBorder;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitTask;
 import java.util.ArrayList;
@@ -12,6 +13,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+
 public final class MatchManager {
     private final CityAwakeningPlugin plugin;
     private final TeamManager teamManager;
@@ -21,6 +23,10 @@ public final class MatchManager {
     private GameModeType mode;
     private BukkitTask countdownTask;
     private int secondsRemaining;
+    private WorldBorder activeBorder;
+    private double previousBorderSize;
+    private Location previousBorderCenter;
+
     public MatchManager(CityAwakeningPlugin plugin, GameModeType initialMode, TeamManager teamManager) {
         this.plugin = plugin;
         this.mode = initialMode;
@@ -31,6 +37,7 @@ public final class MatchManager {
     public int getSecondsRemaining() { return secondsRemaining; }
     public int getParticipantCount() { return participants.size(); }
     public boolean isParticipant(UUID playerId) { return participants.contains(playerId); }
+
     public boolean setMode(GameModeType newMode) {
         if (state != MatchState.LOBBY) return false;
         mode = newMode;
@@ -38,6 +45,7 @@ public final class MatchManager {
         plugin.saveConfig();
         return true;
     }
+
     public boolean startCountdown() {
         if (state != MatchState.LOBBY) return false;
         int minimum = Math.max(2, plugin.getConfig().getInt("match.minimum-players", 2));
@@ -57,7 +65,7 @@ public final class MatchManager {
             if (secondsRemaining <= 0) {
                 if (countdownTask != null) countdownTask.cancel();
                 countdownTask = null;
-                beginMatch(minimum, maximum);
+                beginDraft(minimum, maximum);
                 return;
             }
             if (secondsRemaining <= 5 || secondsRemaining % 5 == 0)
@@ -66,24 +74,19 @@ public final class MatchManager {
         }, 20L, 20L);
         return true;
     }
+
     public void cancelCountdown() {
         if (countdownTask != null) countdownTask.cancel();
         countdownTask = null;
         secondsRemaining = 0;
         if (state == MatchState.COUNTDOWN) state = MatchState.LOBBY;
     }
-    private void beginMatch(int minimum, int maximum) {
+
+    private void beginDraft(int minimum, int maximum) {
         List<Player> players = new ArrayList<>(Bukkit.getOnlinePlayers());
         if (players.size() < minimum || players.size() > maximum) {
             state = MatchState.LOBBY;
-            broadcast(ChatColor.RED + "참가 인원이 조건에 맞지 않아 경기를 시작하지 못했습니다.");
-            return;
-        }
-        World arena = Bukkit.getWorld(plugin.getConfig().getString("match.arena-world", "world"));
-        if (arena == null) {
-            state = MatchState.LOBBY;
-            broadcast(ChatColor.RED + "경기 월드를 찾지 못했습니다. match.arena-world 설정을 확인하세요.");
-            plugin.getLogger().severe("Arena world is not loaded; match start aborted.");
+            broadcast(ChatColor.RED + "참가 인원이 조건에 맞지 않아 드래프트를 시작하지 못했습니다.");
             return;
         }
         Collections.shuffle(players);
@@ -91,6 +94,33 @@ public final class MatchManager {
         for (Player player : players) participants.add(player.getUniqueId());
         if (mode == GameModeType.TEAM) teamManager.assignBalanced(players);
         else teamManager.clearAssignments();
+        state = MatchState.DRAFT;
+        broadcast(ChatColor.AQUA + "능력 드래프트 시작! 각 플레이어는 제시된 3개 중 하나를 선택합니다.");
+        plugin.getAbilityManager().startDraft(players, () -> activateMatch(minimum, maximum));
+    }
+
+    private void activateMatch(int minimum, int maximum) {
+        if (state != MatchState.DRAFT) return;
+        List<Player> players = new ArrayList<>();
+        for (UUID id : participants) {
+            Player player = Bukkit.getPlayer(id);
+            if (player != null && player.isOnline()) players.add(player);
+        }
+        if (players.size() < minimum || players.size() > maximum) {
+            broadcast(ChatColor.RED + "드래프트 중 인원이 변경되어 경기를 취소했습니다.");
+            stopMatch();
+            return;
+        }
+        World arena = Bukkit.getWorld(plugin.getConfig().getString("match.arena-world", "world"));
+        if (arena == null) {
+            state = MatchState.LOBBY;
+            broadcast(ChatColor.RED + "경기 월드를 찾지 못했습니다. match.arena-world 설정을 확인하세요.");
+            plugin.getLogger().severe("Arena world is not loaded; match start aborted.");
+            participants.clear();
+            teamManager.clearAssignments();
+            plugin.getAbilityManager().clearAll();
+            return;
+        }
         state = MatchState.ACTIVE;
         Location spawn = arena.getSpawnLocation();
         for (int index = 0; index < players.size(); index++) {
@@ -105,32 +135,92 @@ public final class MatchManager {
             player.setFireTicks(0);
             player.setFallDistance(0.0f);
         }
+        beginWorldBorder(arena, spawn);
         broadcast(ChatColor.GOLD + "CITY: AWAKENING 경기가 시작되었습니다! 방식: " + mode
             + " / 참가자: " + participants.size() + "명");
     }
+
+    private void beginWorldBorder(World arena, Location center) {
+        activeBorder = arena.getWorldBorder();
+        previousBorderSize = activeBorder.getSize();
+        previousBorderCenter = activeBorder.getCenter().clone();
+        activeBorder.setCenter(center.getX(), center.getZ());
+        double start = Math.max(32.0, plugin.getConfig().getDouble("match.arena.border-start-size", 300.0));
+        double end = Math.max(16.0, Math.min(start, plugin.getConfig().getDouble("match.arena.border-final-size", 24.0)));
+        long duration = Math.max(60L, plugin.getConfig().getLong("match.arena.shrink-duration-seconds", 600L));
+        activeBorder.setSize(start);
+        activeBorder.setSize(end, duration);
+        broadcast(ChatColor.YELLOW + "자기장이 " + (int)start + "블록에서 " + (int)end + "블록까지 " + duration + "초 동안 축소됩니다.");
+    }
+
+    public void handleDeath(Player player) {
+        UUID id = player.getUniqueId();
+        if (state != MatchState.ACTIVE || !participants.remove(id)) return;
+        MatchTeam eliminatedTeam = teamManager.getTeam(id);
+        teamManager.remove(player);
+        plugin.getAbilityManager().clearPlayer(id);
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (player.isOnline()) player.setGameMode(GameMode.SPECTATOR);
+            checkWinner(eliminatedTeam);
+        });
+    }
+
+    private void checkWinner(MatchTeam eliminatedTeam) {
+        if (state != MatchState.ACTIVE) return;
+        if (mode == GameModeType.SOLO) {
+            if (participants.size() <= 1) {
+                String winner = participants.isEmpty() ? "승자 없음" : Bukkit.getOfflinePlayer(participants.iterator().next()).getName();
+                broadcast(ChatColor.GOLD + "경기 종료! 최후의 생존자: " + (winner == null ? "알 수 없음" : winner));
+                stopMatch();
+            }
+            return;
+        }
+        boolean redAlive = false, blueAlive = false;
+        for (UUID id : participants) {
+            MatchTeam team = teamManager.getTeam(id);
+            if (team == MatchTeam.RED) redAlive = true;
+            if (team == MatchTeam.BLUE) blueAlive = true;
+        }
+        if (!redAlive || !blueAlive) {
+            String winner = redAlive ? "RED 팀" : blueAlive ? "BLUE 팀" : "무승부";
+            broadcast(ChatColor.GOLD + "경기 종료! 승리: " + winner);
+            stopMatch();
+        }
+    }
+
     public boolean stopMatch() {
         if (state == MatchState.LOBBY) return false;
         cancelCountdown();
         state = MatchState.ENDING;
-        broadcast(ChatColor.RED + "경기가 관리자에 의해 종료되었습니다.");
+        broadcast(ChatColor.RED + "경기가 종료되었습니다.");
+        if (activeBorder != null) {
+            activeBorder.setSize(previousBorderSize);
+            if (previousBorderCenter != null)
+                activeBorder.setCenter(previousBorderCenter.getX(), previousBorderCenter.getZ());
+            activeBorder = null;
+            previousBorderCenter = null;
+        }
         Location lobby = getLobbySpawn();
+        Set<UUID> returning = new LinkedHashSet<>(participants);
+        returning.addAll(lateJoiners);
         if (lobby != null) {
-            Set<UUID> returning = new LinkedHashSet<>(participants);
-            returning.addAll(lateJoiners);
             for (UUID id : returning) {
                 Player player = Bukkit.getPlayer(id);
                 if (player != null) {
                     player.teleport(lobby);
                     player.setGameMode(GameMode.ADVENTURE);
+                    player.setHealth(Math.max(1.0, player.getHealth()));
                 }
             }
         }
         participants.clear();
         lateJoiners.clear();
         teamManager.clearAssignments();
+        plugin.getAbilityManager().clearAll();
         state = MatchState.LOBBY;
         return true;
     }
+
     public Location getLobbySpawn() {
         World world = Bukkit.getWorld(plugin.getConfig().getString("match.lobby-world", "world"));
         if (world == null) return null;
@@ -142,14 +232,26 @@ public final class MatchManager {
             (float) plugin.getConfig().getDouble("match.lobby-spawn.yaw", 0.0),
             (float) plugin.getConfig().getDouble("match.lobby-spawn.pitch", 0.0));
     }
+
     public void handleQuit(Player player) {
-        participants.remove(player.getUniqueId());
-        lateJoiners.remove(player.getUniqueId());
+        UUID id = player.getUniqueId();
+        boolean wasParticipant = participants.remove(id);
+        lateJoiners.remove(id);
         teamManager.remove(player);
+        plugin.getAbilityManager().clearPlayer(id);
+        if (state == MatchState.DRAFT && wasParticipant) {
+            // A disconnected drafter is removed; the draft timer completes the remaining picks.
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                if (participants.isEmpty()) stopMatch();
+            });
+        } else if (state == MatchState.ACTIVE && wasParticipant) {
+            Bukkit.getScheduler().runTask(plugin, () -> checkWinner(null));
+        }
         Bukkit.getScheduler().runTask(plugin, this::checkCountdownPopulation);
     }
+
     public void handleJoin(Player player) {
-        if (state == MatchState.ACTIVE || state == MatchState.ENDING) {
+        if (state == MatchState.ACTIVE || state == MatchState.DRAFT || state == MatchState.ENDING) {
             lateJoiners.add(player.getUniqueId());
             player.setGameMode(GameMode.SPECTATOR);
             player.sendMessage(ChatColor.YELLOW + "경기 진행 중입니다. 다음 경기를 기다려 주세요.");
@@ -158,6 +260,7 @@ public final class MatchManager {
         Location lobby = getLobbySpawn();
         if (lobby != null) Bukkit.getScheduler().runTask(plugin, () -> player.teleport(lobby));
     }
+
     private void checkCountdownPopulation() {
         if (state != MatchState.COUNTDOWN) return;
         int minimum = Math.max(2, plugin.getConfig().getInt("match.minimum-players", 2));
@@ -168,12 +271,20 @@ public final class MatchManager {
             broadcast(ChatColor.RED + "참가 인원 변동으로 카운트다운이 취소되었습니다.");
         }
     }
+
     public void shutdown() {
         cancelCountdown();
+        if (activeBorder != null) {
+            activeBorder.setSize(previousBorderSize);
+            if (previousBorderCenter != null)
+                activeBorder.setCenter(previousBorderCenter.getX(), previousBorderCenter.getZ());
+        }
         participants.clear();
         lateJoiners.clear();
         teamManager.shutdown();
+        if (plugin.getAbilityManager() != null) plugin.getAbilityManager().clearAll();
     }
+
     private void broadcast(String message) {
         for (Player player : Bukkit.getOnlinePlayers()) player.sendMessage(message);
         plugin.getLogger().info(ChatColor.stripColor(message));
