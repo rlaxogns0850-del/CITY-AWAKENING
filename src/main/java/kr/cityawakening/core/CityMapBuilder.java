@@ -7,6 +7,9 @@ import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
 import org.bukkit.block.Block;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
@@ -19,7 +22,7 @@ import java.util.UUID;
  * Deterministic coordinate-based voxel city generator.
  * It only builds in a verified air volume and writes blocks in bounded batches.
  */
-public final class CityMapBuilder {
+public final class CityMapBuilder implements Listener {
     private static final int HALF = 128;
     private static final int HEIGHT = 52;
     private static final int BLOCKS_PER_TICK = 2400;
@@ -42,6 +45,12 @@ public final class CityMapBuilder {
     public CityMapBuilder(CityAwakeningPlugin plugin) { this.plugin = plugin; }
 
     public boolean isRunning() { return task != null; }
+
+    @EventHandler
+    public void onOwnerQuit(PlayerQuitEvent event) {
+        if (owner != null && owner.equals(event.getPlayer().getUniqueId()))
+            cancelBuild("건축 담당자가 로그아웃하여 작업을 중단했습니다.");
+    }
 
     public boolean start(Player player) {
         if (isRunning()) return false;
@@ -156,6 +165,11 @@ public final class CityMapBuilder {
         box(-15,0,-128,-12,0,127,Material.LIGHT_GRAY_CONCRETE);
         box(11,0,-128,14,0,127,Material.LIGHT_GRAY_CONCRETE);
         box(-128,0,-15,127,0,-12,Material.LIGHT_GRAY_CONCRETE);
+        // Secondary district roads connect the four combat sectors.
+        box(-66,0,-128,-61,0,127,Material.GRAY_CONCRETE);
+        box(61,0,-128,66,0,127,Material.GRAY_CONCRETE);
+        box(-128,0,-66,127,0,-61,Material.GRAY_CONCRETE);
+        box(-128,0,61,127,0,66,Material.GRAY_CONCRETE);
         box(-128,0,11,127,0,14,Material.LIGHT_GRAY_CONCRETE);
         box(-30,0,-30,30,0,30,Material.SMOOTH_STONE);
         box(-28,0,-28,28,0,28,Material.POLISHED_ANDESITE);
