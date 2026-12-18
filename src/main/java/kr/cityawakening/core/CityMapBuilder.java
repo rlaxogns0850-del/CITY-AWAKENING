@@ -146,8 +146,8 @@ public final class CityMapBuilder {
             box(i,0,1,i+2,0,10,Material.WHITE_CONCRETE);
         }
         // Central transit / command hub, 3 floors plus roof.
-        building(-19,-19,19,19,3,Material.SMOOTH_QUARTZ,Material.CYAN_STAINED_GLASS,Material.LIGHT_GRAY_CONCRETE);
-        roomFurniture(-16,-16,16,16,1);
+        building(-68,-19,-30,19,3,Material.SMOOTH_QUARTZ,Material.CYAN_STAINED_GLASS,Material.LIGHT_GRAY_CONCRETE);
+        roomFurniture(-65,-16,-33,16,1);
         // NW office tower: 7 floors.
         building(-105,-105,-78,-78,7,Material.GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=7;f++) officeFloor(-102,-102,-81,-81,f);
@@ -198,6 +198,10 @@ public final class CityMapBuilder {
             // Interior service core and stairwell landings.
             box((x1+x2)/2-1,fy+1,(z1+z2)/2-1,(x1+x2)/2+1,fy+4,(z1+z2)/2+1,Material.IRON_BLOCK);
             box(x1+2,fy+1,z1+2,x1+3,fy+1,z1+3,Material.SEA_LANTERN);
+            // Evenly spaced ceiling lights prevent large unlit interior patches.
+            for(int lx=x1+4;lx<x2-2;lx+=6)
+                for(int lz=z1+4;lz<z2-2;lz+=6)
+                    box(lx,fy+4,lz,lx,fy+4,lz,Material.SEA_LANTERN);
         }
         int roof=1+floors*6;
         box(x1,roof,z1,x2,roof,z2,Material.SMOOTH_STONE);
@@ -222,6 +226,8 @@ public final class CityMapBuilder {
         box(x1+3,yy,z2-4,x1+7,yy,z2-4,Material.DARK_OAK_PLANKS);
         box(x2-7,yy,z2-4,x2-3,yy,z2-4,Material.DARK_OAK_PLANKS);
         box(x1+8,yy,z1+8,x1+9,yy,z1+9,Material.SEA_LANTERN);
+        box(x1+10,yy,z1+4,x1+14,yy,z1+5,Material.IRON_BLOCK);
+        box(x2-14,yy,z1+4,x2-10,yy,z1+5,Material.IRON_BLOCK);
     }
 
     private void officeFloor(int x1,int z1,int x2,int z2,int f) {
