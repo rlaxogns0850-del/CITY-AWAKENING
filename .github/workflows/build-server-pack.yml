@@ -126,6 +126,23 @@ jobs:
           python -m json.tool resourcepack/pack.mcmeta >/dev/null
           python -m json.tool resourcepack/assets/minecraft/lang/ko_kr.json >/dev/null
           test "$(python -c 'import json; print(json.load(open("resourcepack/pack.mcmeta"))["pack"]["pack_format"])')" = "34"
+          python - <<'PY'
+          import glob, json, struct
+          models = glob.glob('resourcepack/assets/cityawakening/models/item/weapon_*.json')
+          assert len(models) == 50, f'expected 50 weapon models, found {len(models)}'
+          for path in models:
+              model = json.load(open(path, encoding='utf-8'))
+              assert model['textures']['layer0'] == 'cityawakening:item/weapon_atlas', path
+              assert model['elements'][0]['faces']['north']['texture'] == '#layer0', path
+          iron = json.load(open('resourcepack/assets/minecraft/models/item/iron_sword.json', encoding='utf-8'))
+          assert len(iron['overrides']) == 50, f'expected 50 overrides, found {len(iron["overrides"])}'
+          with open('resourcepack/assets/cityawakening/textures/item/weapon_atlas.png', 'rb') as f:
+              header = f.read(24)
+          assert header[:8] == b'\\x89PNG\\r\\n\\x1a\\n', 'weapon atlas is not a PNG'
+          width, height = struct.unpack('>II', header[16:24])
+          assert (width, height) == (160, 80), f'unexpected atlas dimensions: {width}x{height}'
+          print('Validated 50 custom weapon models and 160x80 texture atlas')
+          PY
       - name: Assemble server folder
         shell: bash
         env:
