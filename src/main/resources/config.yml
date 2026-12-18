@@ -11,7 +11,7 @@ match:
     z: 0.5
     yaw: 0.0
     pitch: 0.0
-  arena-world: world
+  arena-world: city_build
   draft:
     choices-per-player: 3
     seconds-per-pick: 20
