@@ -172,6 +172,61 @@ public final class MatchManager {
             + " / 참가자: " + participants.size() + "명");
     }
 
+    private void startMatchHud() {
+        clearMatchHud();
+        matchBossBar = Bukkit.createBossBar(ChatColor.LIGHT_PURPLE + "CITY: AWAKENING",
+            BarColor.PURPLE, BarStyle.SEGMENTED_10);
+        matchBossBar.setVisible(true);
+        for (UUID id : participants) {
+            Player player = Bukkit.getPlayer(id);
+            if (player != null) matchBossBar.addPlayer(player);
+        }
+        hudTask = Bukkit.getScheduler().runTaskTimer(plugin, this::updateMatchHud, 0L, 20L);
+    }
+
+    private void updateMatchHud() {
+        if (matchBossBar == null || state != MatchState.ACTIVE) return;
+        int alive = participants.size();
+        int total = alive + eliminated.size();
+        World arena = Bukkit.getWorld(plugin.getConfig().getString("match.arena-world", "city_build"));
+        double borderSize = arena == null ? 0.0 : arena.getWorldBorder().getSize();
+        double startSize = Math.max(1.0, plugin.getConfig().getDouble("match.arena.border-start-size", 240.0));
+        matchBossBar.setProgress(Math.max(0.0, Math.min(1.0, borderSize / startSize)));
+        String title;
+        if (mode == GameModeType.TEAM) {
+            long red = participants.stream().filter(id -> teamManager.getTeam(id) == MatchTeam.RED).count();
+            long blue = participants.stream().filter(id -> teamManager.getTeam(id) == MatchTeam.BLUE).count();
+            title = ChatColor.RED + "RED " + red + ChatColor.GRAY + " : "
+                + ChatColor.BLUE + blue + " BLUE" + ChatColor.WHITE + "  | 생존 " + alive
+                + "  | 자기장 " + Math.round(borderSize) + "m";
+        } else {
+            title = ChatColor.LIGHT_PURPLE + "CITY: AWAKENING" + ChatColor.WHITE
+                + "  | 생존 " + alive + "/" + total + "  | 자기장 " + Math.round(borderSize) + "m";
+        }
+        matchBossBar.setTitle(title);
+        Set<UUID> viewers = new LinkedHashSet<>(participants);
+        viewers.addAll(lateJoiners);
+        viewers.addAll(eliminated);
+        for (Player viewer : matchBossBar.getPlayers())
+            if (!viewers.contains(viewer.getUniqueId())) matchBossBar.removePlayer(viewer);
+        for (UUID id : viewers) {
+            Player player = Bukkit.getPlayer(id);
+            if (player != null && !matchBossBar.getPlayers().contains(player)) matchBossBar.addPlayer(player);
+        }
+    }
+
+    private void clearMatchHud() {
+        if (hudTask != null) {
+            hudTask.cancel();
+            hudTask = null;
+        }
+        if (matchBossBar != null) {
+            matchBossBar.removeAll();
+            matchBossBar.setVisible(false);
+            matchBossBar = null;
+        }
+    }
+
     private void beginWorldBorder(World arena, Location center) {
         activeBorder = arena.getWorldBorder();
         previousBorderSize = activeBorder.getSize();
