@@ -3,6 +3,9 @@ package kr.cityawakening.core;
 import be.seeseemelk.mockbukkit.MockBukkit;
 import be.seeseemelk.mockbukkit.ServerMock;
 import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
+
+import java.io.File;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,7 +23,11 @@ class MockBukkitPlayerSimulationTest {
     @BeforeEach
     void setUp() {
         server = MockBukkit.mock();
-        plugin = MockBukkit.load(CityAwakeningPlugin.class);
+        File pluginJar = new File("build/libs/CITY-AWAKENING-0.9.8.jar");
+        assertTrue(pluginJar.isFile(), "The Gradle plugin JAR must exist before MockBukkit loads it");
+        Plugin loaded = MockBukkit.loadJar(pluginJar);
+        assertInstanceOf(CityAwakeningPlugin.class, loaded);
+        plugin = (CityAwakeningPlugin) loaded;
     }
 
     @AfterEach
