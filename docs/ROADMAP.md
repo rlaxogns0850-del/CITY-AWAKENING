@@ -126,9 +126,16 @@
 - [ ] 실제 1.21.1 클라이언트에서 도시 건물의 실내/옥상/조명 육안 검수
 
 
-## v0.9.8 가상 플레이어 시뮬레이션
-- [x] MockBukkit 3.133.2 (Paper 1.21.1 API) 테스트 의존성
-- [x] Mock 서버에서 실제 CITY 플러그인 초기화 및 50개 능력 등록 검증
-- [x] 1명 카운트다운 거부 / 2~16명 허용 / 17명 거부 검증
-- [x] TeamManager의 실제 Bukkit scoreboard 팀 배정 2~16명 균형 검증
-- [ ] Minecraft 클라이언트 2~16개 실제 접속/실시간 경기 테스트
+## v0.9.9 인원 정책/팀 배정 시뮬레이션
+- [x] MatchManager 시작/카운트다운 재검사에서 공유하는 MatchPopulationPolicy 추가
+- [x] 1명 거부 / 2~16명 허용 / 17명 거부 경계 테스트
+- [x] 2~16명 각각 UUID 기반 TeamBalancer 시뮬레이션
+- [x] 각 인원 수에서 RED/BLUE 팀 크기 차이가 최대 1명인지 확인
+- [ ] 실제 Minecraft 클라이언트 2~16개 접속/실시간 경기 테스트
+
+
+## v0.9.9 안정화
+- [x] MockBukkit plugin jar loader가 Paper 1.21.1의 JavaPlugin classloader guard와 호환되지 않는 것을 CI로 확인하고 의존성 제거
+- [x] 테스트만 별도 규칙을 만들지 않고 실제 MatchManager에서 쓰는 인원 정책 클래스로 통합
+- [x] 시작/카운트다운 유지 인원 검사를 같은 정책으로 통일
+- [x] 2~16명 플레이어 집합과 팀 밸런스 시뮬레이션

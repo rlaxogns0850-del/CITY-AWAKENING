@@ -72,16 +72,18 @@ public final class MatchManager {
 
     public boolean startCountdown() {
         if (state != MatchState.LOBBY) return false;
-        int minimum = Math.max(2, plugin.getConfig().getInt("match.minimum-players", 2));
-        int maximum = Math.max(minimum, plugin.getConfig().getInt("match.maximum-players", 16));
+        int configuredMinimum = plugin.getConfig().getInt("match.minimum-players", 2);
+        int configuredMaximum = plugin.getConfig().getInt("match.maximum-players", 16);
+        int minimum = MatchPopulationPolicy.minimumPlayers(configuredMinimum);
+        int maximum = MatchPopulationPolicy.maximumPlayers(configuredMinimum, configuredMaximum);
         int online = Bukkit.getOnlinePlayers().size();
-        if (online < minimum || online > maximum) return false;
+        if (!MatchPopulationPolicy.allows(online, configuredMinimum, configuredMaximum)) return false;
         state = MatchState.COUNTDOWN;
         secondsRemaining = Math.max(5, plugin.getConfig().getInt("match.countdown-seconds", 15));
         broadcast(ChatColor.GREEN + "경기 시작 준비! 방식: " + mode + " / " + secondsRemaining + "초 후 시작합니다.");
         countdownTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
             int currentOnline = Bukkit.getOnlinePlayers().size();
-            if (currentOnline < minimum || currentOnline > maximum) {
+            if (!MatchPopulationPolicy.allows(currentOnline, minimum, maximum)) {
                 cancelCountdown();
                 broadcast(ChatColor.RED + "참가 인원이 허용 범위를 벗어나 카운트다운이 취소되었습니다.");
                 return;
@@ -549,7 +551,7 @@ public final class MatchManager {
         int minimum = Math.max(2, plugin.getConfig().getInt("match.minimum-players", 2));
         int maximum = Math.max(minimum, plugin.getConfig().getInt("match.maximum-players", 16));
         int online = Bukkit.getOnlinePlayers().size();
-        if (online < minimum || online > maximum) {
+        if (!MatchPopulationPolicy.allows(online, minimum, maximum)) {
             cancelCountdown();
             broadcast(ChatColor.RED + "참가 인원 변동으로 카운트다운이 취소되었습니다.");
         }
