@@ -9,6 +9,7 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -26,7 +27,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public final class AbilityManager implements Listener {
     private enum Skill { DASH, BLAST, HEAL, SHIELD, HASTE, FLAME, PULL, SMOKE, SCAN, LEAP }
-    private record Ability(String id, String name, String weapon, Material icon, Skill skill, int cooldown) {}
+    private record Ability(String id, String name, String weapon, Material icon, Skill skill, double power, double radius, double weaponDamageBonus, int cooldown) {}
 
     private static final String DRAFT_TITLE = ChatColor.DARK_AQUA + "CITY 능력 드래프트";
     private final CityAwakeningPlugin plugin;
@@ -107,7 +108,12 @@ public final class AbilityManager implements Listener {
         for (String[] row : rows) {
             Material icon = Material.matchMaterial(row[3]);
             if (icon == null) icon = Material.BLAZE_ROD;
-            abilities.add(new Ability(row[0], row[1], row[2], icon, Skill.valueOf(row[4]), Integer.parseInt(row[5])));
+            int index = abilities.size();
+            double power = 1.0 + (index % 5) * 0.15;
+            double radius = 4.0 + (index % 4) * 1.5;
+            double weaponDamageBonus = 0.5 + (index % 6) * 0.25;
+            abilities.add(new Ability(row[0], row[1], row[2], icon, Skill.valueOf(row[4]),
+                power, radius, weaponDamageBonus, Integer.parseInt(row[5])));
         }
         if (abilities.size() != 50) throw new IllegalStateException("Expected 50 abilities, got " + abilities.size());
     }
@@ -178,7 +184,10 @@ public final class AbilityManager implements Listener {
         ItemMeta meta = item.getItemMeta();
         meta.setDisplayName(ChatColor.GOLD + ability.name + (draft ? ChatColor.YELLOW + " — 선택" : ChatColor.GRAY + " — " + ability.weapon));
         meta.setCustomModelData(abilities.indexOf(ability) + 1);
-        meta.setLore(List.of(ChatColor.GRAY + "무기: " + ability.weapon, ChatColor.GRAY + "우클릭: 능력 발동",
+        meta.setLore(List.of(ChatColor.GRAY + "무기: " + ability.weapon,
+            ChatColor.GRAY + "우클릭: 액티브 / 별도 별 아이템: 궁극기",
+            ChatColor.GRAY + "근접 추가 피해: +" + String.format(Locale.US, "%.2f", ability.weaponDamageBonus),
+            ChatColor.GRAY + "능력 위력: " + String.format(Locale.US, "%.2f", ability.power),
             ChatColor.GRAY + "재사용 대기시간: " + ability.cooldown + "초"));
         if (!draft) meta.getPersistentDataContainer().set(abilityKey, PersistentDataType.STRING, ability.id);
         item.setItemMeta(meta);
@@ -195,6 +204,19 @@ public final class AbilityManager implements Listener {
         meta.getPersistentDataContainer().set(ultimateKey, PersistentDataType.STRING, ability.id);
         item.setItemMeta(meta);
         return item;
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onWeaponHit(EntityDamageByEntityEvent event) {
+        if (!(event.getDamager() instanceof Player player)) return;
+        MatchManager match = plugin.getMatchManager();
+        if (match == null || match.getState() != MatchState.ACTIVE || !match.isParticipant(player.getUniqueId())) return;
+        ItemStack held = player.getInventory().getItemInMainHand();
+        if (!held.hasItemMeta()) return;
+        String id = held.getItemMeta().getPersistentDataContainer().get(abilityKey, PersistentDataType.STRING);
+        Ability ability = selected.get(player.getUniqueId());
+        if (id != null && ability != null && ability.id.equals(id))
+            event.setDamage(event.getDamage() + ability.weaponDamageBonus);
     }
 
     @EventHandler
@@ -247,13 +269,13 @@ public final class AbilityManager implements Listener {
             case BLAST -> {
                 world.spawnParticle(Particle.EXPLOSION, player.getLocation(), 5, 1.5, 0.5, 1.5, 0.1);
                 world.playSound(player.getLocation(), Sound.ENTITY_GENERIC_EXPLODE, 1.5f, 0.8f);
-                damageNearby(player, 10.0, 5.0, 10.0, 12.0);
+                damageNearby(player, ability.radius + 5.0, 5.0, ability.radius + 5.0, 8.0 * ability.power);
             }
             case HEAL -> {
-                player.setHealth(Math.min(player.getMaxHealth(), player.getHealth() + 10.0));
-                player.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 160, 1));
+                player.setHealth(Math.min(player.getMaxHealth(), player.getHealth() + 8.0 * ability.power));
+                player.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 120 + ability.cooldown * 2, 1));
                 if (plugin.getMatchManager().getMode() == GameModeType.TEAM) {
-                    for (var entity : player.getNearbyEntities(8, 5, 8)) {
+                    for (var entity : player.getNearbyEntities(ability.radius + 3, 5, ability.radius + 3)) {
                         if (entity instanceof Player ally && ally != player
                             && plugin.getTeamManager().isSameTeam(player.getUniqueId(), ally.getUniqueId())) {
                             ally.setHealth(Math.min(ally.getMaxHealth(), ally.getHealth() + 6.0));
@@ -263,38 +285,38 @@ public final class AbilityManager implements Listener {
                 }
             }
             case SHIELD -> {
-                player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 240, 2));
-                player.addPotionEffect(new PotionEffect(PotionEffectType.ABSORPTION, 240, 2));
+                player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 160 + ability.cooldown * 2, 2));
+                player.addPotionEffect(new PotionEffect(PotionEffectType.ABSORPTION, 160 + ability.cooldown * 2, 2));
             }
             case HASTE, LEAP -> {
-                player.setVelocity(player.getLocation().getDirection().multiply(2.0).setY(1.8));
+                player.setVelocity(player.getLocation().getDirection().multiply(1.4 + ability.power * 0.5).setY(1.2 + ability.power * 0.3));
                 player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_FALLING, 100, 0));
-                player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 200, 1));
+                player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 120 + ability.cooldown * 3, 1));
             }
             case FLAME -> {
                 player.addPotionEffect(new PotionEffect(PotionEffectType.FIRE_RESISTANCE, 240, 0));
-                for (var entity : player.getNearbyEntities(7, 4, 7)) {
+                for (var entity : player.getNearbyEntities(ability.radius + 2.0, 4, ability.radius + 2.0)) {
                     if (entity instanceof LivingEntity target && target != player) {
-                        target.setFireTicks(120);
-                        target.damage(6.0, player);
+                        target.setFireTicks((int)(60 + ability.power * 60));
+                        target.damage(4.0 * ability.power, player);
                     }
                 }
                 world.spawnParticle(Particle.FLAME, player.getLocation(), 100, 3, 1, 3, 0.08);
             }
             case PULL -> {
-                for (var entity : player.getNearbyEntities(12, 7, 12)) {
+                for (var entity : player.getNearbyEntities(ability.radius + 6.0, 7, ability.radius + 6.0)) {
                     if (entity instanceof LivingEntity target && target != player) {
                         Vector pull = player.getLocation().toVector().subtract(target.getLocation().toVector())
-                            .normalize().multiply(1.5).setY(0.35);
+                            .normalize().multiply(0.8 + ability.power * 0.5).setY(0.25 + ability.power * 0.1);
                         target.setVelocity(pull);
-                        target.damage(4.0, player);
+                        target.damage(3.0 * ability.power, player);
                     }
                 }
                 world.spawnParticle(Particle.PORTAL, player.getLocation(), 100, 4, 2, 4, 0.2);
             }
             case SMOKE -> {
                 world.spawnParticle(Particle.CLOUD, player.getLocation(), 180, 4, 2, 4, 0.12);
-                player.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, 160, 0));
+                player.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, 100 + ability.cooldown * 3, 0));
                 for (var entity : player.getNearbyEntities(7, 4, 7)) {
                     if (entity instanceof Player enemy && enemy != player
                         && (plugin.getMatchManager().getMode() != GameModeType.TEAM
@@ -302,7 +324,7 @@ public final class AbilityManager implements Listener {
                         enemy.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 60, 0));
                 }
             }
-            case SCAN -> revealEnemies(player, 30.0, 240L);
+            case SCAN -> revealEnemies(player, ability.radius + 18.0, 160L + ability.cooldown * 3L);
         }
         world.spawnParticle(Particle.TOTEM_OF_UNDYING, player.getLocation().add(0, 1, 0), 50, 1, 1, 1, 0.1);
         world.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 0.7f);
@@ -340,39 +362,39 @@ public final class AbilityManager implements Listener {
 
     private void activate(Player player, Ability ability) {
         switch (ability.skill) {
-            case DASH -> player.setVelocity(player.getLocation().getDirection().multiply(1.65).setY(0.45));
+            case DASH -> player.setVelocity(player.getLocation().getDirection().multiply(1.15 + ability.power * 0.45).setY(0.3 + ability.power * 0.15));
             case BLAST -> {
                 player.getWorld().spawnParticle(Particle.EXPLOSION, player.getLocation(), 1);
-                for (var entity : player.getNearbyEntities(5, 3, 5))
-                    if (entity instanceof LivingEntity target && target != player) target.damage(5.0, player);
+                for (var entity : player.getNearbyEntities(ability.radius, 3, ability.radius))
+                    if (entity instanceof LivingEntity target && target != player) target.damage(3.0 + ability.power * 2.0, player);
             }
             case HEAL -> {
-                player.setHealth(Math.min(player.getMaxHealth(), player.getHealth() + 6.0));
+                player.setHealth(Math.min(player.getMaxHealth(), player.getHealth() + 4.0 + ability.power * 2.0));
                 player.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 100, 1));
             }
-            case SHIELD -> player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 120, 1));
-            case HASTE -> player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 120, 1));
+            case SHIELD -> player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 80 + ability.cooldown * 3, 1));
+            case HASTE -> player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 80 + ability.cooldown * 3, 1));
             case FLAME -> {
                 player.addPotionEffect(new PotionEffect(PotionEffectType.FIRE_RESISTANCE, 160, 0));
-                for (var entity : player.getNearbyEntities(4, 3, 4))
-                    if (entity instanceof LivingEntity target && target != player) target.setFireTicks(60);
+                for (var entity : player.getNearbyEntities(ability.radius, 3, ability.radius))
+                    if (entity instanceof LivingEntity target && target != player) target.setFireTicks((int)(40 + ability.power * 40));
             }
             case PULL -> {
                 for (var entity : player.getNearbyEntities(8, 5, 8))
                     if (entity instanceof LivingEntity target && target != player) {
-                        Vector pull = player.getLocation().toVector().subtract(target.getLocation().toVector()).normalize().multiply(0.8);
+                        Vector pull = player.getLocation().toVector().subtract(target.getLocation().toVector()).normalize().multiply(0.4 + ability.power * 0.35);
                         target.setVelocity(pull);
                     }
             }
             case SMOKE -> {
                 player.getWorld().spawnParticle(Particle.CLOUD, player.getLocation(), 80, 2, 1, 2, 0.08);
-                player.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, 60, 0));
+                player.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, 40 + ability.cooldown * 2, 0));
             }
             case SCAN -> {
                 player.addPotionEffect(new PotionEffect(PotionEffectType.NIGHT_VISION, 200, 0));
-                revealEnemies(player, 20.0, 100L);
+                revealEnemies(player, ability.radius + 10.0, 60L + ability.cooldown * 3L);
             }
-            case LEAP -> player.setVelocity(player.getLocation().getDirection().multiply(1.1).setY(1.15));
+            case LEAP -> player.setVelocity(player.getLocation().getDirection().multiply(0.9 + ability.power * 0.4).setY(0.9 + ability.power * 0.25));
         }
         player.getWorld().spawnParticle(Particle.END_ROD, player.getLocation().add(0, 1, 0), 24, 0.5, 0.5, 0.5, 0.04);
         player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.8f, 1.5f);
