@@ -99,7 +99,7 @@ public final class CityCommand implements CommandExecutor, TabCompleter {
             }
             case "stop" -> {
                 if (!manager.stopMatch()) sender.sendMessage(ChatColor.RED + "진행 중인 경기가 없습니다.");
-                else sender.sendMessage(ChatColor.GREEN + "경기를 종료하고 참가자만 대기실로 이동시켰습니다.");
+                else sender.sendMessage(ChatColor.GREEN + "경기를 종료하고 온라인 참가자와 관전자를 대기실로 복귀시켰습니다.");
             }
             case "setlobby" -> {
                 if (!(sender instanceof Player player)) { sender.sendMessage("게임 내에서만 사용할 수 있습니다."); return true; }
