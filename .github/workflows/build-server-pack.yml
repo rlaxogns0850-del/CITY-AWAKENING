@@ -102,7 +102,7 @@ jobs:
             cat smoke/startup.log
             exit 1
           fi
-          if ! test -f smoke/city_build/level.dat || ! test -d smoke/city_build/region; then
+          if ! test -f smoke/city_build/CITY-AWAKENING-GENERATED || ! test -d smoke/city_build/region; then
             echo 'Generated world files missing; directory listing follows:'
             find smoke/city_build -maxdepth 2 -type f -print 2>/dev/null || true
             cat smoke/startup.log
