@@ -36,7 +36,6 @@ function connectBot(index) {
     let settled = false;
     let draftClickSent = false;
     let draftWindowId = null;
-    let abilityUseSent = false;
     const client = minecraft.createClient({
       host,
       port,
@@ -57,6 +56,8 @@ function connectBot(index) {
         resolve(client);
       }
     };
+
+    client.citySmokeAbilityUseSent = false;
 
     const timer = setTimeout(() => {
       finish(new Error(`Timed out connecting ${username} to ${host}:${port}`));
@@ -110,7 +111,7 @@ function connectBot(index) {
       });
 
       client.on('system_chat', packet => {
-        if (!abilityUseSent) return;
+        if (!client.citySmokeAbilityUseSent) return;
         if (!JSON.stringify(packet).includes('능력 발동:')) return;
         marker('bots-ability-used.ready', JSON.stringify({
           username,
@@ -171,7 +172,7 @@ async function main() {
       sequence: 1,
       rotation: { x: 0, y: 0 }
     });
-    abilityUseSent = true;
+    firstClient.citySmokeAbilityUseSent = true;
     marker('bots-ability-use.sent', 'main-hand slot 0');
     console.log('BOT_ACTIVE_ABILITY_SENT=CityBot01');
     await waitForSignal('bots-ability-used.ready', 10000);
