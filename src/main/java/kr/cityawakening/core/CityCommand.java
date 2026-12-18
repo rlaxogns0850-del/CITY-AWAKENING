@@ -1,5 +1,6 @@
 package kr.cityawakening.core;
 import org.bukkit.ChatColor;
+import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -15,6 +16,42 @@ public final class CityCommand implements CommandExecutor, TabCompleter {
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command,
                              @NotNull String label, @NotNull String[] args) {
+        if (args.length > 0 && args[0].equalsIgnoreCase("stats")) {
+            if (args.length > 1 && args[1].equalsIgnoreCase("top")) {
+                sender.sendMessage(ChatColor.GOLD + "=== CITY 전적 TOP 10 (승리 > 처치 > 참가) ===");
+                int rank = 1;
+                for (MatchStatsManager.PlayerStats stats : plugin.getMatchStatsManager().top(10)) {
+                    sender.sendMessage(ChatColor.YELLOW + "" + rank++ + ". " + stats.name()
+                        + ChatColor.GRAY + " | 승리 " + stats.wins() + " | 처치 " + stats.kills()
+                        + " | 참가 " + stats.matches());
+                }
+                if (rank == 1) sender.sendMessage(ChatColor.GRAY + "아직 기록이 없습니다.");
+                return true;
+            }
+            if (args.length > 2) {
+                sender.sendMessage(ChatColor.YELLOW + "사용법: /city stats [플레이어|top]");
+                return true;
+            }
+            java.util.UUID targetId;
+            String targetName;
+            if (args.length == 2) {
+                var offline = Bukkit.getOfflinePlayer(args[1]);
+                targetId = offline.getUniqueId();
+                targetName = offline.getName() == null ? args[1] : offline.getName();
+            } else if (sender instanceof Player player) {
+                targetId = player.getUniqueId();
+                targetName = player.getName();
+            } else {
+                sender.sendMessage(ChatColor.YELLOW + "콘솔에서는 /city stats <플레이어> 또는 /city stats top을 사용하세요.");
+                return true;
+            }
+            MatchStatsManager.PlayerStats stats = plugin.getMatchStatsManager().get(targetId);
+            sender.sendMessage(ChatColor.GOLD + "=== " + targetName + " 전적 ===");
+            sender.sendMessage(ChatColor.GRAY + "경기 참가: " + stats.matches());
+            sender.sendMessage(ChatColor.GRAY + "승리: " + stats.wins());
+            sender.sendMessage(ChatColor.GRAY + "처치: " + stats.kills());
+            return true;
+        }
         if (args.length > 0 && args[0].equalsIgnoreCase("visit")) {
             if (!sender.hasPermission("cityawakening.visit")) {
                 sender.sendMessage(ChatColor.RED + "도시 방문 권한이 없습니다.");
@@ -97,7 +134,7 @@ public final class CityCommand implements CommandExecutor, TabCompleter {
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command,
                                                 @NotNull String alias, @NotNull String[] args) {
-        if (args.length == 1) return List.of("status", "mode", "start", "cancel", "stop", "setlobby", "build", "buildcancel", "visit", "reload")
+        if (args.length == 1) return List.of("status", "stats", "mode", "start", "cancel", "stop", "setlobby", "build", "buildcancel", "visit", "reload")
             .stream().filter(s -> s.startsWith(args[0].toLowerCase(Locale.ROOT))).toList();
         if (args.length == 2 && args[0].equalsIgnoreCase("mode"))
             return List.of("solo", "team").stream().filter(s -> s.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
