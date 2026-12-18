@@ -2,6 +2,7 @@ package kr.cityawakening.core;
 
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
+import org.bukkit.GameRule;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -71,6 +72,12 @@ public final class CityMapBuilder implements Listener {
             player.sendMessage(ChatColor.RED + "도시 월드로 이동하지 못했습니다.");
             return false;
         }
+        world.setGameRule(GameRule.DO_DAYLIGHT_CYCLE, false);
+        world.setGameRule(GameRule.DO_WEATHER_CYCLE, false);
+        world.setGameRule(GameRule.DO_MOB_SPAWNING, false);
+        world.setTime(6000L);
+        world.setStorm(false);
+        world.setThundering(false);
         ox = 0;
         oz = 0;
         oy = 100;
@@ -131,6 +138,7 @@ public final class CityMapBuilder implements Listener {
                     task = null;
                     p.sendMessage(ChatColor.GREEN + "도시 1차 건축 완료. 배치 블록: " + placed + "개. 실내·조명·동선 현장 검수는 별도로 진행해야 합니다.");
                     p.teleport(new Location(world, 0.5, 103.0, 0.5));
+                    world.setSpawnLocation(0, 101, 0);
                     restoreFlight(p);
                     plugin.getLogger().info("City build completed in " + world.getName() + " at " + ox + "," + oy + "," + oz + "; blocks=" + placed);
                 }
