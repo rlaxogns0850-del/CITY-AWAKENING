@@ -55,10 +55,14 @@ public final class CityMapBuilder implements Listener {
             cancelBuild("건축 담당자가 로그아웃하여 작업을 중단했습니다.");
     }
 
-    public boolean start(Player player) {
+    public boolean start(Player player) { return startInternal(player, player); }
+
+    public boolean startFromConsole(CommandSender sender) { return startInternal(null, sender); }
+
+    private boolean startInternal(Player player, CommandSender sender) {
         if (isRunning()) return false;
-        // Preserve the administrator's original position; never build over the survival world.
-        returnLocation = player.getLocation();
+        reporter = sender;
+        returnLocation = player == null ? null : player.getLocation();
         world = Bukkit.getWorld("city_build");
         if (world == null) {
             world = Bukkit.createWorld(new WorldCreator("city_build").generator(new CityVoidChunkGenerator()));
@@ -68,10 +72,13 @@ public final class CityMapBuilder implements Listener {
                 return false;
             }
         }
-        Location target = new Location(world, 0.5, 100.0, 0.5);
-        if (!player.teleport(target)) {
-            player.sendMessage(ChatColor.RED + "도시 월드로 이동하지 못했습니다.");
-            return false;
+        if (player != null) {
+            Location target = new Location(world, 0.5, 100.0, 0.5);
+            if (!player.teleport(target)) {
+                sender.sendMessage(ChatColor.RED + "도시 월드로 이동하지 못했습니다.");
+                reporter = null;
+                return false;
+            }
         }
         world.setGameRule(GameRule.DO_DAYLIGHT_CYCLE, false);
         world.setGameRule(GameRule.DO_WEATHER_CYCLE, false);
@@ -83,26 +90,34 @@ public final class CityMapBuilder implements Listener {
         oz = 0;
         oy = 100;
         if (oy < world.getMinHeight() || oy + HEIGHT >= world.getMaxHeight()) {
-            player.sendMessage(ChatColor.RED + "현재 높이에서는 도시를 생성할 수 없습니다.");
+            sender.sendMessage(ChatColor.RED + "현재 높이에서는 도시를 생성할 수 없습니다.");
+            reporter = null;
             return false;
         }
-        owner = player.getUniqueId();
-        previousAllowFlight = player.getAllowFlight();
-        previousFlying = player.isFlying();
-        player.setAllowFlight(true);
-        player.setFlying(true);
+        owner = player == null ? null : player.getUniqueId();
+        if (player != null) {
+            previousAllowFlight = player.getAllowFlight();
+            previousFlying = player.isFlying();
+            player.setAllowFlight(true);
+            player.setFlying(true);
+        }
         scanIndex = 0;
         jobIndex = 0;
         placed = 0;
         scanning = true;
         jobs.clear();
         buildPlan();
-        plannedBlocks = jobs.stream().mapToLong(j -> (long)(j.x2-j.x1+1)*(j.y2-j.y1+1)*(j.z2-j.z1+1)).sum();
-        player.sendMessage(ChatColor.YELLOW + "도시 생성 전 256x256x52 공간을 검사합니다. 전체가 비어 있어야 진행됩니다.");
+        plannedBlocks = jobs.stream().mapToLong(j ->
+            (long)(j.x2-j.x1+1)*(j.y2-j.y1+1)*(j.z2-j.z1+1)).sum();
+        sender.sendMessage(ChatColor.YELLOW + "도시 생성 전 256x256x52 공간을 검사합니다. 전체가 비어 있어야 진행됩니다.");
         task = new BukkitRunnable() {
             @Override public void run() {
-                Player p = Bukkit.getPlayer(owner);
-                if (p == null || !p.isOnline()) { cancelBuild("실행한 관리자가 접속을 종료해 작업을 중단했습니다."); return; }
+                Player p = owner == null ? null : Bukkit.getPlayer(owner);
+                if (owner != null && (p == null || !p.isOnline())) {
+                    cancelBuild("실행한 관리자가 접속을 종료해 작업을 중단했습니다.");
+                    return;
+                }
+                CommandSender notify = p != null ? p : reporter;
                 if (scanning) {
                     int checked = 0;
                     while (scanIndex < scanTotal && checked < 8000) {
@@ -111,7 +126,7 @@ public final class CityMapBuilder implements Listener {
                         int dz = (i / 256) % 256 - HALF;
                         int dy = i / (256 * 256);
                         if (!world.getBlockAt(ox + dx, oy + dy, oz + dz).getType().isAir()) {
-                            cancelBuild("건축 영역에 기존 블록이 있어 중단했습니다. 월드를 비우거나 다른 위치를 선택하세요.");
+                            cancelBuild("건축 영역에 기존 블록이 있어 중단했습니다. 기존 도시 월드인지 확인하세요.");
                             return;
                         }
                         checked++;
@@ -119,28 +134,38 @@ public final class CityMapBuilder implements Listener {
                     if (scanIndex >= scanTotal) {
                         scanning = false;
                         if (!jobs.isEmpty()) resetCursor(jobs.get(0));
-                        p.sendMessage(ChatColor.GREEN + "공간 검사 완료. 좌표 기반 도시 건축을 시작합니다.");
+                        if (notify != null) notify.sendMessage(ChatColor.GREEN + "공간 검사 완료. 좌표 기반 도시 건축을 시작합니다.");
                     }
                     return;
                 }
                 int budget = BLOCKS_PER_TICK;
                 while (budget > 0 && jobIndex < jobs.size()) {
-                    Cuboid c = jobs.get(jobIndex);
-                    if (y > c.y2) { jobIndex++; if (jobIndex < jobs.size()) resetCursor(jobs.get(jobIndex)); continue; }
-                    Block b = world.getBlockAt(ox + x, oy + y, oz + z);
-                    b.setType(c.material, false);
+                    Cuboid cuboid = jobs.get(jobIndex);
+                    if (y > cuboid.y2) {
+                        jobIndex++;
+                        if (jobIndex < jobs.size()) resetCursor(jobs.get(jobIndex));
+                        continue;
+                    }
+                    world.getBlockAt(ox + x, oy + y, oz + z).setType(cuboid.material, false);
                     placed++;
-                    if (placed % 50000 == 0) p.sendMessage(ChatColor.GRAY + "도시 건축 진행: " + placed + " / " + plannedBlocks + " 블록");
+                    if (placed % 50000 == 0 && notify != null)
+                        notify.sendMessage(ChatColor.GRAY + "도시 건축 진행: " + placed + " / " + plannedBlocks + " 블록");
                     budget--;
-                    advance(c);
+                    advance(cuboid);
                 }
                 if (jobIndex >= jobs.size()) {
                     cancel();
                     task = null;
-                    p.sendMessage(ChatColor.GREEN + "도시 1차 건축 완료. 배치 블록: " + placed + "개. 실내·조명·동선 현장 검수는 별도로 진행해야 합니다.");
-                    p.teleport(new Location(world, 0.5, 103.0, 0.5));
+                    if (notify != null)
+                        notify.sendMessage(ChatColor.GREEN + "도시 1차 건축 완료. 배치 블록: " + placed + "개. 인게임 시각 검수는 별도로 필요합니다.");
+                    if (p != null) {
+                        p.teleport(new Location(world, 0.5, 103.0, 0.5));
+                        restoreFlight(p);
+                    }
                     world.setSpawnLocation(0, 101, 0);
-                    restoreFlight(p);
+                    reporter = null;
+                    owner = null;
+                    returnLocation = null;
                     plugin.getLogger().info("City build completed in " + world.getName() + " at " + ox + "," + oy + "," + oz + "; blocks=" + placed);
                 }
             }
@@ -154,8 +179,11 @@ public final class CityMapBuilder implements Listener {
         if (p != null) {
             if (returnLocation != null && p.getWorld().equals(world)) p.teleport(returnLocation);
             restoreFlight(p);
-            p.sendMessage(ChatColor.RED + reason);
         }
+        if (reporter != null) reporter.sendMessage(ChatColor.RED + reason);
+        reporter = null;
+        owner = null;
+        returnLocation = null;
         plugin.getLogger().warning("City build stopped: " + reason);
     }
 
