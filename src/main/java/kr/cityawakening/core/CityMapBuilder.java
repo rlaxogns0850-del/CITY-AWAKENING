@@ -82,6 +82,7 @@ public final class CityMapBuilder {
                     }
                     if (scanIndex >= scanTotal) {
                         scanning = false;
+                        if (!jobs.isEmpty()) resetCursor(jobs.get(0));
                         p.sendMessage(ChatColor.GREEN + "공간 검사 완료. 좌표 기반 도시 건축을 시작합니다.");
                     }
                     return;
