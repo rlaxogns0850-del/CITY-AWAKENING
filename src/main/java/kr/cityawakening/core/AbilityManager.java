@@ -13,6 +13,7 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -27,7 +28,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public final class AbilityManager implements Listener {
     private enum Skill { DASH, BLAST, HEAL, SHIELD, HASTE, FLAME, PULL, SMOKE, SCAN, LEAP }
-    private record Ability(String id, String name, String weapon, Material icon, Skill skill, double power, double radius, double weaponDamageBonus, int cooldown) {}
+    private record Ability(String id, String name, String weapon, Material icon, Skill skill, int signature, double power, double radius, double weaponDamageBonus, int cooldown) {}
 
     private static final String DRAFT_TITLE = ChatColor.DARK_AQUA + "CITY 능력 드래프트";
     private final CityAwakeningPlugin plugin;
@@ -51,6 +52,28 @@ public final class AbilityManager implements Listener {
 
     public int abilityCount() { return abilities.size(); }
     public int selectedCount() { return selected.size(); }
+
+
+    public String selectedAbilityName(UUID playerId) {
+        Ability ability = selected.get(playerId);
+        return ability == null ? "선택 없음" : ability.name;
+    }
+
+    public long activeCooldownRemainingSeconds(UUID playerId) {
+        Ability ability = selected.get(playerId);
+        if (ability == null) return 0L;
+        long readyAt = cooldowns.getOrDefault(playerId, Map.of()).getOrDefault(ability.id, 0L);
+        return remainingSeconds(readyAt);
+    }
+
+    public long ultimateCooldownRemainingSeconds(UUID playerId) {
+        return remainingSeconds(ultimateCooldowns.getOrDefault(playerId, 0L));
+    }
+
+    private long remainingSeconds(long readyAtMillis) {
+        long remaining = readyAtMillis - System.currentTimeMillis();
+        return remaining <= 0L ? 0L : (remaining + 999L) / 1000L;
+    }
 
     private void registerAbilities() {
         String[][] rows = {
@@ -92,7 +115,7 @@ public final class AbilityManager implements Listener {
             {"indra","인드라","바즈라","LIGHTNING_ROD","BLAST","15"},
             {"agni","아그니","화염의 창","BLAZE_ROD","FLAME","14"},
             {"varuna","바루나","심해의 사슬","HEART_OF_THE_SEA","PULL","18"},
-            {"vayu","바유","질풍의 활","BOW","DASH","10"},
+            {"vayu","바유","질풍의 활","BOW","HASTE","10"},
             {"kali","칼리","종말의 칼날","NETHERITE_SWORD","BLAST","20"},
             {"shiva","시바","윤회의 삼지창","TRIDENT","SHIELD","20"},
             {"ganesha","가네샤","수호의 방패","SHIELD","HEAL","20"},
@@ -112,7 +135,7 @@ public final class AbilityManager implements Listener {
             double power = 1.0 + (index % 5) * 0.15;
             double radius = 4.0 + (index % 4) * 1.5;
             double weaponDamageBonus = 0.5 + (index % 6) * 0.25;
-            abilities.add(new Ability(row[0], row[1], row[2], icon, Skill.valueOf(row[4]),
+            abilities.add(new Ability(row[0], row[1], row[2], icon, Skill.valueOf(row[4]), index,
                 power, radius, weaponDamageBonus, Integer.parseInt(row[5])));
         }
         if (abilities.size() != 50) throw new IllegalStateException("Expected 50 abilities, got " + abilities.size());
@@ -196,6 +219,7 @@ public final class AbilityManager implements Listener {
             ChatColor.GRAY + "우클릭: 액티브 / 별도 별 아이템: 궁극기",
             ChatColor.GRAY + "근접 추가 피해: +" + String.format(Locale.US, "%.2f", ability.weaponDamageBonus),
             ChatColor.GRAY + "능력 위력: " + String.format(Locale.US, "%.2f", ability.power),
+            ChatColor.GRAY + "고유 전투 패턴: #" + (ability.signature + 1),
             ChatColor.GRAY + "재사용 대기시간: " + ability.cooldown + "초"));
         if (!draft) meta.getPersistentDataContainer().set(abilityKey, PersistentDataType.STRING, ability.id);
         item.setItemMeta(meta);
@@ -229,6 +253,7 @@ public final class AbilityManager implements Listener {
 
     @EventHandler
     public void onAbilityUse(PlayerInteractEvent event) {
+        if (event.getHand() != EquipmentSlot.HAND) return;
         Action action = event.getAction();
         if (action != Action.RIGHT_CLICK_AIR && action != Action.RIGHT_CLICK_BLOCK) return;
         ItemStack item = event.getItem();
@@ -334,6 +359,7 @@ public final class AbilityManager implements Listener {
             }
             case SCAN -> revealEnemies(player, ability.radius + 18.0, 160L + ability.cooldown * 3L);
         }
+        applySignatureEffects(player, ability, true);
         world.spawnParticle(Particle.TOTEM_OF_UNDYING, player.getLocation().add(0, 1, 0), 50, 1, 1, 1, 0.1);
         world.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 0.7f);
         player.sendMessage(ChatColor.LIGHT_PURPLE + "궁극기 발동: " + ability.name);
@@ -404,8 +430,93 @@ public final class AbilityManager implements Listener {
             }
             case LEAP -> player.setVelocity(player.getLocation().getDirection().multiply(0.9 + ability.power * 0.4).setY(0.9 + ability.power * 0.25));
         }
+        applySignatureEffects(player, ability, false);
         player.getWorld().spawnParticle(Particle.END_ROD, player.getLocation().add(0, 1, 0), 24, 0.5, 0.5, 0.5, 0.04);
         player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.8f, 1.5f);
+    }
+
+
+    /**
+     * Each roster entry has a stable signature index. Its archetype and one of
+     * five signature modifiers alter buffs or enemy control on both cast types.
+     */
+    private void applySignatureEffects(Player player, Ability ability, boolean ultimate) {
+        int style = Math.floorMod(ability.signature, 5);
+        int duration = ultimate ? 180 : 80;
+        int amplifier = ultimate ? 1 : 0;
+        switch (ability.skill) {
+            case DASH -> {
+                PotionEffectType[] effects = {PotionEffectType.STRENGTH, PotionEffectType.ABSORPTION,
+                    PotionEffectType.JUMP_BOOST, PotionEffectType.SLOW_FALLING, PotionEffectType.REGENERATION};
+                player.addPotionEffect(new PotionEffect(effects[style], duration, amplifier));
+            }
+            case BLAST -> {
+                PotionEffectType[] effects = {PotionEffectType.SLOWNESS, PotionEffectType.WEAKNESS,
+                    PotionEffectType.GLOWING, PotionEffectType.BLINDNESS, PotionEffectType.LEVITATION};
+                debuffNearbyEnemies(player, effects[style], ultimate ? 100 : 50, 0, ability.radius + 2.0);
+            }
+            case HEAL -> {
+                switch (style) {
+                    case 0 -> {
+                        player.setFireTicks(0);
+                        player.removePotionEffect(PotionEffectType.POISON);
+                        player.removePotionEffect(PotionEffectType.WITHER);
+                        player.removePotionEffect(PotionEffectType.SLOWNESS);
+                    }
+                    case 1 -> player.setFoodLevel(Math.min(20, player.getFoodLevel() + (ultimate ? 8 : 4)));
+                    case 2 -> player.addPotionEffect(new PotionEffect(PotionEffectType.ABSORPTION, duration, amplifier));
+                    case 3 -> player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, duration, 0));
+                    default -> player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, duration, 0));
+                }
+            }
+            case SHIELD -> {
+                PotionEffectType[] effects = {PotionEffectType.ABSORPTION, PotionEffectType.REGENERATION,
+                    PotionEffectType.SPEED, PotionEffectType.FIRE_RESISTANCE, PotionEffectType.STRENGTH};
+                player.addPotionEffect(new PotionEffect(effects[style], duration, amplifier));
+            }
+            case HASTE -> {
+                PotionEffectType[] effects = {PotionEffectType.STRENGTH, PotionEffectType.JUMP_BOOST,
+                    PotionEffectType.SLOW_FALLING, PotionEffectType.RESISTANCE, PotionEffectType.REGENERATION};
+                player.addPotionEffect(new PotionEffect(effects[style], duration, amplifier));
+            }
+            case FLAME -> {
+                PotionEffectType[] effects = {PotionEffectType.SLOWNESS, PotionEffectType.WEAKNESS,
+                    PotionEffectType.POISON, PotionEffectType.GLOWING, PotionEffectType.BLINDNESS};
+                debuffNearbyEnemies(player, effects[style], ultimate ? 100 : 50, 0, ability.radius + 2.0);
+            }
+            case PULL -> {
+                PotionEffectType[] effects = {PotionEffectType.SLOWNESS, PotionEffectType.WEAKNESS,
+                    PotionEffectType.POISON, PotionEffectType.BLINDNESS, PotionEffectType.GLOWING};
+                debuffNearbyEnemies(player, effects[style], ultimate ? 100 : 50, 0, ability.radius + 4.0);
+            }
+            case SMOKE -> {
+                PotionEffectType[] effects = {PotionEffectType.SPEED, PotionEffectType.RESISTANCE,
+                    PotionEffectType.JUMP_BOOST, PotionEffectType.NIGHT_VISION, PotionEffectType.ABSORPTION};
+                player.addPotionEffect(new PotionEffect(effects[style], duration, amplifier));
+            }
+            case SCAN -> {
+                PotionEffectType[] effects = {PotionEffectType.SLOWNESS, PotionEffectType.WEAKNESS,
+                    PotionEffectType.GLOWING, PotionEffectType.BLINDNESS, PotionEffectType.POISON};
+                debuffNearbyEnemies(player, effects[style], ultimate ? 100 : 50, 0, ability.radius + 8.0);
+            }
+            case LEAP -> {
+                PotionEffectType[] effects = {PotionEffectType.SLOW_FALLING, PotionEffectType.SPEED,
+                    PotionEffectType.JUMP_BOOST, PotionEffectType.ABSORPTION, PotionEffectType.RESISTANCE};
+                player.addPotionEffect(new PotionEffect(effects[style], duration, amplifier));
+            }
+        }
+    }
+
+    private void debuffNearbyEnemies(Player source, PotionEffectType effect, int duration,
+                                     int amplifier, double radius) {
+        MatchManager match = plugin.getMatchManager();
+        if (match == null) return;
+        for (var entity : source.getNearbyEntities(radius, Math.max(4.0, radius / 2.0), radius)) {
+            if (!(entity instanceof Player target) || target.equals(source)) continue;
+            if (match.getMode() == GameModeType.TEAM
+                && plugin.getTeamManager().isSameTeam(source.getUniqueId(), target.getUniqueId())) continue;
+            target.addPotionEffect(new PotionEffect(effect, duration, amplifier));
+        }
     }
 
     private void applyPassives() {

@@ -8,6 +8,10 @@ import org.bukkit.WorldBorder;
 import org.bukkit.boss.BossBar;
 import org.bukkit.boss.BarColor;
 import org.bukkit.boss.BarStyle;
+import org.bukkit.scoreboard.DisplaySlot;
+import org.bukkit.scoreboard.Objective;
+import org.bukkit.scoreboard.Scoreboard;
+import org.bukkit.scoreboard.Team;
 import org.bukkit.WorldCreator;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitTask;
@@ -37,6 +41,11 @@ public final class MatchManager {
     private Location previousBorderCenter;
     private BossBar matchBossBar;
     private org.bukkit.scheduler.BukkitTask hudTask;
+    private int redKills;
+    private int blueKills;
+    private final Map<UUID, Scoreboard> previousScoreboards = new HashMap<>();
+    private final Map<UUID, Scoreboard> playerHudBoards = new HashMap<>();
+    private final Map<UUID, List<String>> previousHudLines = new HashMap<>();
 
     public MatchManager(CityAwakeningPlugin plugin, GameModeType initialMode, TeamManager teamManager) {
         this.plugin = plugin;
@@ -101,6 +110,8 @@ public final class MatchManager {
             return;
         }
         Collections.shuffle(players);
+        redKills = 0;
+        blueKills = 0;
         participants.clear();
         eliminated.clear();
         for (Player player : players) participants.add(player.getUniqueId());
@@ -196,9 +207,9 @@ public final class MatchManager {
         if (mode == GameModeType.TEAM) {
             long red = participants.stream().filter(id -> teamManager.getTeam(id) == MatchTeam.RED).count();
             long blue = participants.stream().filter(id -> teamManager.getTeam(id) == MatchTeam.BLUE).count();
-            title = ChatColor.RED + "RED " + red + ChatColor.GRAY + " : "
-                + ChatColor.BLUE + blue + " BLUE" + ChatColor.WHITE + "  | 생존 " + alive
-                + "  | 자기장 " + Math.round(borderSize) + "m";
+            title = ChatColor.RED + "R " + redKills + " (" + red + ")" + ChatColor.GRAY + " : "
+                + ChatColor.BLUE + "B " + blueKills + " (" + blue + ")" + ChatColor.WHITE
+                + " | 생존 " + alive + " | " + Math.round(borderSize) + "m";
         } else {
             title = ChatColor.LIGHT_PURPLE + "CITY: AWAKENING" + ChatColor.WHITE
                 + "  | 생존 " + alive + "/" + total + "  | 자기장 " + Math.round(borderSize) + "m";
@@ -211,8 +222,71 @@ public final class MatchManager {
             if (!viewers.contains(viewer.getUniqueId())) matchBossBar.removePlayer(viewer);
         for (UUID id : viewers) {
             Player player = Bukkit.getPlayer(id);
-            if (player != null && !matchBossBar.getPlayers().contains(player)) matchBossBar.addPlayer(player);
+            if (player != null) {
+                if (!matchBossBar.getPlayers().contains(player)) matchBossBar.addPlayer(player);
+                updatePlayerSidebar(player, borderSize);
+            }
         }
+    }
+
+
+    private void updatePlayerSidebar(Player player, double borderSize) {
+        UUID id = player.getUniqueId();
+        Scoreboard board = playerHudBoards.get(id);
+        if (board == null) {
+            var manager = Bukkit.getScoreboardManager();
+            if (manager == null) return;
+            previousScoreboards.putIfAbsent(id, player.getScoreboard());
+            board = manager.getNewScoreboard();
+            Objective objective = board.registerNewObjective("cityhud", "dummy",
+                ChatColor.DARK_PURPLE + "CITY: AWAKENING");
+            objective.setDisplaySlot(DisplaySlot.SIDEBAR);
+
+            Team red = board.registerNewTeam("cityred");
+            red.setColor(ChatColor.RED);
+            red.setPrefix(ChatColor.RED + "[RED] ");
+            red.setAllowFriendlyFire(false);
+            Team blue = board.registerNewTeam("cityblue");
+            blue.setColor(ChatColor.AQUA);
+            blue.setPrefix(ChatColor.AQUA + "[BLUE] ");
+            blue.setAllowFriendlyFire(false);
+            for (UUID memberId : participants) {
+                Player member = Bukkit.getPlayer(memberId);
+                if (member == null) continue;
+                MatchTeam team = teamManager.getTeam(memberId);
+                if (team == MatchTeam.RED) red.addEntry(member.getName());
+                else if (team == MatchTeam.BLUE) blue.addEntry(member.getName());
+            }
+            playerHudBoards.put(id, board);
+        }
+        if (player.getScoreboard() != board) player.setScoreboard(board);
+
+        Objective objective = board.getObjective("cityhud");
+        if (objective == null) return;
+        for (String oldLine : previousHudLines.getOrDefault(id, List.of())) board.resetScores(oldLine);
+
+        List<String> lines = new ArrayList<>();
+        lines.add(ChatColor.DARK_AQUA + "방식: " + ChatColor.WHITE + mode.name());
+        lines.add(ChatColor.GREEN + "생존: " + ChatColor.WHITE + participants.size() + "/" +
+            (participants.size() + eliminated.size()));
+        if (mode == GameModeType.TEAM) {
+            lines.add(ChatColor.RED + "RED 킬: " + ChatColor.WHITE + redKills);
+            lines.add(ChatColor.AQUA + "BLUE 킬: " + ChatColor.WHITE + blueKills);
+        } else {
+            lines.add(ChatColor.GOLD + "탈락: " + ChatColor.WHITE + eliminated.size());
+        }
+        lines.add(ChatColor.YELLOW + "자기장: " + ChatColor.WHITE + Math.round(borderSize) + "m");
+        String abilityName = plugin.getAbilityManager().selectedAbilityName(id);
+        lines.add(ChatColor.LIGHT_PURPLE + "능력: " + ChatColor.WHITE + abilityName);
+        long active = plugin.getAbilityManager().activeCooldownRemainingSeconds(id);
+        long ultimate = plugin.getAbilityManager().ultimateCooldownRemainingSeconds(id);
+        lines.add(ChatColor.GREEN + "액티브: " + ChatColor.WHITE + (active == 0 ? "준비" : active + "초"));
+        lines.add(ChatColor.DARK_PURPLE + "궁극기: " + ChatColor.WHITE + (ultimate == 0 ? "준비" : ultimate + "초"));
+        lines.add(ChatColor.GRAY + "CITY: AWAKENING");
+
+        int score = lines.size();
+        for (String line : lines) objective.getScore(line).setScore(score--);
+        previousHudLines.put(id, lines);
     }
 
     private void clearMatchHud() {
@@ -225,6 +299,13 @@ public final class MatchManager {
             matchBossBar.setVisible(false);
             matchBossBar = null;
         }
+        for (Map.Entry<UUID, Scoreboard> entry : previousScoreboards.entrySet()) {
+            Player player = Bukkit.getPlayer(entry.getKey());
+            if (player != null) player.setScoreboard(entry.getValue());
+        }
+        previousScoreboards.clear();
+        playerHudBoards.clear();
+        previousHudLines.clear();
     }
 
     private void beginWorldBorder(World arena, Location center) {
@@ -244,7 +325,13 @@ public final class MatchManager {
         UUID id = player.getUniqueId();
         if (state != MatchState.ACTIVE || !participants.remove(id)) return;
         MatchTeam eliminatedTeam = teamManager.getTeam(id);
-        plugin.getMatchStatsManager().recordElimination(killer == null ? null : killer.getUniqueId(), id);
+        UUID creditedKiller = plugin.getMatchStatsManager().recordElimination(
+            killer == null ? null : killer.getUniqueId(), id);
+        if (creditedKiller != null && !creditedKiller.equals(id) && mode == GameModeType.TEAM) {
+            MatchTeam killerTeam = teamManager.getTeam(creditedKiller);
+            if (killerTeam == MatchTeam.RED && eliminatedTeam != MatchTeam.RED) redKills++;
+            else if (killerTeam == MatchTeam.BLUE && eliminatedTeam != MatchTeam.BLUE) blueKills++;
+        }
         teamManager.remove(player);
         plugin.getDownedManager().clearPlayer(id);
         eliminated.add(id);
@@ -290,6 +377,7 @@ public final class MatchManager {
         cancelCountdown();
         state = MatchState.ENDING;
         plugin.getSupplyDropManager().stop();
+        plugin.getMatchStatsManager().finishSession();
         plugin.getDownedManager().clearAll();
         broadcast(ChatColor.RED + "경기가 종료되었습니다.");
         if (activeBorder != null) {
@@ -347,6 +435,12 @@ public final class MatchManager {
         if (matchBossBar != null) matchBossBar.removePlayer(player);
         boolean wasParticipant = participants.remove(id);
         lateJoiners.remove(id);
+        for (Scoreboard board : playerHudBoards.values()) {
+            Team red = board.getTeam("cityred");
+            Team blue = board.getTeam("cityblue");
+            if (red != null) red.removeEntry(player.getName());
+            if (blue != null) blue.removeEntry(player.getName());
+        }
         teamManager.remove(player);
         plugin.getAbilityManager().clearPlayer(id);
         plugin.getDownedManager().clearPlayer(id);
@@ -424,6 +518,7 @@ public final class MatchManager {
             if (previousBorderCenter != null)
                 activeBorder.setCenter(previousBorderCenter.getX(), previousBorderCenter.getZ());
         }
+        plugin.getMatchStatsManager().finishSession();
         participants.clear();
         lateJoiners.clear();
         playerSnapshots.clear();

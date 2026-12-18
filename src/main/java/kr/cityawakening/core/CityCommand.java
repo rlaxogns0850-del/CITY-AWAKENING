@@ -18,12 +18,12 @@ public final class CityCommand implements CommandExecutor, TabCompleter {
                              @NotNull String label, @NotNull String[] args) {
         if (args.length > 0 && args[0].equalsIgnoreCase("stats")) {
             if (args.length > 1 && args[1].equalsIgnoreCase("top")) {
-                sender.sendMessage(ChatColor.GOLD + "=== CITY 전적 TOP 10 (승리 > 처치 > 참가) ===");
+                sender.sendMessage(ChatColor.GOLD + "=== CITY 전적 TOP 10 (승리 > 처치 > 어시스트) ===");
                 int rank = 1;
                 for (MatchStatsManager.PlayerStats stats : plugin.getMatchStatsManager().top(10)) {
                     sender.sendMessage(ChatColor.YELLOW + "" + rank++ + ". " + stats.name()
                         + ChatColor.GRAY + " | 승리 " + stats.wins() + " | 처치 " + stats.kills()
-                        + " | 참가 " + stats.matches());
+                        + " | 어시 " + stats.assists() + " | 경기 " + stats.matches());
                 }
                 if (rank == 1) sender.sendMessage(ChatColor.GRAY + "아직 기록이 없습니다.");
                 return true;
@@ -50,6 +50,10 @@ public final class CityCommand implements CommandExecutor, TabCompleter {
             sender.sendMessage(ChatColor.GRAY + "경기 참가: " + stats.matches());
             sender.sendMessage(ChatColor.GRAY + "승리: " + stats.wins());
             sender.sendMessage(ChatColor.GRAY + "처치: " + stats.kills());
+            sender.sendMessage(ChatColor.GRAY + "어시스트: " + stats.assists());
+            sender.sendMessage(ChatColor.GRAY + "데스: " + stats.deaths());
+            sender.sendMessage(ChatColor.GRAY + "구조: " + stats.revives());
+            sender.sendMessage(ChatColor.GRAY + "누적 피해량: " + String.format(Locale.US, "%.1f", stats.damage()));
             return true;
         }
         if (args.length > 0 && args[0].equalsIgnoreCase("visit")) {

@@ -127,6 +127,7 @@ public final class DownedManager implements Listener {
         target.setFoodLevel(Math.max(target.getFoodLevel(), 8));
         target.setGameMode(GameMode.ADVENTURE);
         target.sendMessage(ChatColor.GREEN + "구조되었습니다! 다시 전투에 참여할 수 있습니다.");
+        plugin.getMatchStatsManager().recordRevive(reviver.getUniqueId());
         reviver.sendMessage(ChatColor.GREEN + target.getName() + " 플레이어를 구조했습니다.");
     }
 

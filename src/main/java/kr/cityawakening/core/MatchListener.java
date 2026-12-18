@@ -2,6 +2,7 @@ package kr.cityawakening.core;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
@@ -38,6 +39,26 @@ public final class MatchListener implements Listener {
     @EventHandler
     public void onRespawn(PlayerRespawnEvent event) {
         plugin.getMatchManager().handleRespawn(event);
+    }
+
+
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onCombatDamage(EntityDamageByEntityEvent event) {
+        if (!(event.getEntity() instanceof Player victim)) return;
+        Player attacker = null;
+        if (event.getDamager() instanceof Player direct) attacker = direct;
+        else if (event.getDamager() instanceof Projectile projectile
+            && projectile.getShooter() instanceof Player shooter) attacker = shooter;
+        if (attacker == null || attacker.equals(victim) || event.getFinalDamage() <= 0.0) return;
+
+        MatchManager match = plugin.getMatchManager();
+        if (match == null || match.getState() != MatchState.ACTIVE
+            || !match.isParticipant(victim.getUniqueId())
+            || !match.isParticipant(attacker.getUniqueId())) return;
+        if (plugin.getTeamManager().isSameTeam(attacker.getUniqueId(), victim.getUniqueId())) return;
+
+        plugin.getMatchStatsManager().recordDamage(attacker.getUniqueId(), victim.getUniqueId(),
+            event.getFinalDamage(), System.currentTimeMillis());
     }
 
     @EventHandler(ignoreCancelled = true)
