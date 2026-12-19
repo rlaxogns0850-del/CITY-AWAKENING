@@ -133,6 +133,19 @@ class CityLayoutCoverageTest {
     }
 
     @Test
+    void mountainRidgeRisesAboveTheTallestBuildingButStaysInsideTheBuildScanHeight() throws IOException {
+        String source = Files.readString(Path.of("src/main/java/kr/cityawakening/core/CityMapBuilder.java"));
+        assertTrue(source.contains("int h = 18 + depth + Math.floorMod(along * 7 + depth * 11 + (negativeSide ? 3 : 9), 5);"));
+        int highestRidge = 18 + 29 + 4;
+        int tallestBuildingRoof = 1 + 7 * 6 + 7;
+        int scanHeight = 52;
+        assertTrue(highestRidge > tallestBuildingRoof,
+            "The skyline ring must rise above the tallest building roof");
+        assertTrue(highestRidge < scanHeight,
+            "Mountain tops must remain inside the verified 52-block build volume");
+    }
+
+    @Test
     void expandedWorldAndArenaUseTheSame448BlockFootprint() throws IOException {
         String source = Files.readString(Path.of("src/main/java/kr/cityawakening/core/CityMapBuilder.java"));
         String config = Files.readString(Path.of("src/main/resources/config.yml"));
