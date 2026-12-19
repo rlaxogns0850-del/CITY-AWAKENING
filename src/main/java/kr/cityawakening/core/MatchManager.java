@@ -228,7 +228,7 @@ public final class MatchManager {
         int total = alive + eliminated.size();
         World arena = Bukkit.getWorld(plugin.getConfig().getString("match.arena-world", "city_build"));
         double borderSize = arena == null ? 0.0 : arena.getWorldBorder().getSize();
-        double startSize = Math.max(1.0, plugin.getConfig().getDouble("match.arena.border-start-size", 240.0));
+        double startSize = Math.max(1.0, plugin.getConfig().getDouble("match.arena.border-start-size", 255.0));
         matchBossBar.setProgress(Math.max(0.0, Math.min(1.0, borderSize / startSize)));
         String title;
         if (mode == GameModeType.TEAM) {
@@ -340,7 +340,7 @@ public final class MatchManager {
         previousBorderSize = activeBorder.getSize();
         previousBorderCenter = activeBorder.getCenter().clone();
         activeBorder.setCenter(center.getX(), center.getZ());
-        double start = Math.max(32.0, plugin.getConfig().getDouble("match.arena.border-start-size", 240.0));
+        double start = Math.max(32.0, plugin.getConfig().getDouble("match.arena.border-start-size", 255.0));
         double end = Math.max(16.0, Math.min(start, plugin.getConfig().getDouble("match.arena.border-final-size", 24.0)));
         long duration = Math.max(60L, plugin.getConfig().getLong("match.arena.shrink-duration-seconds", 600L));
         activeBorder.setSize(start);
