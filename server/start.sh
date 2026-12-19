@@ -7,12 +7,12 @@ command -v java >/dev/null 2>&1 || fail "Java was not found. Install Java 21."
 JAVA_SPEC="$(java -XshowSettings:properties -version 2>&1 | awk -F'= ' '/java.specification.version =/ {print $2; exit}')"
 [[ "$JAVA_SPEC" == "21" ]] || fail "Java 21 is required; detected: ${JAVA_SPEC:-unknown}"
 [[ -f "paper-1.21.1.jar" ]] || fail "paper-1.21.1.jar is missing."
-[[ -f "plugins/CITY-AWAKENING-0.9.19.jar" ]] || fail "CITY: AWAKENING plugin 0.9.19 is missing."
+[[ -f "plugins/CITY-AWAKENING-0.9.20.jar" ]] || fail "CITY: AWAKENING plugin 0.9.20 is missing."
 [[ -f "plugins/worldedit-bukkit-7.3.8.jar" ]] || fail "WorldEdit 7.3.8 is missing."
 [[ -f "plugins/worldguard-bukkit-7.0.12.jar" ]] || fail "WorldGuard 7.0.12 is missing."
 [[ -f "city_build/level.dat" && -d "city_build/region" && -f "city_build/CITY-AWAKENING-GENERATED" ]] || fail "The 384x384 mingo-inspired-urban city_build world is incomplete."
-grep -q 'architectural-diversity' city_build/CITY-AWAKENING-GENERATED || fail "The city_build world uses an older building layout; replace it with the v0.9.19 world."
-if [[ ! -f "resourcepacks/CITY-AWAKENING-ResourcePack.zip" && -f "CITY-AWAKENING-ResourcePack-v0.9.19.zip" ]]; then
+grep -q 'mingo-inspired-urban' city_build/CITY-AWAKENING-GENERATED || fail "The city_build world uses an older building layout; replace it with the v0.9.20 world."
+if [[ ! -f "resourcepacks/CITY-AWAKENING-ResourcePack.zip" && -f "CITY-AWAKENING-ResourcePack-v0.9.20.zip" ]]; then
   mkdir -p resourcepacks
   cp "CITY-AWAKENING-ResourcePack-v0.9.18.zip" "resourcepacks/CITY-AWAKENING-ResourcePack.zip"
 fi
@@ -27,5 +27,5 @@ if ! grep -Eiq '^[[:space:]]*eula[[:space:]]*=[[:space:]]*true[[:space:]]*$' eul
 fi
 grep -Eiq '^[[:space:]]*eula[[:space:]]*=[[:space:]]*true[[:space:]]*$' eula.txt || fail "Could not verify eula=true."
 
-echo "[OK] All checks passed. Starting CITY: AWAKENING v0.9.19."
+echo "[OK] All checks passed. Starting CITY: AWAKENING v0.9.20."
 exec java -Dfile.encoding=UTF-8 -Xms2G -Xmx6G -jar paper-1.21.1.jar --nogui
