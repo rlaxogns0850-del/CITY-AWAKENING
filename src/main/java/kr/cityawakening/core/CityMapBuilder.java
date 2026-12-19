@@ -378,7 +378,7 @@ public final class CityMapBuilder implements Listener {
         smallHouse(-125,-181,-114,-168,Material.LIGHT_BLUE_CONCRETE,Material.SPRUCE_PLANKS,Material.SMOOTH_STONE);
         smallHouse(-111,-181,-100,-168,Material.YELLOW_CONCRETE,Material.BRICKS,Material.OAK_PLANKS);
         smallHouse(-139,168,-128,181,Material.LIGHT_GRAY_CONCRETE,Material.DARK_OAK_PLANKS,Material.SMOOTH_STONE);
-        smallHouse(-125,168,-114,181,Material.PINK_CONCRETE,Material.BRICK_BLOCK,Material.OAK_PLANKS);
+        smallHouse(-125,168,-114,181,Material.PINK_CONCRETE,Material.BRICKS,Material.OAK_PLANKS);
         smallHouse(-111,168,-100,181,Material.WHITE_CONCRETE,Material.SPRUCE_PLANKS,Material.DARK_OAK_PLANKS);
 
         // Two sheltered bus stops turn the avenues into believable public streets.
