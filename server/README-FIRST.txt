@@ -1,4 +1,4 @@
-CITY: AWAKENING — PAPER SERVER PACK v0.9.12 (STARTUP FIX 2)
+CITY: AWAKENING — PAPER SERVER PACK v0.9.12 (STARTUP FIX 2 + ARENA 255)
 ===============================================================
 
 SUPPORTED ENVIRONMENT
@@ -61,6 +61,9 @@ RESOURCE PACK
 
 CITY WORLD
 - The pre-generated world is stored in city_build/.
+- Game-start border: 255 x 255 blocks, centered at X=0, Z=0, matching opposite corner blocks (127, 101, -127) and (-127, 101, 127).
+- Final shrinking border remains 24 blocks over 600 seconds.
+- For an existing installation, stop the server and set `match.arena.border-start-size: 255` in `plugins/CityAwakening/config.yml`, then restart.
 - Keep the city_build folder and all region/*.mca files together. Do not rename or overwrite it.
 - Back up the folder before making world edits.
 
