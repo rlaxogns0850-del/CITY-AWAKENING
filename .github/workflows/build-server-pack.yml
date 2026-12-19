@@ -590,7 +590,7 @@ jobs:
               m=json.load(open(f'resourcepack/assets/cityawakening/models/item/{model}.json', encoding='utf-8'))
               assert m['textures']['layer0'] == f'cityawakening:item/{model}'
               raw=Path(f'resourcepack/assets/cityawakening/textures/item/{model}.png').read_bytes()
-              assert raw[:8] == b'\\x89PNG\\r\\n\\x1a\\n' and struct.unpack('>II', raw[16:24]) == (64,64)
+              assert raw[:8] == b'\x89PNG\r\n\x1a\n' and struct.unpack('>II', raw[16:24]) == (64,64)
           print('Validated 50 weapons plus 3 skinned instant-heal supplies')
           PY
       - name: Assemble server folder
