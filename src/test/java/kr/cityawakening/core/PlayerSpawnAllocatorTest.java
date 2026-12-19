@@ -1,0 +1,45 @@
+package kr.cityawakening.core;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class PlayerSpawnAllocatorTest {
+    @Test
+    void sixteenPlayersReceiveUniqueWellSeparatedPositions() {
+        List<PlayerSpawnAllocator.Point> candidates = new ArrayList<>();
+        for (int x = -160; x <= 160; x += 16) {
+            for (int z = -160; z <= 160; z += 16) {
+                candidates.add(new PlayerSpawnAllocator.Point(x, 100, z));
+            }
+        }
+
+        List<PlayerSpawnAllocator.Point> selected =
+            PlayerSpawnAllocator.select(candidates, 16, 56, new Random(917));
+
+        assertEquals(16, selected.size());
+        assertEquals(16, selected.stream().distinct().count());
+        for (int i = 0; i < selected.size(); i++) {
+            for (int j = i + 1; j < selected.size(); j++) {
+                long dx = (long) selected.get(i).x() - selected.get(j).x();
+                long dz = (long) selected.get(i).z() - selected.get(j).z();
+                assertTrue(dx * dx + dz * dz >= 56L * 56L,
+                    "Spawn points must be separated by the configured minimum distance");
+            }
+        }
+    }
+
+    @Test
+    void allocatorRefusesToDuplicatePositionsWhenThereIsNotEnoughSpace() {
+        List<PlayerSpawnAllocator.Point> candidates = List.of(
+            new PlayerSpawnAllocator.Point(0, 100, 0),
+            new PlayerSpawnAllocator.Point(8, 100, 0)
+        );
+
+        assertTrue(PlayerSpawnAllocator.select(candidates, 3, 56, new Random(1)).isEmpty());
+    }
+}
