@@ -10,6 +10,30 @@ const host = process.env.CITY_SMOKE_HOST || '127.0.0.1';
 const port = Number(process.env.CITY_SMOKE_PORT || 25565);
 const timeoutMs = Number(process.env.CITY_SMOKE_CONNECT_TIMEOUT_MS || 30000);
 const clients = [];
+let uncaughtProtocolParseWarnings = 0;
+
+// The pinned packet parser can throw a specific PartialReadError while decoding
+// ArmorTrimMaterial inside SlotComponent on Paper 1.21.1. Recover only this
+// known CI-client decoding warning; all other uncaught exceptions stay fatal.
+process.on('uncaughtException', error => {
+  const stack = String(error?.stack || '');
+  const isKnownItemComponentDecode =
+    error?.name === 'PartialReadError' &&
+    stack.includes('ArmorTrimMaterial') &&
+    stack.includes('SlotComponent');
+  if (isKnownItemComponentDecode) {
+    uncaughtProtocolParseWarnings++;
+    if (uncaughtProtocolParseWarnings <= 4) {
+      console.warn(
+        'RECOVERED_KNOWN_ITEM_COMPONENT_PARTIAL_READ=' +
+        uncaughtProtocolParseWarnings + ': ' + error.message
+      );
+    }
+    return;
+  }
+  console.error('Unrecoverable protocol smoke exception:', stack || error);
+  process.exit(1);
+});
 
 function marker(name, value = '') {
   fs.writeFileSync(path.join(controlDirectory, name), value, 'utf8');
@@ -176,6 +200,7 @@ async function closeClients() {
   const decodeWarnings = clients.reduce((total, client) =>
     total + (client.citySmokeDecodeErrorCount || 0), 0);
   console.log('BOT_PROTOCOL_DECODE_WARNINGS=' + decodeWarnings);
+  console.log('BOT_UNCAUGHT_PROTOCOL_PARSE_WARNINGS=' + uncaughtProtocolParseWarnings);
   const ended = clients.filter(client => client.citySmokeEnded).length;
   console.log('BOT_CONNECTIONS_CLOSED=' + ended + '/' + clients.length);
 }
