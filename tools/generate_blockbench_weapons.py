@@ -277,7 +277,7 @@ need external texture paths. The matching Minecraft Java item model JSON files a
 in `../assets/cityawakening/models/item/`.
 
 ## Authoring basis and licensing
-- Blockbench is an open-source low-poly model editor. Its source code is GPL-3.0-or-later.
+- Blockbench is an open-source low-poly model editor. Its source code is GPL-3.0.
 - Its Java Block/Item format is used here as the modeling/export workflow reference.
 - Weapon geometry and weapon artwork in this folder are original CITY: AWAKENING assets;
   they were not copied from third-party weapon packs. Blockbench-generated assets are
