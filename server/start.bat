@@ -7,7 +7,7 @@ pushd "%~dp0"
 if errorlevel 1 goto :path_error
 
 echo ==================================================
-echo            CITY: AWAKENING v0.9.17
+echo            CITY: AWAKENING v0.9.18
 echo              Paper 1.21.1 Server
 echo ==================================================
 echo.
@@ -23,7 +23,7 @@ echo [2/7] Paper 서버 확인 중...
 if not exist "paper-1.21.1.jar" goto :paper_missing
 
 echo [3/7] CITY 플러그인 확인 중...
-if not exist "plugins\CITY-AWAKENING-0.9.17.jar" goto :city_plugin_missing
+if not exist "plugins\CITY-AWAKENING-0.9.18.jar" goto :city_plugin_missing
 
 echo [4/7] 필수 보조 플러그인 확인 중...
 if not exist "plugins\worldedit-bukkit-7.3.8.jar" goto :worldedit_missing
@@ -38,9 +38,9 @@ if errorlevel 1 goto :old_world
 
 echo [6/7] 리소스팩 확인 중...
 if not exist "resourcepacks\CITY-AWAKENING-ResourcePack.zip" (
-  if exist "CITY-AWAKENING-ResourcePack-v0.9.17.zip" (
+  if exist "CITY-AWAKENING-ResourcePack-v0.9.18.zip" (
     if not exist "resourcepacks" mkdir "resourcepacks"
-    copy /y "CITY-AWAKENING-ResourcePack-v0.9.17.zip" "resourcepacks\CITY-AWAKENING-ResourcePack.zip" >nul
+    copy /y "CITY-AWAKENING-ResourcePack-v0.9.18.zip" "resourcepacks\CITY-AWAKENING-ResourcePack.zip" >nul
   )
 )
 if not exist "resourcepacks\CITY-AWAKENING-ResourcePack.zip" goto :resourcepack_missing
@@ -86,7 +86,7 @@ goto :failed
 echo [ERROR] paper-1.21.1.jar 파일이 없습니다.
 goto :failed
 :city_plugin_missing
-echo [ERROR] CITY-AWAKENING-0.9.17.jar 파일이 없습니다.
+echo [ERROR] CITY-AWAKENING-0.9.18.jar 파일이 없습니다.
 goto :failed
 :worldedit_missing
 echo [ERROR] WorldEdit 7.3.8이 없습니다.
@@ -104,7 +104,7 @@ goto :failed
 echo [ERROR] 도시 생성 마커가 없습니다.
 goto :failed
 :old_world
-echo [ERROR] 기존 256x256 도시 월드입니다. v0.9.17 패키지의 city_build 폴더로 교체하세요.
+echo [ERROR] 이전 건축 양식의 도시 월드입니다. v0.9.18 패키지의 city_build 폴더로 교체하세요.
 goto :failed
 :resourcepack_missing
 echo [ERROR] 리소스팩 ZIP이 없습니다. 서버 ZIP을 다시 완전히 압축 해제하세요.
