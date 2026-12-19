@@ -34,6 +34,9 @@ class CityInteriorCoverageTest {
             "box(sx - 1, 1, sz - 1, sx + 1, floors * 6 - 1, sz + 1, Material.AIR)"),
             "Stair opening must be at the rear side, not in the centre of the room.");
         assertTrue(source.contains("Material.STONE_BRICK_STAIRS"));
+        assertTrue(source.contains("box(sx + 1, 1, sz - 1, sx + 1, floors * 6 - 1, sz + 1, Material.IRON_BARS);"));
+        assertFalse(source.contains("box(sx, 1, sz, sx, floors * 6 - 1, sz, Material.IRON_BARS);"),
+            "The stair centre line must stay open for movement.");
     }
 
     @Test
