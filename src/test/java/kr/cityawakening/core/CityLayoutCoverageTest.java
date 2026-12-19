@@ -93,14 +93,14 @@ class CityLayoutCoverageTest {
         assertTrue(source.contains("Material.CYAN_CONCRETE"), "Facade fins should be part of building construction");
         assertTrue(source.contains("Material.LIGHT_GRAY_CONCRETE"), "Horizontal facade bands should be part of building construction");
         assertTrue(source.contains("Material.CYAN_STAINED_GLASS"), "Roof skylight and entrance canopy should be present");
-        assertTrue(source.contains("box(midX,roof+6,midZ,midX,roof+6,midZ,Material.SEA_LANTERN)"),
+        assertTrue(source.contains("box(midX,roof+6,midZ,midX,roof+7,midZ,Material.SEA_LANTERN)"),
             "The illuminated rooftop antenna should be present");
 
         Matcher floorsMatcher = Pattern.compile(
             "building\\((-?\\d+),(-?\\d+),(-?\\d+),(-?\\d+),(\\d+),").matcher(source);
         int maximumFloors = 0;
         while (floorsMatcher.find()) maximumFloors = Math.max(maximumFloors, Integer.parseInt(floorsMatcher.group(5)));
-        int maximumRoofIndex = 1 + maximumFloors * 6 + 6;
+        int maximumRoofIndex = 1 + maximumFloors * 6 + 7;
         assertTrue(maximumRoofIndex < 52, "Roof antenna must stay inside the 52-block generation height");
     }
 
@@ -167,7 +167,7 @@ class CityLayoutCoverageTest {
         assertTrue(source.contains("int dx = i % MAP_SIZE - HALF;"));
         assertTrue(source.contains("int dz = (i / MAP_SIZE) % MAP_SIZE - HALF;"));
         assertTrue(source.contains("box(-192,0,-192,191,0,191,Material.STONE);"));
-        assertTrue(source.contains("CITY: AWAKENING city map v0.7.0 - 384x384 interior-revamp"));
+        assertTrue(source.contains("CITY: AWAKENING city map v0.8.0 - 384x384 architectural-diversity"));
         assertTrue(config.contains("border-start-size: 384"));
         assertTrue(match.contains("getDouble(\"match.arena.border-start-size\", 384.0)"));
     }
@@ -176,10 +176,10 @@ class CityLayoutCoverageTest {
     void eachFloorHasAContinuousFacadeBandToCloseTheVisibleOneBlockGap() throws IOException {
         String source = Files.readString(Path.of(
             "src/main/java/kr/cityawakening/core/CityMapBuilder.java"));
-        assertTrue(source.contains("box(x1,fy+5,z1,x2,fy+5,z1,Material.LIGHT_GRAY_CONCRETE)"));
-        assertTrue(source.contains("box(x1,fy+5,z2,x2,fy+5,z2,Material.LIGHT_GRAY_CONCRETE)"));
-        assertTrue(source.contains("box(x1,fy+5,z1,x1,fy+5,z2,Material.LIGHT_GRAY_CONCRETE)"));
-        assertTrue(source.contains("box(x2,fy+5,z1,x2,fy+5,z2,Material.LIGHT_GRAY_CONCRETE)"));
+        assertTrue(source.contains("box(x1,fy+5,z1,x2,fy+5,z1,band)"));
+        assertTrue(source.contains("box(x1,fy+5,z2,x2,fy+5,z2,band)"));
+        assertTrue(source.contains("box(x1,fy+5,z1,x1,fy+5,z2,band)"));
+        assertTrue(source.contains("box(x2,fy+5,z1,x2,fy+5,z2,band)"));
     }
 
 }
