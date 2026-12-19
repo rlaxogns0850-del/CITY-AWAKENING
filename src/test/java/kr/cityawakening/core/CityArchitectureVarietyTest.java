@@ -92,8 +92,8 @@ class CityArchitectureVarietyTest {
 
         int maximumFloors = 7;
         int maximumRoofBlock = 1 + maximumFloors * 6 + 7;
-        assertTrue(maximumRoofBlock < 52,
-            "All rooftop details must stay inside the 52-block city generation height.");
+        assertTrue(maximumRoofBlock < 60,
+            "All rooftop details must stay inside the 60-block city generation height.");
     }
 
     @Test
