@@ -74,7 +74,13 @@ final class CityBlueprint {
 
         // Three-block local streets form a finer street mesh within each district.
         for (int axis : new int[]{-146, -52, 52}) {
-            box(axis - 1, 0, -184, axis + 1, 0, 183, Material.GRAY_CONCRETE);
+            if (axis == -52) {
+                // The western neighbourhood park reserves this block and terminates the local street.
+                box(axis - 1, 0, -184, axis + 1, 0, 145, Material.GRAY_CONCRETE);
+                box(axis - 1, 0, 181, axis + 1, 0, 183, Material.GRAY_CONCRETE);
+            } else {
+                box(axis - 1, 0, -184, axis + 1, 0, 183, Material.GRAY_CONCRETE);
+            }
             box(-184, 0, axis - 1, 183, 0, axis + 1, Material.GRAY_CONCRETE);
         }
 
@@ -107,11 +113,13 @@ final class CityBlueprint {
         }
 
         // Curb ramps and tactile paving at the main civic intersections.
-        for (int s : new int[]{-1, 1}) {
-            box(s * 10, 0, -12, s * 12, 0, -10, Material.YELLOW_CONCRETE);
-            box(s * 10, 0, 10, s * 12, 0, 12, Material.YELLOW_CONCRETE);
-            box(-12, 0, s * 10, -10, 0, s * 12, Material.YELLOW_CONCRETE);
-            box(10, 0, s * 10, 12, 0, s * 12, Material.YELLOW_CONCRETE);
+        for (int sign : new int[]{-1, 1}) {
+            int inner = Math.min(sign * 10, sign * 12);
+            int outer = Math.max(sign * 10, sign * 12);
+            box(inner, 0, -12, outer, 0, -10, Material.YELLOW_CONCRETE);
+            box(inner, 0, 10, outer, 0, 12, Material.YELLOW_CONCRETE);
+            box(-12, 0, inner, -10, 0, outer, Material.YELLOW_CONCRETE);
+            box(10, 0, inner, 12, 0, outer, Material.YELLOW_CONCRETE);
         }
     }
 
