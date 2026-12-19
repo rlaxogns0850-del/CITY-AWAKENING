@@ -627,7 +627,7 @@ final class CityBlueprint {
             streetLamp(-184, p);
             streetLamp(184, p);
         }
-        for (int q : new int[]{-132, -20, 20, 132}) {
+        for (int q : new int[]{-20, 20}) {
             bench(-104, q, Material.DARK_OAK_PLANKS);
             bench(104, q, Material.SPRUCE_PLANKS);
             planter(q, -104);
