@@ -20,7 +20,7 @@ final class CityBlueprint {
     private enum Style {
         OFFICE, MUSEUM, SCHOOL, LIBRARY, TRANSIT, HOSPITAL, LAB, HOTEL,
         RESIDENTIAL, FIRE_STATION, ARCADE, CINEMA, MARKET, PARKING,
-        POLICE, MANSION, CIVIC, SPORTS, RESTAURANT
+        POLICE, MANSION, CIVIC, RESTAURANT
     }
 
     private record Palette(Material wall, Material glass, Material trim,
@@ -262,7 +262,7 @@ final class CityBlueprint {
             case SCHOOL, CIVIC, MUSEUM -> 7;
             case MARKET, RESTAURANT, ARCADE -> 8;
             case TRANSIT, FIRE_STATION, PARKING, POLICE -> 6;
-            case CINEMA, SPORTS, MANSION -> 7;
+            case CINEMA, MANSION -> 7;
         };
         int windowWidth = (variant % 2 == 0) ? 2 : 3;
 
@@ -440,7 +440,6 @@ final class CityBlueprint {
             case POLICE -> new Palette(Material.DEEPSLATE_TILES, Material.CYAN_STAINED_GLASS, Material.BLACK_CONCRETE, Material.WHITE_CONCRETE, Material.POLISHED_DEEPSLATE, Material.BLUE_CONCRETE);
             case MANSION -> new Palette(Material.SANDSTONE, Material.WHITE_STAINED_GLASS, Material.SMOOTH_SANDSTONE, Material.DARK_OAK_PLANKS, Material.SPRUCE_PLANKS, Material.GOLD_BLOCK);
             case CIVIC -> new Palette(Material.LIGHT_GRAY_CONCRETE, Material.LIGHT_BLUE_STAINED_GLASS, Material.SMOOTH_QUARTZ, Material.BLUE_CONCRETE, Material.SMOOTH_STONE, Material.GOLD_BLOCK);
-            case SPORTS -> new Palette(Material.SMOOTH_QUARTZ, Material.BLUE_STAINED_GLASS, Material.POLISHED_ANDESITE, Material.BLUE_CONCRETE, Material.SMOOTH_STONE, Material.LIGHT_BLUE_CONCRETE);
             case RESTAURANT -> new Palette(Material.BRICKS, Material.ORANGE_STAINED_GLASS, Material.DARK_OAK_PLANKS, Material.YELLOW_CONCRETE, Material.SPRUCE_PLANKS, Material.RED_CONCRETE);
         };
     }
