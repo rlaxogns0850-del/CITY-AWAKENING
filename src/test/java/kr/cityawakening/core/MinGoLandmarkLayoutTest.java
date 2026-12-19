@@ -58,6 +58,20 @@ class MinGoLandmarkLayoutTest {
     }
 
     @Test
+    void schoolClassroomFurnitureDoesNotBlockTheRearLeftServiceStairwell() throws IOException {
+        String source = Files.readString(Path.of(
+            "src/main/java/kr/cityawakening/core/CityMapBuilder.java"));
+        int start = source.indexOf("private void schoolFloor(");
+        int end = source.indexOf("private void schoolCampusDetails()", start);
+        assertTrue(start >= 0 && end > start);
+        String schoolFloor = source.substring(start, end);
+        assertTrue(schoolFloor.contains("stairX=x1+5"));
+        assertTrue(schoolFloor.contains("box(x1+9,yy,rz,x1+12,yy,rz+1"));
+        assertFalse(schoolFloor.contains("box(x1+4,yy,rz,x1+7,yy,rz+1"),
+            "Classroom desks must stay clear of the service stairwell shaft");
+    }
+
+    @Test
     void busStopsAndAmbulanceBayFitInsideMapAndOutsideMainRoads() throws IOException {
         String source = Files.readString(Path.of(
             "src/main/java/kr/cityawakening/core/CityMapBuilder.java"));
