@@ -92,8 +92,16 @@ function connectBot(index) {
     client.once('login', () => finish());
 
     client.on('open_window', packet => {
-      // CITY opens a nine-slot inventory for the three-choice draft.
-      draftWindowId = packet.windowId;
+      // Class selection happens before the ability draft. Only track the ability
+      // menu so the CI client does not mistake a class icon for a weapon choice.
+      const rawTitle = packet.windowTitle ?? packet.title ?? packet.window_title ?? '';
+      const windowTitle = typeof rawTitle === 'string'
+        ? rawTitle
+        : JSON.stringify(rawTitle);
+      if (windowTitle.includes('CITY 능력 드래프트')) {
+        draftWindowId = packet.windowId;
+        console.log('BOT_ABILITY_DRAFT_WINDOW_OPENED=' + username);
+      }
     });
 
     client.on('close_window', packet => {
