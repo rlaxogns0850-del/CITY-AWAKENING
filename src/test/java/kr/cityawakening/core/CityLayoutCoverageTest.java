@@ -144,7 +144,7 @@ class CityLayoutCoverageTest {
         assertTrue(source.contains("box(-224,0,-224,223,0,223,Material.STONE);"));
         assertTrue(source.contains("CITY: AWAKENING city map v0.10.0 - 448x448 mountain-forest-bounded"));
         assertTrue(config.contains("border-start-size: 448"));
-        assertTrue(match.contains("getDouble(\"match.arena.border-start-size\", 384.0)"));
+        assertTrue(match.contains("getDouble(\"match.arena.border-start-size\", 448.0)"));
     }
 
     @Test
