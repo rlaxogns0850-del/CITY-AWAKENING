@@ -600,7 +600,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v0.9.19
-          name: CITY: AWAKENING v0.9.19
+          name: "CITY: AWAKENING v0.9.19"
           body: |
             MinGo-inspired urban battle map with a high-school landmark, hospital, cinema, mansion compound, detached homes and bus stops.
             The server pack sends the required weapon resource pack automatically on player join.
