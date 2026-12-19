@@ -430,7 +430,7 @@ def main():
 
         model_path = MODELS / f"{name}.json"
         model_path.write_text(
-            json.dumps(make_model(index),ensure_ascii=False,separators=(",",":"))+"\\n",
+            json.dumps(make_model(index),ensure_ascii=False,separators=(",",":"))+"\n",
             encoding="utf-8")
 
     write_png(TEXTURE, CELL*COLS, CELL*ROWS, atlas)
@@ -439,7 +439,7 @@ def main():
     (RP / "pack.mcmeta").write_text(json.dumps({
         "pack": {"pack_format": 34,
                  "description": "CITY: AWAKENING - 50 forged pixel-art weapons with layered 3D models"}
-    },ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+    },ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 
     lang_dir = RP / "assets" / "minecraft" / "lang"
     lang_dir.mkdir(parents=True,exist_ok=True)
@@ -447,7 +447,7 @@ def main():
         "item.minecraft.iron_sword": "CITY 전투 무기",
         "item.minecraft.nether_star": "궁극기 코어",
         "item.minecraft.blaze_rod": "능력 매개체"
-    },ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+    },ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 
     print("Generated 50 upgraded 64x64 pixel-art weapons, 50 material palettes and layered 3D models.")
     print(f"Atlas preview: {TEXTURE} ({CELL*COLS}x{CELL*ROWS})")
