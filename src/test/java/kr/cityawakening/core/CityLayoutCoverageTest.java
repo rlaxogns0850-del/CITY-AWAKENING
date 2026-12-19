@@ -63,6 +63,17 @@ class CityLayoutCoverageTest {
         );
     }
 
+    private List<Footprint> parseHomes(String src) {
+        Matcher matcher = Pattern.compile(
+            "smallHome\\\\((-?\\\\d+),\\\\s*(-?\\\\d+),\\\\s*(-?\\\\d+),\\\\s*(-?\\\\d+),")
+            .matcher(src);
+        List<Footprint> result = new ArrayList<>();
+        while (matcher.find()) result.add(new Footprint(
+            Integer.parseInt(matcher.group(1)), Integer.parseInt(matcher.group(2)),
+            Integer.parseInt(matcher.group(3)), Integer.parseInt(matcher.group(4))));
+        return result;
+    }
+
     @Test
     void allThirtyEightBuildingLotsAreInsideTheCityAndDoNotOverlapEachOther() throws IOException {
         List<Footprint> lots = buildings(source());
@@ -109,6 +120,12 @@ class CityLayoutCoverageTest {
             homeCount++;
         }
         assertEquals(6, homeCount);
+        for (int i = 0; i < parseHomes(src).size(); i++) {
+            for (int j = i + 1; j < parseHomes(src).size(); j++) {
+                assertFalse(parseHomes(src).get(i).overlaps(parseHomes(src).get(j)),
+                    "Detached homes must not overlap each other.");
+            }
+        }
 
         Matcher kiosks = Pattern.compile("kiosk\\((-?\\d+),\\s*(-?\\d+),").matcher(src);
         int kioskCount = 0;
