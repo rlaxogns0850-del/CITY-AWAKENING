@@ -9,6 +9,10 @@ import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
+import org.bukkit.block.data.Bisected;
+import org.bukkit.block.data.BlockData;
+import org.bukkit.block.data.type.Stairs;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -157,7 +161,16 @@ public final class CityMapBuilder implements Listener {
                         if (jobIndex < jobs.size()) resetCursor(jobs.get(jobIndex));
                         continue;
                     }
-                    world.getBlockAt(ox + x, oy + y, oz + z).setType(cuboid.material, false);
+                    Block placedBlock = world.getBlockAt(ox + x, oy + y, oz + z);
+                    placedBlock.setType(cuboid.material, false);
+                    if (cuboid.material == Material.STONE_BRICK_STAIRS) {
+                        BlockData stairData = placedBlock.getBlockData();
+                        if (stairData instanceof Stairs stairs) {
+                            stairs.setFacing(BlockFace.SOUTH);
+                            stairs.setHalf(Bisected.Half.BOTTOM);
+                            placedBlock.setBlockData(stairs, false);
+                        }
+                    }
                     placed++;
                     if (placed % 50000 == 0 && notify != null)
                         notify.sendMessage(ChatColor.GRAY + "도시 건축 진행: " + placed + " / " + plannedBlocks + " 블록");
@@ -175,7 +188,7 @@ public final class CityMapBuilder implements Listener {
                     }
                     world.setSpawnLocation(0, 101, 0);
                     try {
-                        Files.writeString(world.getWorldFolder().toPath().resolve("CITY-AWAKENING-GENERATED"), "CITY: AWAKENING city map v0.6.0 - 384x384");
+                        Files.writeString(world.getWorldFolder().toPath().resolve("CITY-AWAKENING-GENERATED"), "CITY: AWAKENING city map v0.7.0 - 384x384 interior-revamp");
                     } catch (IOException ex) {
                         plugin.getLogger().warning("Could not write city generation marker: " + ex.getMessage());
                     }
@@ -400,13 +413,12 @@ public final class CityMapBuilder implements Listener {
             box(x1,fy+5,z2,x2,fy+5,z2,Material.LIGHT_GRAY_CONCRETE);
             box(x1,fy+5,z1,x1,fy+5,z2,Material.LIGHT_GRAY_CONCRETE);
             box(x2,fy+5,z1,x2,fy+5,z2,Material.LIGHT_GRAY_CONCRETE);
-            // Interior service core and stairwell landings.
-            box((x1+x2)/2-1,fy+1,(z1+z2)/2-1,(x1+x2)/2+1,fy+4,(z1+z2)/2+1,Material.IRON_BLOCK);
-            box(x1+2,fy+1,z1+2,x1+3,fy+1,z1+3,Material.SEA_LANTERN);
-            // Evenly spaced ceiling lights prevent large unlit interior patches.
-            for(int lx=x1+4;lx<x2-2;lx+=6)
-                for(int lz=z1+4;lz<z2-2;lz+=6)
-                    box(lx,fy+4,lz,lx,fy+4,lz,Material.SEA_LANTERN);
+            // Continuous bright ceiling. Light panels are flush with the ceiling instead of hanging
+            // one block below it, which removes the floating lanterns seen in the old interior.
+            box(x1+1,fy+5,z1+1,x2-1,fy+5,z2-1,Material.SMOOTH_QUARTZ);
+            for(int lx=x1+3;lx<x2-2;lx+=6)
+                for(int lz=z1+3;lz<z2-2;lz+=6)
+                    box(lx,fy+5,lz,lx+1,fy+5,lz+1,Material.SEA_LANTERN);
         }
         int roof=1+floors*6;
         box(x1,roof,z1,x2,roof,z2,Material.SMOOTH_STONE);
@@ -423,8 +435,10 @@ public final class CityMapBuilder implements Listener {
         box(x2-5,roof+3,z2-5,x2-4,roof+3,z2-4,Material.CYAN_STAINED_GLASS);
         box(midX,roof+4,midZ,midX,roof+5,midZ,Material.IRON_BARS);
         box(midX,roof+6,midZ,midX,roof+6,midZ,Material.SEA_LANTERN);
-        // Roof hatch aligns with the final stair run for rooftop access.
-        box(midX-1,roof,midZ+6,midX+1,roof,midZ+8,Material.AIR);
+        // Roof hatch aligns with the rear-left stairwell, leaving the lobby center unobstructed.
+        int stairX = x1 + 5;
+        int stairZ = z2 - 6;
+        box(stairX-1,roof,stairZ-1,stairX+1,roof,stairZ+1,Material.AIR);
         // Entry opening, lit doorway pillars and an overhanging glass canopy.
         box(midX-1,1,z1,midX+1,3,z1,Material.AIR);
         box(midX-2,1,z1,midX-2,3,z1,Material.IRON_BARS);
@@ -433,23 +447,40 @@ public final class CityMapBuilder implements Listener {
         box(midX-2,5,z1-2,midX+2,5,z1-2,Material.IRON_BLOCK);
         box(midX-2,2,z1-1,midX-2,3,z1-1,Material.SEA_LANTERN);
         box(midX+2,2,z1-1,midX+2,3,z1-1,Material.SEA_LANTERN);
-        // Interior circulation shaft.
-        box(midX-1,1,(z1+z2)/2-1,midX+1,floors*6-1,(z1+z2)/2+1,Material.AIR);
-        for(int f=0;f<floors;f++) {
+        // Side stairwell: a narrow 3x3 service shaft and a correctly oriented six-step flight
+        // keep the main room and entrance sightline clear.
+        box(stairX-1,1,stairZ-1,stairX+1,floors*6-1,stairZ+1,Material.AIR);
+        for(int f=0;f<floors-1;f++) {
             int sy=2+f*6;
-            for(int s=0;s<5;s++) box((x1+x2)/2-1,sy+s,(z1+z2)/2+3+s,(x1+x2)/2+1,sy+s,(z1+z2)/2+4+s,Material.STONE_BRICK_STAIRS);
+            for(int step=0;step<6;step++) {
+                int stepZ=stairZ-6+step;
+                box(stairX-1,sy+step,stepZ,stairX+1,sy+step,stepZ,Material.STONE_BRICK_STAIRS);
+            }
         }
     }
 
     private void roomFurniture(int x1,int z1,int x2,int z2,int floor) {
         int yy=2+(floor-1)*6;
-        box(x1+3,yy,z1+3,x1+6,yy,z1+3,Material.IRON_BLOCK);
-        box(x2-6,yy,z1+3,x2-3,yy,z1+3,Material.IRON_BLOCK);
-        box(x1+3,yy,z2-4,x1+7,yy,z2-4,Material.DARK_OAK_PLANKS);
-        box(x2-7,yy,z2-4,x2-3,yy,z2-4,Material.DARK_OAK_PLANKS);
-        box(x1+8,yy,z1+8,x1+9,yy,z1+9,Material.SEA_LANTERN);
-        box(x1+10,yy,z1+4,x1+14,yy,z1+5,Material.IRON_BLOCK);
-        box(x2-14,yy,z1+4,x2-10,yy,z1+5,Material.IRON_BLOCK);
+        int deskX1=x1+13, deskX2=x2-8, deskZ=z1+8;
+
+        // One continuous reception desk with a dark plinth, light stone counter and three terminals.
+        box(deskX1,yy,deskZ,deskX2,yy,deskZ+1,Material.DARK_OAK_PLANKS);
+        box(deskX1,yy+1,deskZ,deskX2,yy+1,deskZ+1,Material.SMOOTH_QUARTZ);
+        for(int x=deskX1+2;x<deskX2-1;x+=4) {
+            box(x,yy+2,deskZ,x+1,yy+3,deskZ,Material.BLACK_CONCRETE);
+            box(x,yy+2,deskZ+1,x+1,yy+2,deskZ+1,Material.CYAN_STAINED_GLASS);
+        }
+
+        // Waiting benches are set against the right wall, away from the entrance and stairwell.
+        box(x2-9,yy,z1+4,x2-4,yy,z1+5,Material.DARK_OAK_PLANKS);
+        box(x2-9,yy+1,z1+4,x2-4,yy+1,z1+5,Material.GRAY_CARPET);
+        box(x2-9,yy,z1+10,x2-4,yy,z1+11,Material.DARK_OAK_PLANKS);
+        box(x2-9,yy+1,z1+10,x2-4,yy+1,z1+11,Material.GRAY_CARPET);
+
+        // Floor guidance strip leads from the entrance to reception without a central obstruction.
+        int centerX=(x1+x2)/2;
+        box(centerX-1,yy,z1+3,centerX+1,yy,z1+5,Material.LIGHT_GRAY_CONCRETE);
+        box(centerX,yy,z1+6,centerX,yy,z1+7,Material.CYAN_CONCRETE);
     }
 
     private void officeFloor(int x1,int z1,int x2,int z2,int f) {
