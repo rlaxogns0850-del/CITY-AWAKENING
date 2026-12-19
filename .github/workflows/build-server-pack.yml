@@ -220,6 +220,42 @@ jobs:
             cat smoke/protocol-bots.log
             exit 1
           fi
+
+          # Verify that the class GUI is shown, the first client can choose a role,
+          # and the second client's timeout selection closes its menu.
+          if ! test -f smoke/bots-class-1-opened.ready || ! test -f smoke/bots-class-2-opened.ready; then
+            echo 'Both protocol clients did not receive the class selection GUI.'
+            cat smoke/startup.log
+            cat smoke/protocol-bots.log
+            exit 1
+          fi
+          if ! test -f smoke/bots-class-click.sent || ! test -f smoke/bots-class-click.accepted; then
+            echo 'The first protocol client did not complete a real class selection click.'
+            cat smoke/startup.log
+            cat smoke/protocol-bots.log
+            exit 1
+          fi
+          for _ in $(seq 1 20); do
+            if test -f smoke/bots-class-2-closed.ready; then break; fi
+            if ! kill -0 "$BOT_PID" 2>/dev/null; then
+              echo 'Protocol smoke client exited before the second class menu closed.'
+              cat smoke/protocol-bots.log
+              exit 1
+            fi
+            sleep 1
+          done
+          if ! test -f smoke/bots-class-2-closed.ready; then
+            echo 'The second player's auto-selected class menu did not close within 20 seconds.'
+            cat smoke/startup.log
+            cat smoke/protocol-bots.log
+            exit 1
+          fi
+          if ! test -f smoke/bots-ability-draft-1-opened.ready || ! test -f smoke/bots-ability-draft-2-opened.ready; then
+            echo 'Both protocol clients did not progress from class selection to the weapon draft.'
+            cat smoke/startup.log
+            cat smoke/protocol-bots.log
+            exit 1
+          fi
           if ! test -f smoke/bots-draft-click.sent || ! test -f smoke/bots-draft-click.accepted; then
             echo 'The first protocol client did not complete a real draft inventory click.'
             cat smoke/startup.log
