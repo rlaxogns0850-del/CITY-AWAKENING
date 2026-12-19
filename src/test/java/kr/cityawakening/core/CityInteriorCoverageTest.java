@@ -43,6 +43,22 @@ class CityInteriorCoverageTest {
     }
 
     @Test
+    void officeAndControlRoomDecorDoNotBlockTheRearSideStairwell() throws IOException {
+        String source = Files.readString(Path.of(
+            "src/main/java/kr/cityawakening/core/CityMapBuilder.java"));
+
+        assertTrue(source.contains(
+            "box(x2-9,yy,z2-5,x2-3,yy,z2-5,Material.SEA_LANTERN)"),
+            "Rear accent lighting should be moved to the right of the stairwell");
+        assertFalse(source.contains(
+            "box(x1+4,yy,z2-5,x2-4,yy,z2-5,Material.SEA_LANTERN)"),
+            "Office lighting must not cross the side stair opening");
+        assertFalse(source.contains(
+            "box(x1+3,yy,z2-5,x2-3,yy,z2-5,Material.SEA_LANTERN)"),
+            "Control-room lighting must not cross the side stair opening");
+    }
+
+    @Test
     void transitHubUsesOneReceptionDeskAndWaitingSeats() throws IOException {
         String source = Files.readString(Path.of(
             "src/main/java/kr/cityawakening/core/CityMapBuilder.java"));
