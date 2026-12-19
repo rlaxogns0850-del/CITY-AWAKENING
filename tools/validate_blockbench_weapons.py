@@ -42,7 +42,11 @@ def main():
             encoded = texture["source"]
             assert encoded.startswith("data:image/png;base64,")
             decoded = base64.b64decode(encoded.split(",", 1)[1], validate=True)
-            assert png_size(decoded) == (16, 16)
+            actual_size = png_size(decoded)
+            expected_size = (64, 64) if texture["id"] == "layer0" else (16, 16)
+            assert actual_size == expected_size, (source_path, texture["id"], actual_size)
+            assert (texture["width"], texture["height"]) == expected_size
+            assert (texture["uv_width"], texture["uv_height"]) == (16, 16)
             texture_bytes.append(decoded)
         assert len(set(texture_bytes)) == 2
         assert {e["type"] for e in bb_elements} == {"cube"}
