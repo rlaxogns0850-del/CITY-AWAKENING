@@ -434,22 +434,22 @@ final class CityBlueprint {
             case NORTH -> {
                 box(midX - 1, 1, z1, midX + 1, 3, z1, Material.AIR);
                 box(midX - 4, 4, z1, midX + 4, 4, z1 + 2, p.accent());
-                box(midX - 5, 0, z1 - 1, midX + 5, 0, z1 - 1, Material.SMOOTH_STONE);
+                box(midX - 5, 0, z1 + 1, midX + 5, 0, z1 + 1, Material.SMOOTH_STONE);
             }
             case SOUTH -> {
                 box(midX - 1, 1, z2, midX + 1, 3, z2, Material.AIR);
                 box(midX - 4, 4, z2 - 2, midX + 4, 4, z2, p.accent());
-                box(midX - 5, 0, z2 + 1, midX + 5, 0, z2 + 1, Material.SMOOTH_STONE);
+                box(midX - 5, 0, z2 - 1, midX + 5, 0, z2 - 1, Material.SMOOTH_STONE);
             }
             case WEST -> {
                 box(x1, 1, midZ - 1, x1, 3, midZ + 1, Material.AIR);
                 box(x1, 4, midZ - 4, x1 + 2, 4, midZ + 4, p.accent());
-                box(x1 - 1, 0, midZ - 5, x1 - 1, 0, midZ + 5, Material.SMOOTH_STONE);
+                box(x1 + 1, 0, midZ - 5, x1 + 1, 0, midZ + 5, Material.SMOOTH_STONE);
             }
             case EAST -> {
                 box(x2, 1, midZ - 1, x2, 3, midZ + 1, Material.AIR);
                 box(x2 - 2, 4, midZ - 4, x2, 4, midZ + 4, p.accent());
-                box(x2 + 1, 0, midZ - 5, x2 + 1, 0, midZ + 5, Material.SMOOTH_STONE);
+                box(x2 - 1, 0, midZ - 5, x2 - 1, 0, midZ + 5, Material.SMOOTH_STONE);
             }
         }
         if (style == Style.MARKET || style == Style.RESTAURANT || style == Style.ARCADE) {
@@ -465,19 +465,19 @@ final class CityBlueprint {
         switch (front) {
             case NORTH -> {
                 box(midX - width / 2, 6, z1, midX + width / 2, 7, z1, Material.BLACK_CONCRETE);
-                box(midX - width / 2 + 1, 6, z1 - 1, midX + width / 2 - 1, 6, z1 - 1, sign);
+                box(midX - width / 2 + 1, 6, z1, midX + width / 2 - 1, 6, z1, sign);
             }
             case SOUTH -> {
                 box(midX - width / 2, 6, z2, midX + width / 2, 7, z2, Material.BLACK_CONCRETE);
-                box(midX - width / 2 + 1, 6, z2 + 1, midX + width / 2 - 1, 6, z2 + 1, sign);
+                box(midX - width / 2 + 1, 6, z2, midX + width / 2 - 1, 6, z2, sign);
             }
             case WEST -> {
                 box(x1, 6, midZ - width / 2, x1, 7, midZ + width / 2, Material.BLACK_CONCRETE);
-                box(x1 - 1, 6, midZ - width / 2 + 1, x1 - 1, 6, midZ + width / 2 - 1, sign);
+                box(x1, 6, midZ - width / 2 + 1, x1, 6, midZ + width / 2 - 1, sign);
             }
             case EAST -> {
                 box(x2, 6, midZ - width / 2, x2, 7, midZ + width / 2, Material.BLACK_CONCRETE);
-                box(x2 + 1, 6, midZ - width / 2 + 1, x2 + 1, 6, midZ + width / 2 - 1, sign);
+                box(x2, 6, midZ - width / 2 + 1, x2, 6, midZ + width / 2 - 1, sign);
             }
         }
     }
