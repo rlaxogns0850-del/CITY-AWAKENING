@@ -59,6 +59,26 @@ class CityInteriorCoverageTest {
     }
 
     @Test
+    void landmarkInteriorsAreFurnishedForTheirActualPurpose() throws IOException {
+        String source = blueprint();
+        for (String feature : new String[] {
+            "case SCHOOL ->", "Classroom rows, teacher's desk and a full-width chalkboard",
+            "case LIBRARY ->", "Tall book stacks leave a clear central reading aisle",
+            "case HOSPITAL ->", "Nurse station and separated patient beds",
+            "case CINEMA ->", "Projection screen and multiple rows of red theatre seats",
+            "case RESTAURANT, MARKET ->", "Counter, food display cases and small dining tables",
+            "case ARCADE ->", "Arcade cabinets with alternating bright screens",
+            "case POLICE ->", "Dispatch desk, evidence shelves and a guarded holding bay",
+            "case FIRE_STATION ->", "Equipment lockers and a wide apparatus bay",
+            "case LAB ->", "Lab benches with copper equipment and glass sample cabinets",
+            "case MUSEUM, CIVIC ->", "Display pedestals, sculpture plinths and a central information desk",
+            "case HOTEL, MANSION ->", "Guest suites and lounge seating"
+        }) {
+            assertTrue(source.contains(feature), "Missing purpose-built interior: " + feature);
+        }
+    }
+
+    @Test
     void eachBuildingReceivesAnEntranceSignAndIndividualInteriorProfile() throws IOException {
         String source = blueprint();
         assertTrue(source.contains("entrance(x1, z1, x2, z2, front, p, style);"));
