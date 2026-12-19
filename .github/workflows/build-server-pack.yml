@@ -245,7 +245,7 @@ jobs:
             sleep 1
           done
           if ! test -f smoke/bots-class-2-closed.ready; then
-            echo 'The second player's auto-selected class menu did not close within 20 seconds.'
+            echo "The second player's auto-selected class menu did not close within 20 seconds."
             cat smoke/startup.log
             cat smoke/protocol-bots.log
             exit 1
