@@ -520,6 +520,7 @@ final class CityBlueprint {
         int midZ = (z1 + z2) / 2;
         Material table = (style == Style.MANSION || style == Style.HOTEL || style == Style.RESTAURANT)
             ? Material.DARK_OAK_PLANKS : Material.SMOOTH_STONE;
+
         if (floor == 0 && style == Style.TRANSIT) {
             // A proper station ticket counter, ticket terminals and separate waiting benches.
             box(x1 + 5, y + 1, z1 + 7, x2 - 5, y + 1, z1 + 8, Material.DARK_OAK_PLANKS);
@@ -532,19 +533,144 @@ final class CityBlueprint {
             box(x2 - 12, y + 1, z2 - 8, x2 - 5, y + 1, z2 - 7, Material.SPRUCE_PLANKS);
             box(x1 + 5, y + 2, z2 - 8, x1 + 12, y + 2, z2 - 8, Material.GRAY_CARPET);
             box(x2 - 12, y + 2, z2 - 8, x2 - 5, y + 2, z2 - 8, Material.GRAY_CARPET);
-        } else if (floor == 0) {
-            box(midX - 5, y + 1, midZ - 5, midX + 5, y + 1, midZ - 4, table);
-            box(midX - 4, y + 2, midZ - 5, midX + 4, y + 2, midZ - 5, Material.SEA_LANTERN);
-            box(midX - 8, y + 1, midZ + 5, midX + 8, y + 1, midZ + 6, Material.SPRUCE_PLANKS);
-        } else if (floor % 2 == 1) {
-            for (int lane = x1 + 10; lane < x2 - 7; lane += 9) {
-                box(lane, y + 1, z1 + 7, lane + 3, y + 1, z1 + 9, table);
-                box(lane + 1, y + 2, z1 + 7, lane + 2, y + 2, z1 + 8, Material.BOOKSHELF);
+            return;
+        }
+
+        switch (style) {
+            case SCHOOL -> {
+                // Classroom rows, teacher's desk and a full-width chalkboard.
+                for (int row = 0; row < 3; row++) {
+                    int rz = z1 + 8 + row * 5;
+                    box(x1 + 9, y + 1, rz, x1 + 13, y + 1, rz + 1, Material.OAK_PLANKS);
+                    box(x1 + 10, y + 2, rz, x1 + 12, y + 2, rz, Material.BOOKSHELF);
+                    box(x1 + 17, y + 1, rz, x1 + 21, y + 1, rz + 1, Material.OAK_PLANKS);
+                    box(x1 + 18, y + 2, rz, x1 + 20, y + 2, rz, Material.BOOKSHELF);
+                }
+                box(x1 + 9, y + 1, z2 - 4, x2 - 4, y + 1, z2 - 3, Material.SPRUCE_PLANKS);
+                box(x1 + 9, y + 2, z2 - 3, x2 - 4, y + 3, z2 - 3, Material.BLACK_CONCRETE);
+                box(midX - 2, y + 1, z1 + 4, midX + 2, y + 1, z1 + 6, Material.DARK_OAK_PLANKS);
             }
-        } else {
-            box(x1 + 8, y + 1, z2 - 10, x1 + 13, y + 1, z2 - 8, Material.DARK_OAK_PLANKS);
-            box(x2 - 13, y + 1, z1 + 8, x2 - 8, y + 1, z1 + 10, Material.SMOOTH_STONE_SLAB);
-            box(midX - 1, y + 1, midZ - 1, midX + 1, y + 1, midZ + 1, variant % 2 == 0 ? Material.CYAN_CONCRETE : Material.LIME_CONCRETE);
+            case LIBRARY -> {
+                // Tall book stacks leave a clear central reading aisle.
+                box(x1 + 8, y + 1, z1 + 7, x1 + 10, y + 3, z2 - 9, Material.BOOKSHELF);
+                box(x2 - 10, y + 1, z1 + 7, x2 - 8, y + 3, z2 - 9, Material.BOOKSHELF);
+                for (int z = z1 + 10; z < z2 - 10; z += 8) {
+                    box(x1 + 13, y + 1, z, x1 + 19, y + 1, z + 1, Material.DARK_OAK_PLANKS);
+                    box(x1 + 15, y + 2, z, x1 + 17, y + 2, z, Material.SEA_LANTERN);
+                }
+                box(midX - 3, y + 1, z1 + 4, midX + 3, y + 1, z1 + 5, Material.SPRUCE_PLANKS);
+            }
+            case HOSPITAL -> {
+                // Nurse station and separated patient beds.
+                box(x1 + 9, y + 1, z1 + 6, x2 - 4, y + 1, z1 + 8, Material.SMOOTH_QUARTZ);
+                box(x1 + 12, y + 2, z1 + 6, x1 + 14, y + 3, z1 + 6, Material.CYAN_STAINED_GLASS);
+                for (int bay = 0; bay < 2; bay++) {
+                    int bx = x1 + 10 + bay * 10;
+                    box(bx, y + 1, z2 - 10, bx + 4, y + 1, z2 - 7, Material.WHITE_WOOL);
+                    box(bx, y + 2, z2 - 10, bx + 4, y + 2, z2 - 10, Material.LIGHT_BLUE_WOOL);
+                    box(bx + 1, y + 3, z2 - 9, bx + 3, y + 3, z2 - 8, Material.WHITE_CARPET);
+                }
+            }
+            case CINEMA -> {
+                // Projection screen and multiple rows of red theatre seats.
+                box(x1 + 9, y + 2, z2 - 3, x2 - 4, y + 4, z2 - 3, Material.WHITE_CONCRETE);
+                for (int row = 0; row < 3; row++) {
+                    int rz = z1 + 8 + row * 5;
+                    for (int seat = x1 + 10; seat < x2 - 5; seat += 5) {
+                        box(seat, y + 1, rz, seat + 2, y + 1, rz + 1, Material.RED_WOOL);
+                        box(seat, y + 2, rz, seat + 2, y + 2, rz, Material.RED_CONCRETE);
+                    }
+                }
+                box(midX - 2, y + 1, z1 + 4, midX + 2, y + 1, z1 + 5, Material.POLISHED_BASALT);
+            }
+            case RESTAURANT, MARKET -> {
+                // Counter, food display cases and small dining tables.
+                box(x1 + 9, y + 1, z1 + 6, x2 - 4, y + 1, z1 + 8, Material.DARK_OAK_PLANKS);
+                box(x1 + 9, y + 2, z1 + 6, x2 - 4, y + 2, z1 + 8, Material.SMOOTH_QUARTZ);
+                box(x1 + 11, y + 3, z1 + 6, x2 - 6, y + 3, z1 + 6, Material.ORANGE_STAINED_GLASS);
+                for (int row = 0; row < 2; row++) {
+                    int rz = z1 + 13 + row * 7;
+                    for (int tx = x1 + 10; tx < x2 - 7; tx += 9) {
+                        box(tx, y + 1, rz, tx + 4, y + 1, rz + 2, table);
+                        box(tx + 1, y + 2, rz + 1, tx + 3, y + 2, rz + 1, Material.SEA_LANTERN);
+                    }
+                }
+            }
+            case ARCADE -> {
+                // Arcade cabinets with alternating bright screens.
+                for (int cabinet = 0; cabinet < 3; cabinet++) {
+                    int cx = x1 + 9 + cabinet * 7;
+                    box(cx, y + 1, z1 + 7, cx + 3, y + 3, z1 + 9, Material.BLACK_CONCRETE);
+                    box(cx + 1, y + 2, z1 + 7, cx + 2, y + 2, z1 + 7,
+                        cabinet % 2 == 0 ? Material.MAGENTA_CONCRETE : Material.CYAN_CONCRETE);
+                    box(cx + 1, y + 1, z1 + 10, cx + 2, y + 1, z1 + 10, Material.YELLOW_CONCRETE);
+                }
+                box(x1 + 10, y + 1, z2 - 9, x2 - 5, y + 1, z2 - 7, Material.PURPLE_CARPET);
+            }
+            case POLICE -> {
+                // Dispatch desk, evidence shelves and a guarded holding bay.
+                box(x1 + 9, y + 1, z1 + 7, x2 - 5, y + 1, z1 + 8, Material.POLISHED_DEEPSLATE);
+                box(x1 + 9, y + 2, z1 + 7, x2 - 5, y + 2, z1 + 8, Material.SMOOTH_QUARTZ);
+                box(x1 + 10, y + 1, z2 - 10, x1 + 16, y + 2, z2 - 10, Material.IRON_BARS);
+                box(x1 + 16, y + 1, z2 - 10, x1 + 16, y + 2, z2 - 6, Material.IRON_BARS);
+                box(x1 + 10, y + 1, z2 - 6, x1 + 16, y + 2, z2 - 6, Material.IRON_BARS);
+                box(x2 - 9, y + 1, z2 - 10, x2 - 5, y + 3, z2 - 9, Material.BOOKSHELF);
+            }
+            case FIRE_STATION -> {
+                // Equipment lockers and a wide apparatus bay.
+                box(x1 + 9, y + 1, z1 + 6, x2 - 4, y + 1, z1 + 10, Material.RED_CONCRETE);
+                box(x1 + 9, y + 2, z1 + 6, x2 - 4, y + 2, z1 + 10, Material.TINTED_GLASS);
+                for (int locker = x1 + 10; locker < x2 - 6; locker += 5)
+                    box(locker, y + 1, z2 - 9, locker + 2, y + 3, z2 - 8, Material.IRON_BLOCK);
+            }
+            case LAB -> {
+                // Lab benches with copper equipment and glass sample cabinets.
+                for (int bench = 0; bench < 3; bench++) {
+                    int bz = z1 + 8 + bench * 6;
+                    box(x1 + 9, y + 1, bz, x2 - 5, y + 1, bz + 2, Material.IRON_BLOCK);
+                    box(x1 + 12, y + 2, bz, x1 + 15, y + 2, bz + 2, Material.COPPER_BLOCK);
+                    box(x2 - 10, y + 2, bz, x2 - 7, y + 3, bz + 2, Material.LIGHT_BLUE_STAINED_GLASS);
+                }
+            }
+            case MUSEUM, CIVIC -> {
+                // Display pedestals, sculpture plinths and a central information desk.
+                for (int display = 0; display < 3; display++) {
+                    int dx = x1 + 10 + display * 7;
+                    box(dx, y + 1, z1 + 9, dx + 3, y + 1, z1 + 12, Material.POLISHED_ANDESITE);
+                    box(dx + 1, y + 2, z1 + 10, dx + 2, y + 3, z1 + 11,
+                        display % 2 == 0 ? Material.AMETHYST_BLOCK : Material.GOLD_BLOCK);
+                }
+                box(midX - 5, y + 1, z2 - 8, midX + 5, y + 1, z2 - 6, Material.SPRUCE_PLANKS);
+            }
+            case HOTEL, MANSION -> {
+                // Guest suites and lounge seating.
+                for (int suite = 0; suite < 2; suite++) {
+                    int sx = x1 + 10 + suite * 9;
+                    box(sx, y + 1, z1 + 8, sx + 5, y + 1, z1 + 12, Material.DARK_OAK_PLANKS);
+                    box(sx + 1, y + 2, z1 + 9, sx + 4, y + 2, z1 + 11, Material.WHITE_WOOL);
+                    box(sx + 1, y + 3, z1 + 9, sx + 4, y + 3, z1 + 9, Material.LIGHT_BLUE_WOOL);
+                }
+                box(midX - 5, y + 1, z2 - 8, midX + 5, y + 1, z2 - 7, Material.DARK_OAK_PLANKS);
+                box(midX - 4, y + 2, z2 - 8, midX + 4, y + 2, z2 - 8, Material.RED_WOOL);
+            }
+            default -> {
+                // Office and residential floors use desks, bookcases and lounge areas.
+                if (floor == 0) {
+                    box(midX - 5, y + 1, midZ - 5, midX + 5, y + 1, midZ - 4, table);
+                    box(midX - 4, y + 2, midZ - 5, midX + 4, y + 2, midZ - 5, Material.SEA_LANTERN);
+                    box(midX - 8, y + 1, midZ + 5, midX + 8, y + 1, midZ + 6, Material.SPRUCE_PLANKS);
+                } else if (floor % 2 == 1) {
+                    for (int lane = x1 + 10; lane < x2 - 7; lane += 9) {
+                        box(lane, y + 1, z1 + 7, lane + 3, y + 1, z1 + 9, table);
+                        box(lane + 1, y + 2, z1 + 7, lane + 2, y + 2, z1 + 8, Material.BOOKSHELF);
+                    }
+                } else {
+                    box(x1 + 8, y + 1, z2 - 10, x1 + 13, y + 1, z2 - 8, Material.DARK_OAK_PLANKS);
+                    box(x2 - 13, y + 1, z1 + 8, x2 - 8, y + 1, z1 + 10, Material.SMOOTH_STONE_SLAB);
+                    box(midX - 1, y + 1, midZ - 1, midX + 1, y + 1, midZ + 1,
+                        variant % 2 == 0 ? Material.CYAN_CONCRETE : Material.LIME_CONCRETE);
+                }
+            }
         }
     }
 
