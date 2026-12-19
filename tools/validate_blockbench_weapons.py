@@ -57,14 +57,22 @@ def main():
                 assert face["texture"] in ("#layer0", "#swatches")
                 assert len(face["uv"]) == 4 and all(0 <= v <= 16 for v in face["uv"])
             rotation = element.get("rotation")
+            expected_rotation = [0, 0, 0]
+            expected_origin = [8, 8, 8]
             if rotation:
                 rotated_this_model += 1
                 assert rotation["axis"] in ("x", "y", "z")
                 assert rotation["angle"] in (-45, -22.5, 22.5, 45)
                 assert len(rotation["origin"]) == 3
+                expected_rotation[("x", "y", "z").index(rotation["axis"])] = rotation["angle"]
+                expected_origin = rotation["origin"]
             assert bb_element["from"] == element["from"] and bb_element["to"] == element["to"]
             assert bb_element["name"] == element["name"]
-            assert all(face["texture"] in (0, 1) for face in bb_element["faces"].values())
+            assert bb_element["rotation"] == expected_rotation and bb_element["origin"] == expected_origin
+            for side, face in element["faces"].items():
+                bb_face = bb_element["faces"][side]
+                assert bb_face["uv"] == face["uv"]
+                assert bb_face["texture"] == (0 if face["texture"] == "#layer0" else 1)
             geometry.append((element["from"], element["to"], rotation))
         total_rotations += rotated_this_model
         total_elements += len(elements)
