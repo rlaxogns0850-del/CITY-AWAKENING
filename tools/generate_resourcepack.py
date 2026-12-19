@@ -415,14 +415,20 @@ def draw_medical_supply_icons():
     bandage.put(30,29,rgba((255,255,255)))
 
     medkit = Canvas()
-    medkit.rect(10,18,54,52,rgba((28,104,114)),rgba((20,43,57)),3)
-    medkit.rect(14,22,50,48,rgba((48,151,154)),None)
-    medkit.rect(23,10,41,19,rgba((28,104,114)),rgba((20,43,57)),2)
-    medkit.rect(26,13,38,16,rgba((171,205,207)),None)
-    medkit.rect(27,25,37,45,rgba((247,248,240)),rgba((210,220,224)),1)
-    medkit.rect(20,32,44,38,rgba((247,248,240)),rgba((210,220,224)),1)
-    medkit.rect(12,20,17,25,rgba((255,210,92)),rgba((101,68,30)),1)
-    medkit.rect(47,20,52,25,rgba((255,210,92)),rgba((101,68,30)),1)
+    medkit.rect(10,18,54,52,rgba((20,43,57)))
+    medkit.rect(12,20,52,50,rgba((28,104,114)))
+    medkit.rect(14,22,50,48,rgba((48,151,154)))
+    medkit.rect(23,10,41,19,rgba((20,43,57)))
+    medkit.rect(25,12,39,17,rgba((28,104,114)))
+    medkit.rect(26,13,38,16,rgba((171,205,207)))
+    medkit.rect(27,25,37,45,rgba((210,220,224)))
+    medkit.rect(28,26,36,44,rgba((247,248,240)))
+    medkit.rect(20,32,44,38,rgba((210,220,224)))
+    medkit.rect(21,33,43,37,rgba((247,248,240)))
+    medkit.rect(12,20,17,25,rgba((101,68,30)))
+    medkit.rect(13,21,16,24,rgba((255,210,92)))
+    medkit.rect(47,20,52,25,rgba((101,68,30)))
+    medkit.rect(48,21,51,24,rgba((255,210,92)))
     medkit.line(16,51,48,51,rgba((116,210,195)),1)
 
     injector = Canvas()
@@ -434,7 +440,8 @@ def draw_medical_supply_icons():
     injector.line(12,48,6,55,rgba((42,54,70)),2)
     injector.line(14,39,22,47,rgba((64,91,111)),2)
     injector.line(28,25,34,31,rgba((255,255,255)),1)
-    injector.rect(8,36,13,42,rgba((245,192,78)),rgba((79,58,33)),1)
+    injector.rect(7,35,14,43,rgba((79,58,33)))
+    injector.rect(8,36,13,42,rgba((245,192,78)))
     return {"supply_bandage": bandage, "supply_medkit": medkit, "supply_injector": injector}
 
 
