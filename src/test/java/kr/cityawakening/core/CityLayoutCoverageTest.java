@@ -45,7 +45,7 @@ class CityLayoutCoverageTest {
             result.add(new Footprint(axis - 2, -190, axis + 2, 189));
             result.add(new Footprint(-190, axis - 2, 189, axis + 2));
         }
-        for (int axis : new int[]{-146, -52, 52, 146}) {
+        for (int axis : new int[]{-146, -52, 52}) {
             result.add(new Footprint(axis - 1, -184, axis + 1, 183));
             result.add(new Footprint(-184, axis - 1, 183, axis + 1));
         }
