@@ -770,10 +770,9 @@ public final class CityMapBuilder implements Listener {
             box(middle+dx-1,7,-60,middle+dx+1,7,-60,Material.WHITE_WOOL);
             box(middle+dx,8,-60,middle+dx,8,-60,Material.GREEN_WOOL);
         }
-        box(middle-7,1,-60,middle+7,1,-60,Material.SMOOTH_QUARTZ);
-        box(middle-6,2,-60,middle+6,3,-60,Material.GREEN_CONCRETE);
-        box(middle-2,3,-60,middle+2,3,-60,Material.WHITE_CONCRETE);
-        box(middle,2,-60,middle,3,-60,Material.WHITE_CONCRETE);
+        box(middle-7,0,-60,middle+7,0,-60,Material.SMOOTH_STONE);
+        // The school crest is mounted on the front facade by building(); the
+        // approach pavement remains open for a playable entrance route.
     }
 
     private void hospitalFloor(int x1,int z1,int x2,int z2,int floor) {
