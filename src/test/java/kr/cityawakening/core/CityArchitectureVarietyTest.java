@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class CityArchitectureVarietyTest {
     @Test
-    void allTwentyNineBuildingsUseFifteenDistinctArchitecturalProfiles() throws IOException {
+    void allTwentyNineBuildingsUseFourteenDistinctArchitecturalProfiles() throws IOException {
         String source = Files.readString(Path.of(
             "src/main/java/kr/cityawakening/core/CityMapBuilder.java"));
         Matcher matcher = Pattern.compile(
