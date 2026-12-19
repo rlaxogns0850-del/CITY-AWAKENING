@@ -33,7 +33,7 @@ echo [5/7] 384x384 도시 월드 확인 중...
 if not exist "city_build\level.dat" goto :world_missing
 if not exist "city_build\region" goto :world_region_missing
 if not exist "city_build\CITY-AWAKENING-GENERATED" goto :world_marker_missing
-findstr /c:"384x384" "city_build\CITY-AWAKENING-GENERATED" >nul
+findstr /c:"architectural-diversity" "city_build\CITY-AWAKENING-GENERATED" >nul
 if errorlevel 1 goto :old_world
 
 echo [6/7] 리소스팩 확인 중...
