@@ -552,8 +552,8 @@ public final class CityMapBuilder implements Listener {
                 case LAB -> {
                     box(x1+2,fy+1,z1-1,x1+2,fy+4,z1-1,Material.COPPER_BLOCK);
                     box(x2-2,fy+1,z1-1,x2-2,fy+4,z1-1,Material.COPPER_BLOCK);
-                    box(x1+2,fy+1,z2+1,x1+2,fy+4,z2+1,Material.COPPER_BLOCK);
-                    box(x2-2,fy+1,z2+1,x2-2,fy+4,z2+1,Material.COPPER_BLOCK);
+                    box(x1+2,fy+1,z2,x1+2,fy+4,z2,Material.COPPER_BLOCK);
+                    box(x2-2,fy+1,z2,x2-2,fy+4,z2,Material.COPPER_BLOCK);
                 }
             }
         }
@@ -589,7 +589,7 @@ public final class CityMapBuilder implements Listener {
             }
             case RESIDENTIAL -> {
                 box(x1+4,roof+1,z2-8,x1+9,roof+3,z2-3,Material.WHITE_CONCRETE);
-                box(x1+5,roof+4,z2-7,x1+8,roof+4,z2-4,Material.WATER);
+                box(x1+5,roof+4,z2-7,x1+8,roof+4,z2-4,Material.CYAN_STAINED_GLASS);
                 box(x2-9,roof+1,z1+4,x2-4,roof+2,z1+9,Material.SMOOTH_QUARTZ);
                 box(x2-8,roof+3,z1+5,x2-5,roof+3,z1+8,Material.CYAN_STAINED_GLASS);
             }
@@ -628,7 +628,7 @@ public final class CityMapBuilder implements Listener {
         // so they do not invade the road or a neighboring lot.
         box(midX-2,1,z1-1,midX-2,3,z1-1,accent);
         box(midX+2,1,z1-1,midX+2,3,z1-1,accent);
-        box(midX-4,4,z1-1,midX+4,4,z1-1,style == BuildingStyle.RETAIL
+        box(midX-3,4,z1-2,midX+3,4,z1-1,style == BuildingStyle.RETAIL
             ? Material.YELLOW_CONCRETE : style == BuildingStyle.MEDICAL
                 ? Material.WHITE_CONCRETE : glass);
 
