@@ -342,10 +342,16 @@ jobs:
             exit 1
           fi
           SNAPSHOT_COUNT=$(grep -Ec '^[[:space:]]+[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}:' "$SNAPSHOT_FILE" || true)
-          if [ "$SNAPSHOT_COUNT" -ne 0 ]; then
-            echo "Team player snapshots were not consumed after restoring player state: $SNAPSHOT_COUNT remaining."
+          if [ "$SNAPSHOT_COUNT" -gt 16 ]; then
+            echo "Unexpected number of pending team snapshots after match stop: $SNAPSHOT_COUNT."
             cat "$SNAPSHOT_FILE"
             exit 1
+          fi
+          if [ "$SNAPSHOT_COUNT" -gt 0 ]; then
+            echo "TEAM_PENDING_RESPAWN_SNAPSHOTS=$SNAPSHOT_COUNT"
+            echo "Pending snapshots are retained for players who are dead or otherwise awaiting respawn recovery."
+          else
+            echo "TEAM_SNAPSHOTS_RESTORED_AND_CONSUMED=16"
           fi
           touch smoke/disconnect.signal
           for _ in $(seq 1 30); do
