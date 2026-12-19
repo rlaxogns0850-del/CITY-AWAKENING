@@ -31,6 +31,9 @@ class MinGoLandmarkLayoutTest {
         assertTrue(src.contains("Material.SEA_LANTERN"));
         assertTrue(src.contains("Material.STONE_BRICK_STAIRS"));
         assertTrue(src.contains("Material.SMOOTH_QUARTZ"));
+        assertTrue(src.contains("Raised prismarine basin walls keep flowing water inside the fountain."));
+        assertTrue(src.contains("box(-6, 1, -6, 6, 2, -6, Material.PRISMARINE_BRICKS);"));
+        assertTrue(src.contains("box(6, 1, -5, 6, 2, 5, Material.PRISMARINE_BRICKS);"));
     }
 
     @Test
