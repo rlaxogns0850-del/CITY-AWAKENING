@@ -237,10 +237,12 @@ def model_json(index: int, elements):
 
 def bbmodel_json(index: int, elements, sprite_path: Path, swatch_path: Path):
     name = f"weapon_{index+1:02d}"
-    sprite16 = downsample_64_to_16(sprite_path)
-    sprite_data = "data:image/png;base64," + base64.b64encode(sprite16.read_bytes()).decode("ascii")
-    sprite16.unlink()
-    swatch_data = "data:image/png;base64," + base64.b64encode(swatch_path.read_bytes()).decode("ascii")
+    sprite_raw = sprite_path.read_bytes()
+    sprite_width, sprite_height = struct.unpack(">II", sprite_raw[16:24])
+    sprite_data = "data:image/png;base64," + base64.b64encode(sprite_raw).decode("ascii")
+    swatch_raw = swatch_path.read_bytes()
+    swatch_width, swatch_height = struct.unpack(">II", swatch_raw[16:24])
+    swatch_data = "data:image/png;base64," + base64.b64encode(swatch_raw).decode("ascii")
     el_out, outliner = [], []
     for ei, el in enumerate(elements):
         uid = str(uuid.uuid5(NAMESPACE, f"{name}:{ei}:{el['name']}"))
@@ -254,7 +256,7 @@ def bbmodel_json(index: int, elements, sprite_path: Path, swatch_path: Path):
         el_out.append({"name": el["name"], "uuid": uid, "type": "cube", "from": el["from"], "to": el["to"], "origin": origin, "rotation": rot, "autouv": 0, "color": 0, "shade": True, "faces": faces})
     def tex(tex_id, tex_name, data):
         return {"uuid": str(uuid.uuid5(NAMESPACE, f"{name}:texture:{tex_id}")), "id": tex_id, "name": tex_name, "folder": "", "namespace": "cityawakening", "path": "", "relative_path": "", "particle": False, "visible": True, "saved": True, "width": 16, "height": 16, "uv_width": 16, "uv_height": 16, "source": data, "internal": True}
-    return {"meta": {"format_version": "5.0", "model_format": "java_block", "box_uv": False}, "name": f"CITY AWAKENING {ARCHETYPES[index%10]} {['Standard','Refined','Arcane','Legendary','Mythic'][index//10]}", "model_identifier": name, "parent": "minecraft:item/handheld", "java_block_version": "1.9.0", "resolution": {"width": 16, "height": 16}, "ambientocclusion": True, "elements": el_out, "groups": [], "outliner": outliner, "textures": [tex("layer0", f"{name}.png", sprite_data), tex("swatches", f"{name}_materials.png", swatch_data)], "display": DISPLAY}
+    return {"meta": {"format_version": "5.0", "model_format": "java_block", "box_uv": False}, "name": f"CITY AWAKENING {ARCHETYPES[index%10]} {['Standard','Refined','Arcane','Legendary','Mythic'][index//10]}", "model_identifier": name, "parent": "minecraft:item/handheld", "java_block_version": "1.9.0", "resolution": {"width": 16, "height": 16}, "ambientocclusion": True, "elements": el_out, "groups": [], "outliner": outliner, "textures": [tex("layer0", f"{name}.png", sprite_data, sprite_width, sprite_height), tex("swatches", f"{name}_materials.png", swatch_data, swatch_width, swatch_height)], "display": DISPLAY}
 
 
 def main():
@@ -272,8 +274,9 @@ def main():
 
 This folder contains 50 editable Blockbench .bbmodel projects for the weapon set.
 Open a file in Blockbench with File → Open Model. The files use the java_block
-project format and carry embedded 16×16 textures, so they are portable and do not
-need external texture paths. The matching Minecraft Java item model JSON files are
+project format and carry the original 64×64 weapon art plus 16×16 material swatches
+as embedded images on a 16×16 UV canvas, so they are portable and retain the original
+game texture detail. The matching Minecraft Java item model JSON files are
 in `../assets/cityawakening/models/item/`.
 
 ## Authoring basis and licensing
