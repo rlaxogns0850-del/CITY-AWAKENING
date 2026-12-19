@@ -104,6 +104,7 @@ function connectBot(index) {
         console.log('BOT_CLASS_SELECTION_WINDOW_OPENED=' + username);
       } else if (windowTitle.includes('CITY 능력 드래프트')) {
         draftWindowId = packet.windowId;
+        marker(`bots-ability-draft-${index}-opened.ready`, JSON.stringify({ username, windowId: packet.windowId }));
         console.log('BOT_ABILITY_DRAFT_WINDOW_OPENED=' + username);
       }
     });
