@@ -20,10 +20,11 @@ match:
     bandages: 3
     medkits: 1
     rations: 3
+    injectors: 1
   spawn:
     minimum-distance: 56
     scan-step: 8
   arena:
-    border-start-size: 384
+    border-start-size: 448
     border-final-size: 24
     shrink-duration-seconds: 600
