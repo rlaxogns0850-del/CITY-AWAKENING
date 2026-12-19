@@ -325,28 +325,28 @@ public final class CityMapBuilder implements Listener {
         // North outer district.
         building(-184,-184,-154,-154,6,Material.GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=6;f++) officeFloor(-181,-181,-157,-157,f);
-        building(-35,-184,-5,-154,4,Material.WHITE_CONCRETE,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
-        for (int f=1;f<=4;f++) shopFloor(-32,-181,-8,-157,f);
+        building(23,-184,54,-154,4,Material.WHITE_CONCRETE,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
+        for (int f=1;f<=4;f++) shopFloor(26,-181,51,-157,f);
         building(154,-184,184,-154,7,Material.LIGHT_GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=7;f++) apartmentFloor(157,-181,181,-157,f);
         building(108,-184,133,-157,3,Material.DEEPSLATE_TILES,Material.TINTED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=3;f++) controlFloor(111,-181,130,-160,f);
 
         // West and east outer district landmarks.
-        building(-184,-35,-154,-5,4,Material.QUARTZ_BLOCK,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
-        for (int f=1;f<=4;f++) labFloor(-181,-32,-157,-8,f);
-        building(154,-35,184,-5,5,Material.DEEPSLATE_TILES,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
-        for (int f=1;f<=5;f++) controlFloor(157,-32,181,-8,f);
-        building(-133,-35,-108,-8,3,Material.WHITE_CONCRETE,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
-        for (int f=1;f<=3;f++) shopFloor(-130,-32,-111,-11,f);
-        building(108,-35,133,-8,4,Material.GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
-        for (int f=1;f<=4;f++) officeFloor(111,-32,130,-11,f);
+        building(-184,-58,-154,-28,4,Material.QUARTZ_BLOCK,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
+        for (int f=1;f<=4;f++) labFloor(-181,-55,-157,-31,f);
+        building(154,-58,184,-28,5,Material.DEEPSLATE_TILES,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
+        for (int f=1;f<=5;f++) controlFloor(157,-55,181,-31,f);
+        building(-140,-58,-121,-28,3,Material.WHITE_CONCRETE,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
+        for (int f=1;f<=3;f++) shopFloor(-137,-55,-124,-31,f);
+        building(118,-58,138,-28,4,Material.GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
+        for (int f=1;f<=4;f++) officeFloor(121,-55,135,-31,f);
 
         // South outer district.
         building(-184,154,-154,184,5,Material.LIGHT_GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=5;f++) apartmentFloor(-181,157,-157,181,f);
-        building(-35,154,-5,184,4,Material.QUARTZ_BLOCK,Material.TINTED_GLASS,Material.SMOOTH_STONE);
-        for (int f=1;f<=4;f++) labFloor(-32,157,-8,181,f);
+        building(23,154,54,184,4,Material.QUARTZ_BLOCK,Material.TINTED_GLASS,Material.SMOOTH_STONE);
+        for (int f=1;f<=4;f++) labFloor(26,157,51,181,f);
         building(154,154,184,184,3,Material.WHITE_CONCRETE,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=3;f++) shopFloor(157,157,181,181,f);
         building(108,157,133,184,6,Material.GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
