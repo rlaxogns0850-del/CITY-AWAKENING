@@ -14,7 +14,7 @@ JAVA_SPEC="$(java -XshowSettings:properties -version 2>&1 | awk -F'= ' '/java.sp
 grep -q 'mingo-inspired-urban' city_build/CITY-AWAKENING-GENERATED || fail "The city_build world uses an older building layout; replace it with the v0.9.20 world."
 if [[ ! -f "resourcepacks/CITY-AWAKENING-ResourcePack.zip" && -f "CITY-AWAKENING-ResourcePack-v0.9.20.zip" ]]; then
   mkdir -p resourcepacks
-  cp "CITY-AWAKENING-ResourcePack-v0.9.18.zip" "resourcepacks/CITY-AWAKENING-ResourcePack.zip"
+  cp "CITY-AWAKENING-ResourcePack-v0.9.20.zip" "resourcepacks/CITY-AWAKENING-ResourcePack.zip"
 fi
 [[ -f "resourcepacks/CITY-AWAKENING-ResourcePack.zip" ]] || fail "The resource pack ZIP is missing."
 [[ -f "eula.txt" ]] || fail "eula.txt is missing."
