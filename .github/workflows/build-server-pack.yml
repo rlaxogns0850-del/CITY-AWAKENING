@@ -10,6 +10,16 @@ on:
       - 'tools/**'
       - 'resourcepack/**'
       - '.github/workflows/build-server-pack.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'build.gradle'
+      - 'settings.gradle'
+      - 'server/**'
+      - 'tools/**'
+      - 'resourcepack/**'
+      - '.github/workflows/build-server-pack.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -50,6 +60,9 @@ jobs:
           jar tf build/libs/CITY-AWAKENING-0.9.17.jar | grep -q 'SupplyDropManager.class'
           jar tf build/libs/CITY-AWAKENING-0.9.17.jar | grep -q 'MatchStatsManager.class'
           jar tf build/libs/CITY-AWAKENING-0.9.17.jar | grep -q 'MatchPlayerSnapshot.class'
+          jar tf build/libs/CITY-AWAKENING-0.9.17.jar | grep -q 'PlayerClassManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.9.17.jar | grep -q 'CombatSupplyManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.9.17.jar | grep -q 'PlayerSpawnAllocator.class'
       - name: Download Paper 1.21.1
         id: paper
         shell: bash
