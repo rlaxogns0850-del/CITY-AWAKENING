@@ -213,9 +213,19 @@ jobs:
             cat smoke/protocol-bots.log
             exit 1
           fi
-          # The second participant times out and is auto-selected; their draft window must close too.
+          # The second participant times out and is auto-selected; wait for the close packet
+          # instead of racing the client-side packet delivery immediately after ACTIVE starts.
+          for _ in $(seq 1 20); do
+            if test -f smoke/bots-draft-2-closed.ready; then break; fi
+            if ! kill -0 "$BOT_PID" 2>/dev/null; then
+              echo 'Protocol smoke client exited before the second draft window closed.'
+              cat smoke/protocol-bots.log
+              exit 1
+            fi
+            sleep 1
+          done
           if ! test -f smoke/bots-draft-2-closed.ready; then
-            echo 'The auto-selected second player was left with an open draft window.'
+            echo 'The auto-selected second player did not receive a draft-window close packet within 20 seconds.'
             cat smoke/startup.log
             cat smoke/protocol-bots.log
             exit 1
