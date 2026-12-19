@@ -603,38 +603,35 @@ final class CityBlueprint {
 
     private void addPublicRealm() {
         // Bus shelters and taxi pull-ins along the main avenues.
-        busStop(-102, -34);
-        busStop(102, 34);
-        busStop(-34, 102);
-        busStop(34, -102);
+        busStop(-105, -34);
+        busStop(105, -34);
+        busStop(-34, 105);
+        busStop(34, -105);
 
         // Pocket plazas with covered kiosks create smaller meeting and loot hotspots.
         kiosk(-126, -106, Material.YELLOW_CONCRETE);
         kiosk(126, -106, Material.CYAN_CONCRETE);
-        kiosk(-126, 106, Material.LIME_CONCRETE);
-        kiosk(126, 106, Material.MAGENTA_CONCRETE);
+        kiosk(-126, 105, Material.LIME_CONCRETE);
+        kiosk(126, 105, Material.MAGENTA_CONCRETE);
 
         // Street trees, raised planters and benches are placed in road gaps, not in doorways.
-        for (int p : new int[]{-184, -100, -94, -48, 48, 94, 100, 184}) {
+        for (int p : new int[]{-184, -108, -48, 48, 108, 184}) {
             streetTree(p, -184, 7);
             streetTree(p, 184, 8);
             streetTree(-184, p, 8);
             streetTree(184, p, 7);
         }
-        for (int p : new int[]{-146, -52, 52, 146}) {
-            streetLamp(p, -146);
-            streetLamp(p, 146);
-            streetLamp(-146, p);
-            streetLamp(146, p);
-            bench(p, -50, Material.DARK_OAK_PLANKS);
-            bench(p, 50, Material.SPRUCE_PLANKS);
+        for (int p : new int[]{-184, -108, -48, 48, 108, 184}) {
+            streetLamp(p, -184);
+            streetLamp(p, 184);
+            streetLamp(-184, p);
+            streetLamp(184, p);
         }
-        for (int p : new int[]{-98, 98}) {
-            for (int q : new int[]{-146, -52, 52, 146}) {
-                streetLamp(p - 5, q - 5);
-                streetLamp(p + 5, q + 5);
-                planter(p - 8, q + 8);
-            }
+        for (int q : new int[]{-132, -20, 20, 132}) {
+            bench(-104, q, Material.DARK_OAK_PLANKS);
+            bench(104, q, Material.SPRUCE_PLANKS);
+            planter(q, -104);
+            planter(q, 104);
         }
     }
 
@@ -731,11 +728,11 @@ final class CityBlueprint {
     }
 
     private void busStop(int x, int z) {
-        box(x - 5, 0, z - 3, x + 5, 0, z + 3, Material.SMOOTH_STONE);
+        box(x - 4, 0, z - 3, x + 4, 0, z + 3, Material.SMOOTH_STONE);
         for (int side : new int[]{-1, 1}) {
-            box(x + side * 4, 1, z - 2, x + side * 4, 4, z + 2, Material.IRON_BARS);
+            box(x + side * 3, 1, z - 2, x + side * 3, 4, z + 2, Material.IRON_BARS);
         }
-        box(x - 5, 5, z - 3, x + 5, 5, z + 3, Material.LIGHT_BLUE_CONCRETE);
+        box(x - 4, 5, z - 3, x + 4, 5, z + 3, Material.LIGHT_BLUE_CONCRETE);
         box(x - 3, 1, z - 1, x + 2, 1, z + 1, Material.DARK_OAK_PLANKS);
         box(x + 4, 2, z - 1, x + 4, 4, z + 1, Material.CYAN_STAINED_GLASS);
         box(x + 4, 5, z - 1, x + 4, 5, z + 1, Material.YELLOW_CONCRETE);
