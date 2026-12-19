@@ -484,7 +484,7 @@ jobs:
           set -euo pipefail
           test -f smoke/city_build/level.dat
           test -d smoke/city_build/region
-          grep -q 'CITY: AWAKENING city map v0.9.0 - 448x448 mountain-forest-bounded' smoke/city_build/CITY-AWAKENING-GENERATED
+          grep -q 'CITY: AWAKENING city map v0.10.0 - 448x448 mountain-forest-bounded' smoke/city_build/CITY-AWAKENING-GENERATED
           grep -q 'City build completed in city_build' smoke/startup.log
           grep -q 'CITY: AWAKENING 경기가 시작되었습니다! 방식: SOLO / 참가자: 2명' smoke/startup.log
           grep -q 'BOT_LOGIN_SUCCESS=2' smoke/protocol-bots.log
@@ -617,7 +617,7 @@ jobs:
             printf 'require-resource-pack=true\n'
             printf 'resource-pack-prompt={"text":"CITY: AWAKENING 전투 무기 및 회복 아이템 리소스팩을 적용해야 접속할 수 있습니다.","color":"gold"}\n'
           } >> dist/CITY-AWAKENING-Server/server.properties
-          printf 'Source commit: %s\nPaper version: 1.21.1 build %s\nCITY plugin: 0.9.22\nCity map: 448x448, 29 buildings, mountain/forest perimeter, compact roads, 15 architecture profiles\nResource pack SHA-1: %s\nWorldEdit: 7.3.8\nWorldGuard: 7.0.12\n' "$GITHUB_SHA" "$PAPER_BUILD" "$RESOURCE_PACK_SHA1" > dist/CITY-AWAKENING-Server/BUILD-INFO.txt
+          printf 'Source commit: %s\nPaper version: 1.21.1 build %s\nCITY plugin: 0.9.22\nCity map: 448x448, 29 buildings, mountain/forest perimeter, compact roads, 14 architecture profiles\nResource pack SHA-1: %s\nWorldEdit: 7.3.8\nWorldGuard: 7.0.12\n' "$GITHUB_SHA" "$PAPER_BUILD" "$RESOURCE_PACK_SHA1" > dist/CITY-AWAKENING-Server/BUILD-INFO.txt
           test -f dist/CITY-AWAKENING-Server/plugins/CITY-AWAKENING-0.9.22.jar
           test -f dist/CITY-AWAKENING-Server/city_build/CITY-AWAKENING-GENERATED
           grep -q 'mountain-forest-bounded' dist/CITY-AWAKENING-Server/city_build/CITY-AWAKENING-GENERATED
