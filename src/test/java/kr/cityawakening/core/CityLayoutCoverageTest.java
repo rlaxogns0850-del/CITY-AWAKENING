@@ -18,12 +18,12 @@ class CityLayoutCoverageTest {
             return x1 <= other.x2 && x2 >= other.x1 && z1 <= other.z2 && z2 >= other.z1;
         }
         boolean withinWorld() {
-            return x1 >= -128 && z1 >= -128 && x2 <= 127 && z2 <= 127;
+            return x1 >= -192 && z1 >= -192 && x2 <= 191 && z2 <= 191;
         }
     }
 
     @Test
-    void seventeenCityBuildingsFitInsideDistrictsWithoutOverlappingRoadsOrKiosks() throws IOException {
+    void twentyNineCityBuildingsFitInsideExpandedDistrictsWithoutOverlappingRoadsOrKiosks() throws IOException {
         String source = Files.readString(Path.of(
             "src/main/java/kr/cityawakening/core/CityMapBuilder.java"));
         Matcher buildingMatcher = Pattern.compile(
@@ -37,8 +37,8 @@ class CityLayoutCoverageTest {
                 Integer.parseInt(buildingMatcher.group(4))));
         }
 
-        assertEquals(17, buildings.size(), "Expected 17 main city buildings");
-        for (Footprint building : buildings) assertTrue(building.withinWorld(), "Building exceeds 256x256 city bounds");
+        assertEquals(29, buildings.size(), "Expected 29 main city buildings");
+        for (Footprint building : buildings) assertTrue(building.withinWorld(), "Building exceeds 384x384 city bounds");
         for (int i = 0; i < buildings.size(); i++) {
             for (int j = i + 1; j < buildings.size(); j++) {
                 assertFalse(buildings.get(i).overlaps(buildings.get(j)),
@@ -47,16 +47,24 @@ class CityLayoutCoverageTest {
         }
 
         List<Footprint> roads = List.of(
-            new Footprint(-11, -128, 10, 127),
-            new Footprint(-128, -11, 127, 10),
-            new Footprint(-66, -128, -61, 127),
-            new Footprint(61, -128, 66, 127),
-            new Footprint(-128, -66, 127, -61),
-            new Footprint(-128, 61, 127, 66),
-            new Footprint(-15, -128, -12, 127),
-            new Footprint(11, -128, 14, 127),
-            new Footprint(-128, -15, 127, -12),
-            new Footprint(-128, 11, 127, 14),
+            new Footprint(-11, -192, 10, 191),
+            new Footprint(-192, -11, 191, 10),
+            new Footprint(-66, -192, -61, 191),
+            new Footprint(61, -192, 66, 191),
+            new Footprint(-192, -66, 191, -61),
+            new Footprint(-192, 61, 191, 66),
+            new Footprint(-15, -192, -12, 191),
+            new Footprint(11, -192, 14, 191),
+            new Footprint(-192, -15, 191, -12),
+            new Footprint(-192, 11, 191, 14),
+            new Footprint(-147, -192, -141, 191),
+            new Footprint(141, -192, 147, 191),
+            new Footprint(-192, -147, 191, -141),
+            new Footprint(-192, 141, 191, 147),
+            new Footprint(-150, -192, -148, 191),
+            new Footprint(148, -192, 150, 191),
+            new Footprint(-192, -150, 191, -148),
+            new Footprint(-192, 148, 191, 150),
             new Footprint(-30, -30, 30, 30)
         );
         for (Footprint building : buildings) {
@@ -109,11 +117,15 @@ class CityLayoutCoverageTest {
                 Integer.parseInt(buildingMatcher.group(3)), Integer.parseInt(buildingMatcher.group(4))));
         }
         List<Footprint> roads = List.of(
-            new Footprint(-11,-128,10,127), new Footprint(-128,-11,127,10),
-            new Footprint(-66,-128,-61,127), new Footprint(61,-128,66,127),
-            new Footprint(-128,-66,127,-61), new Footprint(-128,61,127,66),
-            new Footprint(-15,-128,-12,127), new Footprint(11,-128,14,127),
-            new Footprint(-128,-15,127,-12), new Footprint(-128,11,127,14),
+            new Footprint(-11,-192,10,191), new Footprint(-192,-11,191,10),
+            new Footprint(-66,-192,-61,191), new Footprint(61,-192,66,191),
+            new Footprint(-192,-66,191,-61), new Footprint(-192,61,191,66),
+            new Footprint(-15,-192,-12,191), new Footprint(11,-192,14,191),
+            new Footprint(-192,-15,191,-12), new Footprint(-192,11,191,14),
+            new Footprint(-147,-192,-141,191), new Footprint(141,-192,147,191),
+            new Footprint(-192,-147,191,-141), new Footprint(-192,141,191,147),
+            new Footprint(-150,-192,-148,191), new Footprint(148,-192,150,191),
+            new Footprint(-192,-150,191,-148), new Footprint(-192,148,191,150),
             new Footprint(-30,-30,30,30));
         Matcher kioskMatcher = Pattern.compile("kiosk\\((-?\\d+),(-?\\d+)\\)").matcher(source);
         List<Footprint> kiosks = new ArrayList<>();
@@ -139,6 +151,35 @@ class CityLayoutCoverageTest {
             canopies.add(canopy);
         }
         assertTrue(canopies.size() >= 10, "Most city buildings should receive a lit entrance canopy");
+    }
+
+
+    @Test
+    void expandedWorldAndArenaUseTheSame384BlockFootprint() throws IOException {
+        String source = Files.readString(Path.of(
+            "src/main/java/kr/cityawakening/core/CityMapBuilder.java"));
+        String config = Files.readString(Path.of("src/main/resources/config.yml"));
+        String match = Files.readString(Path.of(
+            "src/main/java/kr/cityawakening/core/MatchManager.java"));
+
+        assertTrue(source.contains("private static final int MAP_SIZE = 384;"));
+        assertTrue(source.contains("private int scanTotal = MAP_SIZE * MAP_SIZE * HEIGHT;"));
+        assertTrue(source.contains("int dx = i % MAP_SIZE - HALF;"));
+        assertTrue(source.contains("int dz = (i / MAP_SIZE) % MAP_SIZE - HALF;"));
+        assertTrue(source.contains("box(-192,0,-192,191,0,191,Material.STONE);"));
+        assertTrue(source.contains("CITY: AWAKENING city map v0.6.0 - 384x384"));
+        assertTrue(config.contains("border-start-size: 384"));
+        assertTrue(match.contains("getDouble(\"match.arena.border-start-size\", 384.0)"));
+    }
+
+    @Test
+    void eachFloorHasAContinuousFacadeBandToCloseTheVisibleOneBlockGap() throws IOException {
+        String source = Files.readString(Path.of(
+            "src/main/java/kr/cityawakening/core/CityMapBuilder.java"));
+        assertTrue(source.contains("box(x1-1,fy+5,z1-1,x2+1,fy+5,z1-1,Material.LIGHT_GRAY_CONCRETE)"));
+        assertTrue(source.contains("box(x1-1,fy+5,z2+1,x2+1,fy+5,z2+1,Material.LIGHT_GRAY_CONCRETE)"));
+        assertTrue(source.contains("box(x1-1,fy+5,z1,x1-1,fy+5,z2,Material.LIGHT_GRAY_CONCRETE)"));
+        assertTrue(source.contains("box(x2+1,fy+5,z1,x2+1,fy+5,z2,Material.LIGHT_GRAY_CONCRETE)"));
     }
 
 }

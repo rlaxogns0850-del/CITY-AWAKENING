@@ -28,7 +28,8 @@ import java.io.IOException;
  * It only builds in a verified air volume and writes blocks in bounded batches.
  */
 public final class CityMapBuilder implements Listener {
-    private static final int HALF = 128;
+    private static final int MAP_SIZE = 384;
+    private static final int HALF = MAP_SIZE / 2;
     private static final int HEIGHT = 52;
     private static final int BLOCKS_PER_TICK = 1200;
 
@@ -40,7 +41,7 @@ public final class CityMapBuilder implements Listener {
     private Location returnLocation;
     private int ox, oy, oz;
     private int scanIndex;
-    private int scanTotal = 256 * 256 * HEIGHT;
+    private int scanTotal = MAP_SIZE * MAP_SIZE * HEIGHT;
     private final List<Cuboid> jobs = new ArrayList<>();
     private int jobIndex;
     private int x, y, z;
@@ -119,7 +120,7 @@ public final class CityMapBuilder implements Listener {
         buildPlan();
         plannedBlocks = jobs.stream().mapToLong(j ->
             (long)(j.x2-j.x1+1)*(j.y2-j.y1+1)*(j.z2-j.z1+1)).sum();
-        sender.sendMessage(ChatColor.YELLOW + "도시 생성 전 256x256x52 공간을 검사합니다. 전체가 비어 있어야 진행됩니다.");
+        sender.sendMessage(ChatColor.YELLOW + "도시 생성 전 384x384x52 공간을 검사합니다. 전체가 비어 있어야 진행됩니다.");
         task = new BukkitRunnable() {
             @Override public void run() {
                 Player p = owner == null ? null : Bukkit.getPlayer(owner);
@@ -132,9 +133,9 @@ public final class CityMapBuilder implements Listener {
                     int checked = 0;
                     while (scanIndex < scanTotal && checked < 8000) {
                         int i = scanIndex++;
-                        int dx = i % 256 - HALF;
-                        int dz = (i / 256) % 256 - HALF;
-                        int dy = i / (256 * 256);
+                        int dx = i % MAP_SIZE - HALF;
+                        int dz = (i / MAP_SIZE) % MAP_SIZE - HALF;
+                        int dy = i / (MAP_SIZE * MAP_SIZE);
                         if (!world.getBlockAt(ox + dx, oy + dy, oz + dz).getType().isAir()) {
                             cancelBuild("건축 영역에 기존 블록이 있어 중단했습니다. 기존 도시 월드인지 확인하세요.");
                             return;
@@ -174,14 +175,14 @@ public final class CityMapBuilder implements Listener {
                     }
                     world.setSpawnLocation(0, 101, 0);
                     try {
-                        Files.writeString(world.getWorldFolder().toPath().resolve("CITY-AWAKENING-GENERATED"), "CITY: AWAKENING city map v0.5.0");
+                        Files.writeString(world.getWorldFolder().toPath().resolve("CITY-AWAKENING-GENERATED"), "CITY: AWAKENING city map v0.6.0 - 384x384");
                     } catch (IOException ex) {
                         plugin.getLogger().warning("Could not write city generation marker: " + ex.getMessage());
                     }
                     reporter = null;
                     owner = null;
                     returnLocation = null;
-                    plugin.getLogger().info("City build completed in " + world.getName() + " at " + ox + "," + oy + "," + oz + "; blocks=" + placed);
+                    plugin.getLogger().info("City build completed in " + world.getName() + " at " + ox + "," + oy + "," + oz + ; map=384x384; blocks=" + placed);
                 }
             }
         }.runTaskTimer(plugin, 1L, 1L);
@@ -232,22 +233,37 @@ public final class CityMapBuilder implements Listener {
 
     private void buildPlan() {
         // Streets, sidewalks and a hard-surface central plaza.
-        box(-128,0,-128,127,0,127,Material.STONE);
-        box(-11,0,-128,10,0,127,Material.BLACK_CONCRETE);
-        box(-128,0,-11,127,0,10,Material.BLACK_CONCRETE);
-        box(-15,0,-128,-12,0,127,Material.LIGHT_GRAY_CONCRETE);
-        box(11,0,-128,14,0,127,Material.LIGHT_GRAY_CONCRETE);
-        box(-128,0,-15,127,0,-12,Material.LIGHT_GRAY_CONCRETE);
+        box(-192,0,-192,191,0,191,Material.STONE);
+        box(-11,0,-192,10,0,191,Material.BLACK_CONCRETE);
+        box(-192,0,-11,191,0,10,Material.BLACK_CONCRETE);
+        box(-15,0,-192,-12,0,191,Material.LIGHT_GRAY_CONCRETE);
+        box(11,0,-192,14,0,191,Material.LIGHT_GRAY_CONCRETE);
+        box(-192,0,-15,191,0,-12,Material.LIGHT_GRAY_CONCRETE);
         // Secondary district roads connect the four combat sectors.
-        box(-66,0,-128,-61,0,127,Material.GRAY_CONCRETE);
-        box(61,0,-128,66,0,127,Material.GRAY_CONCRETE);
-        box(-128,0,-66,127,0,-61,Material.GRAY_CONCRETE);
-        box(-128,0,61,127,0,66,Material.GRAY_CONCRETE);
-        box(-128,0,11,127,0,14,Material.LIGHT_GRAY_CONCRETE);
+        box(-66,0,-192,-61,0,191,Material.GRAY_CONCRETE);
+        box(61,0,-192,66,0,191,Material.GRAY_CONCRETE);
+        box(-192,0,-66,191,0,-61,Material.GRAY_CONCRETE);
+        box(-192,0,61,191,0,66,Material.GRAY_CONCRETE);
+        box(-192,0,11,191,0,14,Material.LIGHT_GRAY_CONCRETE);
         box(-30,0,-30,30,0,30,Material.SMOOTH_STONE);
         box(-28,0,-28,28,0,28,Material.POLISHED_ANDESITE);
         // Crosswalk markings and boulevard lane dividers.
-        for (int i=-120;i<=120;i+=8) {
+        // Outer ring arterials and sidewalks expand the playable district beyond the original core.
+        box(-147,0,-192,-141,0,191,Material.GRAY_CONCRETE);
+        box(141,0,-192,147,0,191,Material.GRAY_CONCRETE);
+        box(-192,0,-147,191,0,-141,Material.GRAY_CONCRETE);
+        box(-192,0,141,191,0,147,Material.GRAY_CONCRETE);
+        box(-150,0,-192,-148,0,191,Material.LIGHT_GRAY_CONCRETE);
+        box(148,0,-192,150,0,191,Material.LIGHT_GRAY_CONCRETE);
+        box(-192,0,-150,191,0,-148,Material.LIGHT_GRAY_CONCRETE);
+        box(-192,0,148,191,0,150,Material.LIGHT_GRAY_CONCRETE);
+        for (int i=-184;i<=184;i+=8) {
+            box(-146,0,i,-144,0,i+2,Material.WHITE_CONCRETE);
+            box(144,0,i,146,0,i+2,Material.WHITE_CONCRETE);
+            box(i,0,-146,i+2,0,-144,Material.WHITE_CONCRETE);
+            box(i,0,144,i+2,0,146,Material.WHITE_CONCRETE);
+        }
+        for (int i=-184;i<=184;i+=8) {
             box(-10,0,i,-1,0,i+2,Material.WHITE_CONCRETE);
             box(1,0,i,10,0,i+2,Material.WHITE_CONCRETE);
             box(i,0,-10,i+2,0,-1,Material.WHITE_CONCRETE);
@@ -275,7 +291,7 @@ public final class CityMapBuilder implements Listener {
         // East security / utilities.
         building(82,15,109,39,3,Material.DEEPSLATE_TILES,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=3;f++) controlFloor(85,18,106,36,f);
-        // Additional city blocks make the 256x256 arena read as a dense urban district.
+        // Existing central district plus the new outer ring fill the expanded 384x384 arena.
         // Inner north-west office and north-east residential towers.
         building(-56,-112,-27,-84,4,Material.WHITE_CONCRETE,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=4;f++) officeFloor(-53,-109,-30,-87,f);
@@ -304,6 +320,42 @@ public final class CityMapBuilder implements Listener {
         building(78,45,109,58,2,Material.WHITE_CONCRETE,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
         shopFloor(81,48,106,55,1);
         shopFloor(81,48,106,55,2);
+
+        // New outer district buildings: a continuous playable ring, not an empty border expansion.
+        // North outer district.
+        building(-184,-184,-154,-154,6,Material.GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
+        for (int f=1;f<=6;f++) officeFloor(-181,-181,-157,-157,f);
+        building(23,-184,54,-154,4,Material.WHITE_CONCRETE,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
+        for (int f=1;f<=4;f++) shopFloor(26,-181,51,-157,f);
+        building(154,-184,184,-154,7,Material.LIGHT_GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
+        for (int f=1;f<=7;f++) apartmentFloor(157,-181,181,-157,f);
+        building(108,-184,133,-157,3,Material.DEEPSLATE_TILES,Material.TINTED_GLASS,Material.SMOOTH_STONE);
+        for (int f=1;f<=3;f++) controlFloor(111,-181,130,-160,f);
+
+        // West and east outer district landmarks.
+        building(-184,-58,-154,-28,4,Material.QUARTZ_BLOCK,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
+        for (int f=1;f<=4;f++) labFloor(-181,-55,-157,-31,f);
+        building(154,-58,184,-28,5,Material.DEEPSLATE_TILES,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
+        for (int f=1;f<=5;f++) controlFloor(157,-55,181,-31,f);
+        building(-140,-58,-121,-28,3,Material.WHITE_CONCRETE,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
+        for (int f=1;f<=3;f++) shopFloor(-137,-55,-124,-31,f);
+        building(118,-58,138,-28,4,Material.GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
+        for (int f=1;f<=4;f++) officeFloor(121,-55,135,-31,f);
+
+        // South outer district.
+        building(-184,154,-154,184,5,Material.LIGHT_GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
+        for (int f=1;f<=5;f++) apartmentFloor(-181,157,-157,181,f);
+        building(23,154,54,184,4,Material.QUARTZ_BLOCK,Material.TINTED_GLASS,Material.SMOOTH_STONE);
+        for (int f=1;f<=4;f++) labFloor(26,157,51,181,f);
+        building(154,154,184,184,3,Material.WHITE_CONCRETE,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
+        for (int f=1;f<=3;f++) shopFloor(157,157,181,181,f);
+        building(108,157,133,184,6,Material.GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
+        for (int f=1;f<=6;f++) officeFloor(111,160,130,181,f);
+
+        // Outer ring street lighting, kept clear of the building footprints.
+        for (int q=-176;q<=176;q+=32) {
+            lamp(-153,q); lamp(153,q); lamp(q,-153); lamp(q,153);
+        }
 
         // Alley service kiosks.
         kiosk(-52,-74); kiosk(52,-52); kiosk(-52,52); kiosk(52,52);
@@ -342,6 +394,12 @@ public final class CityMapBuilder implements Listener {
             box(x1+1,fy+4,z2,x2-1,fy+4,z2,Material.LIGHT_GRAY_CONCRETE);
             box(x1,fy+4,z1+1,x1,fy+4,z2-1,Material.LIGHT_GRAY_CONCRETE);
             box(x2,fy+4,z1+1,x2,fy+4,z2-1,Material.LIGHT_GRAY_CONCRETE);
+            // Continuous facade fascia closes the one-block void between each wall band and the next floor.
+            // The slight overhang is intentional and replaces the exposed black gap visible from street level.
+            box(x1-1,fy+5,z1-1,x2+1,fy+5,z1-1,Material.LIGHT_GRAY_CONCRETE);
+            box(x1-1,fy+5,z2+1,x2+1,fy+5,z2+1,Material.LIGHT_GRAY_CONCRETE);
+            box(x1-1,fy+5,z1,x1-1,fy+5,z2,Material.LIGHT_GRAY_CONCRETE);
+            box(x2+1,fy+5,z1,x2+1,fy+5,z2,Material.LIGHT_GRAY_CONCRETE);
             // Interior service core and stairwell landings.
             box((x1+x2)/2-1,fy+1,(z1+z2)/2-1,(x1+x2)/2+1,fy+4,(z1+z2)/2+1,Material.IRON_BLOCK);
             box(x1+2,fy+1,z1+2,x1+3,fy+1,z1+3,Material.SEA_LANTERN);

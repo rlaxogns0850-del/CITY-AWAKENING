@@ -1,8 +1,31 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
-command -v java >/dev/null 2>&1 || { echo "Java 21 is required."; exit 1; }
-JAVA_MAJOR="$(java -XshowSettings:properties -version 2>&1 | awk -F'= ' '/java.specification.version =/ {print $2; exit}')"
-[[ "$JAVA_MAJOR" == "21" ]] || { echo "Java 21 required; found: ${JAVA_MAJOR:-unknown}"; exit 1; }
-grep -qi '^eula=true$' eula.txt || { echo "Read and accept the Minecraft EULA first."; exit 1; }
-exec java -Xms2G -Xmx6G -jar paper-1.21.1.jar --nogui
+
+fail() { echo "[ERROR] $1" >&2; exit 1; }
+command -v java >/dev/null 2>&1 || fail "Java was not found. Install Java 21."
+JAVA_SPEC="$(java -XshowSettings:properties -version 2>&1 | awk -F'= ' '/java.specification.version =/ {print $2; exit}')"
+[[ "$JAVA_SPEC" == "21" ]] || fail "Java 21 is required; detected: ${JAVA_SPEC:-unknown}"
+[[ -f "paper-1.21.1.jar" ]] || fail "paper-1.21.1.jar is missing."
+[[ -f "plugins/CITY-AWAKENING-0.9.14.jar" ]] || fail "CITY: AWAKENING plugin 0.9.14 is missing."
+[[ -f "plugins/worldedit-bukkit-7.3.8.jar" ]] || fail "WorldEdit 7.3.8 is missing."
+[[ -f "plugins/worldguard-bukkit-7.0.12.jar" ]] || fail "WorldGuard 7.0.12 is missing."
+[[ -f "city_build/level.dat" && -d "city_build/region" && -f "city_build/CITY-AWAKENING-GENERATED" ]] || fail "The 384x384 city_build world is incomplete."
+grep -q '384x384' city_build/CITY-AWAKENING-GENERATED || fail "The city_build world is an older map; replace it with the v0.9.14 world."
+if [[ ! -f "resourcepacks/CITY-AWAKENING-ResourcePack.zip" && -f "CITY-AWAKENING-ResourcePack-v0.9.14.zip" ]]; then
+  mkdir -p resourcepacks
+  cp "CITY-AWAKENING-ResourcePack-v0.9.14.zip" "resourcepacks/CITY-AWAKENING-ResourcePack.zip"
+fi
+[[ -f "resourcepacks/CITY-AWAKENING-ResourcePack.zip" ]] || fail "The resource pack ZIP is missing."
+[[ -f "eula.txt" ]] || fail "eula.txt is missing."
+
+if ! grep -Eiq '^[[:space:]]*eula[[:space:]]*=[[:space:]]*true[[:space:]]*$' eula.txt; then
+  echo "Read the Minecraft EULA before accepting it: https://aka.ms/MinecraftEULA"
+  read -r -p "Have you read and agree to the Minecraft EULA? Type YES to confirm: " answer
+  [[ "${answer^^}" == "YES" ]] || fail "EULA not accepted; server will not start."
+  printf 'eula=true\n' > eula.txt
+fi
+grep -Eiq '^[[:space:]]*eula[[:space:]]*=[[:space:]]*true[[:space:]]*$' eula.txt || fail "Could not verify eula=true."
+
+echo "[OK] All checks passed. Starting CITY: AWAKENING v0.9.14."
+exec java -Dfile.encoding=UTF-8 -Xms2G -Xmx6G -jar paper-1.21.1.jar --nogui
