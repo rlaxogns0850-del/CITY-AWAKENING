@@ -69,7 +69,7 @@ final class CityBlueprint {
         }
 
         // Three-block local streets form a finer street mesh within each district.
-        for (int axis : new int[]{-146, -52, 52, 146}) {
+        for (int axis : new int[]{-146, -52, 52}) {
             box(axis - 1, 0, -184, axis + 1, 0, 183, Material.GRAY_CONCRETE);
             box(-184, 0, axis - 1, 183, 0, axis + 1, Material.GRAY_CONCRETE);
         }
@@ -508,7 +508,19 @@ final class CityBlueprint {
         int midZ = (z1 + z2) / 2;
         Material table = (style == Style.MANSION || style == Style.HOTEL || style == Style.RESTAURANT)
             ? Material.DARK_OAK_PLANKS : Material.SMOOTH_STONE;
-        if (floor == 0) {
+        if (floor == 0 && style == Style.TRANSIT) {
+            // A proper station ticket counter, ticket terminals and separate waiting benches.
+            box(x1 + 5, y + 1, z1 + 7, x2 - 5, y + 1, z1 + 8, Material.DARK_OAK_PLANKS);
+            box(x1 + 5, y + 2, z1 + 7, x2 - 5, y + 2, z1 + 8, Material.SMOOTH_QUARTZ);
+            for (int terminal = x1 + 8; terminal < x2 - 5; terminal += 8) {
+                box(terminal, y + 3, z1 + 7, terminal + 1, y + 3, z1 + 7, Material.BLACK_CONCRETE);
+                box(terminal, y + 3, z1 + 8, terminal + 1, y + 3, z1 + 8, Material.CYAN_STAINED_GLASS);
+            }
+            box(x1 + 5, y + 1, z2 - 8, x1 + 12, y + 1, z2 - 7, Material.SPRUCE_PLANKS);
+            box(x2 - 12, y + 1, z2 - 8, x2 - 5, y + 1, z2 - 7, Material.SPRUCE_PLANKS);
+            box(x1 + 5, y + 2, z2 - 8, x1 + 12, y + 2, z2 - 8, Material.GRAY_CARPET);
+            box(x2 - 12, y + 2, z2 - 8, x2 - 5, y + 2, z2 - 8, Material.GRAY_CARPET);
+        } else if (floor == 0) {
             box(midX - 5, y + 1, midZ - 5, midX + 5, y + 1, midZ - 4, table);
             box(midX - 4, y + 2, midZ - 5, midX + 4, y + 2, midZ - 5, Material.SEA_LANTERN);
             box(midX - 8, y + 1, midZ + 5, midX + 8, y + 1, midZ + 6, Material.SPRUCE_PLANKS);
