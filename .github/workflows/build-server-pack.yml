@@ -1,7 +1,7 @@
 name: Build CITY AWAKENING server pack
 on:
   push:
-    branches: [main, 'feature/**']
+    branches: [main]
     paths:
       - 'src/**'
       - 'build.gradle'
