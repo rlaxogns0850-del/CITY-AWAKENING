@@ -586,8 +586,7 @@ jobs:
           PACK_SHA1_CHECK="$(sha1sum dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip | awk '{print $1}')"
           grep -q "resource-pack-sha1=$PACK_SHA1_CHECK" dist/CITY-AWAKENING-Server/server.properties
           grep -q "resource-pack=$RESOURCE_PACK_URL" dist/CITY-AWAKENING-Server/server.properties
-          grep -q '^require-resource-pack=true
- dist/CITY-AWAKENING-Server/server.properties
+          grep -Fxq "require-resource-pack=true" dist/CITY-AWAKENING-Server/server.properties
           (cd dist && zip -qr CITY-AWAKENING-Server-Pack-v0.9.19.zip CITY-AWAKENING-Server)
           unzip -t dist/CITY-AWAKENING-Server-Pack-v0.9.19.zip
       - uses: actions/upload-artifact@v4
