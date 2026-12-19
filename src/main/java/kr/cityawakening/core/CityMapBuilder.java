@@ -374,12 +374,12 @@ public final class CityMapBuilder implements Listener {
 
         // Small detached homes create the recognizable low-rise residential lanes
         // found around the school, apartments and civic landmarks in MinGo-style cities.
-        smallHouse(-151,-181,-140,-168,Material.WHITE_CONCRETE,Material.RED_TERRACOTTA,Material.DARK_OAK_PLANKS);
-        smallHouse(-137,-181,-126,-168,Material.LIGHT_BLUE_CONCRETE,Material.SPRUCE_PLANKS,Material.SMOOTH_STONE);
-        smallHouse(-123,-181,-112,-168,Material.YELLOW_CONCRETE,Material.BRICKS,Material.OAK_PLANKS);
-        smallHouse(-151,168,-140,181,Material.LIGHT_GRAY_CONCRETE,Material.DARK_OAK_PLANKS,Material.SMOOTH_STONE);
-        smallHouse(-137,168,-126,181,Material.PINK_CONCRETE,Material.BRICK_BLOCK,Material.OAK_PLANKS);
-        smallHouse(-123,168,-112,181,Material.WHITE_CONCRETE,Material.SPRUCE_PLANKS,Material.DARK_OAK_PLANKS);
+        smallHouse(-139,-181,-128,-168,Material.WHITE_CONCRETE,Material.RED_TERRACOTTA,Material.DARK_OAK_PLANKS);
+        smallHouse(-125,-181,-114,-168,Material.LIGHT_BLUE_CONCRETE,Material.SPRUCE_PLANKS,Material.SMOOTH_STONE);
+        smallHouse(-111,-181,-100,-168,Material.YELLOW_CONCRETE,Material.BRICKS,Material.OAK_PLANKS);
+        smallHouse(-139,168,-128,181,Material.LIGHT_GRAY_CONCRETE,Material.DARK_OAK_PLANKS,Material.SMOOTH_STONE);
+        smallHouse(-125,168,-114,181,Material.PINK_CONCRETE,Material.BRICK_BLOCK,Material.OAK_PLANKS);
+        smallHouse(-111,168,-100,181,Material.WHITE_CONCRETE,Material.SPRUCE_PLANKS,Material.DARK_OAK_PLANKS);
 
         // Two sheltered bus stops turn the avenues into believable public streets.
         busStop(-75,-28);
@@ -836,8 +836,8 @@ public final class CityMapBuilder implements Listener {
             box(gx-1,5,154,gx+1,5,154,Material.SEA_LANTERN);
         }
         box(-175,0,155,-163,0,157,Material.SMOOTH_STONE);
-        box(-172,0,158,-166,0,160,Material.QUARTZ_BLOCK);
-        box(-171,1,158,-167,1,160,Material.CYAN_STAINED_GLASS);
+        box(-183,0,162,-182,0,166,Material.QUARTZ_BLOCK);
+        box(-183,1,163,-182,1,165,Material.CYAN_STAINED_GLASS);
         for(int px : new int[]{-181,-157}) {
             box(px,1,157,px,5,157,Material.DARK_OAK_LOG);
             box(px-1,6,156,px+1,6,158,Material.SEA_LANTERN);
@@ -867,14 +867,14 @@ public final class CityMapBuilder implements Listener {
     }
 
     private void ambulanceBay() {
-        box(-153,0,-54,-145,0,-47,Material.YELLOW_CONCRETE);
-        box(-152,1,-53,-146,1,-48,Material.WHITE_CONCRETE);
-        box(-152,2,-52,-146,3,-49,Material.WHITE_CONCRETE);
-        box(-151,2,-52,-147,3,-52,Material.RED_CONCRETE);
-        box(-151,2,-49,-147,3,-49,Material.RED_CONCRETE);
-        box(-151,1,-52,-151,2,-49,Material.BLACK_CONCRETE);
-        box(-147,1,-52,-147,2,-49,Material.BLACK_CONCRETE);
-        box(-149,4,-52,-149,4,-49,Material.RED_CONCRETE);
+        box(-192,0,-54,-185,0,-47,Material.YELLOW_CONCRETE);
+        box(-191,1,-53,-186,1,-48,Material.WHITE_CONCRETE);
+        box(-191,2,-52,-186,3,-49,Material.WHITE_CONCRETE);
+        box(-190,2,-52,-187,3,-52,Material.RED_CONCRETE);
+        box(-190,2,-49,-187,3,-49,Material.RED_CONCRETE);
+        box(-190,1,-52,-190,2,-49,Material.BLACK_CONCRETE);
+        box(-187,1,-52,-187,2,-49,Material.BLACK_CONCRETE);
+        box(-189,4,-52,-189,4,-49,Material.RED_CONCRETE);
     }
 
     private void busStop(int cx,int cz) {
