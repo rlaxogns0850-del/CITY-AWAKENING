@@ -381,7 +381,8 @@ jobs:
             cat smoke/protocol-bots.log
             exit 1
           fi
-          if ! grep -q 'BOT_LOGIN_SUCCESS=16' smoke/protocol-bots.log || ! grep -q 'BOT_DISCONNECTED=16' smoke/protocol-bots.log; then
+          if ! grep -q 'BOT_LOGIN_SUCCESS=16' smoke/protocol-bots.log || ! test -f smoke/bots-disconnected.ready; then
+            echo 'The protocol clients did not complete the sixteen-player connection/disconnect checks.'
             cat smoke/protocol-bots.log
             exit 1
           fi
