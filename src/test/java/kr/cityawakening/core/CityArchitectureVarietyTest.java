@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class CityArchitectureVarietyTest {
     @Test
-    void allTwentyNineBuildingsUseTenDistinctArchitecturalProfiles() throws IOException {
+    void allTwentyNineBuildingsUseFifteenDistinctArchitecturalProfiles() throws IOException {
         String source = Files.readString(Path.of(
             "src/main/java/kr/cityawakening/core/CityMapBuilder.java"));
         Matcher matcher = Pattern.compile(
@@ -29,7 +29,8 @@ class CityArchitectureVarietyTest {
 
         assertEquals(29, buildings, "All original city lots must remain present");
         assertEquals(Set.of("SCHOOL", "OFFICE", "RETAIL", "RESIDENTIAL",
-            "MEDICAL", "PARKING", "SECURITY", "LAB", "CINEMA", "MANSION"), styles);
+            "MEDICAL", "PARKING", "SECURITY", "LAB", "CINEMA", "MANSION",
+            "MUSEUM", "FIRE_STATION", "HOTEL", "ARCADE"), styles);
         assertTrue(source.contains("private enum BuildingStyle"));
     }
 
@@ -49,6 +50,10 @@ class CityArchitectureVarietyTest {
             "case SCHOOL -> Material.GREEN_CONCRETE",
             "case MANSION -> Material.DARK_OAK_PLANKS",
             "case CINEMA -> Material.RED_CONCRETE",
+            "case MUSEUM -> Material.PURPLE_CONCRETE",
+            "case FIRE_STATION -> Material.RED_CONCRETE",
+            "case HOTEL -> Material.GOLD_BLOCK",
+            "case ARCADE -> Material.MAGENTA_CONCRETE",
             "int windowStep = styleWindowStep(style)",
             "int windowWidth = styleWindowWidth(style)",
             "facadeFinStep",
@@ -75,7 +80,7 @@ class CityArchitectureVarietyTest {
         for (String style : new String[] {
             "case HUB", "case OFFICE", "case RETAIL", "case RESIDENTIAL",
             "case MEDICAL", "case PARKING", "case SECURITY", "case LAB",
-            "case SCHOOL", "case MANSION", "case CINEMA"
+            "case SCHOOL", "case MANSION", "case CINEMA", "case MUSEUM", "case FIRE_STATION", "case HOTEL", "case ARCADE"
         }) {
             assertTrue(roofCode.contains(style), "Missing rooftop profile: " + style);
         }
@@ -101,6 +106,6 @@ class CityArchitectureVarietyTest {
         assertTrue(source.contains(
             "box(stairX-1,1,stairZ-1,stairX+1,floors*6-1,stairZ+1,Material.AIR)"));
         assertTrue(source.contains("box(midX-3,4,z1-2,midX+3,4,z1-1"));
-        assertTrue(source.contains("CITY: AWAKENING city map v0.9.0 - 384x384 mingo-inspired-urban"));
+        assertTrue(source.contains("CITY: AWAKENING city map v0.10.0 - 448x448 mountain-forest-bounded"));
     }
 }
