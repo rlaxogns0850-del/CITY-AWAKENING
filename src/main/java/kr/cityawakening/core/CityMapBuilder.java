@@ -319,7 +319,7 @@ public final class CityMapBuilder implements Listener {
         // East security / utilities.
         building(82,15,109,39,3,BuildingStyle.SECURITY,Material.DEEPSLATE_TILES,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=3;f++) controlFloor(85,18,106,36,f);
-        // Existing central district plus the new outer ring fill the expanded 384x384 arena.
+        // Existing central district and compact streets remain inside the expanded 448x448 arena.
         // Inner north-west office and north-east residential towers.
         building(-56,-112,-27,-84,4,BuildingStyle.OFFICE,Material.WHITE_CONCRETE,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=4;f++) officeFloor(-53,-109,-30,-87,f);
