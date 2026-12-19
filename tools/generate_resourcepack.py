@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RP = ROOT / "resourcepack"
 OUT = RP / "assets" / "cityawakening"
 TEXTURE = OUT / "textures" / "item" / "weapon_atlas.png"
+TEXTURE_DIR = TEXTURE.parent
 MODELS = OUT / "models" / "item"
 CELL = 64
 COLS = 10
@@ -107,10 +108,8 @@ def weapon_icon(index):
     metal = (198, 220, 238, 255)
     gold = (255, 210, 111, 255)
     accent_c, dark_c, light_c = rgba(accent), rgba(dark), rgba(light)
-    # Subtle circular emblem behind each transparent weapon sprite.
-    canvas.circle(32, 30, 25, rgba(dark, 62))
-    canvas.circle(32, 30, 25, rgba(accent, 150), fill=False, thickness=2)
-    canvas.circle(32, 30, 20, (255, 255, 255, 22), fill=False, thickness=1)
+    # Keep the background fully transparent so the item reads as a weapon silhouette,
+    # not a circular skill badge or a block of repeated atlas colors.
 
     # Five visual tiers add distinct silhouettes instead of repeating ten icons
     # with only palette changes.
@@ -120,11 +119,10 @@ def weapon_icon(index):
         canvas.line(8, 38, 16, 43, light_c, 2)
         canvas.line(56, 38, 48, 43, light_c, 2)
     elif tier == 2:
-        canvas.circle(32, 30, 16, rgba(light,110), fill=False, thickness=2)
-        canvas.polygon([(32,3),(36,10),(32,14),(28,10)], rgba(accent,220))
-        canvas.polygon([(32,57),(36,50),(32,46),(28,50)], rgba(accent,220))
-        canvas.circle(12, 30, 3, rgba(light,210))
-        canvas.circle(52, 30, 3, rgba(light,210))
+        canvas.polygon([(32,2),(36,9),(32,13),(28,9)], rgba(accent,220))
+        canvas.polygon([(32,61),(36,54),(32,50),(28,54)], rgba(accent,220))
+        canvas.line(7, 30, 13, 30, light_c, 2)
+        canvas.line(51, 30, 57, 30, light_c, 2)
     elif tier == 3:
         canvas.line(8, 16, 17, 7, accent_c, 3)
         canvas.line(56, 16, 47, 7, accent_c, 3)
@@ -209,15 +207,8 @@ def weapon_icon(index):
         canvas.line(32,41,32,43,gold,4)
         canvas.polygon([(22,7),(32,3),(42,7),(37,14),(27,14)], metal, outline, 2)
 
-    # Unique runic core, spark points and an index-specific gem cut.
-    gem_x = 16 + (index * 7) % 33
-    gem_y = 48 + (index % 3)
-    canvas.polygon([(gem_x,gem_y-4),(gem_x+4,gem_y),(gem_x,gem_y+4),(gem_x-4,gem_y)],
-                   light_c, outline, 1)
-    canvas.circle(11 + (index * 3) % 42, 8 + (index * 11) % 45, 1, light_c)
-    canvas.circle(52 - (index * 5) % 38, 11 + (index * 7) % 40, 1, accent_c)
-    canvas.line(8, 58, 14, 58, rgba(accent, 180), 1)
-    canvas.line(50, 5, 56, 5, rgba(light, 180), 1)
+    # A compact pommel jewel anchors the handle without obscuring the weapon outline.
+    canvas.polygon([(32,52),(35,55),(32,59),(29,55)], light_c, outline, 1)
     return canvas
 
 def png_chunk(tag, body):
@@ -238,104 +229,62 @@ def write_png(path, width, height, pixels):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(image)
 
-def cube(start, end, uv, rotation=None):
-    faces = {face: {"uv": uv, "texture": "#layer0"}
-             for face in ("north", "south", "east", "west", "up", "down")}
-    element = {"from": start, "to": end, "faces": faces}
-    if rotation:
-        element["rotation"] = rotation
-    return element
-
 def make_model(index):
-    col, row = index % COLS, index // COLS
-    uv = [round(col * 1.6, 3), round(row * 3.2, 3),
-          round((col + 1) * 1.6, 3), round((row + 1) * 3.2, 3)]
-    family = index % 10
-    tier = index // 10
-    width = 1.0 + (tier % 3) * 0.25
-    handle = cube([7.5, 1, 7], [8.5, 9 + tier, 9], uv)
-    if family == 0:  # sword
-        elements = [handle,
-            cube([7, 8, 6.7], [9, 9, 9.3], uv),
-            cube([6, 9, 7], [10, 15 + tier * 0.2, 9], uv)]
-    elif family == 1:  # axe
-        elements = [handle,
-            cube([3, 10, 6], [13, 14, 10], uv),
-            cube([2.5, 9, 6.5], [5, 15, 9.5], uv)]
-    elif family == 2:  # trident / spear
-        elements = [cube([7.5, 1, 7.5], [8.5, 15, 8.5], uv),
-            cube([4, 12, 7], [5, 16, 9], uv),
-            cube([7, 13, 7], [9, 16, 9], uv),
-            cube([11, 12, 7], [12, 16, 9], uv)]
-    elif family == 3:  # staff and crystal head
-        elements = [cube([7.5, 1, 7], [8.5, 14, 9], uv),
-            cube([5, 12, 5], [11, 16, 11], uv),
-            cube([6.5, 10, 6.5], [9.5, 11, 9.5], uv)]
-    elif family == 4:  # bow / bow-like device
-        elements = [cube([4, 2, 7], [5, 14, 9], uv),
-            cube([11, 2, 7], [12, 14, 9], uv),
-            cube([4.5, 2, 7.5], [11.5, 3, 8.5], uv),
-            cube([4.5, 13, 7.5], [11.5, 14, 8.5], uv),
-            cube([7.5, 4, 6.5], [8.5, 12, 9.5], uv)]
-    elif family == 5:  # dagger
-        elements = [cube([7.5, 1, 7], [8.5, 6, 9], uv),
-            cube([7, 6, 6.7], [9, 7, 9.3], uv),
-            cube([7.2, 7, 7], [8.8, 12 + tier, 9], uv)]
-    elif family == 6:  # hammer
-        elements = [cube([7.5, 1, 7], [8.5, 12, 9], uv),
-            cube([3, 11, 5.5], [13, 15, 10.5], uv),
-            cube([5, 15, 6], [11, 16, 10], uv)]
-    elif family == 7:  # scythe
-        elements = [cube([7.5, 1, 7], [8.5, 14, 9], uv),
-            cube([7, 12, 7], [14, 14, 9], uv, {"angle": -45, "axis": "z", "origin": [8, 13, 8]}),
-            cube([11, 13, 7], [15, 15, 9], uv)]
-    elif family == 8:  # twin blade
-        elements = [cube([3, 3, 7], [5, 13, 9], uv, {"angle": 22.5, "axis": "z", "origin": [4, 8, 8]}),
-            cube([11, 3, 7], [13, 13, 9], uv, {"angle": -22.5, "axis": "z", "origin": [12, 8, 8]}),
-            cube([7, 1, 7], [9, 6, 9], uv)]
-    else:  # chained core / flail
-        elements = [cube([7.5, 1, 7], [8.5, 8, 9], uv),
-            cube([7, 8, 7], [9, 9, 9], uv),
-            cube([6, 9, 6], [10, 13, 10], uv),
-            cube([4, 13, 5], [12, 16, 11], uv)]
+    """Build a clean, thin 3D-backed weapon silhouette using its own 64x64 texture.
 
-    # Tier-specific guard, wing, crystal or rune fittings create 50 distinct
-    # 3D silhouettes across the ten base weapon families.
-    tier_fittings = {
-        0: [cube([6, 7, 6], [10, 9, 10], uv)],
-        1: [cube([2, 8, 6], [6, 11, 10], uv),
-            cube([10, 8, 6], [14, 11, 10], uv)],
-        2: [cube([5, 5, 6], [11, 7, 10], uv),
-            cube([6, 13, 6], [10, 15, 10], uv)],
-        3: [cube([3, 6, 6], [5, 10, 10], uv, {"angle": 22.5, "axis": "z", "origin": [4, 8, 8]}),
-            cube([11, 6, 6], [13, 10, 10], uv, {"angle": -22.5, "axis": "z", "origin": [12, 8, 8]})],
-        4: [cube([5, 12, 5], [11, 15, 11], uv),
-            cube([6, 3, 6], [10, 5, 10], uv),
-            cube([3, 8, 6], [5, 10, 10], uv),
-            cube([11, 8, 6], [13, 10, 10], uv)]
+    A previous version reused the entire atlas UV on every cuboid face. That made
+    every small geometry piece repeat the sprite and produced a tiled/mosaic look.
+    The new model draws the full individual weapon sprite only on the two broad
+    faces; the narrow edges use a separate solid metal texture.
+    """
+    texture_name = f"weapon_{index+1:02d}"
+    faces = {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#layer0"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#layer0"},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#edge"},
+        "west": {"uv": [0, 0, 16, 16], "texture": "#edge"},
+        "up": {"uv": [0, 0, 16, 16], "texture": "#edge"},
+        "down": {"uv": [0, 0, 16, 16], "texture": "#edge"},
     }
-    elements.extend(tier_fittings[tier])
     return {
         "parent": "minecraft:item/handheld",
-        "textures": {"layer0": "cityawakening:item/weapon_atlas"},
-        "elements": elements
+        "textures": {
+            "layer0": f"cityawakening:item/{texture_name}",
+            "edge": "cityawakening:item/weapon_edge"
+        },
+        "elements": [{
+            "from": [1.0, 0.0, 7.45],
+            "to": [15.0, 16.0, 8.55],
+            "faces": faces
+        }]
     }
 
 def main():
     atlas = [[(0,0,0,0) for _ in range(CELL*COLS)] for _ in range(CELL*ROWS)]
+    TEXTURE_DIR.mkdir(parents=True, exist_ok=True)
+    MODELS.mkdir(parents=True, exist_ok=True)
+
     for index in range(50):
         icon = weapon_icon(index)
         ox, oy = (index % COLS) * CELL, (index // COLS) * CELL
         for y in range(CELL):
             for x in range(CELL):
                 atlas[oy+y][ox+x] = icon.p[y][x]
+
+        # Keep the atlas as a preview sheet, but give each model its own texture.
+        # This prevents atlas UV scaling/mipmap bleed between adjacent weapon cells.
+        texture_path = TEXTURE_DIR / f"weapon_{index+1:02d}.png"
+        write_png(texture_path, CELL, CELL, icon.p)
+
         model_path = MODELS / f"weapon_{index+1:02d}.json"
-        model_path.parent.mkdir(parents=True, exist_ok=True)
         model_path.write_text(json.dumps(make_model(index), ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+
     write_png(TEXTURE, CELL*COLS, CELL*ROWS, atlas)
+    write_png(TEXTURE_DIR / "weapon_edge.png", 16, 16,
+              [[rgba((22, 32, 48)) for _ in range(16)] for _ in range(16)])
 
     (RP / "pack.mcmeta").write_text(json.dumps({
-        "pack": {"pack_format": 34, "description": "CITY: AWAKENING - 50 high-resolution 3D weapon models"}
+        "pack": {"pack_format": 34, "description": "CITY: AWAKENING - 50 individually textured 3D weapon models"}
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     lang_dir = RP / "assets" / "minecraft" / "lang"
@@ -346,8 +295,9 @@ def main():
         "item.minecraft.blaze_rod": "능력 매개체"
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    print("Generated 50 64x64 weapon sprites and 50 3D item models.")
-    print(f"Atlas: {TEXTURE} ({CELL*COLS}x{CELL*ROWS})")
+    print("Generated 50 individual 64x64 weapon textures, a preview atlas, and 50 3D item models.")
+    print(f"Atlas preview: {TEXTURE} ({CELL*COLS}x{CELL*ROWS})")
+    print(f"Individual weapon textures: {TEXTURE_DIR}/weapon_01.png ... weapon_50.png")
 
 if __name__ == "__main__":
     main()
