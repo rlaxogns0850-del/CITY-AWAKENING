@@ -161,6 +161,14 @@ class CityLayoutCoverageTest {
     }
 
     @Test
+    void worldBorderIsCenteredOnTheSameOriginAsThe448BlockMountainRing() throws IOException {
+        String match = Files.readString(Path.of("src/main/java/kr/cityawakening/core/MatchManager.java"));
+        assertTrue(match.contains("beginWorldBorder(arena, new Location(arena, 0.0, spawn.getY(), 0.0));"));
+        assertTrue(match.contains("activeBorder.setCenter(center.getX(), center.getZ());"));
+        assertTrue(match.contains("double start = Math.max(32.0, plugin.getConfig().getDouble(\"match.arena.border-start-size\", 448.0));"));
+    }
+
+    @Test
     void eachFloorHasAContinuousFacadeBandToCloseTheVisibleOneBlockGap() throws IOException {
         String source = Files.readString(Path.of("src/main/java/kr/cityawakening/core/CityMapBuilder.java"));
         assertTrue(source.contains("box(x1,fy+5,z1,x2,fy+5,z1,band)"));
