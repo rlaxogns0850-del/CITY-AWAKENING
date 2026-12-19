@@ -512,7 +512,7 @@ final class CityBlueprint {
                 box(sx - 1, base + step, zz, sx + 1, base + step, zz, Material.STONE_BRICK_STAIRS);
             }
         }
-        box(sx, 1, sz, sx, floors * 6 - 1, sz, Material.IRON_BARS);
+        box(sx + 1, 1, sz - 1, sx + 1, floors * 6 - 1, sz + 1, Material.IRON_BARS);
     }
 
     private void interiorFurniture(int x1, int z1, int x2, int z2, int y, Style style, int floor, int variant) {
