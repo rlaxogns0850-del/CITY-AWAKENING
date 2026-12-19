@@ -13,6 +13,7 @@ import org.bukkit.scoreboard.Objective;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
 import org.bukkit.WorldCreator;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitTask;
 import java.util.ArrayList;
@@ -124,8 +125,21 @@ public final class MatchManager {
         if (mode == GameModeType.TEAM) teamManager.assignBalanced(players);
         else teamManager.clearAssignments();
         state = MatchState.DRAFT;
-        broadcast(ChatColor.AQUA + "능력 드래프트 시작! 각 플레이어는 제시된 3개 중 하나를 선택합니다.");
-        plugin.getAbilityManager().startDraft(players, () -> activateMatch(minimum, maximum));
+        broadcast(ChatColor.GREEN + "직업 선택 시작! 각 플레이어는 전투 직업과 전용 갑옷을 선택합니다.");
+        plugin.getPlayerClassManager().startSelection(players, () -> {
+            if (state != MatchState.DRAFT) return;
+            List<Player> connected = players.stream()
+                .filter(Player::isOnline)
+                .filter(player -> participants.contains(player.getUniqueId()))
+                .toList();
+            if (connected.size() < minimum || connected.size() > maximum) {
+                broadcast(ChatColor.RED + "직업 선택 중 참가 인원이 변경되어 경기를 취소했습니다.");
+                stopMatch();
+                return;
+            }
+            broadcast(ChatColor.AQUA + "무기 드래프트 시작! 각 플레이어는 제시된 3개 중 하나를 선택합니다.");
+            plugin.getAbilityManager().startDraft(connected, () -> activateMatch(minimum, maximum));
+        });
     }
 
     private void activateMatch(int minimum, int maximum) {
@@ -160,6 +174,12 @@ public final class MatchManager {
             stopMatch();
             return;
         }
+        List<PlayerSpawnAllocator.Point> startPoints = findSafeSpawnPoints(arena, players.size());
+        if (startPoints.size() < players.size()) {
+            abortDraftBeforeInventoryMutation("안전한 시작 위치를 충분히 찾지 못해 경기를 취소했습니다. 경기 월드의 바닥과 스폰 공간을 확인하세요.");
+            return;
+        }
+
         Map<UUID, MatchPlayerSnapshot> newlyCaptured = new HashMap<>();
         for (Player player : players) {
             UUID id = player.getUniqueId();
@@ -192,9 +212,14 @@ public final class MatchManager {
             player.getInventory().setItemInOffHand(null);
             for (org.bukkit.potion.PotionEffect effect : player.getActivePotionEffects())
                 player.removePotionEffect(effect.getType());
+
+            plugin.getPlayerClassManager().equip(player);
             plugin.getAbilityManager().giveLoadout(player);
-            double angle = (Math.PI * 2 * index) / players.size();
-            Location target = spawn.clone().add(Math.cos(angle) * 10, 0, Math.sin(angle) * 10);
+            plugin.getCombatSupplyManager().giveStarterKit(player);
+
+            PlayerSpawnAllocator.Point point = startPoints.get(index);
+            Location target = new Location(arena, point.x() + 0.5, point.y() + 1.0, point.z() + 0.5);
+            target.setDirection(spawn.toVector().subtract(target.toVector()));
             player.teleport(target);
             player.setGameMode(GameMode.ADVENTURE);
             player.setHealth(player.getMaxHealth());
@@ -202,12 +227,60 @@ public final class MatchManager {
             player.setSaturation(20.0f);
             player.setFireTicks(0);
             player.setFallDistance(0.0f);
+            player.sendMessage(ChatColor.AQUA + "시작 위치가 분산 배정되었습니다. 주변을 살피고 전투를 준비하세요.");
         }
         beginWorldBorder(arena, spawn);
         plugin.getSupplyDropManager().start(arena, spawn);
         startMatchHud();
         broadcast(ChatColor.GOLD + "CITY: AWAKENING 경기가 시작되었습니다! 방식: " + mode
             + " / 참가자: " + participants.size() + "명");
+    }
+
+    private List<PlayerSpawnAllocator.Point> findSafeSpawnPoints(World arena, int requested) {
+        double configuredBorder = Math.max(64.0,
+            plugin.getConfig().getDouble("match.arena.border-start-size", 384.0));
+        int limit = Math.min(180, (int) Math.floor(configuredBorder / 2.0) - 12);
+        int step = Math.max(4, plugin.getConfig().getInt("match.spawn.scan-step", 8));
+        boolean cityWorld = "city_build".equalsIgnoreCase(arena.getName());
+        List<PlayerSpawnAllocator.Point> candidates = new ArrayList<>();
+
+        for (int x = -limit + 4; x <= limit - 4; x += step) {
+            for (int z = -limit + 4; z <= limit - 4; z += step) {
+                int groundY = cityWorld ? 100 : arena.getHighestBlockYAt(x, z);
+                if (groundY < arena.getMinHeight() || groundY + 2 >= arena.getMaxHeight()) continue;
+                if (hasSafeThreeByThreeLanding(arena, x, groundY, z)) {
+                    candidates.add(new PlayerSpawnAllocator.Point(x, groundY, z));
+                }
+            }
+        }
+
+        int minimumDistance = Math.max(24,
+            plugin.getConfig().getInt("match.spawn.minimum-distance", 56));
+        return PlayerSpawnAllocator.select(candidates, requested, minimumDistance,
+            new java.util.Random());
+    }
+
+    private boolean hasSafeThreeByThreeLanding(World world, int x, int groundY, int z) {
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                Block ground = world.getBlockAt(x + dx, groundY, z + dz);
+                Block feet = world.getBlockAt(x + dx, groundY + 1, z + dz);
+                Block head = world.getBlockAt(x + dx, groundY + 2, z + dz);
+                if (!ground.getType().isSolid() || ground.isLiquid()) return false;
+                if (!feet.isPassable() || !head.isPassable()) return false;
+            }
+        }
+        return true;
+    }
+
+    private void abortDraftBeforeInventoryMutation(String reason) {
+        broadcast(ChatColor.RED + reason);
+        participants.clear();
+        eliminated.clear();
+        teamManager.clearAssignments();
+        plugin.getAbilityManager().clearAll();
+        plugin.getPlayerClassManager().clearAll();
+        state = MatchState.LOBBY;
     }
 
     private void startMatchHud() {
@@ -294,6 +367,7 @@ public final class MatchManager {
 
         List<String> lines = new ArrayList<>();
         lines.add(ChatColor.DARK_AQUA + "방식: " + ChatColor.WHITE + mode.name());
+        lines.add(ChatColor.GOLD + "직업: " + ChatColor.WHITE + plugin.getPlayerClassManager().getRoleName(id));
         lines.add(ChatColor.GREEN + "생존: " + ChatColor.WHITE + participants.size() + "/" +
             (participants.size() + eliminated.size()));
         if (mode == GameModeType.TEAM) {
@@ -441,6 +515,7 @@ public final class MatchManager {
         eliminated.clear();
         teamManager.clearAssignments();
         plugin.getAbilityManager().clearAll();
+        plugin.getPlayerClassManager().clearAll();
         clearMatchHud();
         state = MatchState.LOBBY;
         return true;
@@ -579,6 +654,7 @@ public final class MatchManager {
         playerSnapshots.clear();
         teamManager.shutdown();
         if (plugin.getAbilityManager() != null) plugin.getAbilityManager().clearAll();
+        if (plugin.getPlayerClassManager() != null) plugin.getPlayerClassManager().clearAll();
         if (plugin.getDownedManager() != null) plugin.getDownedManager().clearAll();
         if (plugin.getSupplyDropManager() != null) plugin.getSupplyDropManager().stop();
     }

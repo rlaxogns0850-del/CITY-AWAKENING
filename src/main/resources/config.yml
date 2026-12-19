@@ -12,9 +12,17 @@ match:
     yaw: 0.0
     pitch: 0.0
   arena-world: city_build
+  class-selection-seconds: 12
   draft:
     choices-per-player: 3
     seconds-per-pick: 20
+  starter-kit:
+    bandages: 3
+    medkits: 1
+    rations: 3
+  spawn:
+    minimum-distance: 56
+    scan-step: 8
   arena:
     border-start-size: 384
     border-final-size: 24

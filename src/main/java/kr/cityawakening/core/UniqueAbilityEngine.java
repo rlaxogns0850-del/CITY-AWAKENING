@@ -26,6 +26,75 @@ public final class UniqueAbilityEngine {
         "amaterasu","susanoo","tsukuyomi","izanagi","izanami","indra","agni","varuna","vayu","kali",
         "shiva","ganesha","fenice","griffin","kraken","chimera","cerberus","pegasus","titan","oracle"
     );
+    private record TechniqueText(String active, String ultimate) { }
+
+    private static final Map<String, TechniqueText> TECHNIQUE_TEXT = Map.ofEntries(
+        Map.entry("aether", new TechniqueText("전방 창격으로 적을 밀쳐냅니다.", "강화 창격과 충격파로 적을 공중에 띄웁니다.")),
+        Map.entry("atlas", new TechniqueText("자신에게 방어막을 부여합니다.", "강화 방어막과 주변 둔화 충격파를 펼칩니다.")),
+        Map.entry("helios", new TechniqueText("주변 적을 불태우고 실명시킵니다.", "더 넓은 화염으로 큰 피해와 실명을 줍니다.")),
+        Map.entry("selene", new TechniqueText("적의 위치를 드러내고 둔화시킵니다.", "넓은 범위의 적을 더 오래 추적하고 둔화합니다.")),
+        Map.entry("nyx", new TechniqueText("투명화 후 짧게 후퇴합니다.", "투명 기습 후 연막으로 주변 적을 실명시킵니다.")),
+        Map.entry("zephyr", new TechniqueText("빠르게 돌진하며 이동 속도가 증가합니다.", "강화 돌진 후 전방을 베어냅니다.")),
+        Map.entry("gaia", new TechniqueText("대지 충격파로 적을 밀치고 둔화합니다.", "넓은 대지 충격파로 강한 피해를 줍니다.")),
+        Map.entry("poseidon", new TechniqueText("주변 적을 끌어당기고 둔화합니다.", "더 넓은 해일로 먼 적까지 끌어당깁니다.")),
+        Map.entry("ares", new TechniqueText("힘과 이동 속도를 높입니다.", "강화된 전투 강화 효과와 둔화 충격파를 얻습니다.")),
+        Map.entry("athena", new TechniqueText("자신을 보호하고 근처 아군을 회복합니다.", "강한 보호막과 광역 아군 치유를 펼칩니다.")),
+        Map.entry("hermes", new TechniqueText("빠르게 돌진하고 이동 속도가 증가합니다.", "초고속 돌진 후 전방에 추가 일격을 가합니다.")),
+        Map.entry("artemis", new TechniqueText("적을 약화시키고 위치를 드러냅니다.", "더 많은 표적을 추적하고 긴 직선 공격을 가합니다.")),
+        Map.entry("hephaestus", new TechniqueText("주변을 불태우고 화염 저항을 얻습니다.", "강한 화염과 약화 효과를 넓게 퍼뜨립니다.")),
+        Map.entry("demeter", new TechniqueText("자신과 주변 아군의 체력을 회복합니다.", "더 넓은 범위의 아군을 크게 회복합니다.")),
+        Map.entry("dionysus", new TechniqueText("혼란의 파동으로 주변 적을 약화합니다.", "넓은 파동으로 적을 더 오래 약화합니다.")),
+        Map.entry("hades", new TechniqueText("주변 적의 생명력을 흡수하고 위더를 겁니다.", "더 넓은 범위에서 생명력을 강하게 흡수합니다.")),
+        Map.entry("persephone", new TechniqueText("아군을 치유하고 재생 효과를 부여합니다.", "강화 치유와 긴 재생 효과를 부여합니다.")),
+        Map.entry("thor", new TechniqueText("번개로 적을 타격하고 약화합니다.", "더 넓은 범위에 강력한 번개를 내립니다.")),
+        Map.entry("freya", new TechniqueText("높이 도약하고 느린 낙하와 재생을 얻습니다.", "더 높이 도약하고 회복 효과를 강화합니다.")),
+        Map.entry("odin", new TechniqueText("주변 적의 위치를 공개하고 저항을 얻습니다.", "넓은 정찰과 적 약화 표식을 함께 발동합니다.")),
+        Map.entry("loki", new TechniqueText("투명화한 뒤 기습적으로 돌진합니다.", "투명 기습 후 실명 연막을 퍼뜨립니다.")),
+        Map.entry("fenrir", new TechniqueText("도약하며 전방을 할퀴고 독을 겁니다.", "강화 도약과 긴 직선 공격으로 적을 중독시킵니다.")),
+        Map.entry("jormungandr", new TechniqueText("적을 끌어당기고 독을 겁니다.", "더 넓은 범위의 적을 끌어당기고 중독시킵니다.")),
+        Map.entry("valkyrie", new TechniqueText("보호막을 두르고 돌진하며 전방을 공격합니다.", "강화 방어와 강력한 돌격 공격을 연계합니다.")),
+        Map.entry("ra", new TechniqueText("태양 화염으로 적을 태우고 실명시킵니다.", "더 넓은 태양 화염으로 강하게 제압합니다.")),
+        Map.entry("anubis", new TechniqueText("적에게 위더 표식을 남깁니다.", "더 넓은 범위의 적에게 오래가는 위더 표식을 남깁니다.")),
+        Map.entry("isis", new TechniqueText("주변 아군의 체력을 회복합니다.", "더 넓은 범위의 아군을 크게 회복합니다.")),
+        Map.entry("horus", new TechniqueText("도약하며 주변 적의 위치를 드러냅니다.", "더 높이 도약하고 넓은 범위를 정찰합니다.")),
+        Map.entry("set", new TechniqueText("적을 끌어올려 공중에 띄웁니다.", "더 넓은 범위의 적을 끌어당겨 공중 제어합니다.")),
+        Map.entry("osiris", new TechniqueText("방어막과 재생 효과를 얻습니다.", "강화 방어막과 주변 둔화 충격파를 펼칩니다.")),
+        Map.entry("amaterasu", new TechniqueText("전방에 화염 검격을 날리고 불태웁니다.", "더 긴 화염 검격으로 넓은 전방을 공격합니다.")),
+        Map.entry("susanoo", new TechniqueText("폭풍 충격파로 적을 밀치고 둔화합니다.", "더 넓고 강한 폭풍 충격파를 일으킵니다.")),
+        Map.entry("tsukuyomi", new TechniqueText("실명 파동과 둔화 표식을 남깁니다.", "더 넓은 범위에 강한 실명과 둔화를 겁니다.")),
+        Map.entry("izanagi", new TechniqueText("아군을 치유하고 흡수 보호막을 얻습니다.", "강화 치유와 더 강한 보호막을 부여합니다.")),
+        Map.entry("izanami", new TechniqueText("위더 파동으로 주변 적을 약화합니다.", "더 넓고 강한 위더 파동을 방출합니다.")),
+        Map.entry("indra", new TechniqueText("번개로 주변 적을 공격합니다.", "더 넓은 범위에 강력한 번개를 내립니다.")),
+        Map.entry("agni", new TechniqueText("화염으로 적을 태우고 둔화합니다.", "더 넓은 화염으로 적을 태우고 둔화합니다.")),
+        Map.entry("varuna", new TechniqueText("적을 끌어당기고 둔화합니다.", "더 넓은 범위의 적을 강하게 끌어당깁니다.")),
+        Map.entry("vayu", new TechniqueText("빠르게 돌진하고 느린 낙하를 얻습니다.", "초고속 돌진과 강화된 이동 속도를 얻습니다.")),
+        Map.entry("kali", new TechniqueText("충격파로 적을 약화하고 힘을 얻습니다.", "더 강한 충격파와 강화된 힘을 얻습니다.")),
+        Map.entry("shiva", new TechniqueText("보호막과 둔화 충격파를 함께 사용합니다.", "더 강한 보호막과 넓은 충격파를 펼칩니다.")),
+        Map.entry("ganesha", new TechniqueText("주변 아군을 치유하고 보호막을 얻습니다.", "광역 치유와 강력한 흡수 보호막을 부여합니다.")),
+        Map.entry("fenice", new TechniqueText("도약 후 느린 낙하와 재생을 얻습니다.", "더 높이 도약하고 재생 효과를 강화합니다.")),
+        Map.entry("griffin", new TechniqueText("도약한 뒤 전방을 강하게 공격합니다.", "더 높이 도약하고 긴 전방 공격을 가합니다.")),
+        Map.entry("kraken", new TechniqueText("촉수의 힘으로 적을 끌어당기고 둔화합니다.", "더 넓은 범위의 적을 강하게 끌어당깁니다.")),
+        Map.entry("chimera", new TechniqueText("화염과 독을 퍼뜨리고 적을 약화합니다.", "넓은 화염·독 공격과 약화 파동을 연계합니다.")),
+        Map.entry("cerberus", new TechniqueText("강력한 위더 충격파와 힘 증가를 얻습니다.", "더 큰 피해를 주는 위더 충격파를 펼칩니다.")),
+        Map.entry("pegasus", new TechniqueText("높이 도약하고 느린 낙하와 속도를 얻습니다.", "더 높이 도약하고 강화된 이동 속도를 얻습니다.")),
+        Map.entry("titan", new TechniqueText("강력한 방어와 힘 증가를 얻습니다.", "초강화 방어와 대형 둔화 충격파를 펼칩니다.")),
+        Map.entry("oracle", new TechniqueText("넓은 범위의 적을 탐지하고 야간 투시를 얻습니다.", "대규모 적 탐지와 약화 표식을 발동합니다."))
+    );
+
+    static Set<String> descriptionIds() {
+        return TECHNIQUE_TEXT.keySet();
+    }
+
+    public static String activeDescription(String id) {
+        TechniqueText text = TECHNIQUE_TEXT.get(id);
+        return text == null ? "고유 전투 기술을 발동합니다." : text.active();
+    }
+
+    public static String ultimateDescription(String id) {
+        TechniqueText text = TECHNIQUE_TEXT.get(id);
+        return text == null ? "고유 기술의 범위와 위력을 강화합니다." : text.ultimate();
+    }
+
     private final TimedMarkerTracker markerTracker = new TimedMarkerTracker();
     private final Map<java.util.UUID, Boolean> previousGlow = new HashMap<>();
     private final CityAwakeningPlugin plugin;

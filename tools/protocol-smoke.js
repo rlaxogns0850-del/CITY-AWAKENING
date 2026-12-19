@@ -58,6 +58,8 @@ function connectBot(index) {
   const username = `CityBot${String(index).padStart(2, '0')}`;
   return new Promise((resolve, reject) => {
     let settled = false;
+    let classClickSent = false;
+    let classWindowId = null;
     let draftClickSent = false;
     let draftWindowId = null;
     const client = minecraft.createClient({
@@ -92,11 +94,29 @@ function connectBot(index) {
     client.once('login', () => finish());
 
     client.on('open_window', packet => {
-      // CITY opens a nine-slot inventory for the three-choice draft.
-      draftWindowId = packet.windowId;
+      const rawTitle = packet.windowTitle ?? packet.title ?? packet.window_title ?? '';
+      const windowTitle = typeof rawTitle === 'string'
+        ? rawTitle
+        : JSON.stringify(rawTitle);
+      if (windowTitle.includes('CITY 직업 선택')) {
+        classWindowId = packet.windowId;
+        marker(`bots-class-${index}-opened.ready`, JSON.stringify({ username, windowId: packet.windowId }));
+        console.log('BOT_CLASS_SELECTION_WINDOW_OPENED=' + username);
+      } else if (windowTitle.includes('CITY 능력 드래프트')) {
+        draftWindowId = packet.windowId;
+        marker(`bots-ability-draft-${index}-opened.ready`, JSON.stringify({ username, windowId: packet.windowId }));
+        console.log('BOT_ABILITY_DRAFT_WINDOW_OPENED=' + username);
+      }
     });
 
     client.on('close_window', packet => {
+      if (classWindowId !== null && packet.windowId === classWindowId) {
+        marker(`bots-class-${index}-closed.ready`, JSON.stringify({
+          username,
+          windowId: packet.windowId
+        }));
+        console.log('BOT_CLASS_SELECTION_WINDOW_CLOSED=' + username);
+      }
       if (draftWindowId !== null && packet.windowId === draftWindowId) {
         marker(`bots-draft-${index}-closed.ready`, JSON.stringify({
           username,
@@ -104,7 +124,14 @@ function connectBot(index) {
         }));
         console.log('BOT_DRAFT_WINDOW_CLOSED=' + username);
       }
-      if (index === 1 && draftClickSent) {
+      if (index === 1 && classClickSent && classWindowId === packet.windowId) {
+        marker('bots-class-click.accepted', JSON.stringify({
+          username,
+          windowId: packet.windowId
+        }));
+        console.log('BOT_CLASS_CLICK_ACCEPTED=' + username);
+      }
+      if (index === 1 && draftClickSent && draftWindowId === packet.windowId) {
         marker('bots-draft-click.accepted', JSON.stringify({
           username,
           windowId: packet.windowId
@@ -115,9 +142,37 @@ function connectBot(index) {
 
     if (index === 1) {
       client.on('window_items', packet => {
+        if (!Array.isArray(packet.items)) return;
+
+        if (!classClickSent && classWindowId !== null
+            && packet.windowId === classWindowId && packet.items.length >= 17) {
+          const selectedItem = packet.items[14];
+          if (!selectedItem || selectedItem.itemCount <= 0) {
+            console.error('Class selection slot 14 did not contain a role item.');
+            return;
+          }
+          client.write('window_click', {
+            windowId: packet.windowId,
+            stateId: packet.stateId,
+            slot: 14,
+            mouseButton: 0,
+            mode: 0,
+            changedSlots: [{ location: 14, item: { itemCount: 0 } }],
+            cursorItem: selectedItem
+          });
+          classClickSent = true;
+          marker('bots-class-click.sent', JSON.stringify({
+            username,
+            windowId: packet.windowId,
+            stateId: packet.stateId,
+            slot: 14
+          }));
+          console.log('BOT_CLASS_CLICK_SENT=' + username);
+          return;
+        }
+
         if (draftClickSent || draftWindowId === null
-            || packet.windowId !== draftWindowId
-            || !Array.isArray(packet.items) || packet.items.length < 7) return;
+            || packet.windowId !== draftWindowId || packet.items.length < 7) return;
         const selectedItem = packet.items[2];
         if (!selectedItem || selectedItem.itemCount <= 0) {
           console.error('Draft slot 2 did not contain an ability item.');
