@@ -488,7 +488,8 @@ public final class CityMapBuilder implements Listener {
         box(x1+3,yy,z1+5,x2-3,yy,z1+5,Material.GLASS);
         box(x1+4,yy,z1+8,x1+8,yy,z1+9,Material.DARK_OAK_PLANKS);
         box(x2-8,yy,z2-9,x2-4,yy,z2-8,Material.DARK_OAK_PLANKS);
-        box(x1+4,yy,z2-5,x2-4,yy,z2-5,Material.SEA_LANTERN);
+        // Move the rear light strip away from the rear-left stairwell entrance.
+        box(x2-9,yy,z2-5,x2-3,yy,z2-5,Material.SEA_LANTERN);
     }
     private void shopFloor(int x1,int z1,int x2,int z2,int f) {
         int yy=2+(f-1)*6;
@@ -533,7 +534,8 @@ public final class CityMapBuilder implements Listener {
         int yy=2+(f-1)*6;
         box(x1+3,yy,z1+3,x2-3,yy,z1+5,Material.BLACK_CONCRETE);
         box(x1+5,yy+1,z1+3,x2-5,yy+1,z1+3,Material.CYAN_CONCRETE);
-        box(x1+3,yy,z2-5,x2-3,yy,z2-5,Material.SEA_LANTERN);
+        // Keep the stair shaft open by moving rear lighting to the far-right wall.
+        box(x2-9,yy,z2-5,x2-3,yy,z2-5,Material.SEA_LANTERN);
     }
     private void kiosk(int cx,int cz) {
         box(cx-5,0,cz-4,cx+5,0,cz+4,Material.DEEPSLATE_TILES);
