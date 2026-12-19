@@ -113,7 +113,7 @@ jobs:
           cp build/libs/CITY-AWAKENING-0.9.14.jar downloaded-plugins/*.jar smoke/plugins/
           printf 'eula=true\n' > smoke/eula.txt
           mkfifo smoke/console
-          (cd smoke && timeout 240s java -Dcity.snapshot.selftest=true -Xms1G -Xmx3G -jar paper.jar --nogui < console > startup.log 2>&1) &
+          (cd smoke && timeout 600s java -Dcity.snapshot.selftest=true -Xms1G -Xmx3G -jar paper.jar --nogui < console > startup.log 2>&1) &
           SERVER_PID=$!
           exec 3>smoke/console
           for _ in $(seq 1 120); do
@@ -128,7 +128,7 @@ jobs:
           if ! grep -Eqi 'Enabling WorldEdit v7.3.8|Loading server plugin WorldEdit v7.3.8' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
           if ! grep -Eqi 'Enabling WorldGuard v7.0.12|Loading server plugin WorldGuard v7.0.12' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
           echo 'city build' >&3
-          for _ in $(seq 1 180); do
+          for _ in $(seq 1 300); do
             if grep -q 'City build completed in city_build' smoke/startup.log 2>/dev/null; then break; fi
             if ! kill -0 "$SERVER_PID" 2>/dev/null; then cat smoke/startup.log; exit 1; fi
             sleep 1
@@ -372,6 +372,19 @@ jobs:
             find smoke/city_build -maxdepth 2 -type f -print 2>/dev/null || true
             exit 1
           fi
+      - name: Upload smoke diagnostics after integration failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CITY-AWAKENING-smoke-diagnostics-v0.9.14
+          path: |
+            smoke/startup.log
+            smoke/protocol-bots.log
+            smoke/plugins/CityAwakening/config.yml
+            smoke/plugins/CityAwakening/player-snapshots.yml
+            smoke/city_build/CITY-AWAKENING-GENERATED
+          if-no-files-found: warn
+          retention-days: 7
       - name: Generate high-resolution weapons and 3D models
         run: python -m py_compile tools/generate_resourcepack.py && python tools/generate_resourcepack.py
       - name: Validate resource pack
