@@ -19,3 +19,10 @@ CITY: AWAKENING's own source is published publicly at:
 https://github.com/rlaxogns0850-del/CITY-AWAKENING
 
 Important: The original CITY: AWAKENING code does not yet have a separately selected reuse license. Public visibility alone does not grant permission to reuse or redistribute that code.
+
+4. Blockbench (open-source modeling tool / file-format reference; not bundled)
+   Project: https://github.com/JannisX11/blockbench
+   Documentation: https://blockbench.net/wiki/docs/bbmodel/
+   Java model format: https://blockbench.net/wiki/blockbench/formats/
+   Source-code license: GPL-3.0
+   Use in CITY: AWAKENING: the open Blockbench Java Block/Item project format and documented model structure are used as the authoring/export reference. The application, its source code, and third-party weapon assets are not redistributed here. The 50 weapon models, geometry and artwork are original project assets; editable .bbmodel source projects are included in the resource pack. Blockbench's project README/FAQ states that assets created with the editor belong to their creators.
