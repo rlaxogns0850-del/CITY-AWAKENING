@@ -241,7 +241,7 @@ public final class AbilityManager implements Listener {
         for (ItemStack itemStack : overflow.values()) {
             Item dropped = player.getWorld().dropItemNaturally(player.getLocation(), itemStack);
             dropped.getPersistentDataContainer().set(testDropKey, PersistentDataType.BYTE, (byte) 1);
-            dropped.setPickupDelay(20L);
+            dropped.setPickupDelay(20);
             droppedCount += itemStack.getAmount();
         }
 
