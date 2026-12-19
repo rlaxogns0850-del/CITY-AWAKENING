@@ -24,7 +24,7 @@ class MinGoLandmarkLayoutTest {
             assertTrue(source.contains(feature), "Missing city landmark: " + feature);
         }
         assertTrue(source.contains(
-            "CITY: AWAKENING city map v0.9.0 - 384x384 mingo-inspired-urban"));
+            "CITY: AWAKENING city map v0.10.0 - 448x448 mountain-forest-bounded"));
     }
 
     @Test
@@ -40,18 +40,18 @@ class MinGoLandmarkLayoutTest {
             int z1 = Integer.parseInt(matcher.group(2));
             int x2 = Integer.parseInt(matcher.group(3));
             int z2 = Integer.parseInt(matcher.group(4));
-            assertTrue(x1 >= -192 && z1 >= -192 && x2 <= 191 && z2 <= 191);
+            assertTrue(x1 >= -224 && z1 >= -224 && x2 <= 223 && z2 <= 223);
             assertTrue(x1 < x2 && z1 < z2);
-            assertFalse(overlaps(x1, z1, x2, z2, -147, -192, -141, 191));
-            assertFalse(overlaps(x1, z1, x2, z2, -66, -192, -61, 191));
-            assertFalse(overlaps(x1, z1, x2, z2, -11, -192, 10, 191));
-            assertFalse(overlaps(x1, z1, x2, z2, 61, -192, 66, 191));
-            assertFalse(overlaps(x1, z1, x2, z2, 141, -192, 147, 191));
-            assertFalse(overlaps(x1, z1, x2, z2, -192, -147, 191, -141));
-            assertFalse(overlaps(x1, z1, x2, z2, -192, -66, 191, -61));
-            assertFalse(overlaps(x1, z1, x2, z2, -192, -11, 191, 10));
-            assertFalse(overlaps(x1, z1, x2, z2, -192, 61, 191, 66));
-            assertFalse(overlaps(x1, z1, x2, z2, -192, 141, 191, 147));
+            assertFalse(overlaps(x1, z1, x2, z2, -147, -192, -143, 191));
+            assertFalse(overlaps(x1, z1, x2, z2, -67, -192, -63, 191));
+            assertFalse(overlaps(x1, z1, x2, z2, -4, -224, 4, 223));
+            assertFalse(overlaps(x1, z1, x2, z2, 63, -192, 67, 191));
+            assertFalse(overlaps(x1, z1, x2, z2, 143, -192, 147, 191));
+            assertFalse(overlaps(x1, z1, x2, z2, -192, -147, 191, -143));
+            assertFalse(overlaps(x1, z1, x2, z2, -192, -67, 191, -63));
+            assertFalse(overlaps(x1, z1, x2, z2, -224, -4, 223, 4));
+            assertFalse(overlaps(x1, z1, x2, z2, -192, 63, 191, 67));
+            assertFalse(overlaps(x1, z1, x2, z2, -192, 143, 191, 147));
             count++;
         }
         assertEquals(6, count, "Expected six detached homes");
@@ -81,8 +81,8 @@ class MinGoLandmarkLayoutTest {
         while (matcher.find()) {
             int x = Integer.parseInt(matcher.group(1));
             int z = Integer.parseInt(matcher.group(2));
-            assertTrue(x - 4 >= -192 && x + 4 <= 191);
-            assertTrue(z - 3 >= -192 && z + 3 <= 191);
+            assertTrue(x - 4 >= -224 && x + 4 <= 223);
+            assertTrue(z - 3 >= -224 && z + 3 <= 223);
             count++;
         }
         assertEquals(2, count, "Expected two bus stops");

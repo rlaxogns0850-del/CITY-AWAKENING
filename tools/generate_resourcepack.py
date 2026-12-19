@@ -404,6 +404,86 @@ def make_model(index):
         "elements": elements
     }
 
+def draw_medical_supply_icons():
+    """Original 64x64 pixel-art icons for instant-heal combat supplies."""
+    bandage = Canvas()
+    bandage.polygon([(8,30),(29,8),(56,34),(35,57)], rgba((238,242,244)), rgba((34,48,65)), 3)
+    bandage.polygon([(12,29),(30,12),(51,33),(34,52)], rgba((255,255,255)), None)
+    for n in range(4):
+        bandage.line(17+n*7,30-n*6,34+n*5,47-n*5,rgba((174,190,202)),1)
+    bandage.polygon([(28,27),(35,27),(35,34),(42,34),(42,41),(35,41),(35,48),(28,48),(28,41),(21,41),(21,34),(28,34)], rgba((210,54,66)), rgba((120,29,44)), 1)
+    bandage.put(30,29,rgba((255,255,255)))
+
+    medkit = Canvas()
+    medkit.rect(10,18,54,52,rgba((20,43,57)))
+    medkit.rect(12,20,52,50,rgba((28,104,114)))
+    medkit.rect(14,22,50,48,rgba((48,151,154)))
+    medkit.rect(23,10,41,19,rgba((20,43,57)))
+    medkit.rect(25,12,39,17,rgba((28,104,114)))
+    medkit.rect(26,13,38,16,rgba((171,205,207)))
+    medkit.rect(27,25,37,45,rgba((210,220,224)))
+    medkit.rect(28,26,36,44,rgba((247,248,240)))
+    medkit.rect(20,32,44,38,rgba((210,220,224)))
+    medkit.rect(21,33,43,37,rgba((247,248,240)))
+    medkit.rect(12,20,17,25,rgba((101,68,30)))
+    medkit.rect(13,21,16,24,rgba((255,210,92)))
+    medkit.rect(47,20,52,25,rgba((101,68,30)))
+    medkit.rect(48,21,51,24,rgba((255,210,92)))
+    medkit.line(16,51,48,51,rgba((116,210,195)),1)
+
+    injector = Canvas()
+    injector.polygon([(10,45),(17,52),(44,24),(37,17)],rgba((205,218,226)),rgba((40,54,70)),2)
+    injector.polygon([(18,48),(24,43),(43,24),(37,18)],rgba((235,241,243)),None)
+    injector.polygon([(28,37),(34,42),(43,31),(37,25)],rgba((206,52,66)),rgba((112,31,49)),1)
+    injector.line(42,22,55,9,rgba((198,211,219)),2)
+    injector.line(54,10,59,5,rgba((47,57,72)),1)
+    injector.line(12,48,6,55,rgba((42,54,70)),2)
+    injector.line(14,39,22,47,rgba((64,91,111)),2)
+    injector.line(28,25,34,31,rgba((255,255,255)),1)
+    injector.rect(7,35,14,43,rgba((79,58,33)))
+    injector.rect(8,36,13,42,rgba((245,192,78)))
+    return {"supply_bandage": bandage, "supply_medkit": medkit, "supply_injector": injector}
+
+
+def write_medical_supply_resources():
+    models_dir = OUT / "models" / "item"
+    vanilla_models = RP / "assets" / "minecraft" / "models" / "item"
+    models_dir.mkdir(parents=True, exist_ok=True)
+    vanilla_models.mkdir(parents=True, exist_ok=True)
+    icons = draw_medical_supply_icons()
+    model_ids = {
+        "supply_bandage": ("paper", 501),
+        "supply_medkit": ("honey_bottle", 502),
+        "supply_injector": ("glass_bottle", 503),
+    }
+    for name, icon in icons.items():
+        write_png(TEXTURE_DIR / f"{name}.png", 64, 64, icon.p)
+        (models_dir / f"{name}.json").write_text(json.dumps({
+            "parent": "minecraft:item/generated",
+            "textures": {"layer0": f"cityawakening:item/{name}"},
+            "display": {
+                "thirdperson_righthand": {"rotation": [0, -90, 55], "translation": [0, 4, 0.5], "scale": [0.85, 0.85, 0.85]},
+                "firstperson_righthand": {"rotation": [0, -90, 25], "translation": [1.13, 3.2, 1.13], "scale": [0.75, 0.75, 0.75]},
+                "gui": {"rotation": [30, 225, 0], "translation": [0, 0, 0], "scale": [0.9, 0.9, 0.9]},
+                "ground": {"translation": [0, 2, 0], "scale": [0.6, 0.6, 0.6]}
+            }
+        }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    for base_item in ("paper", "honey_bottle", "glass_bottle"):
+        data = {
+            "parent": "minecraft:item/generated",
+            "textures": {"layer0": f"minecraft:item/{base_item}"},
+            "overrides": []
+        }
+        for name, (material_item, cmd) in model_ids.items():
+            if material_item == base_item:
+                data["overrides"].append({
+                    "predicate": {"custom_model_data": cmd},
+                    "model": f"cityawakening:item/{name}"
+                })
+        (vanilla_models / f"{base_item}.json").write_text(
+            json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
 def main():
     atlas = [[(0,0,0,0) for _ in range(CELL*COLS)] for _ in range(CELL*ROWS)]
     TEXTURE_DIR.mkdir(parents=True, exist_ok=True)
@@ -437,9 +517,10 @@ def main():
     write_png(TEXTURE, CELL*COLS, CELL*ROWS, atlas)
     write_png(TEXTURE_DIR / "weapon_edge.png", 16, 16,
               [[rgba((17,25,42)) for _ in range(16)] for _ in range(16)])
+    write_medical_supply_resources()
     (RP / "pack.mcmeta").write_text(json.dumps({
         "pack": {"pack_format": 34,
-                 "description": "CITY: AWAKENING - 50 forged pixel-art weapons with layered 3D models"}
+                 "description": "CITY: AWAKENING - 50 3D weapons and custom instant-heal supplies"}
     },ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 
     lang_dir = RP / "assets" / "minecraft" / "lang"
@@ -450,7 +531,7 @@ def main():
         "item.minecraft.blaze_rod": "능력 매개체"
     },ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 
-    print("Generated 50 upgraded 64x64 pixel-art weapons, 50 material palettes and layered 3D models.")
+    print("Generated 50 3D weapons plus custom bandage, medkit and adrenaline-injector item skins.")
     print(f"Atlas preview: {TEXTURE} ({CELL*COLS}x{CELL*ROWS})")
 
 if __name__ == "__main__":

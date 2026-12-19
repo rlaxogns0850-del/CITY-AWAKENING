@@ -229,7 +229,8 @@ public final class MatchManager {
             player.setFallDistance(0.0f);
             player.sendMessage(ChatColor.AQUA + "시작 위치가 분산 배정되었습니다. 주변을 살피고 전투를 준비하세요.");
         }
-        beginWorldBorder(arena, spawn);
+        // Keep the shrinking arena aligned with the city origin and its mountain/forest rim.
+        beginWorldBorder(arena, new Location(arena, 0.0, spawn.getY(), 0.0));
         plugin.getSupplyDropManager().start(arena, spawn);
         startMatchHud();
         broadcast(ChatColor.GOLD + "CITY: AWAKENING 경기가 시작되었습니다! 방식: " + mode
@@ -238,8 +239,8 @@ public final class MatchManager {
 
     private List<PlayerSpawnAllocator.Point> findSafeSpawnPoints(World arena, int requested) {
         double configuredBorder = Math.max(64.0,
-            plugin.getConfig().getDouble("match.arena.border-start-size", 384.0));
-        int limit = Math.min(180, (int) Math.floor(configuredBorder / 2.0) - 12);
+            plugin.getConfig().getDouble("match.arena.border-start-size", 448.0));
+        int limit = Math.min(208, (int) Math.floor(configuredBorder / 2.0) - 16);
         int step = Math.max(4, plugin.getConfig().getInt("match.spawn.scan-step", 8));
         boolean cityWorld = "city_build".equalsIgnoreCase(arena.getName());
         List<PlayerSpawnAllocator.Point> candidates = new ArrayList<>();
@@ -301,7 +302,7 @@ public final class MatchManager {
         int total = alive + eliminated.size();
         World arena = Bukkit.getWorld(plugin.getConfig().getString("match.arena-world", "city_build"));
         double borderSize = arena == null ? 0.0 : arena.getWorldBorder().getSize();
-        double startSize = Math.max(1.0, plugin.getConfig().getDouble("match.arena.border-start-size", 384.0));
+        double startSize = Math.max(1.0, plugin.getConfig().getDouble("match.arena.border-start-size", 448.0));
         matchBossBar.setProgress(Math.max(0.0, Math.min(1.0, borderSize / startSize)));
         String title;
         if (mode == GameModeType.TEAM) {
@@ -414,7 +415,7 @@ public final class MatchManager {
         previousBorderSize = activeBorder.getSize();
         previousBorderCenter = activeBorder.getCenter().clone();
         activeBorder.setCenter(center.getX(), center.getZ());
-        double start = Math.max(32.0, plugin.getConfig().getDouble("match.arena.border-start-size", 384.0));
+        double start = Math.max(32.0, plugin.getConfig().getDouble("match.arena.border-start-size", 448.0));
         double end = Math.max(16.0, Math.min(start, plugin.getConfig().getDouble("match.arena.border-final-size", 24.0)));
         long duration = Math.max(60L, plugin.getConfig().getLong("match.arena.shrink-duration-seconds", 600L));
         activeBorder.setSize(start);

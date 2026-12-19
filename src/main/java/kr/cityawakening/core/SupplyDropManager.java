@@ -42,16 +42,38 @@ public final class SupplyDropManager {
             return;
         }
         Inventory inventory = barrel.getInventory();
-        inventory.addItem(new ItemStack(Material.GOLDEN_APPLE, 2));
-        inventory.addItem(new ItemStack(Material.ENDER_PEARL, 2));
-        inventory.addItem(new ItemStack(Material.COOKED_BEEF, 12));
-        inventory.addItem(new ItemStack(Material.ARROW, 24));
-        inventory.addItem(new ItemStack(Material.SHIELD, 1));
-        inventory.addItem(new ItemStack(Material.DIAMOND, 3));
+        int roll = ThreadLocalRandom.current().nextInt(100);
+        String eventName;
+        if (roll < 40) {
+            eventName = "의료 보급";
+            inventory.addItem(plugin.getCombatSupplyManager().createLootSupply("bandage", 4));
+            inventory.addItem(plugin.getCombatSupplyManager().createLootSupply("medkit", 2));
+            inventory.addItem(plugin.getCombatSupplyManager().createLootSupply("injector", 1));
+            inventory.addItem(new ItemStack(Material.COOKED_BEEF, 6));
+        } else if (roll < 85) {
+            eventName = "전투 보급";
+            inventory.addItem(new ItemStack(Material.GOLDEN_APPLE, 1));
+            inventory.addItem(new ItemStack(Material.ENDER_PEARL, 2));
+            inventory.addItem(new ItemStack(Material.ARROW, 24));
+            inventory.addItem(new ItemStack(Material.SHIELD, 1));
+            inventory.addItem(plugin.getCombatSupplyManager().createLootSupply("bandage", 2));
+        } else {
+            eventName = "특수 전술 보급";
+            inventory.addItem(new ItemStack(Material.GOLDEN_APPLE, 2));
+            inventory.addItem(new ItemStack(Material.ENDER_PEARL, 3));
+            inventory.addItem(plugin.getCombatSupplyManager().createLootSupply("medkit", 2));
+            inventory.addItem(plugin.getCombatSupplyManager().createLootSupply("injector", 2));
+            inventory.addItem(new ItemStack(Material.DIAMOND, 2));
+        }
         Location location = target.getLocation();
         activeDrops.add(location);
-        for (Player player : world.getPlayers())
-            player.sendMessage(ChatColor.GOLD + "보급품이 투하되었습니다: X " + x + " / Z " + z);
+        for (Player player : world.getPlayers()) {
+            player.sendTitle(ChatColor.GOLD + eventName + " 투하!", ChatColor.YELLOW + "좌표 X " + x + " / Z " + z,
+                10, 55, 15);
+            player.playSound(player.getLocation(), org.bukkit.Sound.BLOCK_BEACON_ACTIVATE, 0.7f, 1.2f);
+        }
+        world.spawnParticle(org.bukkit.Particle.END_ROD, location.clone().add(0.5, 1.2, 0.5),
+            24, 0.45, 0.7, 0.45, 0.04);
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (target.getType() == Material.BARREL) target.setType(Material.AIR, false);
             activeDrops.remove(location);
