@@ -5,6 +5,7 @@ import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
+import org.bukkit.entity.Item;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -35,6 +36,8 @@ public final class AbilityManager implements Listener {
     private final UniqueAbilityEngine uniqueAbilityEngine;
     private final NamespacedKey abilityKey;
     private final NamespacedKey ultimateKey;
+    private final NamespacedKey testWeaponKey;
+    private final NamespacedKey testDropKey;
     private final Map<UUID, List<Ability>> offers = new HashMap<>();
     private final Map<UUID, Ability> selected = new HashMap<>();
     private final Map<UUID, Map<String, Long>> cooldowns = new HashMap<>();
@@ -46,6 +49,8 @@ public final class AbilityManager implements Listener {
         this.uniqueAbilityEngine = new UniqueAbilityEngine(plugin);
         this.abilityKey = new NamespacedKey(plugin, "city_ability");
         this.ultimateKey = new NamespacedKey(plugin, "city_ultimate");
+        this.testWeaponKey = new NamespacedKey(plugin, "city_weapon_test");
+        this.testDropKey = new NamespacedKey(plugin, "city_weapon_test_drop");
         registerAbilities();
         Bukkit.getScheduler().runTaskTimer(plugin, this::applyPassives, 20L, 20L);
     }
@@ -212,6 +217,60 @@ public final class AbilityManager implements Listener {
         }
         player.getInventory().addItem(createAbilityItem(ability, false));
         player.getInventory().addItem(createUltimateItem(ability));
+    }
+
+    /**
+     * Gives the player all 50 custom-model weapon items for visual testing.
+     * Repeated calls replace the previous test batch. Overflow is dropped next
+     * to the player and tagged so it can also be cleaned up on the next call.
+     */
+    public void giveAllWeaponsForTesting(Player player) {
+        removePreviousTestWeapons(player);
+
+        List<ItemStack> testWeapons = new ArrayList<>(abilities.size());
+        for (Ability ability : abilities) {
+            ItemStack weapon = createAbilityItem(ability, false);
+            ItemMeta meta = weapon.getItemMeta();
+            meta.getPersistentDataContainer().set(testWeaponKey, PersistentDataType.BYTE, (byte) 1);
+            weapon.setItemMeta(meta);
+            testWeapons.add(weapon);
+        }
+
+        Map<Integer, ItemStack> overflow = player.getInventory().addItem(testWeapons.toArray(ItemStack[]::new));
+        int droppedCount = 0;
+        for (ItemStack itemStack : overflow.values()) {
+            Item dropped = player.getWorld().dropItemNaturally(player.getLocation(), itemStack);
+            dropped.getPersistentDataContainer().set(testDropKey, PersistentDataType.BYTE, (byte) 1);
+            dropped.setPickupDelay(20L);
+            droppedCount += itemStack.getAmount();
+        }
+
+        player.updateInventory();
+        player.sendMessage(ChatColor.GREEN + "CITY 무기 50종을 모두 소환했습니다. 인벤토리 지급: "
+            + (testWeapons.size() - droppedCount) + "개 / 바닥 지급: " + droppedCount + "개");
+        player.sendMessage(ChatColor.GRAY + "리소스팩을 켜면 1~50번 무기 모델을 확인할 수 있습니다. 다시 실행하면 이전 테스트 무기 묶음을 교체합니다.");
+    }
+
+    private void removePreviousTestWeapons(Player player) {
+        var inventory = player.getInventory();
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            ItemStack existing = inventory.getItem(slot);
+            if (existing == null || !existing.hasItemMeta()) continue;
+            if (existing.getItemMeta().getPersistentDataContainer().has(testWeaponKey, PersistentDataType.BYTE)) {
+                inventory.setItem(slot, null);
+            }
+        }
+        ItemStack offhand = inventory.getItemInOffHand();
+        if (offhand.hasItemMeta()
+            && offhand.getItemMeta().getPersistentDataContainer().has(testWeaponKey, PersistentDataType.BYTE)) {
+            inventory.setItemInOffHand(null);
+        }
+        for (var nearby : player.getNearbyEntities(8.0, 8.0, 8.0)) {
+            if (nearby instanceof Item dropped
+                && dropped.getPersistentDataContainer().has(testDropKey, PersistentDataType.BYTE)) {
+                dropped.remove();
+            }
+        }
     }
 
     private ItemStack createAbilityItem(Ability ability, boolean draft) {
