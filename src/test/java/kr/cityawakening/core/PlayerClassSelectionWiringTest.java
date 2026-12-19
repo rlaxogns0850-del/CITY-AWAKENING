@@ -1,0 +1,46 @@
+package kr.cityawakening.core;
+
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class PlayerClassSelectionWiringTest {
+    @Test
+    void playersCanChooseFourNamedClassesAndReceiveTheirOwnArmorSets() throws IOException {
+        String source = Files.readString(Path.of(
+            "src/main/java/kr/cityawakening/core/PlayerClassManager.java"));
+
+        for (String role : new String[] {"GUARDIAN", "ASSAULT", "RECON", "MEDIC"}) {
+            assertTrue(source.contains(role + "("), "Missing role: " + role);
+        }
+        assertTrue(source.contains("CITY 직업 선택"));
+        assertTrue(source.contains("Material.IRON_HELMET"));
+        assertTrue(source.contains("Material.CHAINMAIL_HELMET"));
+        assertTrue(source.contains("Material.LEATHER_HELMET"));
+        assertTrue(source.contains("Material.GOLDEN_HELMET"));
+        assertTrue(source.contains("LeatherArmorMeta"));
+        assertTrue(source.contains("setHelmet(createArmor"));
+        assertTrue(source.contains("setChestplate(createArmor"));
+        assertTrue(source.contains("setLeggings(createArmor"));
+        assertTrue(source.contains("setBoots(createArmor"));
+    }
+
+    @Test
+    void classSelectionHasAConfiguredTimeoutAndMedicReceivesExtraHealingSupplies() throws IOException {
+        String source = Files.readString(Path.of(
+            "src/main/java/kr/cityawakening/core/PlayerClassManager.java"));
+        String config = Files.readString(Path.of("src/main/resources/config.yml"));
+
+        assertTrue(source.contains("match.class-selection-seconds"));
+        assertTrue(source.contains("DEFAULT_ROLE = Role.ASSAULT"));
+        assertTrue(source.contains("extraBandages"));
+        assertTrue(source.contains("extraMedkits"));
+        assertTrue(source.contains("case ASSAULT ->"));
+        assertTrue(source.contains("case RECON ->"));
+        assertTrue(config.contains("class-selection-seconds: 12"));
+    }
+}
