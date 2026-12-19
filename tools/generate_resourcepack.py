@@ -17,6 +17,7 @@ MODELS = OUT / "models" / "item"
 CELL = 64
 COLS = 10
 ROWS = 5
+TIER_NAMES = ["STANDARD", "REFINED", "ARCANE", "LEGENDARY", "MYTHIC"]
 
 PALETTES = [
     ((70, 216, 255), (14, 76, 125), (220, 250, 255)),
