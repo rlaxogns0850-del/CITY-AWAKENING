@@ -32,7 +32,7 @@ import java.io.IOException;
  * It only builds in a verified air volume and writes blocks in bounded batches.
  */
 public final class CityMapBuilder implements Listener {
-    private static final int MAP_SIZE = 384;
+    private static final int MAP_SIZE = 448;
     private static final int HALF = MAP_SIZE / 2;
     private static final int HEIGHT = 52;
     private static final int BLOCKS_PER_TICK = 1200;
@@ -124,7 +124,7 @@ public final class CityMapBuilder implements Listener {
         buildPlan();
         plannedBlocks = jobs.stream().mapToLong(j ->
             (long)(j.x2-j.x1+1)*(j.y2-j.y1+1)*(j.z2-j.z1+1)).sum();
-        sender.sendMessage(ChatColor.YELLOW + "도시 생성 전 384x384x52 공간을 검사합니다. 전체가 비어 있어야 진행됩니다.");
+        sender.sendMessage(ChatColor.YELLOW + "도시 생성 전 448x448x52 공간을 검사합니다. 전체가 비어 있어야 진행됩니다.");
         task = new BukkitRunnable() {
             @Override public void run() {
                 Player p = owner == null ? null : Bukkit.getPlayer(owner);
@@ -188,14 +188,14 @@ public final class CityMapBuilder implements Listener {
                     }
                     world.setSpawnLocation(0, 101, 0);
                     try {
-                        Files.writeString(world.getWorldFolder().toPath().resolve("CITY-AWAKENING-GENERATED"), "CITY: AWAKENING city map v0.9.0 - 384x384 mingo-inspired-urban");
+                        Files.writeString(world.getWorldFolder().toPath().resolve("CITY-AWAKENING-GENERATED"), "CITY: AWAKENING city map v0.10.0 - 448x448 mountain-forest-bounded");
                     } catch (IOException ex) {
                         plugin.getLogger().warning("Could not write city generation marker: " + ex.getMessage());
                     }
                     reporter = null;
                     owner = null;
                     returnLocation = null;
-                    plugin.getLogger().info("City build completed in " + world.getName() + " at " + ox + "," + oy + "," + oz + "; map=384x384; blocks=" + placed);
+                    plugin.getLogger().info("City build completed in " + world.getName() + " at " + ox + "," + oy + "," + oz + "; map=448x448; blocks=" + placed);
                 }
             }
         }.runTaskTimer(plugin, 1L, 1L);
@@ -245,42 +245,55 @@ public final class CityMapBuilder implements Listener {
     }
 
     private void buildPlan() {
-        // Streets, sidewalks and a hard-surface central plaza.
-        box(-192,0,-192,191,0,191,Material.STONE);
-        box(-11,0,-192,10,0,191,Material.BLACK_CONCRETE);
-        box(-192,0,-11,191,0,10,Material.BLACK_CONCRETE);
-        box(-15,0,-192,-12,0,191,Material.LIGHT_GRAY_CONCRETE);
-        box(11,0,-192,14,0,191,Material.LIGHT_GRAY_CONCRETE);
-        box(-192,0,-15,191,0,-12,Material.LIGHT_GRAY_CONCRETE);
-        // Secondary district roads connect the four combat sectors.
-        box(-66,0,-192,-61,0,191,Material.GRAY_CONCRETE);
-        box(61,0,-192,66,0,191,Material.GRAY_CONCRETE);
-        box(-192,0,-66,191,0,-61,Material.GRAY_CONCRETE);
-        box(-192,0,61,191,0,66,Material.GRAY_CONCRETE);
-        box(-192,0,11,191,0,14,Material.LIGHT_GRAY_CONCRETE);
+        // Compact, player-scaled city streets: 9-block main carriageway,
+        // 5-block district streets and 5-block perimeter avenues with narrow sidewalks.
+        box(-224,0,-224,223,0,223,Material.STONE);
+        box(-4,0,-224,4,0,223,Material.BLACK_CONCRETE);
+        box(-224,0,-4,223,0,4,Material.BLACK_CONCRETE);
+        box(-6,0,-224,-5,0,223,Material.LIGHT_GRAY_CONCRETE);
+        box(5,0,-224,6,0,223,Material.LIGHT_GRAY_CONCRETE);
+        box(-224,0,-6,223,0,-5,Material.LIGHT_GRAY_CONCRETE);
+        box(-224,0,5,223,0,6,Material.LIGHT_GRAY_CONCRETE);
+        // Secondary district streets: 5 blocks of road and 2-block pavements.
+        box(-67,0,-192,-63,0,191,Material.GRAY_CONCRETE);
+        box(63,0,-192,67,0,191,Material.GRAY_CONCRETE);
+        box(-192,0,-67,191,0,-63,Material.GRAY_CONCRETE);
+        box(-192,0,63,191,0,67,Material.GRAY_CONCRETE);
+        box(-70,0,-192,-68,0,191,Material.LIGHT_GRAY_CONCRETE);
+        box(-62,0,-192,-61,0,191,Material.LIGHT_GRAY_CONCRETE);
+        box(61,0,-192,62,0,191,Material.LIGHT_GRAY_CONCRETE);
+        box(68,0,-192,70,0,191,Material.LIGHT_GRAY_CONCRETE);
+        box(-192,0,-70,191,0,-68,Material.LIGHT_GRAY_CONCRETE);
+        box(-192,0,-62,191,0,-61,Material.LIGHT_GRAY_CONCRETE);
+        box(-192,0,61,191,0,62,Material.LIGHT_GRAY_CONCRETE);
+        box(-192,0,68,191,0,70,Material.LIGHT_GRAY_CONCRETE);
+        // A compact civic plaza remains the central landmark and meeting point.
         box(-30,0,-30,30,0,30,Material.SMOOTH_STONE);
         box(-28,0,-28,28,0,28,Material.POLISHED_ANDESITE);
-        // Crosswalk markings and boulevard lane dividers.
-        // Outer ring arterials and sidewalks expand the playable district beyond the original core.
-        box(-147,0,-192,-141,0,191,Material.GRAY_CONCRETE);
-        box(141,0,-192,147,0,191,Material.GRAY_CONCRETE);
-        box(-192,0,-147,191,0,-141,Material.GRAY_CONCRETE);
-        box(-192,0,141,191,0,147,Material.GRAY_CONCRETE);
+        // Perimeter avenues are only 5 blocks wide; two-block pavements frame them.
+        box(-147,0,-192,-143,0,191,Material.GRAY_CONCRETE);
+        box(143,0,-192,147,0,191,Material.GRAY_CONCRETE);
+        box(-192,0,-147,191,0,-143,Material.GRAY_CONCRETE);
+        box(-192,0,143,191,0,147,Material.GRAY_CONCRETE);
         box(-150,0,-192,-148,0,191,Material.LIGHT_GRAY_CONCRETE);
+        box(-142,0,-192,-141,0,191,Material.LIGHT_GRAY_CONCRETE);
+        box(141,0,-192,142,0,191,Material.LIGHT_GRAY_CONCRETE);
         box(148,0,-192,150,0,191,Material.LIGHT_GRAY_CONCRETE);
         box(-192,0,-150,191,0,-148,Material.LIGHT_GRAY_CONCRETE);
+        box(-192,0,-142,191,0,-141,Material.LIGHT_GRAY_CONCRETE);
+        box(-192,0,141,191,0,142,Material.LIGHT_GRAY_CONCRETE);
         box(-192,0,148,191,0,150,Material.LIGHT_GRAY_CONCRETE);
-        for (int i=-184;i<=184;i+=8) {
+        for (int i=-184;i<=184;i+=10) {
             box(-146,0,i,-144,0,i+2,Material.WHITE_CONCRETE);
             box(144,0,i,146,0,i+2,Material.WHITE_CONCRETE);
             box(i,0,-146,i+2,0,-144,Material.WHITE_CONCRETE);
             box(i,0,144,i+2,0,146,Material.WHITE_CONCRETE);
         }
-        for (int i=-184;i<=184;i+=8) {
-            box(-10,0,i,-1,0,i+2,Material.WHITE_CONCRETE);
-            box(1,0,i,10,0,i+2,Material.WHITE_CONCRETE);
-            box(i,0,-10,i+2,0,-1,Material.WHITE_CONCRETE);
-            box(i,0,1,i+2,0,10,Material.WHITE_CONCRETE);
+        for (int i=-216;i<=216;i+=12) {
+            box(-1,0,i,-1,0,i+2,Material.WHITE_CONCRETE);
+            box(1,0,i,1,0,i+2,Material.WHITE_CONCRETE);
+            box(i,0,-1,i+2,0,-1,Material.WHITE_CONCRETE);
+            box(i,0,1,i+2,0,1,Material.WHITE_CONCRETE);
         }
         // The central landmark is now a recognizable three-floor high school,
         // inspired by the classic MinGo urban map rather than a generic office hub.
@@ -338,8 +351,8 @@ public final class CityMapBuilder implements Listener {
 
         // New outer district buildings: a continuous playable ring, not an empty border expansion.
         // North outer district.
-        building(-184,-184,-154,-154,6,BuildingStyle.OFFICE,Material.GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
-        for (int f=1;f<=6;f++) officeFloor(-181,-181,-157,-157,f);
+        building(-184,-184,-154,-154,4,BuildingStyle.MUSEUM,Material.SMOOTH_QUARTZ,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
+        for (int f=1;f<=4;f++) museumFloor(-181,-181,-157,-157,f);
         // Four-floor cinema landmark with a red marquee and a dark auditorium.
         building(23,-184,54,-154,4,BuildingStyle.CINEMA,Material.BLACK_CONCRETE,Material.BLACK_STAINED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=4;f++) cinemaFloor(26,-181,51,-157,f);
@@ -353,10 +366,10 @@ public final class CityMapBuilder implements Listener {
         building(-184,-58,-154,-28,4,BuildingStyle.MEDICAL,Material.QUARTZ_BLOCK,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=4;f++) hospitalFloor(-181,-55,-157,-31,f);
         ambulanceBay();
-        building(154,-58,184,-28,5,BuildingStyle.SECURITY,Material.DEEPSLATE_TILES,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
-        for (int f=1;f<=5;f++) controlFloor(157,-55,181,-31,f);
-        building(-140,-58,-121,-28,3,BuildingStyle.RETAIL,Material.WHITE_CONCRETE,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
-        for (int f=1;f<=3;f++) shopFloor(-137,-55,-124,-31,f);
+        building(154,-58,184,-28,5,BuildingStyle.HOTEL,Material.SMOOTH_QUARTZ,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
+        for (int f=1;f<=5;f++) hotelFloor(157,-55,181,-31,f);
+        building(-140,-58,-121,-28,3,BuildingStyle.ARCADE,Material.PURPLE_CONCRETE,Material.MAGENTA_STAINED_GLASS,Material.SMOOTH_STONE);
+        for (int f=1;f<=3;f++) arcadeFloor(-137,-55,-124,-31,f);
         building(118,-58,138,-28,4,BuildingStyle.OFFICE,Material.GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=4;f++) officeFloor(121,-55,135,-31,f);
 
@@ -367,8 +380,8 @@ public final class CityMapBuilder implements Listener {
         mansionCompound();
         building(23,154,54,184,4,BuildingStyle.MEDICAL,Material.QUARTZ_BLOCK,Material.TINTED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=4;f++) labFloor(26,157,51,181,f);
-        building(154,154,184,184,3,BuildingStyle.RETAIL,Material.WHITE_CONCRETE,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
-        for (int f=1;f<=3;f++) shopFloor(157,157,181,181,f);
+        building(154,154,184,184,3,BuildingStyle.FIRE_STATION,Material.RED_CONCRETE,Material.TINTED_GLASS,Material.SMOOTH_STONE);
+        for (int f=1;f<=3;f++) fireStationFloor(157,157,181,181,f);
         building(108,157,133,184,6,BuildingStyle.OFFICE,Material.GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=6;f++) officeFloor(111,160,130,181,f);
 
@@ -397,11 +410,77 @@ public final class CityMapBuilder implements Listener {
             if (Math.abs(q)<32) continue;
             lamp(-18,q); lamp(18,q); lamp(q,-18); lamp(q,18);
         }
+        buildMountainForestRing();
+    }
+
+    /**
+     * A natural, continuous skyline closes every side of the 448x448 arena.
+     * The 29-building district ends at |x/z|=184; the tree belt starts outside it,
+     * and stepped ridges rise behind the trees without blocking the playable city.
+     */
+    private void buildMountainForestRing() {
+        box(-224,0,-224,223,0,-185,Material.GRASS_BLOCK);
+        box(-224,0,185,223,0,223,Material.GRASS_BLOCK);
+        box(-224,0,-184,-185,0,184,Material.GRASS_BLOCK);
+        box(185,0,-184,223,0,184,Material.GRASS_BLOCK);
+        for (int along=-224; along<=218; along+=6) {
+            buildRidgeSegment(along, true, true);
+            buildRidgeSegment(along, true, false);
+            buildRidgeSegment(along, false, true);
+            buildRidgeSegment(along, false, false);
+        }
+        for (int along=-214; along<=210; along+=12) {
+            int height = 9 + Math.floorMod(along * 13 + 41, 5);
+            forestTree(along, -188, height);
+            forestTree(along, 188, height + 1);
+            forestTree(-188, along, height + 2);
+            forestTree(188, along, height);
+        }
+        // A second staggered tree line breaks up the slope and blocks distant void views.
+        for (int along=-208; along<=204; along+=18) {
+            forestTree(along + 3, -196, 11 + Math.floorMod(along, 4));
+            forestTree(along - 2, 196, 10 + Math.floorMod(along * 3, 5));
+            forestTree(-196, along + 2, 12 + Math.floorMod(along * 5, 4));
+            forestTree(196, along - 3, 10 + Math.floorMod(along * 7, 5));
+        }
+    }
+
+    /** north/south or west/east stepped mountain rows, built in deterministic six-block segments. */
+    private void buildRidgeSegment(int along, boolean northSouth, boolean negativeSide) {
+        int end = Math.min(223, along + 5);
+        for (int depth=0; depth<=29; depth++) {
+            int h = 6 + depth + Math.floorMod(along * 7 + depth * 11 + (negativeSide ? 3 : 9), 5);
+            int a1, a2, b1, b2;
+            if (northSouth) {
+                a1 = along; a2 = end;
+                int z = negativeSide ? -194 - depth : 194 + depth;
+                b1 = z; b2 = z;
+            } else {
+                b1 = along; b2 = end;
+                int x = negativeSide ? -194 - depth : 194 + depth;
+                a1 = x; a2 = x;
+            }
+            Material rock = (depth % 7 == 0) ? Material.ANDESITE
+                : (depth % 5 == 0 ? Material.COBBLESTONE : Material.STONE);
+            if (h > 3) box(a1,1,b1,a2,h-3,b2,rock);
+            box(a1,h-2,b1,a2,h-1,b2,Material.DIRT);
+            box(a1,h,b1,a2,h,b2,Material.GRASS_BLOCK);
+        }
+    }
+
+    private void forestTree(int x, int z, int height) {
+        box(x,1,z,x,height,z,Material.SPRUCE_LOG);
+        for (int layer=0; layer<5; layer++) {
+            int y = height - 4 + layer;
+            int radius = Math.max(1, 3 - layer / 2);
+            box(x-radius,y,z-radius,x+radius,y+1,z+radius,Material.SPRUCE_LEAVES);
+        }
+        box(x,height+1,z,x,height+2,z,Material.SPRUCE_LEAVES);
     }
 
     private enum BuildingStyle {
         HUB, OFFICE, RETAIL, RESIDENTIAL, MEDICAL, PARKING, SECURITY, LAB,
-        SCHOOL, MANSION, CINEMA
+        SCHOOL, MANSION, CINEMA, MUSEUM, FIRE_STATION, HOTEL, ARCADE
     }
 
     private Material styleAccent(BuildingStyle style) {
@@ -417,6 +496,10 @@ public final class CityMapBuilder implements Listener {
             case SCHOOL -> Material.GREEN_CONCRETE;
             case MANSION -> Material.DARK_OAK_PLANKS;
             case CINEMA -> Material.RED_CONCRETE;
+            case MUSEUM -> Material.PURPLE_CONCRETE;
+            case FIRE_STATION -> Material.RED_CONCRETE;
+            case HOTEL -> Material.GOLD_BLOCK;
+            case ARCADE -> Material.MAGENTA_CONCRETE;
         };
     }
 
@@ -433,6 +516,10 @@ public final class CityMapBuilder implements Listener {
             case SCHOOL -> Material.SMOOTH_QUARTZ;
             case MANSION -> Material.DARK_OAK_PLANKS;
             case CINEMA -> Material.BLACK_CONCRETE;
+            case MUSEUM -> Material.POLISHED_ANDESITE;
+            case FIRE_STATION -> Material.RED_NETHER_BRICKS;
+            case HOTEL -> Material.SMOOTH_QUARTZ;
+            case ARCADE -> Material.PURPLE_CONCRETE;
         };
     }
 
@@ -446,6 +533,10 @@ public final class CityMapBuilder implements Listener {
             case SCHOOL -> 4;
             case MANSION -> 6;
             case CINEMA -> 5;
+            case MUSEUM -> 6;
+            case FIRE_STATION -> 5;
+            case HOTEL -> 4;
+            case ARCADE -> 4;
         };
     }
 
@@ -457,6 +548,10 @@ public final class CityMapBuilder implements Listener {
             case SECURITY -> 1;
             case SCHOOL, MANSION -> 2;
             case CINEMA -> 3;
+            case MUSEUM -> 2;
+            case FIRE_STATION -> 3;
+            case HOTEL -> 2;
+            case ARCADE -> 2;
         };
     }
 
@@ -464,7 +559,8 @@ public final class CityMapBuilder implements Listener {
                           Material wall,Material glass,Material floor) {
         Material accent = styleAccent(style);
         Material band = styleBand(style);
-        int windowStep = styleWindowStep(style);
+        int designVariant = Math.floorMod(x1 * 31 + z1 * 17 + floors * 13, 4);
+        int windowStep = Math.max(3, styleWindowStep(style) + designVariant - 1);
         int windowWidth = styleWindowWidth(style);
         int facadeFinStep = switch (style) {
             case HUB -> 8;
@@ -478,7 +574,12 @@ public final class CityMapBuilder implements Listener {
             case SCHOOL -> 6;
             case MANSION -> 8;
             case CINEMA -> 7;
+            case MUSEUM -> 6;
+            case FIRE_STATION -> 5;
+            case HOTEL -> 6;
+            case ARCADE -> 4;
         };
+        facadeFinStep += designVariant;
 
         box(x1,0,z1,x2,0,z2,Material.DEEPSLATE_TILES);
         for(int f=0;f<floors;f++) {
@@ -621,6 +722,39 @@ public final class CityMapBuilder implements Listener {
                         box(x1+5,fy+2,z1-1,x2-5,fy+2,z1-1,Material.RED_CONCRETE);
                     }
                 }
+                case MUSEUM -> {
+                    for (int fx=x1+5;fx<x2-3;fx+=8) {
+                        box(fx,fy+1,z1-1,fx,fy+4,z1-1,Material.POLISHED_ANDESITE);
+                        box(fx-1,fy+4,z1-1,fx+1,fy+4,z1-1,Material.GOLD_BLOCK);
+                    }
+                    if (f == 0) box(x1+3,fy+1,z1-1,x2-3,fy+1,z1-1,Material.PURPLE_CONCRETE);
+                }
+                case FIRE_STATION -> {
+                    box(x1+3,fy+1,z1-1,x2-3,fy+3,z1-1,Material.TINTED_GLASS);
+                    if (f == 0) {
+                        int sx=(x1+x2)/2;
+                        box(sx-2,fy+2,z1-1,sx+2,fy+4,z1-1,Material.WHITE_CONCRETE);
+                        box(sx,fy+2,z1-1,sx,fy+4,z1-1,Material.RED_CONCRETE);
+                        box(sx-2,fy+3,z1-1,sx+2,fy+3,z1-1,Material.RED_CONCRETE);
+                    }
+                }
+                case HOTEL -> {
+                    for (int fx=x1+4;fx<x2-3;fx+=8) {
+                        box(fx,fy+1,z1-1,fx,fy+4,z1-1,Material.GOLD_BLOCK);
+                        box(fx-1,fy+4,z1-1,fx+1,fy+4,z1-1,Material.SEA_LANTERN);
+                    }
+                    if (f % 2 == 1) box(x1+3,fy+1,z1-2,x2-3,fy+1,z1-1,Material.SMOOTH_STONE_SLAB);
+                }
+                case ARCADE -> {
+                    if (f == 0) {
+                        int sx=(x1+x2)/2;
+                        box(sx-6,fy+2,z1-1,sx+6,fy+4,z1-1,Material.BLACK_CONCRETE);
+                        box(sx-5,fy+3,z1-1,sx+5,fy+3,z1-1,Material.MAGENTA_CONCRETE);
+                        box(sx-3,fy+2,z1-1,sx+3,fy+2,z1-1,Material.YELLOW_CONCRETE);
+                    }
+                    for (int fx=x1+4;fx<x2-2;fx+=6)
+                        box(fx,fy+1,z1-1,fx,fy+3,z1-1,Material.CYAN_CONCRETE);
+                }
             }
         }
 
@@ -710,6 +844,37 @@ public final class CityMapBuilder implements Listener {
                 box(x1+4,roof+1,z2-5,x2-4,roof+5,z2-5,Material.WHITE_CONCRETE);
                 box(x1+5,roof+2,z2-5,x2-5,roof+4,z2-5,Material.RED_CONCRETE);
             }
+            case MUSEUM -> {
+                box(midX-6,roof+1,midZ-6,midX+6,roof+1,midZ+6,Material.POLISHED_ANDESITE);
+                box(midX-4,roof+2,midZ-4,midX+4,roof+4,midZ+4,Material.QUARTZ_BLOCK);
+                box(midX-3,roof+5,midZ-3,midX+3,roof+5,midZ+3,Material.LIGHT_BLUE_STAINED_GLASS);
+                box(midX,roof+6,midZ,midX,roof+7,midZ,Material.GOLD_BLOCK);
+            }
+            case FIRE_STATION -> {
+                box(midX-4,roof+1,midZ-4,midX+4,roof+2,midZ+4,Material.RED_CONCRETE);
+                box(midX-2,roof+3,midZ-2,midX+2,roof+4,midZ+2,Material.WHITE_CONCRETE);
+                box(midX,roof+5,midZ,midX,roof+6,midZ,Material.REDSTONE_LAMP);
+                box(x1+3,roof+1,z1+3,x1+7,roof+2,z1+7,Material.IRON_BLOCK);
+            }
+            case HOTEL -> {
+                box(x1+4,roof+1,z1+4,x2-4,roof+1,z2-4,Material.CYAN_CONCRETE);
+                box(x1+3,roof+2,z1+3,x2-3,roof+2,z2-3,Material.LIGHT_BLUE_STAINED_GLASS);
+                box(midX-5,roof+3,midZ-2,midX+5,roof+4,midZ+2,Material.GOLD_BLOCK);
+                box(midX-3,roof+5,midZ-1,midX+3,roof+5,midZ+1,Material.SEA_LANTERN);
+            }
+            case ARCADE -> {
+                box(midX-7,roof+1,z1+2,midX+7,roof+4,z1+2,Material.BLACK_CONCRETE);
+                box(midX-6,roof+2,z1+2,midX+6,roof+3,z1+2,Material.MAGENTA_CONCRETE);
+                box(x1+4,roof+1,z2-5,x2-4,roof+3,z2-5,Material.CYAN_CONCRETE);
+                box(midX-1,roof+5,midZ-1,midX+1,roof+5,midZ+1,Material.SEA_LANTERN);
+            }
+        }
+        // Every building receives a different secondary roof silhouette and color rhythm.
+        switch (designVariant) {
+            case 0 -> box(x1+4,roof+1,z2-9,x1+8,roof+2,z2-5,Material.COPPER_BLOCK);
+            case 1 -> box(x2-9,roof+1,z1+4,x2-5,roof+3,z1+8,Material.CYAN_STAINED_GLASS);
+            case 2 -> box(midX-2,roof+1,z2-4,midX+2,roof+2,z2-2,Material.SEA_LANTERN);
+            default -> box(x1+4,roof+1,z1+4,x1+7,roof+3,z1+7,Material.SMOOTH_QUARTZ);
         }
 
         // Entry identity canopy and lit pillars are kept inside the building's frontage
@@ -722,6 +887,10 @@ public final class CityMapBuilder implements Listener {
             case SCHOOL -> Material.GREEN_CONCRETE;
             case MANSION -> Material.DARK_OAK_PLANKS;
             case CINEMA -> Material.RED_CONCRETE;
+            case MUSEUM -> Material.PURPLE_CONCRETE;
+            case FIRE_STATION -> Material.RED_CONCRETE;
+            case HOTEL -> Material.GOLD_BLOCK;
+            case ARCADE -> Material.MAGENTA_CONCRETE;
             default -> glass;
         };
         box(midX-3,4,z1-2,midX+3,4,z1-1,canopyMaterial);
@@ -843,6 +1012,55 @@ public final class CityMapBuilder implements Listener {
             box(px,1,157,px,5,157,Material.DARK_OAK_LOG);
             box(px-1,6,156,px+1,6,158,Material.SEA_LANTERN);
         }
+    }
+
+    private void museumFloor(int x1,int z1,int x2,int z2,int f) {
+        int yy=2+(f-1)*6;
+        for(int x=x1+5;x<x2-4;x+=7) {
+            box(x,yy,z1+7,x+2,yy+1,z1+9,Material.POLISHED_ANDESITE);
+            box(x,yy+2,z1+7,x+2,yy+3,z1+9,f%2==0?Material.AMETHYST_BLOCK:Material.GOLD_BLOCK);
+        }
+        box(x1+4,yy,z2-7,x2-4,yy,z2-6,Material.PURPLE_CARPET);
+        box(x1+4,yy+1,z2-7,x2-4,yy+2,z2-7,Material.GLASS);
+    }
+
+    private void fireStationFloor(int x1,int z1,int x2,int z2,int f) {
+        int yy=2+(f-1)*6;
+        if(f==1) {
+            for(int bay=0;bay<2;bay++) {
+                int bx=x1+4+bay*9;
+                box(bx,yy,z1+6,bx+6,yy,z1+11,Material.RED_CONCRETE);
+                box(bx+1,yy+1,z1+7,bx+5,yy+3,z1+10,Material.RED_WOOL);
+                box(bx+2,yy+4,z1+7,bx+4,yy+4,z1+10,Material.WHITE_CONCRETE);
+            }
+        } else {
+            box(x1+4,yy,z1+6,x2-4,yy,z1+8,Material.SMOOTH_STONE);
+            for(int x=x1+5;x<x2-4;x+=6)
+                box(x,yy+1,z2-8,x+2,yy+2,z2-7,Material.RED_CONCRETE);
+        }
+    }
+
+    private void hotelFloor(int x1,int z1,int x2,int z2,int f) {
+        int yy=2+(f-1)*6;
+        int mid=(x1+x2)/2;
+        box(mid-1,yy,z1+3,mid+1,yy,z2-3,Material.RED_CARPET);
+        for(int room=0;room<2;room++) {
+            int rx=room==0?x1+4:mid+2;
+            int end=room==0?mid-2:x2-4;
+            box(rx,yy,z1+7,end,yy,z1+10,Material.SPRUCE_PLANKS);
+            box(rx+1,yy+1,z1+8,rx+3,yy+1,z1+9,Material.WHITE_WOOL);
+            box(rx+2,yy+2,z1+8,rx+2,yy+2,z1+9,Material.LIGHT_BLUE_STAINED_GLASS);
+        }
+    }
+
+    private void arcadeFloor(int x1,int z1,int x2,int z2,int f) {
+        int yy=2+(f-1)*6;
+        for(int x=x1+3;x<x2-5;x+=6) {
+            box(x,yy,z1+5,x+2,yy+2,z1+7,Material.BLACK_CONCRETE);
+            box(x,yy+2,z1+5,x+2,yy+2,z1+7,f%2==0?Material.CYAN_CONCRETE:Material.MAGENTA_CONCRETE);
+            box(x+1,yy+1,z1+4,x+1,yy+1,z1+4,Material.GOLD_BLOCK);
+        }
+        box(x1+4,yy,z2-7,x2-4,yy,z2-6,Material.PURPLE_CARPET);
     }
 
     private void smallHouse(int x1,int z1,int x2,int z2,Material wall,Material roof,Material trim) {
