@@ -582,8 +582,14 @@ final class CityBlueprint {
         // Cross-shaped paved walkways with a stepped pond at the centre.
         box((x1 + x2) / 2 - 2, 0, z1 + 4, (x1 + x2) / 2 + 2, 0, z2 - 4, Material.SMOOTH_STONE);
         box(x1 + 4, 0, (z1 + z2) / 2 - 2, x2 - 4, 0, (z1 + z2) / 2 + 2, Material.SMOOTH_STONE);
-        box((x1 + x2) / 2 - 8, 0, (z1 + z2) / 2 - 7, (x1 + x2) / 2 + 8, 0, (z1 + z2) / 2 + 7, Material.WATER);
-        box((x1 + x2) / 2 - 10, 0, (z1 + z2) / 2 - 9, (x1 + x2) / 2 + 10, 0, (z1 + z2) / 2 + 9, Material.STONE_BRICKS);
+        int pondX = (x1 + x2) / 2;
+        int pondZ = (z1 + z2) / 2;
+        // Build the solid rim first, then fill only the enclosed basin with water.
+        box(pondX - 10, 0, pondZ - 9, pondX + 10, 0, pondZ + 9, Material.STONE_BRICKS);
+        box(pondX - 8, 0, pondZ - 7, pondX + 8, 0, pondZ + 7, Material.WATER);
+        // Two low footbridges keep routes open across the pond.
+        box(pondX - 2, 1, pondZ - 7, pondX + 2, 1, pondZ + 7, Material.SMOOTH_STONE);
+        box(pondX - 8, 1, pondZ - 2, pondX + 8, 1, pondZ + 2, Material.SMOOTH_STONE);
         // Pavilion and observation deck.
         box(x1 + 8, 1, z1 + 8, x1 + 24, 1, z1 + 22, Material.SPRUCE_PLANKS);
         for (int x : new int[]{x1 + 8, x1 + 24}) for (int z : new int[]{z1 + 8, z1 + 22})
