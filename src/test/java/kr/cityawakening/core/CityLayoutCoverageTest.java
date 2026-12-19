@@ -135,7 +135,7 @@ class CityLayoutCoverageTest {
     @Test
     void mountainRidgeRisesAboveTheTallestBuildingButStaysInsideTheBuildScanHeight() throws IOException {
         String source = Files.readString(Path.of("src/main/java/kr/cityawakening/core/CityMapBuilder.java"));
-        assertTrue(source.contains("int h = 18 + depth + Math.floorMod(along * 7 + depth * 11 + (negativeSide ? 3 : 9), 5);"));
+        assertTrue(source.contains("int h = 24 + depth + Math.floorMod(along * 7 + depth * 11 + (negativeSide ? 3 : 9), 5);"));
         int highestRidge = 24 + 29 + 4;
         int tallestBuildingEyeHeight = 1 + 7 * 6 + 7 + 2;
         int scanHeight = 60;
