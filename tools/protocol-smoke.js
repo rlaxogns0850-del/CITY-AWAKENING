@@ -58,6 +58,8 @@ function connectBot(index) {
     };
 
     client.citySmokeAbilityUseSent = false;
+    client.citySmokeDecodeErrorCount = 0;
+    client.citySmokeEnded = false;
 
     const timer = setTimeout(() => {
       finish(new Error(`Timed out connecting ${username} to ${host}:${port}`));
@@ -128,15 +130,29 @@ function connectBot(index) {
       });
     }
 
-    client.once('error', error => {
+    // Keep a persistent error listener. minecraft-protocol can emit more than one
+    // recoverable packet-decode warning while reading 1.21.1 item data components.
+    // A one-shot listener would be removed after the first warning; Node then treats
+    // the next 'error' event as unhandled and terminates the entire smoke process.
+    client.on('error', error => {
       const wrapped = new Error(`Protocol client error for ${username}: ${error.message}`);
-      if (!settled) finish(wrapped);
-      else console.error(wrapped.stack || wrapped);
+      if (!settled) {
+        finish(wrapped);
+        return;
+      }
+      client.citySmokeDecodeErrorCount++;
+      if (client.citySmokeDecodeErrorCount <= 2) {
+        console.warn(`Non-fatal post-login protocol decode warning for ${username}: ${error.message}`);
+      }
     });
-    client.once('end', reason => {
-      if (!settled) finish(new Error(
-        `Connection ended before login for ${username}: ${reason || 'unknown'}`
-      ));
+    client.on('end', reason => {
+      if (!settled) {
+        finish(new Error(
+          `Connection ended before login for ${username}: ${reason || 'unknown'}`
+        ));
+      } else {
+        client.citySmokeEnded = true;
+      }
     });
   });
 }
@@ -145,7 +161,12 @@ async function closeClients() {
   for (const client of clients) {
     try { client.end(); } catch {}
   }
-  await delay(300);
+  await delay(500);
+  const decodeWarnings = clients.reduce((total, client) =>
+    total + (client.citySmokeDecodeErrorCount || 0), 0);
+  console.log('BOT_PROTOCOL_DECODE_WARNINGS=' + decodeWarnings);
+  const ended = clients.filter(client => client.citySmokeEnded).length;
+  console.log('BOT_CONNECTIONS_CLOSED=' + ended + '/' + clients.length);
 }
 
 async function main() {
