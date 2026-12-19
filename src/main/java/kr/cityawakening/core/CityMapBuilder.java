@@ -750,8 +750,10 @@ public final class CityMapBuilder implements Listener {
         box(middle-1,yy,z1+2,middle+1,yy,z2-2,Material.LIGHT_GRAY_CARPET);
         for(int row=0;row<3;row++) {
             int rz=z1+5+row*4;
-            box(x1+4,yy,rz,x1+7,yy,rz+1,Material.OAK_PLANKS);
-            box(x1+5,yy+1,rz,x1+6,yy+1,rz,Material.BOOKSHELF);
+            // Keep the rear-left service stairwell clear (stairX=x1+5).
+            // Left-side desks sit farther into the classroom, not across the shaft.
+            box(x1+9,yy,rz,x1+12,yy,rz+1,Material.OAK_PLANKS);
+            box(x1+10,yy+1,rz,x1+11,yy+1,rz,Material.BOOKSHELF);
             box(middle+4,yy,rz,x2-4,yy,rz+1,Material.OAK_PLANKS);
             box(middle+5,yy+1,rz,middle+6,yy+1,rz,Material.BOOKSHELF);
         }
