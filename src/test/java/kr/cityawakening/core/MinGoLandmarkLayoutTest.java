@@ -22,6 +22,20 @@ class MinGoLandmarkLayoutTest {
     }
 
     @Test
+    void parkCourtAndPerimeterForestHaveClearVisibleFootprints() throws IOException {
+        String src = Files.readString(Path.of("src/main/java/kr/cityawakening/core/CityBlueprint.java"));
+        assertTrue(src.contains("x <= x2 - 30"));
+        assertFalse(src.contains("streetTree(x2 - 6, z, 8)"),
+            "The eastern tree row must not cover the park half-court.");
+        assertTrue(src.contains("tree(p, -196"));
+        assertTrue(src.contains("tree(p, 196"));
+        assertTrue(src.contains("tree(-196, p"));
+        assertTrue(src.contains("tree(196, p"));
+        assertFalse(src.contains("tree(p, -202"));
+        assertFalse(src.contains("tree(202, p"));
+    }
+
+    @Test
     void interiorsHaveEntrancesStairwellsFurnitureAndRecessedLighting() throws IOException {
         String src = Files.readString(Path.of("src/main/java/kr/cityawakening/core/CityBlueprint.java"));
         assertTrue(src.contains("private void entrance("));
