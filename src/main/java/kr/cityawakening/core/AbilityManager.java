@@ -278,11 +278,14 @@ public final class AbilityManager implements Listener {
         ItemMeta meta = item.getItemMeta();
         meta.setDisplayName(ChatColor.GOLD + ability.name + (draft ? ChatColor.YELLOW + " — 선택" : ChatColor.GRAY + " — " + ability.weapon));
         meta.setCustomModelData(abilities.indexOf(ability) + 1);
-        meta.setLore(List.of(ChatColor.GRAY + "무기: " + ability.weapon,
-            ChatColor.GRAY + "우클릭: 액티브 / 별도 별 아이템: 궁극기",
+        meta.setLore(List.of(
+            ChatColor.GRAY + "무기: " + ability.weapon,
+            ChatColor.YELLOW + "액티브 (우클릭)",
+            ChatColor.WHITE + UniqueAbilityEngine.activeDescription(ability.id),
+            ChatColor.LIGHT_PURPLE + "궁극기 (별 아이템 우클릭)",
+            ChatColor.WHITE + UniqueAbilityEngine.ultimateDescription(ability.id),
             ChatColor.GRAY + "근접 추가 피해: +" + String.format(Locale.US, "%.2f", ability.weaponDamageBonus),
             ChatColor.GRAY + "능력 위력: " + String.format(Locale.US, "%.2f", ability.power),
-            ChatColor.GRAY + "고유 전투 패턴: #" + (ability.signature + 1),
             ChatColor.GRAY + "재사용 대기시간: " + ability.cooldown + "초"));
         if (!draft) meta.getPersistentDataContainer().set(abilityKey, PersistentDataType.STRING, ability.id);
         item.setItemMeta(meta);
@@ -293,7 +296,10 @@ public final class AbilityManager implements Listener {
         ItemStack item = new ItemStack(Material.NETHER_STAR);
         ItemMeta meta = item.getItemMeta();
         meta.setDisplayName(ChatColor.LIGHT_PURPLE + ability.name + " — 궁극기");
-        meta.setLore(List.of(ChatColor.GRAY + "우클릭: 궁극기 발동",
+        meta.setLore(List.of(
+            ChatColor.LIGHT_PURPLE + "궁극기 효과",
+            ChatColor.WHITE + UniqueAbilityEngine.ultimateDescription(ability.id),
+            ChatColor.GRAY + "우클릭: 궁극기 발동",
             ChatColor.GRAY + "재사용 대기시간: 90초",
             ChatColor.DARK_PURPLE + "능력: " + ability.name));
         meta.getPersistentDataContainer().set(ultimateKey, PersistentDataType.STRING, ability.id);
