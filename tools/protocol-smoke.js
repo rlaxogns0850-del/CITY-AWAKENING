@@ -161,7 +161,18 @@ async function closeClients() {
   for (const client of clients) {
     try { client.end(); } catch {}
   }
+  // Give minecraft-protocol a short grace period to send the disconnect packet,
+  // then destroy any socket that remains open so the CI process cannot hang.
   await delay(500);
+  for (const client of clients) {
+    try {
+      const socket = client.socket || client._client?.socket;
+      if (socket && !socket.destroyed && typeof socket.destroy === 'function') {
+        socket.destroy();
+      }
+    } catch {}
+  }
+  await delay(250);
   const decodeWarnings = clients.reduce((total, client) =>
     total + (client.citySmokeDecodeErrorCount || 0), 0);
   console.log('BOT_PROTOCOL_DECODE_WARNINGS=' + decodeWarnings);
@@ -210,9 +221,14 @@ async function main() {
     console.log('BOT_LOGIN_SUCCESS=16');
 
     await waitForSignal('disconnect.signal', 120000);
+    marker('bots-disconnect-signal.received', '16');
+    console.log('BOT_DISCONNECT_SIGNAL_RECEIVED=16');
     await closeClients();
     marker('bots-disconnected.ready', '16');
     console.log('BOT_DISCONNECTED=16');
+    // This smoke helper has completed every assertion. Exit explicitly so lingering
+    // protocol-parser timers cannot hold the GitHub Actions job open.
+    process.exit(0);
   } catch (error) {
     console.error(error.stack || error);
     await closeClients();
