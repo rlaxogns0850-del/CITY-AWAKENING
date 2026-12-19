@@ -348,7 +348,28 @@ jobs:
             exit 1
           fi
           touch smoke/disconnect.signal
+          for _ in $(seq 1 30); do
+            if test -f smoke/bots-disconnected.ready; then break; fi
+            if ! kill -0 "$BOT_PID" 2>/dev/null; then
+              echo 'Protocol smoke client exited before writing its disconnect marker.'
+              cat smoke/protocol-bots.log
+              exit 1
+            fi
+            sleep 1
+          done
+          if ! test -f smoke/bots-disconnected.ready; then
+            echo 'Protocol smoke client did not finish its disconnect phase within 30 seconds.'
+            cat smoke/protocol-bots.log
+            kill -TERM "$BOT_PID" 2>/dev/null || true
+            wait "$BOT_PID" 2>/dev/null || true
+            exit 1
+          fi
           wait "$BOT_PID"
+          if ! test -f smoke/bots-disconnect-signal.received; then
+            echo 'Protocol smoke client did not acknowledge the disconnect signal.'
+            cat smoke/protocol-bots.log
+            exit 1
+          fi
           if ! test -f smoke/bots-ability-use.sent || ! test -f smoke/bots-ability-used.ready; then
             echo 'The first protocol client did not successfully activate its selected ability.'
             cat smoke/startup.log
@@ -383,6 +404,9 @@ jobs:
             smoke/plugins/CityAwakening/config.yml
             smoke/plugins/CityAwakening/player-snapshots.yml
             smoke/city_build/CITY-AWAKENING-GENERATED
+            smoke/disconnect.signal
+            smoke/bots-disconnect-signal.received
+            smoke/bots-disconnected.ready
           if-no-files-found: warn
           retention-days: 7
       - name: Generate high-resolution weapons and 3D models
