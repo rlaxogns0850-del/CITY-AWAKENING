@@ -24,8 +24,8 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: city-awakening-server-pack-v2
-  cancel-in-progress: true
+  group: city-awakening-server-pack-v2-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-latest
