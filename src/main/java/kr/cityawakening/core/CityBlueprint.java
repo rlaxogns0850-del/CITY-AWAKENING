@@ -12,6 +12,8 @@ import java.util.List;
  * all emitted as fresh deterministic cuboids.
  */
 final class CityBlueprint {
+    private static final int HALF_MAP = 224;
+    private static final int HEIGHT_LIMIT = 80;
     private final List<CityMapBuilder.Cuboid> jobs = new ArrayList<>();
 
     private enum Front { NORTH, SOUTH, EAST, WEST }
@@ -37,8 +39,10 @@ final class CityBlueprint {
 
     private void box(int x1, int y1, int z1, int x2, int y2, int z2, Material material) {
         if (x1 > x2 || y1 > y2 || z1 > z2) throw new IllegalArgumentException("Invalid city cuboid");
-        if (x1 < -224 || x2 > 223 || z1 < -224 || z2 > 223)
+        if (x1 < -HALF_MAP || x2 >= HALF_MAP || z1 < -HALF_MAP || z2 >= HALF_MAP)
             throw new IllegalArgumentException("City feature outside 448x448 boundary: " + x1 + "," + z1);
+        if (y1 < 0 || y2 >= HEIGHT_LIMIT)
+            throw new IllegalArgumentException("City feature outside the 80-block build volume: " + y1 + ".." + y2);
         jobs.add(new CityMapBuilder.Cuboid(x1, y1, z1, x2, y2, z2, material));
     }
 
