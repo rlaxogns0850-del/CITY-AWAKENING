@@ -38,31 +38,31 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -f build/libs/CITY-AWAKENING-0.9.15.jar
-          jar tf build/libs/CITY-AWAKENING-0.9.15.jar | grep -q 'plugin.yml'
-          unzip -p build/libs/CITY-AWAKENING-0.9.15.jar plugin.yml | grep -q "version: 0.9.15"
-          jar tf build/libs/CITY-AWAKENING-0.9.15.jar | grep -q 'AbilityManager.class'
-          jar tf build/libs/CITY-AWAKENING-0.9.15.jar | grep -q 'UniqueAbilityEngine.class'
-          jar tf build/libs/CITY-AWAKENING-0.9.15.jar | grep -q 'MatchCombatPolicy.class'
-          jar tf build/libs/CITY-AWAKENING-0.9.15.jar | grep -q 'PlayerSnapshotStore.class'
-          jar tf build/libs/CITY-AWAKENING-0.9.15.jar | grep -q 'PlayerSnapshotPersistenceVerifier.class'
-          jar tf build/libs/CITY-AWAKENING-0.9.15.jar | grep -q 'DownedManager.class'
-          jar tf build/libs/CITY-AWAKENING-0.9.15.jar | grep -q 'SupplyDropManager.class'
-          jar tf build/libs/CITY-AWAKENING-0.9.15.jar | grep -q 'MatchStatsManager.class'
-          jar tf build/libs/CITY-AWAKENING-0.9.15.jar | grep -q 'MatchPlayerSnapshot.class'
+          test -f build/libs/CITY-AWAKENING-0.9.16.jar
+          jar tf build/libs/CITY-AWAKENING-0.9.16.jar | grep -q 'plugin.yml'
+          unzip -p build/libs/CITY-AWAKENING-0.9.16.jar plugin.yml | grep -q "version: 0.9.16"
+          jar tf build/libs/CITY-AWAKENING-0.9.16.jar | grep -q 'AbilityManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.9.16.jar | grep -q 'UniqueAbilityEngine.class'
+          jar tf build/libs/CITY-AWAKENING-0.9.16.jar | grep -q 'MatchCombatPolicy.class'
+          jar tf build/libs/CITY-AWAKENING-0.9.16.jar | grep -q 'PlayerSnapshotStore.class'
+          jar tf build/libs/CITY-AWAKENING-0.9.16.jar | grep -q 'PlayerSnapshotPersistenceVerifier.class'
+          jar tf build/libs/CITY-AWAKENING-0.9.16.jar | grep -q 'DownedManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.9.16.jar | grep -q 'SupplyDropManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.9.16.jar | grep -q 'MatchStatsManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.9.16.jar | grep -q 'MatchPlayerSnapshot.class'
       - name: Download Paper 1.21.1
         id: paper
         shell: bash
         run: |
           set -euo pipefail
           API="https://fill.papermc.io/v3/projects/paper/versions/1.21.1/builds?channel=STABLE"
-          BUILDS="$(curl -fsSL -H 'User-Agent: CITY-AWAKENING/0.9.15 (https://github.com/rlaxogns0850-del/CITY-AWAKENING)' "$API")"
+          BUILDS="$(curl -fsSL -H 'User-Agent: CITY-AWAKENING/0.9.16 (https://github.com/rlaxogns0850-del/CITY-AWAKENING)' "$API")"
           BUILD_JSON="$(printf '%s' "$BUILDS" | jq -c 'first(.[] | select(.channel == "STABLE"))')"
           test "$BUILD_JSON" != "null"
           BUILD="$(printf '%s' "$BUILD_JSON" | jq -r '.id')"
           URL="$(printf '%s' "$BUILD_JSON" | jq -r '.downloads["server:default"].url')"
           SHA="$(printf '%s' "$BUILD_JSON" | jq -r '.downloads["server:default"].checksums.sha256')"
-          curl -fL -H 'User-Agent: CITY-AWAKENING/0.9.15 (https://github.com/rlaxogns0850-del/CITY-AWAKENING)' "$URL" -o paper-1.21.1.jar
+          curl -fL -H 'User-Agent: CITY-AWAKENING/0.9.16 (https://github.com/rlaxogns0850-del/CITY-AWAKENING)' "$URL" -o paper-1.21.1.jar
           echo "$SHA  paper-1.21.1.jar" | sha256sum -c -
           echo "build=$BUILD" >> "$GITHUB_OUTPUT"
       - name: Download compatible open-source tools
@@ -74,7 +74,7 @@ jobs:
             local version_id="$1"
             local output="$2"
             local metadata url sha
-            metadata="$(curl -fsSL -H 'User-Agent: CITY-AWAKENING/0.9.15 (https://github.com/rlaxogns0850-del/CITY-AWAKENING)' "https://api.modrinth.com/v2/version/$version_id")"
+            metadata="$(curl -fsSL -H 'User-Agent: CITY-AWAKENING/0.9.16 (https://github.com/rlaxogns0850-del/CITY-AWAKENING)' "https://api.modrinth.com/v2/version/$version_id")"
             url="$(printf '%s' "$metadata" | jq -r '.files[] | select(.primary == true) | .url' | head -n1)"
             sha="$(printf '%s' "$metadata" | jq -r '.files[] | select(.primary == true) | .hashes.sha512' | head -n1)"
             test -n "$url" && test "$url" != "null"
@@ -110,7 +110,7 @@ jobs:
           enable-command-block=false
           PROPERTIES
           cp paper-1.21.1.jar smoke/paper.jar
-          cp build/libs/CITY-AWAKENING-0.9.15.jar downloaded-plugins/*.jar smoke/plugins/
+          cp build/libs/CITY-AWAKENING-0.9.16.jar downloaded-plugins/*.jar smoke/plugins/
           printf 'eula=true\n' > smoke/eula.txt
           mkfifo smoke/console
           (cd smoke && timeout 600s java -Dcity.snapshot.selftest=true -Xms1G -Xmx3G -jar paper.jar --nogui < console > startup.log 2>&1) &
@@ -149,7 +149,7 @@ jobs:
             cat smoke/startup.log
             exit 1
           fi
-          if ! grep -q 'CITY: AWAKENING city map v0.6.0 - 384x384' smoke/city_build/CITY-AWAKENING-GENERATED; then
+          if ! grep -q 'CITY: AWAKENING city map v0.7.0 - 384x384 interior-revamp' smoke/city_build/CITY-AWAKENING-GENERATED; then
             echo 'Generated city marker does not identify the 384x384 map.'
             cat smoke/city_build/CITY-AWAKENING-GENERATED
             exit 1
@@ -404,7 +404,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: CITY-AWAKENING-smoke-diagnostics-v0.9.15
+          name: CITY-AWAKENING-smoke-diagnostics-v0.9.16
           path: |
             smoke/startup.log
             smoke/protocol-bots.log
@@ -428,30 +428,38 @@ jobs:
           python - <<'PY'
           import glob, json, struct, zlib
           from pathlib import Path
-          models = glob.glob('resourcepack/assets/cityawakening/models/item/weapon_*.json')
+          models = sorted(glob.glob('resourcepack/assets/cityawakening/models/item/weapon_[0-9][0-9].json'))
+          textures = sorted(glob.glob('resourcepack/assets/cityawakening/textures/item/weapon_[0-9][0-9].png'))
           assert len(models) == 50, f'expected 50 weapon models, found {len(models)}'
+          assert len(textures) == 50, f'expected 50 individual weapon textures, found {len(textures)}'
           model_documents = []
-          geometry_documents = []
-          for path in models:
+          texture_documents = []
+          for index, path in enumerate(models, 1):
               model = json.load(open(path, encoding='utf-8'))
               model_documents.append(json.dumps(model, sort_keys=True))
-              assert model['textures']['layer0'] == 'cityawakening:item/weapon_atlas', path
-              assert len(model['elements']) >= 3, f'missing 3D geometry: {path}'
-              geometry = []
-              for element in model['elements']:
-                  clean = {key: value for key, value in element.items() if key != 'faces'}
-                  clean_faces = {}
-                  for face, values in element.get('faces', {}).items():
-                      clean_faces[face] = {key: value for key, value in values.items() if key != 'uv'}
-                      assert values['texture'] == '#layer0', path
-                      assert len(values.get('uv', [])) == 4, path
-                  clean['faces'] = clean_faces
-                  geometry.append(clean)
-                  for axis in ('from', 'to'):
-                      assert len(element[axis]) == 3 and all(0 <= n <= 16 for n in element[axis]), path
-              geometry_documents.append(json.dumps(geometry, sort_keys=True))
+              expected_texture = f'cityawakening:item/weapon_{index:02d}'
+              assert model['textures']['layer0'] == expected_texture, path
+              assert model['textures']['edge'] == 'cityawakening:item/weapon_edge', path
+              assert len(model['elements']) == 1, f'expected one clean weapon silhouette slab: {path}'
+              element = model['elements'][0]
+              faces = element['faces']
+              assert faces['north']['texture'] == '#layer0' and faces['south']['texture'] == '#layer0', path
+              for face in ('east', 'west', 'up', 'down'):
+                  assert faces[face]['texture'] == '#edge', path
+              for face in ('north', 'south'):
+                  assert faces[face]['uv'] == [0, 0, 16, 16], path
+              for axis in ('from', 'to'):
+                  assert len(element[axis]) == 3 and all(0 <= n <= 16 for n in element[axis]), path
+              tex_path = f'resourcepack/assets/cityawakening/textures/item/weapon_{index:02d}.png'
+              raw = Path(tex_path).read_bytes()
+              assert raw[:8] == b'\x89PNG\r\n\x1a\n', tex_path
+              width, height = struct.unpack('>II', raw[16:24])
+              assert (width, height) == (64, 64), tex_path
+              texture_documents.append(raw)
           assert len(set(model_documents)) == 50, 'weapon model JSON files are not individually unique'
-          assert len(set(geometry_documents)) == 50, 'expected 50 distinct 3D weapon geometries'
+          assert len(set(texture_documents)) == 50, 'expected 50 individually distinct weapon textures'
+          edge = Path('resourcepack/assets/cityawakening/textures/item/weapon_edge.png').read_bytes()
+          assert edge[:8] == b'\x89PNG\r\n\x1a\n', 'missing weapon edge texture'
           iron = json.load(open('resourcepack/assets/minecraft/models/item/iron_sword.json', encoding='utf-8'))
           assert len(iron['overrides']) == 50, f'expected 50 overrides, found {len(iron["overrides"])}'
           png = Path('resourcepack/assets/cityawakening/textures/item/weapon_atlas.png').read_bytes()
@@ -495,20 +503,20 @@ jobs:
           set -euo pipefail
           mkdir -p dist/CITY-AWAKENING-Server/plugins dist/CITY-AWAKENING-Server/resourcepacks
           cp paper-1.21.1.jar dist/CITY-AWAKENING-Server/paper-1.21.1.jar
-          cp build/libs/CITY-AWAKENING-0.9.15.jar downloaded-plugins/*.jar dist/CITY-AWAKENING-Server/plugins/
+          cp build/libs/CITY-AWAKENING-0.9.16.jar downloaded-plugins/*.jar dist/CITY-AWAKENING-Server/plugins/
           cp server/start.bat server/start.sh server/eula.txt server/server.properties server/README-FIRST.txt server/OPEN-SOURCE-NOTICES.txt dist/CITY-AWAKENING-Server/
           cp -a smoke/city_build dist/CITY-AWAKENING-Server/city_build
           (cd resourcepack && zip -qr ../dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip .)
-          cp dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip dist/CITY-AWAKENING-Server/CITY-AWAKENING-ResourcePack-v0.9.15.zip
-          printf 'Source commit: %s\nPaper version: 1.21.1 build %s\nCITY plugin: 0.9.15\nCity map: 384x384, 29 main buildings\nWorldEdit: 7.3.8\nWorldGuard: 7.0.12\n' "$GITHUB_SHA" "$PAPER_BUILD" > dist/CITY-AWAKENING-Server/BUILD-INFO.txt
-          test -f dist/CITY-AWAKENING-Server/plugins/CITY-AWAKENING-0.9.15.jar
+          cp dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip dist/CITY-AWAKENING-Server/CITY-AWAKENING-ResourcePack-v0.9.16.zip
+          printf 'Source commit: %s\nPaper version: 1.21.1 build %s\nCITY plugin: 0.9.16\nCity map: 384x384, 29 main buildings\nWorldEdit: 7.3.8\nWorldGuard: 7.0.12\n' "$GITHUB_SHA" "$PAPER_BUILD" > dist/CITY-AWAKENING-Server/BUILD-INFO.txt
+          test -f dist/CITY-AWAKENING-Server/plugins/CITY-AWAKENING-0.9.16.jar
           test -f dist/CITY-AWAKENING-Server/city_build/CITY-AWAKENING-GENERATED
           unzip -t dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip
-          (cd dist && zip -qr CITY-AWAKENING-Server-Pack-v0.9.15.zip CITY-AWAKENING-Server)
-          unzip -t dist/CITY-AWAKENING-Server-Pack-v0.9.15.zip
+          (cd dist && zip -qr CITY-AWAKENING-Server-Pack-v0.9.16.zip CITY-AWAKENING-Server)
+          unzip -t dist/CITY-AWAKENING-Server-Pack-v0.9.16.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: CITY-AWAKENING-Server-Pack-v0.9.15
-          path: dist/CITY-AWAKENING-Server-Pack-v0.9.15.zip
+          name: CITY-AWAKENING-Server-Pack-v0.9.16
+          path: dist/CITY-AWAKENING-Server-Pack-v0.9.16.zip
           if-no-files-found: error
           retention-days: 14
