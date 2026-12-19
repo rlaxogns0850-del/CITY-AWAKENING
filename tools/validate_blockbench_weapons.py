@@ -42,6 +42,7 @@ def main():
             encoded = texture["source"]
             assert encoded.startswith("data:image/png;base64,")
             decoded = base64.b64decode(encoded.split(",", 1)[1], validate=True)
+            assert texture.get("mode") == "bitmap"
             actual_size = png_size(decoded)
             expected_size = (64, 64) if texture["id"] == "layer0" else (16, 16)
             assert actual_size == expected_size, (source_path, texture["id"], actual_size)
