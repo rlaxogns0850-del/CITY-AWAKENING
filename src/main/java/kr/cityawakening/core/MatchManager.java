@@ -205,8 +205,6 @@ public final class MatchManager {
         state = MatchState.ACTIVE;
         plugin.getMatchStatsManager().recordMatchStarted(participants);
         Location spawn = arena.getSpawnLocation();
-        int minimumSpawnDistance = Math.max(24,
-            plugin.getConfig().getInt("match.spawn.minimum-distance", 56));
         for (int index = 0; index < players.size(); index++) {
             Player player = players.get(index);
             player.getInventory().clear();
@@ -229,8 +227,7 @@ public final class MatchManager {
             player.setSaturation(20.0f);
             player.setFireTicks(0);
             player.setFallDistance(0.0f);
-            player.sendMessage(ChatColor.AQUA + "시작 위치가 분산 배정되었습니다. 다른 참가자와 최소 약 "
-                + minimumSpawnDistance + "블록 간격을 두고 시작합니다.");
+            player.sendMessage(ChatColor.AQUA + "시작 위치가 분산 배정되었습니다. 주변을 살피고 전투를 준비하세요.");
         }
         beginWorldBorder(arena, spawn);
         plugin.getSupplyDropManager().start(arena, spawn);
