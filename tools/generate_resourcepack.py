@@ -421,7 +421,7 @@ def main():
         metal = (194, 211, 229)
         glow = tuple(min(255, int((accent[i]+light[i])/2+34)) for i in range(3))
         gold = (255, 211, 125)
-        swatches = [shade(dark,-8), metal, accent, glow]
+        swatches = [shade(dark,-8), shade(metal,tier*4), shade(accent,tier*7), shade(glow,tier*5)]
         material_pixels = [[rgba(swatches[min(3,x//4)]) for x in range(16)] for _ in range(16)]
         for tile, color in enumerate(swatches):
             for x in range(tile*4,tile*4+4):
