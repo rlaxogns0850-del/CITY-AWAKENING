@@ -12,8 +12,11 @@ class WeaponModelTextureCoverageTest {
     @Test
     void fiftyWeaponDesignsUseTenDistinctArchetypesAndFiveVisualTiers() throws IOException {
         String generator = Files.readString(Path.of("tools/generate_resourcepack.py"));
-        assertTrue(generator.contains("DRAWERS = [draw_sword, draw_axe, draw_trident, draw_staff, draw_bow"));
-        assertTrue(generator.contains("draw_daggers, draw_hammer, draw_scythe, draw_crescents, draw_flail"));
+        for (String archetype : new String[] {"ARC BLADE", "EMBER CLEAVER", "VOID TRIDENT",
+            "ASTRAL STAFF", "TEMPEST BOW", "BLOODFANG", "TITAN HAMMER",
+            "GLACIAL REAPER", "RIFT CRESCENTS", "VENOM FLAIL"}) {
+            assertTrue(generator.contains("# " + archetype), "Missing weapon archetype: " + archetype);
+        }
         assertTrue(generator.contains("shape, tier = index % 10, index // 10"));
         assertTrue(generator.contains("TIER_NAMES = [\"STANDARD\", \"REFINED\", \"ARCANE\", \"LEGENDARY\", \"MYTHIC\"]"));
         assertTrue(generator.contains("draw_tier_aura("));
