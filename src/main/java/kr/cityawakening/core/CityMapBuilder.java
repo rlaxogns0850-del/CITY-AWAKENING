@@ -188,7 +188,7 @@ public final class CityMapBuilder implements Listener {
                     }
                     world.setSpawnLocation(0, 101, 0);
                     try {
-                        Files.writeString(world.getWorldFolder().toPath().resolve("CITY-AWAKENING-GENERATED"), "CITY: AWAKENING city map v0.7.0 - 384x384 interior-revamp");
+                        Files.writeString(world.getWorldFolder().toPath().resolve("CITY-AWAKENING-GENERATED"), "CITY: AWAKENING city map v0.8.0 - 384x384 architectural-diversity");
                     } catch (IOException ex) {
                         plugin.getLogger().warning("Could not write city generation marker: " + ex.getMessage());
                     }
@@ -283,86 +283,86 @@ public final class CityMapBuilder implements Listener {
             box(i,0,1,i+2,0,10,Material.WHITE_CONCRETE);
         }
         // Central transit / command hub, 3 floors plus roof.
-        building(-60,-58,-24,-37,3,Material.SMOOTH_QUARTZ,Material.CYAN_STAINED_GLASS,Material.LIGHT_GRAY_CONCRETE);
+        building(-60,-58,-24,-37,3,BuildingStyle.HUB,Material.SMOOTH_QUARTZ,Material.CYAN_STAINED_GLASS,Material.LIGHT_GRAY_CONCRETE);
         roomFurniture(-57,-55,-27,-40,1);
         // NW office tower: 7 floors.
-        building(-105,-105,-78,-78,7,Material.GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
+        building(-105,-105,-78,-78,7,BuildingStyle.OFFICE,Material.GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=7;f++) officeFloor(-102,-102,-81,-81,f);
         // NE shopping and food hall: 2 floors.
-        building(78,-105,113,-80,2,Material.WHITE_CONCRETE,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
+        building(78,-105,113,-80,2,BuildingStyle.RETAIL,Material.WHITE_CONCRETE,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
         shopFloor(81,-102,110,-83,1);
         shopFloor(81,-102,110,-83,2);
         // SW residential block: 5 floors.
-        building(-112,78,-83,103,5,Material.LIGHT_GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
+        building(-112,78,-83,103,5,BuildingStyle.RESIDENTIAL,Material.LIGHT_GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=5;f++) apartmentFloor(-109,81,-86,100,f);
         // SE research / medical center: 4 floors.
-        building(78,78,109,105,4,Material.QUARTZ_BLOCK,Material.TINTED_GLASS,Material.SMOOTH_STONE);
+        building(78,78,109,105,4,BuildingStyle.MEDICAL,Material.QUARTZ_BLOCK,Material.TINTED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=4;f++) labFloor(81,81,106,102,f);
         // West parking garage: 3 levels.
-        building(-116,-35,-82,-18,3,Material.GRAY_CONCRETE,Material.BLACK_STAINED_GLASS,Material.STONE);
+        building(-116,-35,-82,-18,3,BuildingStyle.PARKING,Material.GRAY_CONCRETE,Material.BLACK_STAINED_GLASS,Material.STONE);
         for (int f=1;f<=3;f++) garageFloor(-113,-32,-85,-18,f);
         // East security / utilities.
-        building(82,15,109,39,3,Material.DEEPSLATE_TILES,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
+        building(82,15,109,39,3,BuildingStyle.SECURITY,Material.DEEPSLATE_TILES,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=3;f++) controlFloor(85,18,106,36,f);
         // Existing central district plus the new outer ring fill the expanded 384x384 arena.
         // Inner north-west office and north-east residential towers.
-        building(-56,-112,-27,-84,4,Material.WHITE_CONCRETE,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
+        building(-56,-112,-27,-84,4,BuildingStyle.OFFICE,Material.WHITE_CONCRETE,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=4;f++) officeFloor(-53,-109,-30,-87,f);
-        building(23,-112,54,-84,5,Material.LIGHT_GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
+        building(23,-112,54,-84,5,BuildingStyle.RESIDENTIAL,Material.LIGHT_GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=5;f++) apartmentFloor(26,-109,51,-87,f);
 
         // Outer north-west shopping block and north-east utility building.
-        building(-119,-58,-88,-39,3,Material.WHITE_CONCRETE,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
+        building(-119,-58,-88,-39,3,BuildingStyle.RETAIL,Material.WHITE_CONCRETE,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=3;f++) shopFloor(-116,-55,-91,-42,f);
-        building(78,-56,109,-28,4,Material.DEEPSLATE_TILES,Material.TINTED_GLASS,Material.SMOOTH_STONE);
+        building(78,-56,109,-28,4,BuildingStyle.SECURITY,Material.DEEPSLATE_TILES,Material.TINTED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=4;f++) controlFloor(81,-53,106,-31,f);
 
         // Outer south-west market, south-east apartment tower and inner south blocks.
-        building(-119,23,-88,54,3,Material.WHITE_CONCRETE,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
+        building(-119,23,-88,54,3,BuildingStyle.RETAIL,Material.WHITE_CONCRETE,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=3;f++) shopFloor(-116,26,-91,51,f);
-        building(23,76,54,108,5,Material.LIGHT_GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
+        building(23,76,54,108,5,BuildingStyle.RESIDENTIAL,Material.LIGHT_GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=5;f++) apartmentFloor(26,79,51,105,f);
-        building(-56,23,-31,44,4,Material.GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
+        building(-56,23,-31,44,4,BuildingStyle.OFFICE,Material.GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=4;f++) officeFloor(-53,26,-34,41,f);
-        building(31,23,56,44,4,Material.QUARTZ_BLOCK,Material.TINTED_GLASS,Material.SMOOTH_STONE);
+        building(31,23,56,44,4,BuildingStyle.LAB,Material.QUARTZ_BLOCK,Material.TINTED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=4;f++) labFloor(34,26,53,41,f);
-        building(-56,76,-27,108,3,Material.QUARTZ_BLOCK,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
+        building(-56,76,-27,108,3,BuildingStyle.RESIDENTIAL,Material.QUARTZ_BLOCK,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=3;f++) apartmentFloor(-53,79,-30,105,f);
 
         // East-side commercial frontage completes the lower avenue block.
-        building(78,45,109,58,2,Material.WHITE_CONCRETE,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
+        building(78,45,109,58,2,BuildingStyle.RETAIL,Material.WHITE_CONCRETE,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
         shopFloor(81,48,106,55,1);
         shopFloor(81,48,106,55,2);
 
         // New outer district buildings: a continuous playable ring, not an empty border expansion.
         // North outer district.
-        building(-184,-184,-154,-154,6,Material.GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
+        building(-184,-184,-154,-154,6,BuildingStyle.OFFICE,Material.GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=6;f++) officeFloor(-181,-181,-157,-157,f);
-        building(23,-184,54,-154,4,Material.WHITE_CONCRETE,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
+        building(23,-184,54,-154,4,BuildingStyle.RETAIL,Material.WHITE_CONCRETE,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=4;f++) shopFloor(26,-181,51,-157,f);
-        building(154,-184,184,-154,7,Material.LIGHT_GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
+        building(154,-184,184,-154,7,BuildingStyle.RESIDENTIAL,Material.LIGHT_GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=7;f++) apartmentFloor(157,-181,181,-157,f);
-        building(108,-184,133,-157,3,Material.DEEPSLATE_TILES,Material.TINTED_GLASS,Material.SMOOTH_STONE);
+        building(108,-184,133,-157,3,BuildingStyle.SECURITY,Material.DEEPSLATE_TILES,Material.TINTED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=3;f++) controlFloor(111,-181,130,-160,f);
 
         // West and east outer district landmarks.
-        building(-184,-58,-154,-28,4,Material.QUARTZ_BLOCK,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
+        building(-184,-58,-154,-28,4,BuildingStyle.MEDICAL,Material.QUARTZ_BLOCK,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=4;f++) labFloor(-181,-55,-157,-31,f);
-        building(154,-58,184,-28,5,Material.DEEPSLATE_TILES,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
+        building(154,-58,184,-28,5,BuildingStyle.SECURITY,Material.DEEPSLATE_TILES,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=5;f++) controlFloor(157,-55,181,-31,f);
-        building(-140,-58,-121,-28,3,Material.WHITE_CONCRETE,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
+        building(-140,-58,-121,-28,3,BuildingStyle.RETAIL,Material.WHITE_CONCRETE,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=3;f++) shopFloor(-137,-55,-124,-31,f);
-        building(118,-58,138,-28,4,Material.GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
+        building(118,-58,138,-28,4,BuildingStyle.OFFICE,Material.GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=4;f++) officeFloor(121,-55,135,-31,f);
 
         // South outer district.
-        building(-184,154,-154,184,5,Material.LIGHT_GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
+        building(-184,154,-154,184,5,BuildingStyle.RESIDENTIAL,Material.LIGHT_GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=5;f++) apartmentFloor(-181,157,-157,181,f);
-        building(23,154,54,184,4,Material.QUARTZ_BLOCK,Material.TINTED_GLASS,Material.SMOOTH_STONE);
+        building(23,154,54,184,4,BuildingStyle.MEDICAL,Material.QUARTZ_BLOCK,Material.TINTED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=4;f++) labFloor(26,157,51,181,f);
-        building(154,154,184,184,3,Material.WHITE_CONCRETE,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
+        building(154,154,184,184,3,BuildingStyle.RETAIL,Material.WHITE_CONCRETE,Material.CYAN_STAINED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=3;f++) shopFloor(157,157,181,181,f);
-        building(108,157,133,184,6,Material.GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
+        building(108,157,133,184,6,BuildingStyle.OFFICE,Material.GRAY_CONCRETE,Material.LIGHT_BLUE_STAINED_GLASS,Material.SMOOTH_STONE);
         for (int f=1;f<=6;f++) officeFloor(111,160,130,181,f);
 
         // Outer ring street lighting, kept clear of the building footprints.
@@ -379,8 +379,72 @@ public final class CityMapBuilder implements Listener {
         }
     }
 
-    private void building(int x1,int z1,int x2,int z2,int floors,Material wall,Material glass,Material floor) {
-        int h=floors*6+3;
+    private enum BuildingStyle {
+        HUB, OFFICE, RETAIL, RESIDENTIAL, MEDICAL, PARKING, SECURITY, LAB
+    }
+
+    private Material styleAccent(BuildingStyle style) {
+        return switch (style) {
+            case HUB -> Material.CYAN_CONCRETE;
+            case OFFICE -> Material.ORANGE_TERRACOTTA;
+            case RETAIL -> Material.YELLOW_CONCRETE;
+            case RESIDENTIAL -> Material.LIGHT_BLUE_CONCRETE;
+            case MEDICAL -> Material.RED_CONCRETE;
+            case PARKING -> Material.YELLOW_CONCRETE;
+            case SECURITY -> Material.BLACK_CONCRETE;
+            case LAB -> Material.LIGHT_BLUE_CONCRETE;
+        };
+    }
+
+    private Material styleBand(BuildingStyle style) {
+        return switch (style) {
+            case HUB -> Material.LIGHT_GRAY_CONCRETE;
+            case OFFICE -> Material.POLISHED_DEEPSLATE;
+            case RETAIL -> Material.WHITE_CONCRETE;
+            case RESIDENTIAL -> Material.SMOOTH_QUARTZ;
+            case MEDICAL -> Material.WHITE_CONCRETE;
+            case PARKING -> Material.GRAY_CONCRETE;
+            case SECURITY -> Material.DEEPSLATE_TILES;
+            case LAB -> Material.QUARTZ_BLOCK;
+        };
+    }
+
+    private int styleWindowStep(BuildingStyle style) {
+        return switch (style) {
+            case HUB, MEDICAL -> 4;
+            case OFFICE, RESIDENTIAL -> 5;
+            case RETAIL, SECURITY -> 7;
+            case PARKING -> 6;
+            case LAB -> 3;
+        };
+    }
+
+    private int styleWindowWidth(BuildingStyle style) {
+        return switch (style) {
+            case HUB, MEDICAL -> 2;
+            case OFFICE, LAB -> 2;
+            case RETAIL, RESIDENTIAL, PARKING -> 3;
+            case SECURITY -> 1;
+        };
+    }
+
+    private void building(int x1,int z1,int x2,int z2,int floors,BuildingStyle style,
+                          Material wall,Material glass,Material floor) {
+        Material accent = styleAccent(style);
+        Material band = styleBand(style);
+        int windowStep = styleWindowStep(style);
+        int windowWidth = styleWindowWidth(style);
+        int facadeFinStep = switch (style) {
+            case HUB -> 8;
+            case OFFICE -> 5;
+            case RETAIL -> 10;
+            case RESIDENTIAL -> 7;
+            case MEDICAL -> 6;
+            case PARKING -> 9;
+            case SECURITY -> 5;
+            case LAB -> 4;
+        };
+
         box(x1,0,z1,x2,0,z2,Material.DEEPSLATE_TILES);
         for(int f=0;f<floors;f++) {
             int fy=1+f*6;
@@ -389,66 +453,189 @@ public final class CityMapBuilder implements Listener {
             box(x1,fy+1,z2,x2,fy+4,z2,wall);
             box(x1,fy+1,z1,x1,fy+4,z2,wall);
             box(x2,fy+1,z1,x2,fy+4,z2,wall);
-            // Recessed window bands on all four facades.
-            for(int wx=x1+2;wx<x2-1;wx+=4) {
-                box(wx,fy+2,z1,wx+1,fy+3,z1,glass);
-                box(wx,fy+2,z2,wx+1,fy+3,z2,glass);
+
+            // Each building family has its own window rhythm and glazing width.
+            for(int wx=x1+2;wx+windowWidth<x2-1;wx+=windowStep) {
+                box(wx,fy+2,z1,wx+windowWidth,fy+3,z1,glass);
+                box(wx,fy+2,z2,wx+windowWidth,fy+3,z2,glass);
             }
-            for(int wz=z1+2;wz<z2-1;wz+=4) {
-                box(x1,fy+2,wz,x1,fy+3,wz+1,glass);
-                box(x2,fy+2,wz,x2,fy+3,wz+1,glass);
+            for(int wz=z1+2;wz+windowWidth<z2-1;wz+=windowStep) {
+                box(x1,fy+2,wz,x1,fy+3,wz+windowWidth,glass);
+                box(x2,fy+2,wz,x2,fy+3,wz+windowWidth,glass);
             }
-            // Facade fins and floor bands add depth and break up the plain box silhouette.
-            box(x1+1,fy+1,z1,x1+1,fy+4,z1,Material.CYAN_CONCRETE);
-            box(x2-1,fy+1,z1,x2-1,fy+4,z1,Material.CYAN_CONCRETE);
-            box(x1+1,fy+1,z2,x1+1,fy+4,z2,Material.CYAN_CONCRETE);
-            box(x2-1,fy+1,z2,x2-1,fy+4,z2,Material.CYAN_CONCRETE);
-            box(x1+1,fy+4,z1,x2-1,fy+4,z1,Material.LIGHT_GRAY_CONCRETE);
-            box(x1+1,fy+4,z2,x2-1,fy+4,z2,Material.LIGHT_GRAY_CONCRETE);
-            box(x1,fy+4,z1+1,x1,fy+4,z2-1,Material.LIGHT_GRAY_CONCRETE);
-            box(x2,fy+4,z1+1,x2,fy+4,z2-1,Material.LIGHT_GRAY_CONCRETE);
-            // Continuous facade fascia closes the one-block void between each wall band and the next floor.
-            // Flush facade fascia closes the one-block void without extending into streets or adjacent buildings.
-            box(x1,fy+5,z1,x2,fy+5,z1,Material.LIGHT_GRAY_CONCRETE);
-            box(x1,fy+5,z2,x2,fy+5,z2,Material.LIGHT_GRAY_CONCRETE);
-            box(x1,fy+5,z1,x1,fy+5,z2,Material.LIGHT_GRAY_CONCRETE);
-            box(x2,fy+5,z1,x2,fy+5,z2,Material.LIGHT_GRAY_CONCRETE);
-            // Continuous bright ceiling. Light panels are flush with the ceiling instead of hanging
-            // one block below it, which removes the floating lanterns seen in the old interior.
+
+            // Deep corner piers, family-specific floor bands and vertical fins make
+            // the silhouettes legible from street level instead of repeating one shell.
+            box(x1+1,fy+1,z1,x1+1,fy+4,z1,accent);
+            box(x2-1,fy+1,z1,x2-1,fy+4,z1,accent);
+            box(x1+1,fy+1,z2,x1+1,fy+4,z2,accent);
+            box(x2-1,fy+1,z2,x2-1,fy+4,z2,accent);
+            box(x1+1,fy+4,z1,x2-1,fy+4,z1,band);
+            box(x1+1,fy+4,z2,x2-1,fy+4,z2,band);
+            box(x1,fy+4,z1+1,x1,fy+4,z2-1,band);
+            box(x2,fy+4,z1+1,x2,fy+4,z2-1,band);
+            for(int finX=x1+4;finX<x2-2;finX+=facadeFinStep)
+                box(finX,fy+1,z1,finX,fy+4,z1,accent);
+            for(int finX=x1+4;finX<x2-2;finX+=facadeFinStep)
+                box(finX,fy+1,z2,finX,fy+4,z2,accent);
+
+            // Continuous facade fascia closes the one-block void between floors.
+            box(x1,fy+5,z1,x2,fy+5,z1,band);
+            box(x1,fy+5,z2,x2,fy+5,z2,band);
+            box(x1,fy+5,z1,x1,fy+5,z2,band);
+            box(x2,fy+5,z1,x2,fy+5,z2,band);
+
+            // Continuous bright ceiling and flush recessed lighting preserve
+            // the clean walkable interior from the previous city revision.
             box(x1+1,fy+5,z1+1,x2-1,fy+5,z2-1,Material.SMOOTH_QUARTZ);
             for(int lx=x1+3;lx<x2-2;lx+=6)
                 for(int lz=z1+3;lz<z2-2;lz+=6)
                     box(lx,fy+5,lz,lx+1,fy+5,lz+1,Material.SEA_LANTERN);
+
+            // Distinct street-facing details by building purpose.
+            switch (style) {
+                case HUB -> {
+                    if (f == 0) {
+                        box(x1+3,fy+4,z1-2,x2-3,fy+4,z1-1,Material.CYAN_STAINED_GLASS);
+                        box(x1+4,fy+1,z1-1,x1+4,fy+4,z1-1,Material.IRON_BLOCK);
+                        box(x2-4,fy+1,z1-1,x2-4,fy+4,z1-1,Material.IRON_BLOCK);
+                    }
+                }
+                case OFFICE -> {
+                    for (int fx=x1+5;fx<x2-3;fx+=8)
+                        box(fx,fy+1,z1-1,fx,fy+4,z1-1,Material.POLISHED_DEEPSLATE);
+                }
+                case RETAIL -> {
+                    if (f == 0) {
+                        box(x1+2,fy+4,z1-2,x2-2,fy+4,z1-1,Material.YELLOW_CONCRETE);
+                        box(x1+3,fy+1,z1-1,x1+3,fy+3,z1-1,Material.IRON_BARS);
+                        box(x2-3,fy+1,z1-1,x2-3,fy+3,z1-1,Material.IRON_BARS);
+                        int signX=(x1+x2)/2;
+                        box(signX-3,fy+2,z1-1,signX+3,fy+3,z1-1,Material.BLACK_CONCRETE);
+                        box(signX-1,fy+2,z1-1,signX+1,fy+2,z1-1,Material.YELLOW_CONCRETE);
+                    }
+                }
+                case RESIDENTIAL -> {
+                    if (f % 2 == 0) {
+                        int balconyLeft=x1+3;
+                        int balconyRight=x2-7;
+                        box(balconyLeft,fy+1,z1-2,balconyLeft+3,fy+1,z1,Material.SMOOTH_STONE_SLAB);
+                        box(balconyLeft,fy+2,z1-2,balconyLeft+3,fy+2,z1-2,Material.IRON_BARS);
+                        box(balconyLeft,fy+2,z1-2,balconyLeft,fy+2,z1,Material.IRON_BARS);
+                        box(balconyLeft+3,fy+2,z1-2,balconyLeft+3,fy+2,z1,Material.IRON_BARS);
+                        box(balconyRight,fy+1,z1-2,balconyRight+3,fy+1,z1,Material.SMOOTH_STONE_SLAB);
+                        box(balconyRight,fy+2,z1-2,balconyRight+3,fy+2,z1-2,Material.IRON_BARS);
+                        box(balconyRight,fy+2,z1-2,balconyRight,fy+2,z1,Material.IRON_BARS);
+                        box(balconyRight+3,fy+2,z1-2,balconyRight+3,fy+2,z1,Material.IRON_BARS);
+                    }
+                }
+                case MEDICAL -> {
+                    box(x1+2,fy+1,z2-1,x2-2,fy+1,z2-1,Material.WHITE_CONCRETE);
+                    if (f == 0) {
+                        int signX=(x1+x2)/2;
+                        box(signX-2,fy+2,z1-1,signX+2,fy+4,z1-1,Material.WHITE_CONCRETE);
+                        box(signX,fy+2,z1-1,signX,fy+4,z1-1,Material.RED_CONCRETE);
+                        box(signX-2,fy+3,z1-1,signX+2,fy+3,z1-1,Material.RED_CONCRETE);
+                    }
+                }
+                case PARKING -> {
+                    box(x1+2,fy+1,z1,x2-2,fy+1,z1,Material.YELLOW_CONCRETE);
+                    for(int fx=x1+4;fx<x2-2;fx+=6)
+                        box(fx,fy+1,z2,fx,fy+3,z2,Material.IRON_BARS);
+                }
+                case SECURITY -> {
+                    box(x1+2,fy+1,z1,x1+2,fy+4,z1,Material.BLACK_CONCRETE);
+                    box(x2-2,fy+1,z1,x2-2,fy+4,z1,Material.BLACK_CONCRETE);
+                    box(x1+2,fy+1,z2,x1+2,fy+4,z2,Material.BLACK_CONCRETE);
+                    box(x2-2,fy+1,z2,x2-2,fy+4,z2,Material.BLACK_CONCRETE);
+                }
+                case LAB -> {
+                    box(x1+2,fy+1,z1-1,x1+2,fy+4,z1-1,Material.COPPER_BLOCK);
+                    box(x2-2,fy+1,z1-1,x2-2,fy+4,z1-1,Material.COPPER_BLOCK);
+                    box(x1+2,fy+1,z2+1,x1+2,fy+4,z2+1,Material.COPPER_BLOCK);
+                    box(x2-2,fy+1,z2+1,x2-2,fy+4,z2+1,Material.COPPER_BLOCK);
+                }
+            }
         }
+
         int roof=1+floors*6;
-        box(x1,roof,z1,x2,roof,z2,Material.SMOOTH_STONE);
-        box(x1,roof+1,z1,x2,roof+1,z1,Material.IRON_BLOCK);
-        box(x1,roof+1,z2,x2,roof+1,z2,Material.IRON_BLOCK);
-        box(x1,roof+1,z1,x1,roof+1,z2,Material.IRON_BLOCK);
-        box(x2,roof+1,z1,x2,roof+1,z2,Material.IRON_BLOCK);
         int midX=(x1+x2)/2, midZ=(z1+z2)/2;
-        box(midX-2,roof+1,midZ-2,midX+2,roof+3,midZ+2,Material.IRON_BLOCK);
-        // Roof equipment, skylight and a short illuminated antenna make the skyline readable.
-        box(x1+3,roof+1,z1+3,x1+6,roof+2,z1+6,Material.DEEPSLATE_TILES);
-        box(x1+4,roof+3,z1+4,x1+5,roof+3,z1+5,Material.CYAN_STAINED_GLASS);
-        box(x2-6,roof+1,z2-6,x2-3,roof+2,z2-3,Material.DEEPSLATE_TILES);
-        box(x2-5,roof+3,z2-5,x2-4,roof+3,z2-4,Material.CYAN_STAINED_GLASS);
-        box(midX,roof+4,midZ,midX,roof+5,midZ,Material.IRON_BARS);
-        box(midX,roof+6,midZ,midX,roof+6,midZ,Material.SEA_LANTERN);
-        // Roof hatch aligns with the rear-left stairwell, leaving the lobby center unobstructed.
+        box(x1,roof,z1,x2,roof,z2,Material.SMOOTH_STONE);
+        box(x1,roof+1,z1,x2,roof+1,z1,band);
+        box(x1,roof+1,z2,x2,roof+1,z2,band);
+        box(x1,roof+1,z1,x1,roof+1,z2,band);
+        box(x2,roof+1,z1,x2,roof+1,z2,band);
+
+        // Rooftops are deliberately different, so the skyline identifies each building
+        // family even from the taller combat spawns.
+        switch (style) {
+            case HUB -> {
+                box(midX-5,roof+1,midZ-5,midX+5,roof+3,midZ+5,Material.SMOOTH_QUARTZ);
+                box(midX-4,roof+4,midZ-4,midX+4,roof+5,midZ+4,Material.CYAN_STAINED_GLASS);
+                box(x1+3,roof+1,z1+3,x1+7,roof+3,z1+7,Material.QUARTZ_BLOCK);
+                box(x2-7,roof+1,z2-7,x2-3,roof+3,z2-3,Material.QUARTZ_BLOCK);
+            }
+            case OFFICE -> {
+                box(x1+3,roof+1,z1+3,x2-3,roof+1,z2-3,Material.POLISHED_DEEPSLATE);
+                box(midX-3,roof+2,midZ-3,midX+3,roof+4,midZ+3,Material.GRAY_CONCRETE);
+                box(midX-2,roof+5,midZ-2,midX+2,roof+5,midZ+2,Material.ORANGE_TERRACOTTA);
+                box(midX,roof+6,midZ,midX,roof+7,midZ,Material.SEA_LANTERN);
+            }
+            case RETAIL -> {
+                box(midX-5,roof+1,z1+2,midX+5,roof+4,z1+2,Material.BLACK_CONCRETE);
+                box(midX-3,roof+2,z1+2,midX+3,roof+3,z1+2,Material.YELLOW_CONCRETE);
+                box(x1+3,roof+1,z2-5,x2-3,roof+1,z2-4,Material.WHITE_CONCRETE);
+                box(x1+3,roof+2,z2-5,x2-3,roof+2,z2-5,Material.CYAN_STAINED_GLASS);
+            }
+            case RESIDENTIAL -> {
+                box(x1+4,roof+1,z2-8,x1+9,roof+3,z2-3,Material.WHITE_CONCRETE);
+                box(x1+5,roof+4,z2-7,x1+8,roof+4,z2-4,Material.WATER);
+                box(x2-9,roof+1,z1+4,x2-4,roof+2,z1+9,Material.SMOOTH_QUARTZ);
+                box(x2-8,roof+3,z1+5,x2-5,roof+3,z1+8,Material.CYAN_STAINED_GLASS);
+            }
+            case MEDICAL -> {
+                box(midX-6,roof+1,midZ-6,midX+6,roof+1,midZ+6,Material.WHITE_CONCRETE);
+                box(midX-1,roof+2,midZ-4,midX+1,roof+2,midZ+4,Material.RED_CONCRETE);
+                box(midX-4,roof+2,midZ-1,midX+4,roof+2,midZ+1,Material.RED_CONCRETE);
+                box(midX,roof+3,midZ,midX,roof+5,midZ,Material.SEA_LANTERN);
+            }
+            case PARKING -> {
+                for(int lane=x1+3;lane<x2-2;lane+=5)
+                    box(lane,roof+1,z1+3,lane,roof+1,z2-3,Material.YELLOW_CONCRETE);
+                box(x1+3,roof+1,z1+3,x1+6,roof+2,z1+7,Material.IRON_BLOCK);
+                box(x2-7,roof+1,z2-7,x2-3,roof+2,z2-3,Material.IRON_BLOCK);
+            }
+            case SECURITY -> {
+                for(int cx : new int[]{x1+3,x2-3}) {
+                    for(int cz : new int[]{z1+3,z2-3}) {
+                        box(cx-1,roof+1,cz-1,cx+1,roof+4,cz+1,Material.BLACK_CONCRETE);
+                        box(cx,roof+5,cz,cx,roof+5,cz,Material.SEA_LANTERN);
+                    }
+                }
+                box(midX,roof+1,midZ,midX,roof+6,midZ,Material.IRON_BARS);
+                box(midX-2,roof+3,midZ-2,midX+2,roof+3,midZ+2,Material.CYAN_STAINED_GLASS);
+            }
+            case LAB -> {
+                box(x1+4,roof+1,z1+4,x1+9,roof+3,z1+9,Material.IRON_BLOCK);
+                box(x1+5,roof+4,z1+5,x1+8,roof+4,z1+8,Material.COPPER_BLOCK);
+                box(x2-10,roof+1,z2-8,x2-4,roof+2,z2-3,Material.IRON_BLOCK);
+                box(x2-9,roof+3,z2-7,x2-5,roof+3,z2-4,Material.CYAN_STAINED_GLASS);
+                box(midX-2,roof+1,midZ-2,midX+2,roof+2,midZ+2,Material.SEA_LANTERN);
+            }
+        }
+
+        // Entry identity canopy and lit pillars are kept inside the building's frontage
+        // so they do not invade the road or a neighboring lot.
+        box(midX-2,1,z1-1,midX-2,3,z1-1,accent);
+        box(midX+2,1,z1-1,midX+2,3,z1-1,accent);
+        box(midX-4,4,z1-1,midX+4,4,z1-1,style == BuildingStyle.RETAIL
+            ? Material.YELLOW_CONCRETE : style == BuildingStyle.MEDICAL
+                ? Material.WHITE_CONCRETE : glass);
+
+        // The rear-left stairwell and opening remain clear of decorative geometry.
         int stairX = x1 + 5;
         int stairZ = z2 - 6;
         box(stairX-1,roof,stairZ-1,stairX+1,roof,stairZ+1,Material.AIR);
-        // Entry opening, lit doorway pillars and an overhanging glass canopy.
-        box(midX-1,1,z1,midX+1,3,z1,Material.AIR);
-        box(midX-2,1,z1,midX-2,3,z1,Material.IRON_BARS);
-        box(midX+2,1,z1,midX+2,3,z1,Material.IRON_BARS);
-        box(midX-3,4,z1-2,midX+3,4,z1-1,Material.CYAN_STAINED_GLASS);
-        box(midX-2,5,z1-2,midX+2,5,z1-2,Material.IRON_BLOCK);
-        box(midX-2,2,z1-1,midX-2,3,z1-1,Material.SEA_LANTERN);
-        box(midX+2,2,z1-1,midX+2,3,z1-1,Material.SEA_LANTERN);
-        // Side stairwell: a narrow 3x3 service shaft and a correctly oriented six-step flight
-        // keep the main room and entrance sightline clear.
         box(stairX-1,1,stairZ-1,stairX+1,floors*6-1,stairZ+1,Material.AIR);
         for(int f=0;f<floors-1;f++) {
             int sy=2+f*6;
