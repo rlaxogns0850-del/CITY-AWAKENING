@@ -225,8 +225,8 @@ final class CityBlueprint {
         park(-88, 148, -16, 180);
 
         // Small residential streets: six distinct homes, each with a different roof/material.
-        smallHome(-208, 146, -196, 160, Material.WHITE_CONCRETE, Material.BRICKS, Material.DARK_OAK_PLANKS, 0);
-        smallHome(-182, 146, -170, 160, Material.LIGHT_BLUE_CONCRETE, Material.SPRUCE_PLANKS, Material.SMOOTH_STONE, 1);
+        smallHome(-208, 150, -196, 164, Material.WHITE_CONCRETE, Material.BRICKS, Material.DARK_OAK_PLANKS, 0);
+        smallHome(-182, 150, -170, 164, Material.LIGHT_BLUE_CONCRETE, Material.SPRUCE_PLANKS, Material.SMOOTH_STONE, 1);
         smallHome(-208, 166, -196, 180, Material.YELLOW_CONCRETE, Material.DARK_OAK_PLANKS, Material.OAK_PLANKS, 2);
         smallHome(-182, 166, -170, 180, Material.PINK_CONCRETE, Material.BRICKS, Material.DARK_OAK_PLANKS, 3);
         smallHome(16, 166, 28, 180, Material.LIGHT_GRAY_CONCRETE, Material.SPRUCE_PLANKS, Material.QUARTZ_BLOCK, 1);
