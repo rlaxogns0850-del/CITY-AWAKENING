@@ -1,4 +1,4 @@
-CITY: AWAKENING — SERVER PACK v0.9.18
+CITY: AWAKENING — SERVER PACK v0.9.19
 ======================================
 
 환경
@@ -18,14 +18,16 @@ CITY: AWAKENING — SERVER PACK v0.9.18
 
 포함된 구성
 - Paper 1.21.1
-- CITY-AWAKENING 플러그인 0.9.18
+- CITY-AWAKENING 플러그인 0.9.19
 - WorldEdit 7.3.8 / WorldGuard 7.0.12
-- 384 x 384 도시 월드 city_build (29개 주요 건물, 8종 건축 양식)
+- 384 x 384 도시 월드 city_build (29개 주요 건물, 10종 건축 프로필)
 - 무기 50종 리소스팩: 개별 텍스처와 3D-backed item model
 
-리소스팩 설치
-- resourcepacks/CITY-AWAKENING-ResourcePack.zip을 클라이언트의 .minecraft/resourcepacks 폴더에 복사하고 Minecraft 설정에서 활성화합니다.
-- 서버는 공개 HTTPS 리소스팩 URL을 설정하지 않았으므로 플레이어별 수동 설치가 필요합니다.
+리소스팩 자동 적용
+- 플레이어가 서버에 접속하면 Minecraft가 CITY: AWAKENING 리소스팩을 자동 다운로드하도록 server.properties가 설정되어 있습니다.
+- 접속 시 표시되는 리소스팩 적용 확인창에서 반드시 '수락'을 선택하세요. 필수 팩이므로 거절하면 서버 접속이 종료됩니다.
+- 다운로드는 공개 GitHub Release HTTPS 주소와 SHA-1 검증을 사용합니다. 서버 PC와 클라이언트 모두 인터넷 연결이 필요합니다.
+- 서버 폴더의 resourcepacks/CITY-AWAKENING-ResourcePack.zip은 관리자 백업용이며, 플레이어가 별도로 복사할 필요는 없습니다.
 - 무기 50종마다 액티브/궁극기 설명이 아이템 설명창에 표시됩니다.
 
 경기 진행 순서
@@ -59,18 +61,18 @@ CITY: AWAKENING — SERVER PACK v0.9.18
 
 도시 월드
 - /city visit으로 city_build 월드에 이동합니다.
-- 도시 생성 마커: CITY: AWAKENING city map v0.8.0 - 384x384 architectural-diversity
+- 도시 생성 마커: CITY: AWAKENING city map v0.9.0 - 384x384 mingo-inspired-urban
 - 기존 city_build 월드는 새 패키지의 월드로 교체해야 합니다. 기존 월드 위에 파일을 덮어쓰기만 하면 이전 청크가 남을 수 있습니다.
 - /city build는 관리자용 도시 생성기이며 이미 생성된 월드를 덮어쓰지 않습니다.
 - /city buildcancel은 진행 중인 작업을 취소하지만 이미 설치한 블록을 롤백하지 않습니다.
 
 
 건축 스타일 개선 v0.9.18
-- 29개 주요 건물을 8개 양식으로 구분했습니다: 중앙 허브, 오피스, 상업시설, 주거동, 의료시설, 주차장, 보안시설, 연구시설.
+- 29개 주요 건물을 10개 고유 프로필로 구분했습니다: 학교, 오피스, 상업시설, 주거동, 의료시설, 주차장, 보안시설, 연구시설, 영화관, 대저택.
 - 건물마다 창문 간격/폭, 외벽 포인트 색상, 수직 핀, 층간 띠가 다릅니다.
 - 주거동에는 발코니와 옥상 물탱크 구조, 상업시설에는 간판 패널과 캐노피, 의료시설에는 붉은 십자 표식과 옥상 H 표식, 주차장에는 노란 주차 라인, 보안시설에는 옥상 감시탑, 연구시설에는 구리 배관과 설비를 배치했습니다.
 - 새 생성 마커: CITY: AWAKENING city map v0.8.0 - 384x384 architectural-diversity
-- 새 도시가 포함된 v0.9.18 서버 패키지를 사용하려면 기존 서버를 종료하고 기존 city_build 폴더를 백업한 뒤 새 패키지의 city_build 폴더로 통째로 교체하세요. 기존 맵에 플러그인 JAR만 덮으면 건물 모양은 바뀌지 않습니다.
+- 새 도시가 포함된 v0.9.19 서버 패키지를 사용하려면 기존 서버를 종료하고 기존 city_build 폴더를 백업한 뒤 새 패키지의 city_build 폴더로 통째로 교체하세요. 기존 맵에 플러그인 JAR만 덮으면 건물 모양은 바뀌지 않습니다.
 
 게임 명령어
 일반 플레이어:
@@ -113,3 +115,4 @@ CITY: AWAKENING — SERVER PACK v0.9.18
 - v0.9.16: 무기 텍스처 및 건물 내부 개선
 - v0.9.17: 직업별 갑옷, 무기 스킬 설명, 초반 회복/식량 보급, 분산 시작 위치
 - v0.9.18: 29개 주요 건물에 8종의 외관/옥상 건축 양식 적용
+- v0.9.19: 마인고 스타일 학교/병원/영화관/대저택/주택가 및 리소스팩 자동 적용

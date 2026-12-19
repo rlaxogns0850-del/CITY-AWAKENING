@@ -167,7 +167,7 @@ class CityLayoutCoverageTest {
         assertTrue(source.contains("int dx = i % MAP_SIZE - HALF;"));
         assertTrue(source.contains("int dz = (i / MAP_SIZE) % MAP_SIZE - HALF;"));
         assertTrue(source.contains("box(-192,0,-192,191,0,191,Material.STONE);"));
-        assertTrue(source.contains("CITY: AWAKENING city map v0.8.0 - 384x384 architectural-diversity"));
+        assertTrue(source.contains("CITY: AWAKENING city map v0.9.0 - 384x384 mingo-inspired-urban"));
         assertTrue(config.contains("border-start-size: 384"));
         assertTrue(match.contains("getDouble(\"match.arena.border-start-size\", 384.0)"));
     }
