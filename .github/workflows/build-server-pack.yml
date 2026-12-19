@@ -455,7 +455,8 @@ jobs:
           cp server/start.bat server/start.sh server/eula.txt server/server.properties server/README-FIRST.txt server/OPEN-SOURCE-NOTICES.txt dist/CITY-AWAKENING-Server/
           cp -a smoke/city_build dist/CITY-AWAKENING-Server/city_build
           (cd resourcepack && zip -qr ../dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip .)
-          printf 'Source commit: %s\nPaper version: 1.21.1 build %s\nCITY plugin: 0.9.14\nWorldEdit: 7.3.8\nWorldGuard: 7.0.12\n' "$GITHUB_SHA" "$PAPER_BUILD" > dist/CITY-AWAKENING-Server/BUILD-INFO.txt
+          cp dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip dist/CITY-AWAKENING-Server/CITY-AWAKENING-ResourcePack-v0.9.14.zip
+          printf 'Source commit: %s\nPaper version: 1.21.1 build %s\nCITY plugin: 0.9.14\nCity map: 384x384, 29 main buildings\nWorldEdit: 7.3.8\nWorldGuard: 7.0.12\n' "$GITHUB_SHA" "$PAPER_BUILD" > dist/CITY-AWAKENING-Server/BUILD-INFO.txt
           test -f dist/CITY-AWAKENING-Server/plugins/CITY-AWAKENING-0.9.14.jar
           test -f dist/CITY-AWAKENING-Server/city_build/CITY-AWAKENING-GENERATED
           unzip -t dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip
