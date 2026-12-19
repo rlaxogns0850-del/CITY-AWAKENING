@@ -157,6 +157,20 @@ class CityLayoutCoverageTest {
     }
 
     @Test
+    void everyEmittedCityCuboidFitsTheActual448By448By80BuildVolume() {
+        List<CityMapBuilder.Cuboid> cuboids = CityBlueprint.create();
+        assertFalse(cuboids.isEmpty(), "The new blueprint must produce a non-empty city.");
+        for (CityMapBuilder.Cuboid cuboid : cuboids) {
+            assertTrue(cuboid.x1() >= -224 && cuboid.x2() <= 223);
+            assertTrue(cuboid.z1() >= -224 && cuboid.z2() <= 223);
+            assertTrue(cuboid.y1() >= 0 && cuboid.y2() < 80);
+            assertTrue(cuboid.x1() <= cuboid.x2());
+            assertTrue(cuboid.y1() <= cuboid.y2());
+            assertTrue(cuboid.z1() <= cuboid.z2());
+        }
+    }
+
+    @Test
     void highestNewRidgeAndRoofDetailsStayInsideTheVerifiedGenerationVolume() throws IOException {
         String src = source();
         int highestRidge = 50 + 17 + 4;
