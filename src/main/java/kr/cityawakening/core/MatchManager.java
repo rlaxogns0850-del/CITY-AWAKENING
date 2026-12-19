@@ -229,7 +229,8 @@ public final class MatchManager {
             player.setFallDistance(0.0f);
             player.sendMessage(ChatColor.AQUA + "시작 위치가 분산 배정되었습니다. 주변을 살피고 전투를 준비하세요.");
         }
-        beginWorldBorder(arena, spawn);
+        // Keep the shrinking arena aligned with the city origin and its mountain/forest rim.
+        beginWorldBorder(arena, new Location(arena, 0.0, spawn.getY(), 0.0));
         plugin.getSupplyDropManager().start(arena, spawn);
         startMatchHud();
         broadcast(ChatColor.GOLD + "CITY: AWAKENING 경기가 시작되었습니다! 방식: " + mode
