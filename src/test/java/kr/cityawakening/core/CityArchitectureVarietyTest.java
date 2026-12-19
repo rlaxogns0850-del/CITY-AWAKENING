@@ -13,99 +13,63 @@ import java.util.regex.Pattern;
 import static org.junit.jupiter.api.Assertions.*;
 
 class CityArchitectureVarietyTest {
+    private String blueprint() throws IOException {
+        return Files.readString(Path.of("src/main/java/kr/cityawakening/core/CityBlueprint.java"));
+    }
+
     @Test
-    void allTwentyNineBuildingsUseFourteenDistinctArchitecturalProfiles() throws IOException {
-        String source = Files.readString(Path.of(
-            "src/main/java/kr/cityawakening/core/CityMapBuilder.java"));
+    void rebuiltCityHasThirtyEightUniqueBuildingsAcrossEighteenProfiles() throws IOException {
+        String source = blueprint();
         Matcher matcher = Pattern.compile(
-            "building\\((-?\\d+),(-?\\d+),(-?\\d+),(-?\\d+),\\d+,BuildingStyle\\.([A-Z_]+),")
+            "building\\(\"([a-z0-9_]+)\",\\s*(-?\\d+),\\s*(-?\\d+),\\s*(-?\\d+),\\s*(-?\\d+),\\s*(\\d+),\\s*Style\\.([A-Z_]+)")
             .matcher(source);
+        Set<String> ids = new HashSet<>();
         Set<String> styles = new HashSet<>();
+        Set<String> footprints = new HashSet<>();
         int buildings = 0;
+        int tallest = 0;
         while (matcher.find()) {
             buildings++;
-            styles.add(matcher.group(5));
+            ids.add(matcher.group(1));
+            styles.add(matcher.group(7));
+            footprints.add(matcher.group(2) + "," + matcher.group(3) + "," + matcher.group(4) + "," + matcher.group(5));
+            tallest = Math.max(tallest, Integer.parseInt(matcher.group(6)));
         }
 
-        assertEquals(29, buildings, "All original city lots must remain present");
-        assertEquals(Set.of("SCHOOL", "OFFICE", "RETAIL", "RESIDENTIAL",
-            "MEDICAL", "PARKING", "SECURITY", "LAB", "CINEMA", "MANSION",
-            "MUSEUM", "FIRE_STATION", "HOTEL", "ARCADE"), styles);
-        assertTrue(source.contains("private enum BuildingStyle"));
+        assertEquals(38, buildings);
+        assertEquals(buildings, ids.size(), "Each structure must have a stable unique district id");
+        assertEquals(buildings, footprints.size(), "Building footprints must not be duplicated");
+        assertEquals(Set.of("OFFICE", "MUSEUM", "RESIDENTIAL", "MARKET", "SCHOOL",
+            "LIBRARY", "TRANSIT", "LAB", "HOSPITAL", "HOTEL", "FIRE_STATION",
+            "CINEMA", "PARKING", "POLICE", "MANSION", "CIVIC", "ARCADE", "RESTAURANT"), styles);
+        assertEquals(18, styles.size());
+        assertTrue(tallest <= 9);
+        assertTrue(1 + tallest * 6 + 8 < 80, "Towers and rooftop details must fit the 80-block scan volume");
     }
 
     @Test
-    void buildingFamiliesHaveDifferentFacadeRhythmsAndStreetLevelDetails() throws IOException {
-        String source = Files.readString(Path.of(
-            "src/main/java/kr/cityawakening/core/CityMapBuilder.java"));
-
+    void buildingsUseRealFacadeDepthInteriorsAndDistinctRooftopSystems() throws IOException {
+        String source = blueprint();
         for (String feature : new String[] {
-            "case HUB -> Material.CYAN_CONCRETE",
-            "case OFFICE -> Material.ORANGE_TERRACOTTA",
-            "case RETAIL -> Material.YELLOW_CONCRETE",
-            "case RESIDENTIAL -> Material.LIGHT_BLUE_CONCRETE",
-            "case MEDICAL -> Material.RED_CONCRETE",
-            "case SECURITY -> Material.BLACK_CONCRETE",
-            "case LAB -> Material.LIGHT_BLUE_CONCRETE",
-            "case SCHOOL -> Material.GREEN_CONCRETE",
-            "case MANSION -> Material.DARK_OAK_PLANKS",
-            "case CINEMA -> Material.RED_CONCRETE",
-            "case MUSEUM -> Material.PURPLE_CONCRETE",
-            "case FIRE_STATION -> Material.RED_CONCRETE",
-            "case HOTEL -> Material.GOLD_BLOCK",
-            "case ARCADE -> Material.MAGENTA_CONCRETE",
-            "int windowStep = Math.max(3, styleWindowStep(style) + designVariant - 1)",
-            "int windowWidth = styleWindowWidth(style)",
-            "facadeFinStep",
-            "Material.SMOOTH_STONE_SLAB",
-            "Material.IRON_BARS",
-            "Material.COPPER_BLOCK",
-            "Material.YELLOW_CONCRETE",
-            "Material.RED_CONCRETE"
+            "facadeSign(", "interiorFurniture(", "stairwell(", "balcony(",
+            "rooftopPlanters(", "Material.IRON_BARS", "Material.COPPER_BLOCK",
+            "Material.LIGHT_BLUE_STAINED_GLASS", "Material.SEA_LANTERN",
+            "case HOSPITAL", "case SCHOOL", "case FIRE_STATION",
+            "case CINEMA, ARCADE", "case TRANSIT", "case MANSION",
+            "case LIBRARY", "case PARKING"
         }) {
-            assertTrue(source.contains(feature), "Missing architectural feature: " + feature);
+            assertTrue(source.contains(feature), "Missing rebuilt architectural detail: " + feature);
         }
     }
 
     @Test
-    void rooftopsHavePurposeSpecificSilhouettesWithoutExceedingTheGenerationHeight() throws IOException {
-        String source = Files.readString(Path.of(
-            "src/main/java/kr/cityawakening/core/CityMapBuilder.java"));
-
-        int roofSwitch = source.indexOf("switch (style)", source.indexOf("int roof="));
-        assertTrue(roofSwitch >= 0);
-        String roofCode = source.substring(roofSwitch,
-            source.indexOf("The rear-left stairwell", roofSwitch));
-
-        for (String style : new String[] {
-            "case HUB", "case OFFICE", "case RETAIL", "case RESIDENTIAL",
-            "case MEDICAL", "case PARKING", "case SECURITY", "case LAB",
-            "case SCHOOL", "case MANSION", "case CINEMA", "case MUSEUM", "case FIRE_STATION", "case HOTEL", "case ARCADE"
-        }) {
-            assertTrue(roofCode.contains(style), "Missing rooftop profile: " + style);
-        }
-        assertTrue(roofCode.contains("Material.CYAN_STAINED_GLASS"));
-        assertTrue(roofCode.contains("Material.RED_CONCRETE"));
-        assertTrue(roofCode.contains("Material.COPPER_BLOCK"));
-        assertFalse(roofCode.contains("Material.WATER"),
-            "Roof tanks must be enclosed decorative blocks rather than flowing water.");
-
-        int maximumFloors = 7;
-        int maximumRoofBlock = 1 + maximumFloors * 6 + 7;
-        assertTrue(maximumRoofBlock < 60,
-            "All rooftop details must stay inside the 60-block city generation height.");
-    }
-
-    @Test
-    void sharedInteriorsKeepTheRearStairwellAndEntranceClear() throws IOException {
-        String source = Files.readString(Path.of(
-            "src/main/java/kr/cityawakening/core/CityMapBuilder.java"));
-
-        assertTrue(source.contains("int stairX = x1 + 5;"));
-        assertTrue(source.contains("int stairZ = z2 - 6;"));
-        assertTrue(source.contains(
-            "box(stairX-1,1,stairZ-1,stairX+1,floors*6-1,stairZ+1,Material.AIR)"));
-        assertTrue(source.contains("box(midX-3,4,z1-2,midX+3,4,z1-1"));
-        assertTrue(source.contains("CITY: AWAKENING city map v0.10.0 - 448x448 mountain-forest-bounded"));
+    void everyBuildingHasAnIndividualPaletteAndFrontOrientation() throws IOException {
+        String source = blueprint();
+        assertTrue(source.contains("enum Front { NORTH, SOUTH, EAST, WEST }"));
+        assertTrue(source.contains("private Palette palette(Style style)"));
+        assertTrue(source.contains("private void entrance("));
+        assertTrue(source.contains("private void facadeSign("));
+        assertTrue(source.contains("switch (front)"));
+        assertTrue(source.contains("switch (style)"));
     }
 }
