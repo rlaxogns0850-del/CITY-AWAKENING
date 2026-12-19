@@ -48,34 +48,34 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -f build/libs/CITY-AWAKENING-0.9.19.jar
-          jar tf build/libs/CITY-AWAKENING-0.9.19.jar | grep -q 'plugin.yml'
-          unzip -p build/libs/CITY-AWAKENING-0.9.19.jar plugin.yml | grep -q "version: 0.9.19"
-          jar tf build/libs/CITY-AWAKENING-0.9.19.jar | grep -q 'AbilityManager.class'
-          jar tf build/libs/CITY-AWAKENING-0.9.19.jar | grep -q 'UniqueAbilityEngine.class'
-          jar tf build/libs/CITY-AWAKENING-0.9.19.jar | grep -q 'MatchCombatPolicy.class'
-          jar tf build/libs/CITY-AWAKENING-0.9.19.jar | grep -q 'PlayerSnapshotStore.class'
-          jar tf build/libs/CITY-AWAKENING-0.9.19.jar | grep -q 'PlayerSnapshotPersistenceVerifier.class'
-          jar tf build/libs/CITY-AWAKENING-0.9.19.jar | grep -q 'DownedManager.class'
-          jar tf build/libs/CITY-AWAKENING-0.9.19.jar | grep -q 'SupplyDropManager.class'
-          jar tf build/libs/CITY-AWAKENING-0.9.19.jar | grep -q 'MatchStatsManager.class'
-          jar tf build/libs/CITY-AWAKENING-0.9.19.jar | grep -q 'MatchPlayerSnapshot.class'
-          jar tf build/libs/CITY-AWAKENING-0.9.19.jar | grep -q 'PlayerClassManager.class'
-          jar tf build/libs/CITY-AWAKENING-0.9.19.jar | grep -q 'CombatSupplyManager.class'
-          jar tf build/libs/CITY-AWAKENING-0.9.19.jar | grep -q 'PlayerSpawnAllocator.class'
+          test -f build/libs/CITY-AWAKENING-0.9.20.jar
+          jar tf build/libs/CITY-AWAKENING-0.9.20.jar | grep -q 'plugin.yml'
+          unzip -p build/libs/CITY-AWAKENING-0.9.20.jar plugin.yml | grep -q "version: 0.9.20"
+          jar tf build/libs/CITY-AWAKENING-0.9.20.jar | grep -q 'AbilityManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.9.20.jar | grep -q 'UniqueAbilityEngine.class'
+          jar tf build/libs/CITY-AWAKENING-0.9.20.jar | grep -q 'MatchCombatPolicy.class'
+          jar tf build/libs/CITY-AWAKENING-0.9.20.jar | grep -q 'PlayerSnapshotStore.class'
+          jar tf build/libs/CITY-AWAKENING-0.9.20.jar | grep -q 'PlayerSnapshotPersistenceVerifier.class'
+          jar tf build/libs/CITY-AWAKENING-0.9.20.jar | grep -q 'DownedManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.9.20.jar | grep -q 'SupplyDropManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.9.20.jar | grep -q 'MatchStatsManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.9.20.jar | grep -q 'MatchPlayerSnapshot.class'
+          jar tf build/libs/CITY-AWAKENING-0.9.20.jar | grep -q 'PlayerClassManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.9.20.jar | grep -q 'CombatSupplyManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.9.20.jar | grep -q 'PlayerSpawnAllocator.class'
       - name: Download Paper 1.21.1
         id: paper
         shell: bash
         run: |
           set -euo pipefail
           API="https://fill.papermc.io/v3/projects/paper/versions/1.21.1/builds?channel=STABLE"
-          BUILDS="$(curl -fsSL -H 'User-Agent: CITY-AWAKENING/0.9.19 (https://github.com/rlaxogns0850-del/CITY-AWAKENING)' "$API")"
+          BUILDS="$(curl -fsSL -H 'User-Agent: CITY-AWAKENING/0.9.20 (https://github.com/rlaxogns0850-del/CITY-AWAKENING)' "$API")"
           BUILD_JSON="$(printf '%s' "$BUILDS" | jq -c 'first(.[] | select(.channel == "STABLE"))')"
           test "$BUILD_JSON" != "null"
           BUILD="$(printf '%s' "$BUILD_JSON" | jq -r '.id')"
           URL="$(printf '%s' "$BUILD_JSON" | jq -r '.downloads["server:default"].url')"
           SHA="$(printf '%s' "$BUILD_JSON" | jq -r '.downloads["server:default"].checksums.sha256')"
-          curl -fL -H 'User-Agent: CITY-AWAKENING/0.9.19 (https://github.com/rlaxogns0850-del/CITY-AWAKENING)' "$URL" -o paper-1.21.1.jar
+          curl -fL -H 'User-Agent: CITY-AWAKENING/0.9.20 (https://github.com/rlaxogns0850-del/CITY-AWAKENING)' "$URL" -o paper-1.21.1.jar
           echo "$SHA  paper-1.21.1.jar" | sha256sum -c -
           echo "build=$BUILD" >> "$GITHUB_OUTPUT"
       - name: Download compatible open-source tools
@@ -87,7 +87,7 @@ jobs:
             local version_id="$1"
             local output="$2"
             local metadata url sha
-            metadata="$(curl -fsSL -H 'User-Agent: CITY-AWAKENING/0.9.19 (https://github.com/rlaxogns0850-del/CITY-AWAKENING)' "https://api.modrinth.com/v2/version/$version_id")"
+            metadata="$(curl -fsSL -H 'User-Agent: CITY-AWAKENING/0.9.20 (https://github.com/rlaxogns0850-del/CITY-AWAKENING)' "https://api.modrinth.com/v2/version/$version_id")"
             url="$(printf '%s' "$metadata" | jq -r '.files[] | select(.primary == true) | .url' | head -n1)"
             sha="$(printf '%s' "$metadata" | jq -r '.files[] | select(.primary == true) | .hashes.sha512' | head -n1)"
             test -n "$url" && test "$url" != "null"
@@ -123,7 +123,7 @@ jobs:
           enable-command-block=false
           PROPERTIES
           cp paper-1.21.1.jar smoke/paper.jar
-          cp build/libs/CITY-AWAKENING-0.9.19.jar downloaded-plugins/*.jar smoke/plugins/
+          cp build/libs/CITY-AWAKENING-0.9.20.jar downloaded-plugins/*.jar smoke/plugins/
           printf 'eula=true\n' > smoke/eula.txt
           mkfifo smoke/console
           (cd smoke && timeout 600s java -Dcity.snapshot.selftest=true -Xms1G -Xmx3G -jar paper.jar --nogui < console > startup.log 2>&1) &
@@ -463,7 +463,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: CITY-AWAKENING-smoke-diagnostics-v0.9.19
+          name: CITY-AWAKENING-smoke-diagnostics-v0.9.20
           path: |
             smoke/startup.log
             smoke/protocol-bots.log
@@ -489,36 +489,49 @@ jobs:
           from pathlib import Path
           models = sorted(glob.glob('resourcepack/assets/cityawakening/models/item/weapon_[0-9][0-9].json'))
           textures = sorted(glob.glob('resourcepack/assets/cityawakening/textures/item/weapon_[0-9][0-9].png'))
-          assert len(models) == 50, f'expected 50 weapon models, found {len(models)}'
-          assert len(textures) == 50, f'expected 50 individual weapon textures, found {len(textures)}'
-          model_documents = []
-          texture_documents = []
+          materials = sorted(glob.glob('resourcepack/assets/cityawakening/textures/item/weapon_[0-9][0-9]_materials.png'))
+          assert len(models) == 50, f'expected 50 layered weapon models, found {len(models)}'
+          assert len(textures) == 50, f'expected 50 individual weapon sprites, found {len(textures)}'
+          assert len(materials) == 50, f'expected 50 individual tier-material textures, found {len(materials)}'
+          model_documents, texture_documents, material_documents, geometry_documents = [], [], [], []
           for index, path in enumerate(models, 1):
               model = json.load(open(path, encoding='utf-8'))
               model_documents.append(json.dumps(model, sort_keys=True))
-              expected_texture = f'cityawakening:item/weapon_{index:02d}'
-              assert model['textures']['layer0'] == expected_texture, path
-              assert model['textures']['edge'] == 'cityawakening:item/weapon_edge', path
-              assert len(model['elements']) == 1, f'expected one clean weapon silhouette slab: {path}'
-              element = model['elements'][0]
-              faces = element['faces']
-              assert faces['north']['texture'] == '#layer0' and faces['south']['texture'] == '#layer0', path
-              for face in ('east', 'west', 'up', 'down'):
-                  assert faces[face]['texture'] == '#edge', path
-              for face in ('north', 'south'):
-                  assert faces[face]['uv'] == [0, 0, 16, 16], path
-              for axis in ('from', 'to'):
-                  assert len(element[axis]) == 3 and all(0 <= n <= 16 for n in element[axis]), path
-              tex_path = f'resourcepack/assets/cityawakening/textures/item/weapon_{index:02d}.png'
+              expected_name = f'weapon_{index:02d}'
+              assert model['textures']['layer0'] == f'cityawakening:item/{expected_name}', path
+              assert model['textures']['swatches'] == f'cityawakening:item/{expected_name}_materials', path
+              assert len(model['elements']) >= 4, f'expected layered 3D geometry: {path}'
+              geometry_documents.append(json.dumps(
+                  [[*element['from'], *element['to']] for element in model['elements'][1:]],
+                  sort_keys=True))
+              for element_index, element in enumerate(model['elements']):
+                  assert len(element['from']) == len(element['to']) == 3, path
+                  assert all(0 <= value <= 16 for value in element['from'] + element['to']), path
+                  assert all(key in element['faces'] for key in ('north','south','east','west','up','down')), path
+                  for face in element['faces'].values():
+                      assert face['texture'] in ('#layer0', '#swatches'), path
+              main = model['elements'][0]['faces']
+              assert main['north']['texture'] == '#layer0' and main['south']['texture'] == '#layer0', path
+              for face in ('east','west','up','down'):
+                  assert main[face]['texture'] == '#swatches', path
+              tex_path = f'resourcepack/assets/cityawakening/textures/item/{expected_name}.png'
               raw = Path(tex_path).read_bytes()
               assert raw[:8] == b'\x89PNG\r\n\x1a\n', tex_path
               width, height = struct.unpack('>II', raw[16:24])
               assert (width, height) == (64, 64), tex_path
               texture_documents.append(raw)
+              material_path = f'resourcepack/assets/cityawakening/textures/item/{expected_name}_materials.png'
+              material_raw = Path(material_path).read_bytes()
+              assert material_raw[:8] == b'\x89PNG\r\n\x1a\n', material_path
+              mw, mh = struct.unpack('>II', material_raw[16:24])
+              assert (mw, mh) == (16,16), material_path
+              material_documents.append(material_raw)
           assert len(set(model_documents)) == 50, 'weapon model JSON files are not individually unique'
-          assert len(set(texture_documents)) == 50, 'expected 50 individually distinct weapon textures'
+          assert len(set(texture_documents)) == 50, 'expected 50 individually distinct weapon sprites'
+          assert len(set(material_documents)) == 50, 'expected 50 tier-specific metal and energy swatches'
+          assert len(set(geometry_documents)) == 50, 'expected 50 individually shaped 3D weapon geometries'
           edge = Path('resourcepack/assets/cityawakening/textures/item/weapon_edge.png').read_bytes()
-          assert edge[:8] == b'\x89PNG\r\n\x1a\n', 'missing weapon edge texture'
+          assert edge[:8] == b'\x89PNG\r\n\x1a\n', 'missing backward-compatible weapon edge texture'
           iron = json.load(open('resourcepack/assets/minecraft/models/item/iron_sword.json', encoding='utf-8'))
           assert len(iron['overrides']) == 50, f'expected 50 overrides, found {len(iron["overrides"])}'
           png = Path('resourcepack/assets/cityawakening/textures/item/weapon_atlas.png').read_bytes()
@@ -537,22 +550,21 @@ jobs:
           pixels = zlib.decompress(compressed)
           stride = width * 4
           assert len(pixels) == height * (stride + 1), 'unexpected atlas pixel stream length'
-          assert all(pixels[y * (stride + 1)] == 0 for y in range(height)), 'expected unfiltered generated RGBA rows'
+          assert all(pixels[y * (stride + 1)] == 0 for y in range(height)), 'expected unfiltered RGBA rows'
           cell_images = []
           for cy in range(5):
               for cx in range(10):
-                  cell = bytearray()
-                  visible = 0
+                  cell, visible = bytearray(), 0
                   for y in range(cy*64, (cy+1)*64):
                       row_start = y * (stride + 1) + 1
                       start = row_start + cx * 64 * 4
                       cell.extend(pixels[start:start + 64 * 4])
                       for x in range(cx*64, (cx+1)*64):
                           visible += pixels[row_start + x*4 + 3] > 0
-                  assert visible > 0, f'weapon cell is blank: row={cy}, col={cx}'
+                  assert visible > 20, f'weapon cell is blank: row={cy}, col={cx}'
                   cell_images.append(bytes(cell))
           assert len(set(cell_images)) == 50, 'expected 50 visually distinct 64x64 weapon sprites'
-          print('Validated 50 distinct 3D geometries and 50 distinct visible 64x64 sprites')
+          print('Validated 50 distinct weapon sprites, tier materials and layered 3D geometries')
           PY
       - name: Assemble server folder
         shell: bash
@@ -562,24 +574,24 @@ jobs:
           set -euo pipefail
           mkdir -p dist/CITY-AWAKENING-Server/plugins dist/CITY-AWAKENING-Server/resourcepacks
           cp paper-1.21.1.jar dist/CITY-AWAKENING-Server/paper-1.21.1.jar
-          cp build/libs/CITY-AWAKENING-0.9.19.jar downloaded-plugins/*.jar dist/CITY-AWAKENING-Server/plugins/
+          cp build/libs/CITY-AWAKENING-0.9.20.jar downloaded-plugins/*.jar dist/CITY-AWAKENING-Server/plugins/
           cp server/start.bat server/start.sh server/eula.txt server/server.properties server/README-FIRST.txt server/OPEN-SOURCE-NOTICES.txt dist/CITY-AWAKENING-Server/
           cp -a smoke/city_build dist/CITY-AWAKENING-Server/city_build
           (cd resourcepack && zip -qr ../dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip .)
-          cp dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip dist/CITY-AWAKENING-Server/CITY-AWAKENING-ResourcePack-v0.9.19.zip
-          cp dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip dist/CITY-AWAKENING-ResourcePack-v0.9.19.zip
+          cp dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip dist/CITY-AWAKENING-Server/CITY-AWAKENING-ResourcePack-v0.9.20.zip
+          cp dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip dist/CITY-AWAKENING-ResourcePack-v0.9.20.zip
           RESOURCE_PACK_SHA1="$(sha1sum dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip | awk '{print $1}')"
-          RESOURCE_PACK_URL="https://github.com/rlaxogns0850-del/CITY-AWAKENING/releases/download/v0.9.19/CITY-AWAKENING-ResourcePack-v0.9.19.zip"
+          RESOURCE_PACK_URL="https://github.com/rlaxogns0850-del/CITY-AWAKENING/releases/download/v0.9.20/CITY-AWAKENING-ResourcePack-v0.9.20.zip"
           test "${#RESOURCE_PACK_SHA1}" -eq 40
           {
-            printf '\n# Automatically delivered by CITY: AWAKENING v0.9.19\n'
+            printf '\n# Automatically delivered by CITY: AWAKENING v0.9.20\n'
             printf 'resource-pack=%s\n' "$RESOURCE_PACK_URL"
             printf 'resource-pack-sha1=%s\n' "$RESOURCE_PACK_SHA1"
             printf 'require-resource-pack=true\n'
             printf 'resource-pack-prompt={"text":"CITY: AWAKENING 전투 무기 리소스팩을 적용해야 접속할 수 있습니다.","color":"gold"}\n'
           } >> dist/CITY-AWAKENING-Server/server.properties
-          printf 'Source commit: %s\nPaper version: 1.21.1 build %s\nCITY plugin: 0.9.19\nCity map: 384x384, 29 main buildings, MinGo-inspired school/civic/residential districts\nResource pack SHA-1: %s\nWorldEdit: 7.3.8\nWorldGuard: 7.0.12\n' "$GITHUB_SHA" "$PAPER_BUILD" "$RESOURCE_PACK_SHA1" > dist/CITY-AWAKENING-Server/BUILD-INFO.txt
-          test -f dist/CITY-AWAKENING-Server/plugins/CITY-AWAKENING-0.9.19.jar
+          printf 'Source commit: %s\nPaper version: 1.21.1 build %s\nCITY plugin: 0.9.20\nCity map: 384x384, 29 main buildings, MinGo-inspired school/civic/residential districts\nResource pack SHA-1: %s\nWorldEdit: 7.3.8\nWorldGuard: 7.0.12\n' "$GITHUB_SHA" "$PAPER_BUILD" "$RESOURCE_PACK_SHA1" > dist/CITY-AWAKENING-Server/BUILD-INFO.txt
+          test -f dist/CITY-AWAKENING-Server/plugins/CITY-AWAKENING-0.9.20.jar
           test -f dist/CITY-AWAKENING-Server/city_build/CITY-AWAKENING-GENERATED
           grep -q 'mingo-inspired-urban' dist/CITY-AWAKENING-Server/city_build/CITY-AWAKENING-GENERATED
           unzip -t dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip
@@ -587,26 +599,27 @@ jobs:
           grep -q "resource-pack-sha1=$PACK_SHA1_CHECK" dist/CITY-AWAKENING-Server/server.properties
           grep -q "resource-pack=$RESOURCE_PACK_URL" dist/CITY-AWAKENING-Server/server.properties
           grep -Fxq "require-resource-pack=true" dist/CITY-AWAKENING-Server/server.properties
-          (cd dist && zip -qr CITY-AWAKENING-Server-Pack-v0.9.19.zip CITY-AWAKENING-Server)
-          unzip -t dist/CITY-AWAKENING-Server-Pack-v0.9.19.zip
+          (cd dist && zip -qr CITY-AWAKENING-Server-Pack-v0.9.20.zip CITY-AWAKENING-Server)
+          unzip -t dist/CITY-AWAKENING-Server-Pack-v0.9.20.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: CITY-AWAKENING-Server-Pack-v0.9.19
-          path: dist/CITY-AWAKENING-Server-Pack-v0.9.19.zip
+          name: CITY-AWAKENING-Server-Pack-v0.9.20
+          path: dist/CITY-AWAKENING-Server-Pack-v0.9.20.zip
           if-no-files-found: error
           retention-days: 14
       - name: Publish resource pack and server release
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.9.19
-          name: "CITY: AWAKENING v0.9.19"
+          tag_name: v0.9.20
+          name: "CITY: AWAKENING v0.9.20"
           body: |
             MinGo-inspired urban battle map with a high-school landmark, hospital, cinema, mansion compound, detached homes and bus stops.
+            Fifty redesigned weapons across ten distinct archetypes and five visual tiers, with custom layered 3D cuboid models.
             The server pack sends the required weapon resource pack automatically on player join.
           files: |
-            dist/CITY-AWAKENING-ResourcePack-v0.9.19.zip
-            dist/CITY-AWAKENING-Server-Pack-v0.9.19.zip
+            dist/CITY-AWAKENING-ResourcePack-v0.9.20.zip
+            dist/CITY-AWAKENING-Server-Pack-v0.9.20.zip
           overwrite_files: true
           fail_on_unmatched_files: true
           make_latest: true

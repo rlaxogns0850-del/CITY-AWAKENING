@@ -17,6 +17,7 @@ MODELS = OUT / "models" / "item"
 CELL = 64
 COLS = 10
 ROWS = 5
+TIER_NAMES = ["STANDARD", "REFINED", "ARCANE", "LEGENDARY", "MYTHIC"]
 
 PALETTES = [
     ((70, 216, 255), (14, 76, 125), (220, 250, 255)),
@@ -100,116 +101,190 @@ class Canvas:
                 nxt = points[(i+1) % len(points)]
                 self.line(point[0], point[1], nxt[0], nxt[1], outline, width)
 
-def weapon_icon(index):
-    canvas = Canvas()
-    tier = index // 10
-    accent, dark, light = PALETTES[(index * 7 + tier * 3) % len(PALETTES)]
-    outline = (20, 28, 48, 255)
-    metal = (198, 220, 238, 255)
-    gold = (255, 210, 111, 255)
-    accent_c, dark_c, light_c = rgba(accent), rgba(dark), rgba(light)
-    # Keep the background fully transparent so the item reads as a weapon silhouette,
-    # not a circular skill badge or a block of repeated atlas colors.
+def shade(rgb, amount):
+    return tuple(max(0, min(255, int(c + amount))) for c in rgb)
 
-    # Five visual tiers add distinct silhouettes instead of repeating ten icons
-    # with only palette changes.
+
+def draw_gem(canvas, x, y, radius, accent, dark, light):
+    canvas.polygon([(x, y-radius), (x+radius, y), (x, y+radius), (x-radius, y)],
+                   rgba(accent), rgba(dark), 2)
+    canvas.polygon([(x, y-radius+2), (x-2, y), (x, y+radius-2), (x+2, y)],
+                   rgba(light), None)
+    canvas.put(x-1, y-1, rgba((255, 255, 255)))
+
+
+def wrap_grip(canvas, x, y0, y1, dark, gold, light, width=5):
+    canvas.line(x, y0, x, y1, rgba(dark), width+2)
+    canvas.line(x, y0, x, y1, rgba(shade(dark, 20)), width)
+    for y in range(y0+2, y1-1, 5):
+        canvas.line(x-2, y, x+2, y+3, rgba(gold), 1)
+    canvas.line(x-1, y0+1, x-1, y1-2, rgba(light, 190), 1)
+
+
+def draw_blade(canvas, points, accent, dark, light, tier):
+    canvas.polygon(points, rgba((194, 211, 229)), rgba(dark), 3)
+    if len(points) >= 5:
+        canvas.polygon(points[:4], rgba((213, 229, 244)), None)
+    canvas.line(points[0][0], points[0][1]+2, points[-1][0], points[-1][1]-1,
+                rgba(light), 1)
+    if tier >= 1:
+        canvas.line(points[0][0]+1, points[0][1]+4, points[-1][0]+1,
+                    points[-1][1]-2, rgba(accent), 1)
+    if tier >= 2:
+        mid = points[len(points)//2]
+        draw_gem(canvas, mid[0], mid[1], 3, accent, dark, light)
+
+
+def draw_tier_aura(canvas, accent, dark, light, tier):
+    a, g = rgba(accent, 185), rgba(light, 220)
     if tier == 1:
-        canvas.polygon([(5,18),(13,12),(19,22),(13,26)], rgba(accent,170))
-        canvas.polygon([(59,18),(51,12),(45,22),(51,26)], rgba(accent,170))
-        canvas.line(8, 38, 16, 43, light_c, 2)
-        canvas.line(56, 38, 48, 43, light_c, 2)
+        canvas.polygon([(7,19),(13,13),(18,22),(13,28)], a, rgba(dark), 1)
+        canvas.polygon([(57,19),(51,13),(46,22),(51,28)], a, rgba(dark), 1)
     elif tier == 2:
-        canvas.polygon([(32,2),(36,9),(32,13),(28,9)], rgba(accent,220))
-        canvas.polygon([(32,61),(36,54),(32,50),(28,54)], rgba(accent,220))
-        canvas.line(7, 30, 13, 30, light_c, 2)
-        canvas.line(51, 30, 57, 30, light_c, 2)
+        draw_gem(canvas, 11, 15, 4, accent, dark, light)
+        draw_gem(canvas, 53, 15, 4, accent, dark, light)
+        draw_gem(canvas, 11, 49, 3, accent, dark, light)
+        draw_gem(canvas, 53, 49, 3, accent, dark, light)
     elif tier == 3:
-        canvas.line(8, 16, 17, 7, accent_c, 3)
-        canvas.line(56, 16, 47, 7, accent_c, 3)
-        canvas.line(8, 44, 17, 53, light_c, 3)
-        canvas.line(56, 44, 47, 53, light_c, 3)
-        canvas.circle(12, 12, 3, rgba(light,220))
-        canvas.circle(52, 12, 3, rgba(light,220))
-        canvas.circle(12, 48, 3, rgba(accent,220))
-        canvas.circle(52, 48, 3, rgba(accent,220))
+        canvas.line(7,13,15,5,a,2); canvas.line(57,13,49,5,a,2)
+        canvas.line(7,49,15,58,g,2); canvas.line(57,49,49,58,g,2)
+        canvas.circle(11,11,3,g); canvas.circle(53,11,3,g)
     elif tier == 4:
-        canvas.polygon([(18,8),(23,14),(27,5),(32,14),(37,5),(41,14),(46,8),(42,19),(22,19)],
-                       rgba(accent,190), dark_c, 1)
-        canvas.line(7, 30, 14, 30, light_c, 3)
-        canvas.line(50, 30, 57, 30, light_c, 3)
-        canvas.circle(32, 30, 4, rgba(light,220), fill=False, thickness=2)
+        canvas.polygon([(16,8),(22,13),(27,3),(32,12),(37,3),(42,13),(48,8),
+                        (42,19),(22,19)], a, rgba(dark), 2)
+        canvas.line(4,29,13,25,g,2); canvas.line(60,29,51,25,g,2)
+        canvas.circle(9,39,2,a); canvas.circle(55,39,2,a)
+        draw_gem(canvas, 32, 28, 4, accent, dark, light)
 
-    shape = index % 10
-    if shape == 0:  # sword
-        canvas.polygon([(32,5),(39,23),(36,38),(28,38),(25,23)], metal, outline, 2)
-        canvas.line(32,9,32,34,light_c,2)
-        canvas.line(22,39,42,39,gold,4)
-        canvas.line(32,39,32,56,dark_c,5)
-        canvas.line(32,44,32,52,accent_c,2)
-    elif shape == 1:  # axe
-        canvas.line(31,18,35,57,dark_c,6)
-        canvas.line(31,18,35,57,gold,2)
-        canvas.polygon([(31,23),(39,12),(52,15),(55,26),(48,36),(35,34)], metal, outline, 2)
-        canvas.polygon([(39,17),(49,18),(49,26),(40,30)], light_c, accent_c, 1)
-    elif shape == 2:  # trident
-        canvas.line(32,17,32,57,dark_c,5)
-        canvas.line(32,17,32,57,gold,2)
-        canvas.polygon([(29,14),(32,4),(35,14),(35,30),(29,30)], metal, outline, 2)
-        canvas.line(24,7,24,21,accent_c,4)
-        canvas.line(40,7,40,21,accent_c,4)
-        canvas.line(24,21,32,28,light_c,2)
-        canvas.line(40,21,32,28,light_c,2)
-    elif shape == 3:  # staff
-        canvas.line(31,16,34,58,dark_c,7)
-        canvas.line(31,17,34,55,gold,2)
-        canvas.circle(32,12,10,dark_c)
-        canvas.circle(32,12,7,accent_c)
-        canvas.circle(29,9,2,light_c)
-        canvas.line(26,34,39,34,accent_c,3)
-    elif shape == 4:  # bow
-        canvas.line(25,8,19,18,accent_c,4)
-        canvas.line(19,18,17,32,accent_c,4)
-        canvas.line(17,32,21,46,accent_c,4)
-        canvas.line(21,46,29,56,accent_c,4)
-        canvas.line(25,8,29,56,light_c,1)
-        canvas.line(20,16,44,47,metal,2)
-        canvas.line(32,31,52,11,gold,3)
-        canvas.polygon([(52,11),(45,14),(49,20)], light_c, outline, 1)
-    elif shape == 5:  # dagger
-        canvas.polygon([(32,13),(39,29),(36,41),(28,41),(25,29)], metal, outline, 2)
-        canvas.line(32,16,32,38,light_c,2)
-        canvas.line(24,41,40,41,gold,3)
-        canvas.line(32,42,32,56,dark_c,5)
-        canvas.circle(32,55,3,accent_c)
-    elif shape == 6:  # hammer
-        canvas.line(32,23,32,58,dark_c,7)
-        canvas.line(32,28,32,56,gold,2)
-        canvas.polygon([(10,10),(25,7),(39,7),(54,11),(51,26),(38,31),(25,29),(11,25)], metal, outline, 3)
-        canvas.line(15,15,49,15,light_c,3)
-        canvas.circle(32,21,4,accent_c)
-    elif shape == 7:  # scythe
-        canvas.line(37,18,27,58,dark_c,5)
-        canvas.line(37,18,27,58,gold,2)
-        canvas.polygon([(34,22),(35,8),(46,5),(55,10),(49,18),(40,16),(36,31)], metal, outline, 2)
-        canvas.line(40,12,52,10,light_c,2)
-    elif shape == 8:  # twin blades
-        canvas.polygon([(16,8),(25,16),(28,35),(23,40),(18,26)], metal, outline, 2)
-        canvas.polygon([(48,8),(39,16),(36,35),(41,40),(46,26)], metal, outline, 2)
-        canvas.line(22,36,15,55,dark_c,5)
-        canvas.line(42,36,49,55,dark_c,5)
-        canvas.line(22,36,15,55,gold,2)
-        canvas.line(42,36,49,55,gold,2)
-    else:  # chain / claw
-        canvas.circle(32,17,8,rgba(accent,230),fill=False,thickness=3)
-        canvas.circle(32,34,7,rgba(light,230),fill=False,thickness=3)
-        canvas.circle(32,50,8,rgba(accent,230),fill=False,thickness=3)
-        canvas.line(32,23,32,27,gold,4)
-        canvas.line(32,41,32,43,gold,4)
-        canvas.polygon([(22,7),(32,3),(42,7),(37,14),(27,14)], metal, outline, 2)
 
-    # A compact pommel jewel anchors the handle without obscuring the weapon outline.
-    canvas.polygon([(32,52),(35,55),(32,59),(29,55)], light_c, outline, 1)
-    return canvas
+def weapon_icon(index):
+    shape, tier = index % 10, index // 10
+    accent, dark, light = PALETTES[shape]
+    gold = (255, 211, 125)
+    metal = (194, 211, 229)
+    glow = tuple(min(255, int((accent[i] + light[i]) / 2 + 34)) for i in range(3))
+    c = Canvas()
+    draw_tier_aura(c, accent, dark, glow, tier)
+
+    if shape == 0:  # ARC BLADE - long split-edge energy sword
+        draw_blade(c, [(32,3),(40,20),(37,38),(32,45),(27,38),(24,20)],
+                   accent, dark, light, tier)
+        c.polygon([(20,39),(28,41),(32,38),(36,41),(44,39),(47,43),
+                   (36,47),(32,44),(28,47),(17,43)], rgba(gold), rgba(dark), 2)
+        wrap_grip(c,32,44,58,dark,gold,light,6)
+        draw_gem(c,32,43,3,accent,dark,light)
+        c.polygon([(27,57),(32,62),(37,57),(32,54)],rgba(gold),rgba(dark),2)
+    elif shape == 1:  # EMBER CLEAVER - hooked heavy axe
+        wrap_grip(c,34,18,59,dark,gold,light,6)
+        c.polygon([(30,14),(40,6),(53,7),(60,15),(56,29),(48,37),
+                   (36,33),(30,25)],rgba(metal),rgba(dark),3)
+        c.polygon([(39,10),(52,10),(56,16),(52,27),(46,32),(40,27)],rgba(shade(metal,15)),None)
+        c.polygon([(52,9),(60,15),(57,29),(50,35),(54,21)],rgba(light),None)
+        c.polygon([(30,17),(22,13),(18,20),(29,27)],rgba(gold),rgba(dark),2)
+        c.line(43,13,51,20,rgba(accent),2)
+        draw_gem(c,44,22,5,accent,dark,light)
+        c.line(34,30,34,55,rgba(light),1)
+    elif shape == 2:  # VOID TRIDENT - three prongs and a crystal socket
+        wrap_grip(c,32,20,60,dark,gold,light,5)
+        c.line(23,7,23,22,rgba(dark),6); c.line(23,7,23,20,rgba(accent),3)
+        c.line(41,7,41,22,rgba(dark),6); c.line(41,7,41,20,rgba(accent),3)
+        draw_blade(c,[(32,2),(38,14),(36,25),(28,25),(26,14)],accent,dark,light,tier)
+        c.polygon([(19,5),(23,1),(27,8),(25,14),(21,13)],rgba(metal),rgba(dark),1)
+        c.polygon([(37,8),(41,1),(45,5),(43,14),(39,13)],rgba(metal),rgba(dark),1)
+        c.line(23,21,32,28,rgba(light),2); c.line(41,21,32,28,rgba(light),2)
+        draw_gem(c,32,26,4,accent,dark,light)
+        c.line(27,34,37,34,rgba(gold),3)
+    elif shape == 3:  # ASTRAL STAFF - orbital crystal cage and rune rings
+        wrap_grip(c,32,16,61,dark,gold,light,6)
+        c.circle(32,11,15,rgba(gold),fill=False,thickness=2)
+        c.circle(32,11,11,rgba(accent),fill=False,thickness=2)
+        draw_gem(c,32,10,10,accent,dark,light)
+        draw_gem(c,18,12,3,accent,dark,light)
+        draw_gem(c,46,12,3,accent,dark,light)
+        draw_gem(c,32,31,4,accent,dark,light)
+        c.line(21,20,27,25,rgba(gold),2); c.line(43,20,37,25,rgba(gold),2)
+        c.polygon([(27,58),(32,62),(37,58),(32,54)],rgba(gold),rgba(dark),1)
+    elif shape == 4:  # TEMPEST BOW - curved limbs, taut string and nocked arrow
+        c.line(28,5,20,13,rgba(dark),7); c.line(20,13,15,27,rgba(dark),7)
+        c.line(15,27,18,42,rgba(dark),7); c.line(18,42,29,58,rgba(dark),7)
+        c.line(28,5,20,13,rgba(metal),3); c.line(20,13,15,27,rgba(accent),3)
+        c.line(15,27,18,42,rgba(accent),3); c.line(18,42,29,58,rgba(metal),3)
+        c.line(28,5,29,58,rgba(light),1)
+        c.polygon([(29,25),(35,29),(38,34),(33,39),(28,34)],rgba(gold),rgba(dark),2)
+        draw_gem(c,33,33,4,accent,dark,light)
+        c.line(21,17,45,43,rgba(light),2)
+        c.line(34,31,58,7,rgba(dark),4); c.line(34,31,58,7,rgba(gold),2)
+        c.polygon([(60,4),(53,8),(57,13)],rgba(light),rgba(dark),1)
+        c.polygon([(36,29),(30,25),(33,33)],rgba(accent),rgba(dark),1)
+    elif shape == 5:  # BLOODFANG - twin hooked daggers
+        for side in (-1,1):
+            x=32+side*13
+            draw_blade(c,[(x,5),(x+side*5,19),(x+side*3,34),(x,38),
+                          (x-side*3,34),(x-side*4,19)],accent,dark,light,tier)
+            c.polygon([(x-side*6,37),(x,40),(x+side*6,37),(x+side*4,43),
+                       (x,45),(x-side*4,43)],rgba(gold),rgba(dark),2)
+            wrap_grip(c,x,43,59,dark,gold,light,4)
+            c.polygon([(x-3,58),(x,62),(x+3,58),(x,55)],rgba(accent),rgba(dark),1)
+        draw_gem(c,32,47,4,accent,dark,light)
+    elif shape == 6:  # TITAN HAMMER - broad block head with a radiant core
+        wrap_grip(c,32,17,60,dark,gold,light,7)
+        c.polygon([(7,9),(15,5),(49,5),(57,9),(55,27),(48,32),
+                   (16,32),(9,27)],rgba(metal),rgba(dark),3)
+        c.polygon([(8,10),(15,8),(19,25),(12,27)],rgba(light),None)
+        c.polygon([(48,8),(56,10),(52,27),(45,25)],rgba(shade(metal,-30)),None)
+        c.rect(20,11,44,25,rgba(dark)); c.rect(22,13,42,23,rgba(accent))
+        c.rect(24,14,40,18,rgba(glow))
+        draw_gem(c,32,18,6,accent,dark,light)
+        c.line(32,33,32,56,rgba(light),2)
+    elif shape == 7:  # GLACIAL REAPER - crescent scythe with a cold cutting edge
+        c.line(39,17,27,60,rgba(dark),7); c.line(39,17,27,60,rgba(gold),3)
+        for y in range(31,57,7): c.line(30,y,35,y+2,rgba(light),1)
+        c.polygon([(39,27),(43,14),(55,5),(61,6),(56,18),(49,28),
+                   (39,34),(31,31),(40,25),(49,17),(54,10),(46,14)],
+                  rgba(metal),rgba(dark),3)
+        c.polygon([(44,24),(51,15),(56,9),(52,19),(45,28),(38,31)],rgba(light),None)
+        c.line(41,26,53,10,rgba(accent),2)
+        draw_gem(c,40,28,4,accent,dark,light)
+        c.line(30,49,36,51,rgba(gold),3)
+    elif shape == 8:  # RIFT CRESCENTS - dual curved blades
+        c.polygon([(17,5),(25,11),(26,22),(22,34),(13,41),(8,38),
+                   (16,30),(19,20),(16,12)],rgba(metal),rgba(dark),3)
+        c.polygon([(47,5),(39,11),(38,22),(42,34),(51,41),(56,38),
+                   (48,30),(45,20),(48,12)],rgba(metal),rgba(dark),3)
+        c.line(18,9,20,24,rgba(light),2); c.line(46,9,44,24,rgba(light),2)
+        c.line(18,22,12,36,rgba(accent),2); c.line(46,22,52,36,rgba(accent),2)
+        c.polygon([(20,37),(27,41),(27,47),(22,52),(17,48)],rgba(gold),rgba(dark),2)
+        c.polygon([(44,37),(37,41),(37,47),(42,52),(47,48)],rgba(gold),rgba(dark),2)
+        wrap_grip(c,22,46,60,dark,gold,light,4); wrap_grip(c,42,46,60,dark,gold,light,4)
+        draw_gem(c,32,47,4,accent,dark,light)
+    else:  # VENOM FLAIL - linked chain and a spiked energy mace
+        c.circle(31,8,6,rgba(metal),fill=False,thickness=2)
+        c.circle(33,19,5,rgba(accent),fill=False,thickness=2)
+        c.line(31,13,33,15,rgba(gold),3)
+        c.circle(34,29,5,rgba(metal),fill=False,thickness=2)
+        c.line(32,33,34,37,rgba(gold),3); c.line(34,37,35,41,rgba(dark),3)
+        c.circle(35,48,10,rgba(dark)); c.circle(35,48,8,rgba(metal))
+        c.circle(35,48,5,rgba(accent)); c.circle(33,45,2,rgba(light))
+        for dx,dy in [(-12,0),(12,0),(0,-12),(0,12),(-8,-8),(8,-8),(-8,8),(8,8)]:
+            c.polygon([(35+dx,48+dy),(35+int(dx*.65),48+int(dy*.65)),
+                       (35+int(dx*.55)-2,48+int(dy*.55)-2)],rgba(gold),rgba(dark),1)
+        wrap_grip(c,25,53,62,dark,gold,light,5)
+    if tier == 1:
+        draw_gem(c,32,7,3,accent,dark,light)
+    elif tier == 2:
+        draw_gem(c,32,7,4,accent,dark,light)
+        c.line(24,31,40,31,rgba(glow),1)
+    elif tier == 3:
+        draw_gem(c,32,7,5,accent,dark,light)
+        c.line(22,31,42,31,rgba(glow),2)
+        c.line(25,35,39,35,rgba(accent),1)
+    elif tier == 4:
+        draw_gem(c,32,7,6,accent,dark,light)
+        c.line(19,31,45,31,rgba(glow),2)
+        c.line(22,35,42,35,rgba(accent),2)
+        c.circle(32,31,10,rgba(glow,90),fill=False,thickness=1)
+    return c
+
 
 def png_chunk(tag, body):
     data = tag + body
@@ -229,75 +304,154 @@ def write_png(path, width, height, pixels):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(image)
 
-def make_model(index):
-    """Build a clean, thin 3D-backed weapon silhouette using its own 64x64 texture.
+def face(texture, uv):
+    return {"uv": uv, "texture": texture}
 
-    A previous version reused the entire atlas UV on every cuboid face. That made
-    every small geometry piece repeat the sprite and produced a tiled/mosaic look.
-    The new model draws the full individual weapon sprite only on the two broad
-    faces; the narrow edges use a separate solid metal texture.
-    """
-    texture_name = f"weapon_{index+1:02d}"
-    faces = {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#layer0"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#layer0"},
-        "east": {"uv": [0, 0, 16, 16], "texture": "#edge"},
-        "west": {"uv": [0, 0, 16, 16], "texture": "#edge"},
-        "up": {"uv": [0, 0, 16, 16], "texture": "#edge"},
-        "down": {"uv": [0, 0, 16, 16], "texture": "#edge"},
+
+def part(x1, y1, z1, x2, y2, z2, kind):
+    uv = {"edge": [0, 0, 4, 4], "metal": [4, 0, 8, 4],
+          "accent": [8, 0, 12, 4], "gem": [12, 0, 16, 4]}
+    side = face("#swatches", uv[kind])
+    return {
+        "from": [x1, y1, z1],
+        "to": [x2, y2, z2],
+        "faces": {name: dict(side) for name in
+                  ("north", "south", "east", "west", "up", "down")}
     }
+
+
+def extra_geometry(shape, tier):
+    """Add weapon-specific guard plates, crystal sockets, caps and raised bevels."""
+    e = []
+    add = e.append
+    if shape == 0:  # sword guard, fuller socket and pommel
+        add(part(3,3.2,6.1,13,4.6,9.9,"metal"))
+        add(part(6.5,4.1,5.9,9.5,6.1,10.1,"gem" if tier >= 2 else "accent"))
+        add(part(7,0.2,6.4,9,1.8,9.6,"accent"))
+    elif shape == 1:  # axe head and rear counterweight
+        add(part(3.5,10.5,6,6,15,10,"metal"))
+        add(part(6,12,6.1,13,14,9.9,"accent"))
+        add(part(10.8,11,5.8,13.6,14,10.2,"gem" if tier >= 3 else "edge"))
+    elif shape == 2:  # three trident prongs
+        add(part(3.1,12.5,6,4.6,16,10,"metal"))
+        add(part(7.1,12,5.8,8.9,16,10.2,"gem" if tier >= 2 else "accent"))
+        add(part(11.4,12.5,6,12.9,16,10,"metal"))
+        add(part(4,11.5,6.5,12,12.7,9.5,"accent"))
+    elif shape == 3:  # staff crystal cage and grip rings
+        add(part(5.7,11.7,5.7,10.3,15.7,10.3,"gem"))
+        add(part(6,10.8,6,10,11.9,10,"accent"))
+        add(part(6.5,7.3,6.2,9.5,8,9.8,"metal"))
+        add(part(7,1,6.2,9,2,9.8,"accent"))
+    elif shape == 4:  # bow limb tips and raised grip
+        add(part(2.7,8.8,6,4.6,13.2,10,"accent"))
+        add(part(5.6,5.2,5.9,8.8,10.4,10.1,"metal"))
+        add(part(11.3,4.3,6,13.2,8,10,"gem" if tier >= 2 else "accent"))
+        add(part(8.8,13.1,6.3,13.4,14,9.7,"metal"))
+    elif shape == 5:  # twin dagger guards and pommels
+        for x in (3.5,10.8):
+            add(part(x,3.4,6.1,x+2.2,4.5,9.9,"metal"))
+            add(part(x+0.4,0.2,6.3,x+1.8,1.5,9.7,"accent"))
+        add(part(7.1,4.2,5.9,8.9,6.2,10.1,"gem"))
+    elif shape == 6:  # hammer head end caps and central core
+        add(part(1,11.2,5.7,4.1,15.5,10.3,"metal"))
+        add(part(11.9,11.2,5.7,15,15.5,10.3,"metal"))
+        add(part(5,12,6,11,15.2,10,"accent"))
+        add(part(7,12.7,5.8,9,14.5,10.2,"gem"))
+    elif shape == 7:  # scythe crescent spine and ferrule
+        add(part(3,11.5,5.8,6,15,10.2,"metal"))
+        add(part(5,12.8,6,11,14.3,10,"accent"))
+        add(part(7.2,8,6.2,9,10.1,9.8,"gem" if tier >= 3 else "metal"))
+    elif shape == 8:  # twin crescent blades and grips
+        add(part(1.7,10.7,5.8,4,14.8,10.2,"metal"))
+        add(part(12,10.7,5.8,14.3,14.8,10.2,"metal"))
+        add(part(3.8,3,6.1,5.6,6,9.9,"accent"))
+        add(part(10.4,3,6.1,12.2,6,9.9,"accent"))
+        add(part(7,5.3,5.9,9,7.2,10.1,"gem"))
+    else:  # flail chain links and spiked weighted head
+        add(part(6.6,11.8,6.1,9.4,14.7,9.9,"metal"))
+        add(part(5,5,5.6,11,10.8,10.4,"edge"))
+        add(part(6,6,5.2,10,9.8,10.8,"gem" if tier >= 3 else "accent"))
+        add(part(7.1,0,6.2,8.9,2,9.8,"metal"))
+    # Each tier receives extra, genuinely separate block geometry.
+    if tier >= 1:
+        add(part(1.2,7.2,6.2,2.6,9,9.8,"accent"))
+        add(part(13.4,7.2,6.2,14.8,9,9.8,"accent"))
+    if tier >= 2:
+        add(part(6.8,8,6,9.2,9.7,10,"gem"))
+    if tier >= 3:
+        add(part(5,14.1,5.9,6.5,16,10.1,"accent"))
+        add(part(9.5,14.1,5.9,11,16,10.1,"accent"))
+    if tier >= 4:
+        add(part(7.2,14.2,5.3,8.8,16,10.7,"gem"))
+    return e
+
+
+def make_model(index):
+    """Build a weapon-specific layered cuboid model with a 64x64 front/back sprite."""
+    shape, tier = index % 10, index // 10
+    name = f"weapon_{index+1:02d}"
+    main = part(0.8,0.0,7.25,15.2,16.0,8.75,"edge")
+    main["faces"]["north"] = face("#layer0",[0,0,16,16])
+    main["faces"]["south"] = face("#layer0",[0,0,16,16])
+    elements = [main]
+    elements.extend(extra_geometry(shape,tier))
     return {
         "parent": "minecraft:item/handheld",
         "textures": {
-            "layer0": f"cityawakening:item/{texture_name}",
-            "edge": "cityawakening:item/weapon_edge"
+            "layer0": f"cityawakening:item/{name}",
+            "swatches": f"cityawakening:item/{name}_materials"
         },
-        "elements": [{
-            "from": [1.0, 0.0, 7.45],
-            "to": [15.0, 16.0, 8.55],
-            "faces": faces
-        }]
+        "elements": elements
     }
 
 def main():
     atlas = [[(0,0,0,0) for _ in range(CELL*COLS)] for _ in range(CELL*ROWS)]
     TEXTURE_DIR.mkdir(parents=True, exist_ok=True)
     MODELS.mkdir(parents=True, exist_ok=True)
-
     for index in range(50):
         icon = weapon_icon(index)
         ox, oy = (index % COLS) * CELL, (index // COLS) * CELL
         for y in range(CELL):
             for x in range(CELL):
                 atlas[oy+y][ox+x] = icon.p[y][x]
+        name = f"weapon_{index+1:02d}"
+        write_png(TEXTURE_DIR / f"{name}.png", CELL, CELL, icon.p)
 
-        # Keep the atlas as a preview sheet, but give each model its own texture.
-        # This prevents atlas UV scaling/mipmap bleed between adjacent weapon cells.
-        texture_path = TEXTURE_DIR / f"weapon_{index+1:02d}.png"
-        write_png(texture_path, CELL, CELL, icon.p)
+        shape, tier = index % 10, index // 10
+        accent, dark, light = PALETTES[shape]
+        metal = (194, 211, 229)
+        glow = tuple(min(255, int((accent[i]+light[i])/2+34)) for i in range(3))
+        gold = (255, 211, 125)
+        swatches = [shade(dark,-8), shade(metal,tier*4), shade(accent,tier*7), shade(glow,tier*5)]
+        material_pixels = [[rgba(swatches[min(3,x//4)]) for x in range(16)] for _ in range(16)]
+        for tile, color in enumerate(swatches):
+            for x in range(tile*4,tile*4+4):
+                material_pixels[1][x] = rgba(shade(color,28))
+        write_png(TEXTURE_DIR / f"{name}_materials.png",16,16,material_pixels)
 
-        model_path = MODELS / f"weapon_{index+1:02d}.json"
-        model_path.write_text(json.dumps(make_model(index), ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+        model_path = MODELS / f"{name}.json"
+        model_path.write_text(
+            json.dumps(make_model(index),ensure_ascii=False,separators=(",",":"))+"\n",
+            encoding="utf-8")
 
     write_png(TEXTURE, CELL*COLS, CELL*ROWS, atlas)
     write_png(TEXTURE_DIR / "weapon_edge.png", 16, 16,
-              [[rgba((22, 32, 48)) for _ in range(16)] for _ in range(16)])
-
+              [[rgba((17,25,42)) for _ in range(16)] for _ in range(16)])
     (RP / "pack.mcmeta").write_text(json.dumps({
-        "pack": {"pack_format": 34, "description": "CITY: AWAKENING - 50 individually textured 3D weapon models"}
-    }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        "pack": {"pack_format": 34,
+                 "description": "CITY: AWAKENING - 50 forged pixel-art weapons with layered 3D models"}
+    },ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 
     lang_dir = RP / "assets" / "minecraft" / "lang"
-    lang_dir.mkdir(parents=True, exist_ok=True)
+    lang_dir.mkdir(parents=True,exist_ok=True)
     (lang_dir / "ko_kr.json").write_text(json.dumps({
         "item.minecraft.iron_sword": "CITY 전투 무기",
         "item.minecraft.nether_star": "궁극기 코어",
         "item.minecraft.blaze_rod": "능력 매개체"
-    }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    },ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 
-    print("Generated 50 individual 64x64 weapon textures, a preview atlas, and 50 3D item models.")
+    print("Generated 50 upgraded 64x64 pixel-art weapons, 50 material palettes and layered 3D models.")
     print(f"Atlas preview: {TEXTURE} ({CELL*COLS}x{CELL*ROWS})")
-    print(f"Individual weapon textures: {TEXTURE_DIR}/weapon_01.png ... weapon_50.png")
 
 if __name__ == "__main__":
     main()
