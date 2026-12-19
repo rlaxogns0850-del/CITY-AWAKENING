@@ -34,7 +34,7 @@ import java.io.IOException;
 public final class CityMapBuilder implements Listener {
     private static final int MAP_SIZE = 448;
     private static final int HALF = MAP_SIZE / 2;
-    private static final int HEIGHT = 52;
+    private static final int HEIGHT = 60;
     private static final int BLOCKS_PER_TICK = 1200;
 
     private final CityAwakeningPlugin plugin;
@@ -124,7 +124,7 @@ public final class CityMapBuilder implements Listener {
         buildPlan();
         plannedBlocks = jobs.stream().mapToLong(j ->
             (long)(j.x2-j.x1+1)*(j.y2-j.y1+1)*(j.z2-j.z1+1)).sum();
-        sender.sendMessage(ChatColor.YELLOW + "도시 생성 전 448x448x52 공간을 검사합니다. 전체가 비어 있어야 진행됩니다.");
+        sender.sendMessage(ChatColor.YELLOW + "도시 생성 전 448x448x60 공간을 검사합니다. 전체가 비어 있어야 진행됩니다.");
         task = new BukkitRunnable() {
             @Override public void run() {
                 Player p = owner == null ? null : Bukkit.getPlayer(owner);
@@ -449,7 +449,7 @@ public final class CityMapBuilder implements Listener {
     private void buildRidgeSegment(int along, boolean northSouth, boolean negativeSide) {
         int end = Math.min(223, along + 5);
         for (int depth=0; depth<=29; depth++) {
-            int h = 18 + depth + Math.floorMod(along * 7 + depth * 11 + (negativeSide ? 3 : 9), 5);
+            int h = 24 + depth + Math.floorMod(along * 7 + depth * 11 + (negativeSide ? 3 : 9), 5);
             int a1, a2, b1, b2;
             if (northSouth) {
                 a1 = along; a2 = end;
