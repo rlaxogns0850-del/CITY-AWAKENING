@@ -4,6 +4,12 @@ Paper 1.21.1 / Java 21 기반 미래형 능력 배틀 서버 프로젝트입니�
 
 ## 현재 개발 버전: 0.9.13
 
+### 경기 시작 맵 크기
+- 도시 전장 경계는 중심 X=0, Z=0, 시작 지름 255블록으로 설정합니다.
+- 요청된 대각선 모서리 블록은 (127, 101, -127) 및 (-127, 101, 127)입니다.
+- 최종 자기장 지름 24블록, 축소 시간 600초 설정은 유지합니다.
+- 기존 설치본은 `plugins/CityAwakening/config.yml`의 `match.arena.border-start-size` 값을 255로 변경한 뒤 서버를 재시작해야 합니다.
+
 ### 구현된 기능
 - 개인전/팀전, RED/BLUE 팀 균형 배정 및 아군 공격 방지
 - /city start, /city cancel, /city stop, /city mode solo|team
