@@ -746,13 +746,13 @@ final class CityBlueprint {
             box(x, 2, z, x, 6, z, Material.DARK_OAK_LOG);
         box(x1 + 7, 7, z1 + 7, x1 + 25, 7, z1 + 23, Material.DARK_OAK_PLANKS);
         box(x1 + 12, 8, z1 + 12, x1 + 20, 8, z1 + 18, Material.SEA_LANTERN);
-        for (int x = x1 + 8; x <= x2 - 8; x += 13) {
+        // Keep the eastern side open for the half-court; trees frame the west and north/south edges.
+        for (int x = x1 + 8; x <= x2 - 30; x += 13) {
             streetTree(x, z1 + 6, 7);
             streetTree(x, z2 - 6, 8);
         }
         for (int z = z1 + 8; z <= z2 - 8; z += 14) {
             streetTree(x1 + 6, z, 7);
-            streetTree(x2 - 6, z, 8);
         }
         bench(x1 + 31, z1 + 15, Material.SPRUCE_PLANKS);
         bench(x2 - 31, z2 - 15, Material.SPRUCE_PLANKS);
@@ -809,17 +809,19 @@ final class CityBlueprint {
             ridge(along, false, true);
             ridge(along, false, false);
         }
-        for (int p = -216; p <= 210; p += 11) {
-            tree(p, -202, 10 + Math.floorMod(p, 4));
-            tree(p, 202, 11 + Math.floorMod(p * 3, 5));
-            tree(-202, p, 12 + Math.floorMod(p * 5, 4));
-            tree(202, p, 10 + Math.floorMod(p * 7, 5));
+        // Tree belts sit in front of the rock face (between the ring road and ridge),
+        // rather than being buried inside the tall mountain cuboids.
+        for (int p = -184; p <= 184; p += 11) {
+            tree(p, -196, 10 + Math.floorMod(p, 4));
+            tree(p, 196, 11 + Math.floorMod(p * 3, 5));
+            tree(-196, p, 12 + Math.floorMod(p * 5, 4));
+            tree(196, p, 10 + Math.floorMod(p * 7, 5));
         }
-        for (int p = -207; p <= 205; p += 17) {
-            tree(p + 3, -210, 12 + Math.floorMod(p, 5));
-            tree(p - 2, 210, 11 + Math.floorMod(p * 3, 4));
-            tree(-210, p + 2, 13 + Math.floorMod(p * 5, 4));
-            tree(210, p - 3, 11 + Math.floorMod(p * 7, 5));
+        for (int p = -180; p <= 180; p += 19) {
+            tree(p + 3, -198, 12 + Math.floorMod(p, 5));
+            tree(p - 2, 198, 11 + Math.floorMod(p * 3, 4));
+            tree(-198, p + 2, 13 + Math.floorMod(p * 5, 4));
+            tree(198, p - 3, 11 + Math.floorMod(p * 7, 5));
         }
         // Low retaining wall and scenic lookout points close the distant edge.
         box(-194, 1, -194, 194, 2, -194, Material.STONE_BRICKS);
