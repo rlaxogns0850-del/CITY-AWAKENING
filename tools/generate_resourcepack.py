@@ -108,10 +108,8 @@ def weapon_icon(index):
     metal = (198, 220, 238, 255)
     gold = (255, 210, 111, 255)
     accent_c, dark_c, light_c = rgba(accent), rgba(dark), rgba(light)
-    # Subtle circular emblem behind each transparent weapon sprite.
-    canvas.circle(32, 30, 25, rgba(dark, 62))
-    canvas.circle(32, 30, 25, rgba(accent, 150), fill=False, thickness=2)
-    canvas.circle(32, 30, 20, (255, 255, 255, 22), fill=False, thickness=1)
+    # Keep the background fully transparent so the item reads as a weapon silhouette,
+    # not a circular skill badge or a block of repeated atlas colors.
 
     # Five visual tiers add distinct silhouettes instead of repeating ten icons
     # with only palette changes.
@@ -121,11 +119,10 @@ def weapon_icon(index):
         canvas.line(8, 38, 16, 43, light_c, 2)
         canvas.line(56, 38, 48, 43, light_c, 2)
     elif tier == 2:
-        canvas.circle(32, 30, 16, rgba(light,110), fill=False, thickness=2)
-        canvas.polygon([(32,3),(36,10),(32,14),(28,10)], rgba(accent,220))
-        canvas.polygon([(32,57),(36,50),(32,46),(28,50)], rgba(accent,220))
-        canvas.circle(12, 30, 3, rgba(light,210))
-        canvas.circle(52, 30, 3, rgba(light,210))
+        canvas.polygon([(32,2),(36,9),(32,13),(28,9)], rgba(accent,220))
+        canvas.polygon([(32,61),(36,54),(32,50),(28,54)], rgba(accent,220))
+        canvas.line(7, 30, 13, 30, light_c, 2)
+        canvas.line(51, 30, 57, 30, light_c, 2)
     elif tier == 3:
         canvas.line(8, 16, 17, 7, accent_c, 3)
         canvas.line(56, 16, 47, 7, accent_c, 3)
@@ -210,15 +207,8 @@ def weapon_icon(index):
         canvas.line(32,41,32,43,gold,4)
         canvas.polygon([(22,7),(32,3),(42,7),(37,14),(27,14)], metal, outline, 2)
 
-    # Unique runic core, spark points and an index-specific gem cut.
-    gem_x = 16 + (index * 7) % 33
-    gem_y = 48 + (index % 3)
-    canvas.polygon([(gem_x,gem_y-4),(gem_x+4,gem_y),(gem_x,gem_y+4),(gem_x-4,gem_y)],
-                   light_c, outline, 1)
-    canvas.circle(11 + (index * 3) % 42, 8 + (index * 11) % 45, 1, light_c)
-    canvas.circle(52 - (index * 5) % 38, 11 + (index * 7) % 40, 1, accent_c)
-    canvas.line(8, 58, 14, 58, rgba(accent, 180), 1)
-    canvas.line(50, 5, 56, 5, rgba(light, 180), 1)
+    # A compact pommel jewel anchors the handle without obscuring the weapon outline.
+    canvas.polygon([(32,52),(35,55),(32,59),(29,55)], light_c, outline, 1)
     return canvas
 
 def png_chunk(tag, body):
