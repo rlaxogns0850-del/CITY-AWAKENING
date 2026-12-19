@@ -48,34 +48,34 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -f build/libs/CITY-AWAKENING-0.9.17.jar
-          jar tf build/libs/CITY-AWAKENING-0.9.17.jar | grep -q 'plugin.yml'
-          unzip -p build/libs/CITY-AWAKENING-0.9.17.jar plugin.yml | grep -q "version: 0.9.17"
-          jar tf build/libs/CITY-AWAKENING-0.9.17.jar | grep -q 'AbilityManager.class'
-          jar tf build/libs/CITY-AWAKENING-0.9.17.jar | grep -q 'UniqueAbilityEngine.class'
-          jar tf build/libs/CITY-AWAKENING-0.9.17.jar | grep -q 'MatchCombatPolicy.class'
-          jar tf build/libs/CITY-AWAKENING-0.9.17.jar | grep -q 'PlayerSnapshotStore.class'
-          jar tf build/libs/CITY-AWAKENING-0.9.17.jar | grep -q 'PlayerSnapshotPersistenceVerifier.class'
-          jar tf build/libs/CITY-AWAKENING-0.9.17.jar | grep -q 'DownedManager.class'
-          jar tf build/libs/CITY-AWAKENING-0.9.17.jar | grep -q 'SupplyDropManager.class'
-          jar tf build/libs/CITY-AWAKENING-0.9.17.jar | grep -q 'MatchStatsManager.class'
-          jar tf build/libs/CITY-AWAKENING-0.9.17.jar | grep -q 'MatchPlayerSnapshot.class'
-          jar tf build/libs/CITY-AWAKENING-0.9.17.jar | grep -q 'PlayerClassManager.class'
-          jar tf build/libs/CITY-AWAKENING-0.9.17.jar | grep -q 'CombatSupplyManager.class'
-          jar tf build/libs/CITY-AWAKENING-0.9.17.jar | grep -q 'PlayerSpawnAllocator.class'
+          test -f build/libs/CITY-AWAKENING-0.9.18.jar
+          jar tf build/libs/CITY-AWAKENING-0.9.18.jar | grep -q 'plugin.yml'
+          unzip -p build/libs/CITY-AWAKENING-0.9.18.jar plugin.yml | grep -q "version: 0.9.18"
+          jar tf build/libs/CITY-AWAKENING-0.9.18.jar | grep -q 'AbilityManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.9.18.jar | grep -q 'UniqueAbilityEngine.class'
+          jar tf build/libs/CITY-AWAKENING-0.9.18.jar | grep -q 'MatchCombatPolicy.class'
+          jar tf build/libs/CITY-AWAKENING-0.9.18.jar | grep -q 'PlayerSnapshotStore.class'
+          jar tf build/libs/CITY-AWAKENING-0.9.18.jar | grep -q 'PlayerSnapshotPersistenceVerifier.class'
+          jar tf build/libs/CITY-AWAKENING-0.9.18.jar | grep -q 'DownedManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.9.18.jar | grep -q 'SupplyDropManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.9.18.jar | grep -q 'MatchStatsManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.9.18.jar | grep -q 'MatchPlayerSnapshot.class'
+          jar tf build/libs/CITY-AWAKENING-0.9.18.jar | grep -q 'PlayerClassManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.9.18.jar | grep -q 'CombatSupplyManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.9.18.jar | grep -q 'PlayerSpawnAllocator.class'
       - name: Download Paper 1.21.1
         id: paper
         shell: bash
         run: |
           set -euo pipefail
           API="https://fill.papermc.io/v3/projects/paper/versions/1.21.1/builds?channel=STABLE"
-          BUILDS="$(curl -fsSL -H 'User-Agent: CITY-AWAKENING/0.9.17 (https://github.com/rlaxogns0850-del/CITY-AWAKENING)' "$API")"
+          BUILDS="$(curl -fsSL -H 'User-Agent: CITY-AWAKENING/0.9.18 (https://github.com/rlaxogns0850-del/CITY-AWAKENING)' "$API")"
           BUILD_JSON="$(printf '%s' "$BUILDS" | jq -c 'first(.[] | select(.channel == "STABLE"))')"
           test "$BUILD_JSON" != "null"
           BUILD="$(printf '%s' "$BUILD_JSON" | jq -r '.id')"
           URL="$(printf '%s' "$BUILD_JSON" | jq -r '.downloads["server:default"].url')"
           SHA="$(printf '%s' "$BUILD_JSON" | jq -r '.downloads["server:default"].checksums.sha256')"
-          curl -fL -H 'User-Agent: CITY-AWAKENING/0.9.17 (https://github.com/rlaxogns0850-del/CITY-AWAKENING)' "$URL" -o paper-1.21.1.jar
+          curl -fL -H 'User-Agent: CITY-AWAKENING/0.9.18 (https://github.com/rlaxogns0850-del/CITY-AWAKENING)' "$URL" -o paper-1.21.1.jar
           echo "$SHA  paper-1.21.1.jar" | sha256sum -c -
           echo "build=$BUILD" >> "$GITHUB_OUTPUT"
       - name: Download compatible open-source tools
@@ -87,7 +87,7 @@ jobs:
             local version_id="$1"
             local output="$2"
             local metadata url sha
-            metadata="$(curl -fsSL -H 'User-Agent: CITY-AWAKENING/0.9.17 (https://github.com/rlaxogns0850-del/CITY-AWAKENING)' "https://api.modrinth.com/v2/version/$version_id")"
+            metadata="$(curl -fsSL -H 'User-Agent: CITY-AWAKENING/0.9.18 (https://github.com/rlaxogns0850-del/CITY-AWAKENING)' "https://api.modrinth.com/v2/version/$version_id")"
             url="$(printf '%s' "$metadata" | jq -r '.files[] | select(.primary == true) | .url' | head -n1)"
             sha="$(printf '%s' "$metadata" | jq -r '.files[] | select(.primary == true) | .hashes.sha512' | head -n1)"
             test -n "$url" && test "$url" != "null"
@@ -123,7 +123,7 @@ jobs:
           enable-command-block=false
           PROPERTIES
           cp paper-1.21.1.jar smoke/paper.jar
-          cp build/libs/CITY-AWAKENING-0.9.17.jar downloaded-plugins/*.jar smoke/plugins/
+          cp build/libs/CITY-AWAKENING-0.9.18.jar downloaded-plugins/*.jar smoke/plugins/
           printf 'eula=true\n' > smoke/eula.txt
           mkfifo smoke/console
           (cd smoke && timeout 600s java -Dcity.snapshot.selftest=true -Xms1G -Xmx3G -jar paper.jar --nogui < console > startup.log 2>&1) &
@@ -162,7 +162,7 @@ jobs:
             cat smoke/startup.log
             exit 1
           fi
-          if ! grep -q 'CITY: AWAKENING city map v0.7.0 - 384x384 interior-revamp' smoke/city_build/CITY-AWAKENING-GENERATED; then
+          if ! grep -q 'CITY: AWAKENING city map v0.8.0 - 384x384 architectural-diversity' smoke/city_build/CITY-AWAKENING-GENERATED; then
             echo 'Generated city marker does not identify the 384x384 map.'
             cat smoke/city_build/CITY-AWAKENING-GENERATED
             exit 1
@@ -463,7 +463,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: CITY-AWAKENING-smoke-diagnostics-v0.9.17
+          name: CITY-AWAKENING-smoke-diagnostics-v0.9.18
           path: |
             smoke/startup.log
             smoke/protocol-bots.log
@@ -562,20 +562,20 @@ jobs:
           set -euo pipefail
           mkdir -p dist/CITY-AWAKENING-Server/plugins dist/CITY-AWAKENING-Server/resourcepacks
           cp paper-1.21.1.jar dist/CITY-AWAKENING-Server/paper-1.21.1.jar
-          cp build/libs/CITY-AWAKENING-0.9.17.jar downloaded-plugins/*.jar dist/CITY-AWAKENING-Server/plugins/
+          cp build/libs/CITY-AWAKENING-0.9.18.jar downloaded-plugins/*.jar dist/CITY-AWAKENING-Server/plugins/
           cp server/start.bat server/start.sh server/eula.txt server/server.properties server/README-FIRST.txt server/OPEN-SOURCE-NOTICES.txt dist/CITY-AWAKENING-Server/
           cp -a smoke/city_build dist/CITY-AWAKENING-Server/city_build
           (cd resourcepack && zip -qr ../dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip .)
-          cp dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip dist/CITY-AWAKENING-Server/CITY-AWAKENING-ResourcePack-v0.9.17.zip
-          printf 'Source commit: %s\nPaper version: 1.21.1 build %s\nCITY plugin: 0.9.17\nCity map: 384x384, 29 main buildings\nWorldEdit: 7.3.8\nWorldGuard: 7.0.12\n' "$GITHUB_SHA" "$PAPER_BUILD" > dist/CITY-AWAKENING-Server/BUILD-INFO.txt
-          test -f dist/CITY-AWAKENING-Server/plugins/CITY-AWAKENING-0.9.17.jar
+          cp dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip dist/CITY-AWAKENING-Server/CITY-AWAKENING-ResourcePack-v0.9.18.zip
+          printf 'Source commit: %s\nPaper version: 1.21.1 build %s\nCITY plugin: 0.9.18\nCity map: 384x384, 29 main buildings\nWorldEdit: 7.3.8\nWorldGuard: 7.0.12\n' "$GITHUB_SHA" "$PAPER_BUILD" > dist/CITY-AWAKENING-Server/BUILD-INFO.txt
+          test -f dist/CITY-AWAKENING-Server/plugins/CITY-AWAKENING-0.9.18.jar
           test -f dist/CITY-AWAKENING-Server/city_build/CITY-AWAKENING-GENERATED
           unzip -t dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip
-          (cd dist && zip -qr CITY-AWAKENING-Server-Pack-v0.9.17.zip CITY-AWAKENING-Server)
-          unzip -t dist/CITY-AWAKENING-Server-Pack-v0.9.17.zip
+          (cd dist && zip -qr CITY-AWAKENING-Server-Pack-v0.9.18.zip CITY-AWAKENING-Server)
+          unzip -t dist/CITY-AWAKENING-Server-Pack-v0.9.18.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: CITY-AWAKENING-Server-Pack-v0.9.17
-          path: dist/CITY-AWAKENING-Server-Pack-v0.9.17.zip
+          name: CITY-AWAKENING-Server-Pack-v0.9.18
+          path: dist/CITY-AWAKENING-Server-Pack-v0.9.18.zip
           if-no-files-found: error
           retention-days: 14
