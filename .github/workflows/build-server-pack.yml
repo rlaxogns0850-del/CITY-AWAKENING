@@ -641,8 +641,9 @@ jobs:
           tag_name: v0.10.0
           name: "CITY: AWAKENING v0.10.0"
           body: |
-            MinGo-inspired urban battle map with a high-school landmark, hospital, cinema, mansion compound, detached homes and bus stops.
-            Fifty redesigned weapons across ten distinct archetypes and five tiers, with 12-28-part Blockbench-editable 3D cuboid models, rotated details, and hand/display transforms. Fifty editable .bbmodel sources are included in the resource pack.
+            Complete 448x448 city rebuild with 38 major buildings across 18 architectural profiles, including financial towers, school, library, transit exchange, hospital, research labs, hotel, fire station, cinema, market, police HQ, mansion, civic hall and restaurant.
+            New civic plaza and fountain, tiered stadium, neighbourhood park with pond and pavilion, residential lane, street furniture, transit shelters, landscaped mountain ridge and visible spruce forest perimeter.
+            Building fronts, signs, entrances, interiors, stairwells, lighting, balconies and rooftops are individually detailed by purpose. The existing class, weapon, healing, match and 3D weapon resource-pack systems remain included.
             The server pack sends the required weapon and instant-heal item resource pack automatically on player join.
           files: |
             dist/CITY-AWAKENING-ResourcePack-v0.10.0.zip
