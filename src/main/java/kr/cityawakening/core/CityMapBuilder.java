@@ -449,7 +449,7 @@ public final class CityMapBuilder implements Listener {
     private void buildRidgeSegment(int along, boolean northSouth, boolean negativeSide) {
         int end = Math.min(223, along + 5);
         for (int depth=0; depth<=29; depth++) {
-            int h = 6 + depth + Math.floorMod(along * 7 + depth * 11 + (negativeSide ? 3 : 9), 5);
+            int h = 18 + depth + Math.floorMod(along * 7 + depth * 11 + (negativeSide ? 3 : 9), 5);
             int a1, a2, b1, b2;
             if (northSouth) {
                 a1 = along; a2 = end;
