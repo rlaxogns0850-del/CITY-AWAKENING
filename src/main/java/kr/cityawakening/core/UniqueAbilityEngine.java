@@ -81,6 +81,10 @@ public final class UniqueAbilityEngine {
         Map.entry("oracle", new TechniqueText("넓은 범위의 적을 탐지하고 야간 투시를 얻습니다.", "대규모 적 탐지와 약화 표식을 발동합니다."))
     );
 
+    static Set<String> descriptionIds() {
+        return TECHNIQUE_TEXT.keySet();
+    }
+
     public static String activeDescription(String id) {
         TechniqueText text = TECHNIQUE_TEXT.get(id);
         return text == null ? "고유 전투 기술을 발동합니다." : text.active();
