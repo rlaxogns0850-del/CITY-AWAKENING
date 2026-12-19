@@ -134,6 +134,12 @@ final class CityBlueprint {
         // Raised fountain with four spill channels and a lit centre.
         box(-9, 0, -9, 9, 0, 9, Material.QUARTZ_BLOCK);
         box(-7, 1, -7, 7, 1, 7, Material.SMOOTH_QUARTZ);
+        // Raised prismarine basin walls keep flowing water inside the fountain.
+        box(-6, 1, -6, 6, 2, -6, Material.PRISMARINE_BRICKS);
+        box(-6, 1, 6, 6, 2, 6, Material.PRISMARINE_BRICKS);
+        box(-6, 1, -5, -6, 2, 5, Material.PRISMARINE_BRICKS);
+        box(6, 1, -5, 6, 2, 5, Material.PRISMARINE_BRICKS);
+        box(-5, 1, -5, 5, 1, 5, Material.PRISMARINE);
         box(-5, 2, -5, 5, 2, 5, Material.WATER);
         box(-2, 3, -2, 2, 4, 2, Material.SEA_LANTERN);
         box(-1, 5, -1, 1, 5, 1, Material.PRISMARINE);
