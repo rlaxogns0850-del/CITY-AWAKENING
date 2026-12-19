@@ -522,7 +522,8 @@ public final class CityMapBuilder implements Listener {
     }
     private void garageFloor(int x1,int z1,int x2,int z2,int f) {
         int yy=2+(f-1)*6;
-        for(int x=x1+4;x<x2-2;x+=8) {
+        // Parking dividers are shifted to the right to preserve the rear-left stairwell.
+        for(int x=x1+9;x<x2-2;x+=8) {
             box(x,yy,z1+3,x+1,yy+3,z1+4,Material.IRON_BLOCK);
             box(x,yy,z2-4,x+1,yy+3,z2-3,Material.IRON_BLOCK);
             box(x+2,yy,z1+8,x+5,yy,z1+12,Material.YELLOW_CONCRETE);
