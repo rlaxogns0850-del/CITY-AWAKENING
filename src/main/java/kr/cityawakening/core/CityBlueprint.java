@@ -99,7 +99,7 @@ final class CityBlueprint {
             crosswalk(axis, -98);
             crosswalk(axis, 98);
         }
-        for (int p : new int[]{-146, -52, 52, 146}) {
+        for (int p : new int[]{-146, -52, 52}) {
             crosswalk(p, -146);
             crosswalk(p, -52);
             crosswalk(p, 52);
