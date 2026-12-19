@@ -1,4 +1,4 @@
-CITY: AWAKENING — SERVER PACK v0.9.17
+CITY: AWAKENING — SERVER PACK v0.9.18
 ======================================
 
 환경
@@ -18,9 +18,9 @@ CITY: AWAKENING — SERVER PACK v0.9.17
 
 포함된 구성
 - Paper 1.21.1
-- CITY-AWAKENING 플러그인 0.9.17
+- CITY-AWAKENING 플러그인 0.9.18
 - WorldEdit 7.3.8 / WorldGuard 7.0.12
-- 384 x 384 기반 도시 월드 city_build (29개 주요 건물)
+- 384 x 384 도시 월드 city_build (29개 주요 건물, 8종 건축 양식)
 - 무기 50종 리소스팩: 개별 텍스처와 3D-backed item model
 
 리소스팩 설치
@@ -59,10 +59,18 @@ CITY: AWAKENING — SERVER PACK v0.9.17
 
 도시 월드
 - /city visit으로 city_build 월드에 이동합니다.
-- 도시 생성 마커: CITY: AWAKENING city map v0.7.0 - 384x384 interior-revamp
+- 도시 생성 마커: CITY: AWAKENING city map v0.8.0 - 384x384 architectural-diversity
 - 기존 city_build 월드는 새 패키지의 월드로 교체해야 합니다. 기존 월드 위에 파일을 덮어쓰기만 하면 이전 청크가 남을 수 있습니다.
 - /city build는 관리자용 도시 생성기이며 이미 생성된 월드를 덮어쓰지 않습니다.
 - /city buildcancel은 진행 중인 작업을 취소하지만 이미 설치한 블록을 롤백하지 않습니다.
+
+
+건축 스타일 개선 v0.9.18
+- 29개 주요 건물을 8개 양식으로 구분했습니다: 중앙 허브, 오피스, 상업시설, 주거동, 의료시설, 주차장, 보안시설, 연구시설.
+- 건물마다 창문 간격/폭, 외벽 포인트 색상, 수직 핀, 층간 띠가 다릅니다.
+- 주거동에는 발코니와 옥상 물탱크 구조, 상업시설에는 간판 패널과 캐노피, 의료시설에는 붉은 십자 표식과 옥상 H 표식, 주차장에는 노란 주차 라인, 보안시설에는 옥상 감시탑, 연구시설에는 구리 배관과 설비를 배치했습니다.
+- 새 생성 마커: CITY: AWAKENING city map v0.8.0 - 384x384 architectural-diversity
+- 새 도시가 포함된 v0.9.18 서버 패키지를 사용하려면 기존 서버를 종료하고 기존 city_build 폴더를 백업한 뒤 새 패키지의 city_build 폴더로 통째로 교체하세요. 기존 맵에 플러그인 JAR만 덮으면 건물 모양은 바뀌지 않습니다.
 
 게임 명령어
 일반 플레이어:
@@ -103,4 +111,4 @@ CITY: AWAKENING — SERVER PACK v0.9.17
 - v0.9.14: 384x384 도시 확장 및 외벽 파사드 보수
 - v0.9.15: /city weapons all 테스트 소환
 - v0.9.16: 무기 텍스처 및 건물 내부 개선
-- v0.9.17: 직업별 갑옷, 무기 스킬 설명, 초반 회복/식량 보급, 분산 시작 위치
+- v0.9.18: 직업별 갑옷, 무기 스킬 설명, 초반 회복/식량 보급, 분산 시작 위치
