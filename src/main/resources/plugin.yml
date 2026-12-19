@@ -1,12 +1,12 @@
 name: CityAwakening
-version: 0.9.16
+version: 0.9.17
 main: kr.cityawakening.core.CityAwakeningPlugin
 api-version: '1.21'
 author: CITY-AWAKENING Team
-description: "Futuristic ability battle game for Paper 1.21.1"
+description: "Futuristic class-based ability battle game for Paper 1.21.1"
 commands:
   city:
-    description: "CITY: AWAKENING match administration and weapon testing"
+    description: "CITY: AWAKENING match administration, class loadouts, and weapon testing"
     usage: "/city <status|stats [player|top]|weapons all|mode|start|cancel|stop|setlobby|build|buildcancel|visit|reload>"
 permissions:
   cityawakening.visit:
