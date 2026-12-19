@@ -7,7 +7,7 @@ pushd "%~dp0"
 if errorlevel 1 goto :path_error
 
 echo ==================================================
-echo            CITY: AWAKENING v0.9.19
+echo            CITY: AWAKENING v0.9.20
 echo              Paper 1.21.1 Server
 echo ==================================================
 echo.
@@ -23,7 +23,7 @@ echo [2/7] Paper 서버 확인 중...
 if not exist "paper-1.21.1.jar" goto :paper_missing
 
 echo [3/7] CITY 플러그인 확인 중...
-if not exist "plugins\CITY-AWAKENING-0.9.19.jar" goto :city_plugin_missing
+if not exist "plugins\CITY-AWAKENING-0.9.20.jar" goto :city_plugin_missing
 
 echo [4/7] 필수 보조 플러그인 확인 중...
 if not exist "plugins\worldedit-bukkit-7.3.8.jar" goto :worldedit_missing
@@ -38,7 +38,7 @@ if errorlevel 1 goto :old_world
 
 echo [6/7] 리소스팩 확인 중...
 if not exist "resourcepacks\CITY-AWAKENING-ResourcePack.zip" (
-  if exist "CITY-AWAKENING-ResourcePack-v0.9.19.zip" (
+  if exist "CITY-AWAKENING-ResourcePack-v0.9.20.zip" (
     if not exist "resourcepacks" mkdir "resourcepacks"
     copy /y "CITY-AWAKENING-ResourcePack-v0.9.18.zip" "resourcepacks\CITY-AWAKENING-ResourcePack.zip" >nul
   )
