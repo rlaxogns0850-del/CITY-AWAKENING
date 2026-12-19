@@ -68,7 +68,7 @@ class CityLayoutCoverageTest {
 
     private List<Footprint> parseHomes(String src) {
         Matcher matcher = Pattern.compile(
-            "smallHome\\\\((-?\\\\d+),\\\\s*(-?\\\\d+),\\\\s*(-?\\\\d+),\\\\s*(-?\\\\d+),")
+            "smallHome\\((-?\\d+),\\s*(-?\\d+),\\s*(-?\\d+),\\s*(-?\\d+),")
             .matcher(src);
         List<Footprint> result = new ArrayList<>();
         while (matcher.find()) result.add(new Footprint(
