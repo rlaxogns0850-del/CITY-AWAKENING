@@ -10,24 +10,42 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class WeaponModelTextureCoverageTest {
     @Test
-    void eachWeaponUsesItsOwnTextureAndOnlyTheBroadFacesShowTheSprite() throws IOException {
+    void fiftyWeaponDesignsUseTenDistinctArchetypesAndFiveVisualTiers() throws IOException {
         String generator = Files.readString(Path.of("tools/generate_resourcepack.py"));
-        int modelStart = generator.indexOf("def make_model(index):");
-        int mainStart = generator.indexOf("\ndef main():", modelStart);
-        assertTrue(modelStart >= 0 && mainStart > modelStart,
-            "Weapon model generator section must exist");
-        String model = generator.substring(modelStart, mainStart);
+        assertTrue(generator.contains("DRAWERS = [draw_sword, draw_axe, draw_trident, draw_staff, draw_bow"));
+        assertTrue(generator.contains("draw_daggers, draw_hammer, draw_scythe, draw_crescents, draw_flail"));
+        assertTrue(generator.contains("shape, tier = index % 10, index // 10"));
+        assertTrue(generator.contains("TIER_NAMES = [\"STANDARD\", \"REFINED\", \"ARCANE\", \"LEGENDARY\", \"MYTHIC\"]"));
+        assertTrue(generator.contains("draw_tier_aura("));
+    }
 
-        assertTrue(generator.contains("TEXTURE_DIR / f\"weapon_{index+1:02d}.png\""));
-        assertTrue(generator.contains("write_png(texture_path, CELL, CELL, icon.p)"),
-            "Every weapon needs a separate square icon texture");
-        assertTrue(model.contains("f\"cityawakening:item/{texture_name}\""),
-            "Each model must reference its own texture rather than the full atlas");
-        assertTrue(model.contains("\"north\": {\"uv\": [0, 0, 16, 16], \"texture\": \"#layer0\"}"));
-        assertTrue(model.contains("\"south\": {\"uv\": [0, 0, 16, 16], \"texture\": \"#layer0\"}"));
-        assertTrue(model.contains("\"east\": {\"uv\": [0, 0, 16, 16], \"texture\": \"#edge\"}"));
-        assertTrue(model.contains("\"west\": {\"uv\": [0, 0, 16, 16], \"texture\": \"#edge\"}"));
-        assertFalse(model.contains("weapon_atlas"),
-            "Individual models must not sample the atlas directly");
+    @Test
+    void everyWeaponHasIndividualArtMaterialSwatchesAndLayeredGeometry() throws IOException {
+        String generator = Files.readString(Path.of("tools/generate_resourcepack.py"));
+        assertTrue(generator.contains("TEXTURE_DIR / f\"{name}.png\""),
+            "Each weapon must keep its own 64x64 sprite.");
+        assertTrue(generator.contains("TEXTURE_DIR / f\"{name}_materials.png\""),
+            "Every weapon must get its own tier-colored material swatches.");
+        assertTrue(generator.contains("def extra_geometry(shape, tier):"),
+            "Every weapon archetype must have bespoke 3D parts.");
+        assertTrue(generator.contains("elements.extend(extra_geometry(shape,tier))"),
+            "The model must use its archetype and tier geometry.");
+        assertTrue(generator.contains("\"swatches\": f\"cityawakening:item/{name}_materials\""));
+        assertTrue(generator.contains("main[\"faces\"][\"north\"] = face(\"#layer0\""));
+        assertTrue(generator.contains("main[\"faces\"][\"south\"] = face(\"#layer0\""));
+        assertTrue(generator.contains("part(6.8,8,6,9.2,9.7,10,\"gem\")"));
+        assertTrue(generator.contains("CELL*COLS, CELL*ROWS, atlas"));
+    }
+
+    @Test
+    void vanillaIronSwordStillRoutesAllFiftyCustomModelDataValues() throws IOException {
+        String model = Files.readString(Path.of(
+            "resourcepack/assets/minecraft/models/item/iron_sword.json"));
+        assertEquals(50, model.split("\"custom_model_data\"", -1).length - 1);
+        for (int index = 1; index <= 50; index++) {
+            String id = String.format("%02d", index);
+            assertTrue(model.contains("cityawakening:item/weapon_" + id),
+                "Missing custom model mapping for weapon " + id);
+        }
     }
 }
