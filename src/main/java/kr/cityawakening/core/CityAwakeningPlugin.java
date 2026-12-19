@@ -9,6 +9,8 @@ public final class CityAwakeningPlugin extends JavaPlugin {
     private DownedManager downedManager;
     private SupplyDropManager supplyDropManager;
     private MatchStatsManager matchStatsManager;
+    private PlayerClassManager playerClassManager;
+    private CombatSupplyManager combatSupplyManager;
     @Override
     public void onEnable() {
         saveDefaultConfig();
@@ -19,9 +21,13 @@ public final class CityAwakeningPlugin extends JavaPlugin {
         downedManager = new DownedManager(this);
         supplyDropManager = new SupplyDropManager(this);
         matchStatsManager = new MatchStatsManager(this);
+        playerClassManager = new PlayerClassManager(this);
+        combatSupplyManager = new CombatSupplyManager(this);
         getServer().getPluginManager().registerEvents(cityMapBuilder, this);
         getServer().getPluginManager().registerEvents(abilityManager, this);
         getServer().getPluginManager().registerEvents(downedManager, this);
+        getServer().getPluginManager().registerEvents(playerClassManager, this);
+        getServer().getPluginManager().registerEvents(combatSupplyManager, this);
         matchManager = new MatchManager(this, initialMode, teamManager);
         getServer().getPluginManager().registerEvents(new MatchListener(this), this);
         if (Boolean.getBoolean("city.snapshot.selftest")) {
@@ -43,6 +49,7 @@ public final class CityAwakeningPlugin extends JavaPlugin {
     public void onDisable() {
         if (matchManager != null) matchManager.shutdown();
         if (abilityManager != null) abilityManager.clearAll();
+        if (playerClassManager != null) playerClassManager.clearAll();
         if (downedManager != null) downedManager.clearAll();
         if (supplyDropManager != null) supplyDropManager.stop();
         if (cityMapBuilder != null && cityMapBuilder.isRunning()) cityMapBuilder.cancelBuild("플러그인이 종료되어 도시 건축을 중단했습니다.");
@@ -54,6 +61,8 @@ public final class CityAwakeningPlugin extends JavaPlugin {
     public DownedManager getDownedManager() { return downedManager; }
     public SupplyDropManager getSupplyDropManager() { return supplyDropManager; }
     public MatchStatsManager getMatchStatsManager() { return matchStatsManager; }
+    public PlayerClassManager getPlayerClassManager() { return playerClassManager; }
+    public CombatSupplyManager getCombatSupplyManager() { return combatSupplyManager; }
     public void reloadSettings() {
         reloadConfig();
         if (matchManager != null && matchManager.getState() == MatchState.LOBBY)
