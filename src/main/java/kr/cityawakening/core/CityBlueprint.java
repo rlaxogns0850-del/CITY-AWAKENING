@@ -672,7 +672,7 @@ final class CityBlueprint {
     private void ridge(int along, boolean horizontal, boolean negative) {
         int end = Math.min(223, along + 4);
         for (int depth = 0; depth <= 17; depth++) {
-            int height = 30 + depth + Math.floorMod(along * 7 + depth * 11 + (negative ? 3 : 9), 5);
+            int height = 50 + depth + Math.floorMod(along * 7 + depth * 11 + (negative ? 3 : 9), 5);
             int x1, x2, z1, z2;
             if (horizontal) {
                 x1 = along; x2 = end;
