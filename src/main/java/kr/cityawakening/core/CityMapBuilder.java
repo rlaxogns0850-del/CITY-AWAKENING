@@ -182,7 +182,7 @@ public final class CityMapBuilder implements Listener {
                     reporter = null;
                     owner = null;
                     returnLocation = null;
-                    plugin.getLogger().info("City build completed in " + world.getName() + " at " + ox + "," + oy + "," + oz + ; map=384x384; blocks=" + placed);
+                    plugin.getLogger().info("City build completed in " + world.getName() + " at " + ox + "," + oy + "," + oz + "; map=384x384; blocks=" + placed);
                 }
             }
         }.runTaskTimer(plugin, 1L, 1L);
@@ -395,11 +395,11 @@ public final class CityMapBuilder implements Listener {
             box(x1,fy+4,z1+1,x1,fy+4,z2-1,Material.LIGHT_GRAY_CONCRETE);
             box(x2,fy+4,z1+1,x2,fy+4,z2-1,Material.LIGHT_GRAY_CONCRETE);
             // Continuous facade fascia closes the one-block void between each wall band and the next floor.
-            // The slight overhang is intentional and replaces the exposed black gap visible from street level.
-            box(x1-1,fy+5,z1-1,x2+1,fy+5,z1-1,Material.LIGHT_GRAY_CONCRETE);
-            box(x1-1,fy+5,z2+1,x2+1,fy+5,z2+1,Material.LIGHT_GRAY_CONCRETE);
-            box(x1-1,fy+5,z1,x1-1,fy+5,z2,Material.LIGHT_GRAY_CONCRETE);
-            box(x2+1,fy+5,z1,x2+1,fy+5,z2,Material.LIGHT_GRAY_CONCRETE);
+            // Flush facade fascia closes the one-block void without extending into streets or adjacent buildings.
+            box(x1,fy+5,z1,x2,fy+5,z1,Material.LIGHT_GRAY_CONCRETE);
+            box(x1,fy+5,z2,x2,fy+5,z2,Material.LIGHT_GRAY_CONCRETE);
+            box(x1,fy+5,z1,x1,fy+5,z2,Material.LIGHT_GRAY_CONCRETE);
+            box(x2,fy+5,z1,x2,fy+5,z2,Material.LIGHT_GRAY_CONCRETE);
             // Interior service core and stairwell landings.
             box((x1+x2)/2-1,fy+1,(z1+z2)/2-1,(x1+x2)/2+1,fy+4,(z1+z2)/2+1,Material.IRON_BLOCK);
             box(x1+2,fy+1,z1+2,x1+3,fy+1,z1+3,Material.SEA_LANTERN);
