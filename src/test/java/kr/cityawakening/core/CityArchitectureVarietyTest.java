@@ -54,7 +54,7 @@ class CityArchitectureVarietyTest {
             "case FIRE_STATION -> Material.RED_CONCRETE",
             "case HOTEL -> Material.GOLD_BLOCK",
             "case ARCADE -> Material.MAGENTA_CONCRETE",
-            "int windowStep = styleWindowStep(style)",
+            "int windowStep = Math.max(3, styleWindowStep(style) + designVariant - 1)",
             "int windowWidth = styleWindowWidth(style)",
             "facadeFinStep",
             "Material.SMOOTH_STONE_SLAB",
