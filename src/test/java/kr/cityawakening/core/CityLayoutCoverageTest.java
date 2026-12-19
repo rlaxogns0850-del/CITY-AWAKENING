@@ -176,10 +176,10 @@ class CityLayoutCoverageTest {
     void eachFloorHasAContinuousFacadeBandToCloseTheVisibleOneBlockGap() throws IOException {
         String source = Files.readString(Path.of(
             "src/main/java/kr/cityawakening/core/CityMapBuilder.java"));
-        assertTrue(source.contains("box(x1-1,fy+5,z1-1,x2+1,fy+5,z1-1,Material.LIGHT_GRAY_CONCRETE)"));
-        assertTrue(source.contains("box(x1-1,fy+5,z2+1,x2+1,fy+5,z2+1,Material.LIGHT_GRAY_CONCRETE)"));
-        assertTrue(source.contains("box(x1-1,fy+5,z1,x1-1,fy+5,z2,Material.LIGHT_GRAY_CONCRETE)"));
-        assertTrue(source.contains("box(x2+1,fy+5,z1,x2+1,fy+5,z2,Material.LIGHT_GRAY_CONCRETE)"));
+        assertTrue(source.contains("box(x1,fy+5,z1,x2,fy+5,z1,Material.LIGHT_GRAY_CONCRETE)"));
+        assertTrue(source.contains("box(x1,fy+5,z2,x2,fy+5,z2,Material.LIGHT_GRAY_CONCRETE)"));
+        assertTrue(source.contains("box(x1,fy+5,z1,x1,fy+5,z2,Material.LIGHT_GRAY_CONCRETE)"));
+        assertTrue(source.contains("box(x2,fy+5,z1,x2,fy+5,z2,Material.LIGHT_GRAY_CONCRETE)"));
     }
 
 }
