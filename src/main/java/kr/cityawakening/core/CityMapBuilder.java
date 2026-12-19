@@ -376,7 +376,7 @@ public final class CityMapBuilder implements Listener {
         // found around the school, apartments and civic landmarks in MinGo-style cities.
         smallHouse(-151,-181,-140,-168,Material.WHITE_CONCRETE,Material.RED_TERRACOTTA,Material.DARK_OAK_PLANKS);
         smallHouse(-137,-181,-126,-168,Material.LIGHT_BLUE_CONCRETE,Material.SPRUCE_PLANKS,Material.SMOOTH_STONE);
-        smallHouse(-123,-181,-112,-168,Material.YELLOW_CONCRETE,Material.BRICK_BLOCK,Material.OAK_PLANKS);
+        smallHouse(-123,-181,-112,-168,Material.YELLOW_CONCRETE,Material.BRICKS,Material.OAK_PLANKS);
         smallHouse(-151,168,-140,181,Material.LIGHT_GRAY_CONCRETE,Material.DARK_OAK_PLANKS,Material.SMOOTH_STONE);
         smallHouse(-137,168,-126,181,Material.PINK_CONCRETE,Material.BRICK_BLOCK,Material.OAK_PLANKS);
         smallHouse(-123,168,-112,181,Material.WHITE_CONCRETE,Material.SPRUCE_PLANKS,Material.DARK_OAK_PLANKS);
@@ -749,7 +749,7 @@ public final class CityMapBuilder implements Listener {
         // A bright central corridor divides classrooms without blocking the stairwell.
         box(middle-1,yy,z1+2,middle+1,yy,z2-2,Material.LIGHT_GRAY_CARPET);
         for(int row=0;row<3;row++) {
-            int rz=z1+6+row*7;
+            int rz=z1+5+row*4;
             box(x1+4,yy,rz,x1+7,yy,rz+1,Material.OAK_PLANKS);
             box(x1+5,yy+1,rz,x1+6,yy+1,rz,Material.BOOKSHELF);
             box(middle+4,yy,rz,x2-4,yy,rz+1,Material.OAK_PLANKS);
@@ -764,16 +764,16 @@ public final class CityMapBuilder implements Listener {
         int middle=-42;
         // Entrance steps, paired flagpoles and a school crest are placed in the
         // small setback between the front facade and the north avenue.
-        box(middle-5,0,-61,middle+5,0,-59,Material.POLISHED_ANDESITE);
+        box(middle-7,0,-60,middle+7,0,-60,Material.POLISHED_ANDESITE);
         for(int dx : new int[]{-13,13}) {
             box(middle+dx,1,-60,middle+dx,6,-60,Material.IRON_BARS);
             box(middle+dx-1,7,-60,middle+dx+1,7,-60,Material.WHITE_WOOL);
             box(middle+dx,8,-60,middle+dx,8,-60,Material.GREEN_WOOL);
         }
-        box(middle-7,1,-57,middle+7,1,-57,Material.SMOOTH_QUARTZ);
-        box(middle-6,2,-57,middle+6,3,-57,Material.GREEN_CONCRETE);
-        box(middle-2,3,-57,middle+2,3,-57,Material.WHITE_CONCRETE);
-        box(middle,2,-57,middle,3,-57,Material.WHITE_CONCRETE);
+        box(middle-7,1,-60,middle+7,1,-60,Material.SMOOTH_QUARTZ);
+        box(middle-6,2,-60,middle+6,3,-60,Material.GREEN_CONCRETE);
+        box(middle-2,3,-60,middle+2,3,-60,Material.WHITE_CONCRETE);
+        box(middle,2,-60,middle,3,-60,Material.WHITE_CONCRETE);
     }
 
     private void hospitalFloor(int x1,int z1,int x2,int z2,int floor) {
