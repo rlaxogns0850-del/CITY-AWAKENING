@@ -496,7 +496,8 @@ public final class CityMapBuilder implements Listener {
             box(x,yy,z1+3,x+4,yy,z1+5,Material.SPRUCE_PLANKS);
             box(x+1,yy+1,z1+4,x+3,yy+1,z1+4,Material.IRON_BLOCK);
         }
-        box(x1+3,yy,z2-5,x2-3,yy,z2-5,Material.SEA_LANTERN);
+        // Keep the rear-left stairwell footprint clear.
+        box(x2-9,yy,z2-5,x2-3,yy,z2-5,Material.SEA_LANTERN);
         box(x1+3,yy,z1+9,x2-3,yy,z1+9,Material.SMOOTH_QUARTZ);
     }
     private void apartmentFloor(int x1,int z1,int x2,int z2,int f) {
@@ -506,15 +507,16 @@ public final class CityMapBuilder implements Listener {
         for(int side=0;side<2;side++) {
             int ax=side==0?x1+3:mid+2, bx=side==0?mid-2:x2-3;
             box(ax,yy,z1+4,bx,yy,z1+6,Material.DARK_OAK_PLANKS);
-            box(ax,yy,z2-7,bx,yy,z2-5,Material.SMOOTH_QUARTZ);
+            int backStart = side == 0 ? x1+9 : ax;
+            box(backStart,yy,z2-7,bx,yy,z2-5,Material.SMOOTH_QUARTZ);
             box(ax+1,yy+1,z1+9,ax+2,yy+1,z1+10,Material.SEA_LANTERN);
         }
     }
     private void labFloor(int x1,int z1,int x2,int z2,int f) {
         int yy=2+(f-1)*6;
         for(int z=z1+4;z<z2-3;z+=7) {
-            box(x1+4,yy,z,x2-4,yy,z+2,Material.IRON_BLOCK);
-            box(x1+6,yy+1,z,x1+7,yy+1,z+1,Material.SEA_LANTERN);
+            box(x1+9,yy,z,x2-4,yy,z+2,Material.IRON_BLOCK);
+            box(x1+11,yy+1,z,x1+12,yy+1,z+1,Material.SEA_LANTERN);
         }
         box(x1+4,yy,z1+4,x1+7,yy,z1+7,Material.GLASS);
     }
