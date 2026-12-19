@@ -34,6 +34,11 @@ class MinGoLandmarkLayoutTest {
         assertTrue(src.contains("Raised prismarine basin walls keep flowing water inside the fountain."));
         assertTrue(src.contains("box(-6, 1, -6, 6, 2, -6, Material.PRISMARINE_BRICKS);"));
         assertTrue(src.contains("box(6, 1, -5, 6, 2, 5, Material.PRISMARINE_BRICKS);"));
+        int rim = src.indexOf("box(pondX - 10, 0, pondZ - 9, pondX + 10, 0, pondZ + 9, Material.STONE_BRICKS);");
+        int water = src.indexOf("box(pondX - 8, 0, pondZ - 7, pondX + 8, 0, pondZ + 7, Material.WATER);");
+        assertTrue(rim >= 0 && water > rim, "Park pond must be enclosed before water is placed.");
+        assertTrue(src.contains("Two low footbridges keep routes open across the pond."));
+        assertTrue(src.contains("box(pondX - 2, 1, pondZ - 7, pondX + 2, 1, pondZ + 7, Material.SMOOTH_STONE);"));
     }
 
     @Test
