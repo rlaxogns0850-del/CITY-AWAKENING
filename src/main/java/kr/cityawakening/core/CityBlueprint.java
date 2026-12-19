@@ -222,13 +222,13 @@ final class CityBlueprint {
         stadium(110, 110, 180, 180);
 
         // A neighbourhood park with a pond, winding paths, pavilion and play court.
-        park(-88, 110, -16, 180);
+        park(-88, 148, -16, 180);
 
         // Small residential streets: six distinct homes, each with a different roof/material.
         smallHome(-208, 146, -196, 160, Material.WHITE_CONCRETE, Material.BRICKS, Material.DARK_OAK_PLANKS, 0);
-        smallHome(-192, 146, -180, 160, Material.LIGHT_BLUE_CONCRETE, Material.SPRUCE_PLANKS, Material.SMOOTH_STONE, 1);
+        smallHome(-182, 146, -170, 160, Material.LIGHT_BLUE_CONCRETE, Material.SPRUCE_PLANKS, Material.SMOOTH_STONE, 1);
         smallHome(-208, 166, -196, 180, Material.YELLOW_CONCRETE, Material.DARK_OAK_PLANKS, Material.OAK_PLANKS, 2);
-        smallHome(-192, 166, -180, 180, Material.PINK_CONCRETE, Material.BRICKS, Material.DARK_OAK_PLANKS, 3);
+        smallHome(-182, 166, -170, 180, Material.PINK_CONCRETE, Material.BRICKS, Material.DARK_OAK_PLANKS, 3);
         smallHome(16, 166, 28, 180, Material.LIGHT_GRAY_CONCRETE, Material.SPRUCE_PLANKS, Material.QUARTZ_BLOCK, 1);
         smallHome(34, 166, 46, 180, Material.WHITE_CONCRETE, Material.RED_TERRACOTTA, Material.DARK_OAK_PLANKS, 2);
     }
@@ -609,10 +609,10 @@ final class CityBlueprint {
         busStop(34, -102);
 
         // Pocket plazas with covered kiosks create smaller meeting and loot hotspots.
-        kiosk(-126, -98, Material.YELLOW_CONCRETE);
-        kiosk(126, -98, Material.CYAN_CONCRETE);
-        kiosk(-126, 98, Material.LIME_CONCRETE);
-        kiosk(126, 98, Material.MAGENTA_CONCRETE);
+        kiosk(-126, -106, Material.YELLOW_CONCRETE);
+        kiosk(126, -106, Material.CYAN_CONCRETE);
+        kiosk(-126, 106, Material.LIME_CONCRETE);
+        kiosk(126, 106, Material.MAGENTA_CONCRETE);
 
         // Street trees, raised planters and benches are placed in road gaps, not in doorways.
         for (int p : new int[]{-184, -100, -94, -48, 48, 94, 100, 184}) {
