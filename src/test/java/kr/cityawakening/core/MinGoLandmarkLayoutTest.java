@@ -5,93 +5,62 @@ import org.junit.jupiter.api.Test;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class MinGoLandmarkLayoutTest {
     @Test
-    void mapHasTheMainMinGoInspiredLandmarksAndPlayableInteriors() throws IOException {
-        String source = Files.readString(Path.of(
-            "src/main/java/kr/cityawakening/core/CityMapBuilder.java"));
+    void newCityContainsDistinctCivicMedicalTransitAndEntertainmentLandmarks() throws IOException {
+        String src = Files.readString(Path.of("src/main/java/kr/cityawakening/core/CityBlueprint.java"));
         for (String feature : new String[] {
-            "BuildingStyle.SCHOOL", "schoolFloor(", "schoolCampusDetails()",
-            "hospitalFloor(", "ambulanceBay()", "BuildingStyle.CINEMA",
-            "cinemaFloor(", "BuildingStyle.MANSION", "mansionFloor(",
-            "mansionCompound()", "smallHouse(", "busStop("
-        }) {
-            assertTrue(source.contains(feature), "Missing city landmark: " + feature);
-        }
-        assertTrue(source.contains(
-            "CITY: AWAKENING city map v0.10.0 - 448x448 mountain-forest-bounded"));
+            "north_university", "north_library", "north_transit_exchange",
+            "ne_medical_tower", "west_cinema", "east_police_hq",
+            "sw_mansion", "south_civic_hall", "south_shopping_arcade",
+            "stadium(110, 110, 180, 180)", "park(-88, 148, -16, 180)",
+            "smallHome(", "centralCivicSquare()"
+        }) assertTrue(src.contains(feature), "Missing new city landmark: " + feature);
     }
 
     @Test
-    void detachedHomesDoNotOverlapRoadsOrLeaveThe384BlockMap() throws IOException {
-        String source = Files.readString(Path.of(
-            "src/main/java/kr/cityawakening/core/CityMapBuilder.java"));
-        Pattern pattern = Pattern.compile(
-            "smallHouse\\((-?\\d+),(-?\\d+),(-?\\d+),(-?\\d+),");
-        Matcher matcher = pattern.matcher(source);
-        int count = 0;
-        while (matcher.find()) {
-            int x1 = Integer.parseInt(matcher.group(1));
-            int z1 = Integer.parseInt(matcher.group(2));
-            int x2 = Integer.parseInt(matcher.group(3));
-            int z2 = Integer.parseInt(matcher.group(4));
-            assertTrue(x1 >= -224 && z1 >= -224 && x2 <= 223 && z2 <= 223);
-            assertTrue(x1 < x2 && z1 < z2);
-            assertFalse(overlaps(x1, z1, x2, z2, -147, -192, -143, 191));
-            assertFalse(overlaps(x1, z1, x2, z2, -67, -192, -63, 191));
-            assertFalse(overlaps(x1, z1, x2, z2, -4, -224, 4, 223));
-            assertFalse(overlaps(x1, z1, x2, z2, 63, -192, 67, 191));
-            assertFalse(overlaps(x1, z1, x2, z2, 143, -192, 147, 191));
-            assertFalse(overlaps(x1, z1, x2, z2, -192, -147, 191, -143));
-            assertFalse(overlaps(x1, z1, x2, z2, -192, -67, 191, -63));
-            assertFalse(overlaps(x1, z1, x2, z2, -224, -4, 223, 4));
-            assertFalse(overlaps(x1, z1, x2, z2, -192, 63, 191, 67));
-            assertFalse(overlaps(x1, z1, x2, z2, -192, 143, 191, 147));
-            count++;
-        }
-        assertEquals(6, count, "Expected six detached homes");
+    void parkCourtAndPerimeterForestHaveClearVisibleFootprints() throws IOException {
+        String src = Files.readString(Path.of("src/main/java/kr/cityawakening/core/CityBlueprint.java"));
+        assertTrue(src.contains("x <= x2 - 30"));
+        assertFalse(src.contains("streetTree(x2 - 6, z, 8)"),
+            "The eastern tree row must not cover the park half-court.");
+        assertTrue(src.contains("tree(p, -196"));
+        assertTrue(src.contains("tree(p, 196"));
+        assertTrue(src.contains("tree(-196, p"));
+        assertTrue(src.contains("tree(196, p"));
+        assertFalse(src.contains("tree(p, -202"));
+        assertFalse(src.contains("tree(202, p"));
     }
 
     @Test
-    void schoolClassroomFurnitureDoesNotBlockTheRearLeftServiceStairwell() throws IOException {
-        String source = Files.readString(Path.of(
-            "src/main/java/kr/cityawakening/core/CityMapBuilder.java"));
-        int start = source.indexOf("private void schoolFloor(");
-        int end = source.indexOf("private void schoolCampusDetails()", start);
-        assertTrue(start >= 0 && end > start);
-        String schoolFloor = source.substring(start, end);
-        assertTrue(schoolFloor.contains("stairX=x1+5"));
-        assertTrue(schoolFloor.contains("box(x1+9,yy,rz,x1+12,yy,rz+1"));
-        assertFalse(schoolFloor.contains("box(x1+4,yy,rz,x1+7,yy,rz+1"),
-            "Classroom desks must stay clear of the service stairwell shaft");
+    void interiorsHaveEntrancesStairwellsFurnitureAndRecessedLighting() throws IOException {
+        String src = Files.readString(Path.of("src/main/java/kr/cityawakening/core/CityBlueprint.java"));
+        assertTrue(src.contains("private void entrance("));
+        assertTrue(src.contains("private void stairwell("));
+        assertTrue(src.contains("private void interiorFurniture("));
+        assertTrue(src.contains("private void facadeSign("));
+        assertTrue(src.contains("Material.SEA_LANTERN"));
+        assertTrue(src.contains("Material.STONE_BRICK_STAIRS"));
+        assertTrue(src.contains("Material.SMOOTH_QUARTZ"));
+        assertTrue(src.contains("Raised prismarine basin walls keep flowing water inside the fountain."));
+        assertTrue(src.contains("box(-6, 1, -6, 6, 2, -6, Material.PRISMARINE_BRICKS);"));
+        assertTrue(src.contains("box(6, 1, -5, 6, 2, 5, Material.PRISMARINE_BRICKS);"));
+        int rim = src.indexOf("box(pondX - 10, 0, pondZ - 9, pondX + 10, 0, pondZ + 9, Material.STONE_BRICKS);");
+        int water = src.indexOf("box(pondX - 8, 0, pondZ - 7, pondX + 8, 0, pondZ + 7, Material.WATER);");
+        assertTrue(rim >= 0 && water > rim, "Park pond must be enclosed before water is placed.");
+        assertTrue(src.contains("Two low footbridges keep routes open across the pond."));
+        assertTrue(src.contains("box(pondX - 2, 1, pondZ - 7, pondX + 2, 1, pondZ + 7, Material.SMOOTH_STONE);"));
     }
 
     @Test
-    void busStopsAndAmbulanceBayFitInsideMapAndOutsideMainRoads() throws IOException {
-        String source = Files.readString(Path.of(
-            "src/main/java/kr/cityawakening/core/CityMapBuilder.java"));
-        Pattern pattern = Pattern.compile("busStop\\((-?\\d+),(-?\\d+)\\)");
-        Matcher matcher = pattern.matcher(source);
-        int count = 0;
-        while (matcher.find()) {
-            int x = Integer.parseInt(matcher.group(1));
-            int z = Integer.parseInt(matcher.group(2));
-            assertTrue(x - 4 >= -224 && x + 4 <= 223);
-            assertTrue(z - 3 >= -224 && z + 3 <= 223);
-            count++;
-        }
-        assertEquals(2, count, "Expected two bus stops");
-        assertTrue(source.contains("box(-192,0,-54,-185,0,-47,Material.YELLOW_CONCRETE)"),
-            "Ambulance bay should remain beside the hospital and away from cross streets");
-    }
-
-    private static boolean overlaps(int ax1, int az1, int ax2, int az2,
-                                    int bx1, int bz1, int bx2, int bz2) {
-        return ax1 <= bx2 && ax2 >= bx1 && az1 <= bz2 && az2 >= bz1;
+    void noInteriorStairwellIsCutOffByTheNewGenerationVolume() throws IOException {
+        String src = Files.readString(Path.of("src/main/java/kr/cityawakening/core/CityBlueprint.java"));
+        String generator = Files.readString(Path.of("src/main/java/kr/cityawakening/core/CityMapBuilder.java"));
+        assertTrue(src.contains("box(sx - 1, 1, sz - 1, sx + 1, floors * 6 - 1, sz + 1, Material.AIR)"));
+        assertTrue(generator.contains("HEIGHT = 80"));
+        assertTrue(src.contains("int height = 50 + depth + Math.floorMod"));
     }
 }
