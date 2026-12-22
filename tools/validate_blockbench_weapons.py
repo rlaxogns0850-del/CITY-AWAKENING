@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Validate Blockbench source projects and their Minecraft Java item-model exports."""
-import base64, hashlib, json, struct
+import base64, hashlib, json, struct, re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -88,6 +88,14 @@ def main():
     assert total_rotations >= 200, f"Expected 200+ rotated parts, got {total_rotations}"
     assert len(source_hashes) == 50, "Blockbench source projects must be unique"
     assert len(archetypes) == 50, f"Expected 50 individual mythic weapon identities, got {len(archetypes)}"
+    manifest = json.loads((RP / "mythic-weapon-manifest.json").read_text(encoding="utf-8"))
+    assert manifest["count"] == 50 and len(manifest["weapons"]) == 50
+    manifest_ids = [weapon["id"] for weapon in manifest["weapons"]]
+    assert len(set(manifest_ids)) == 50
+    java = (ROOT / "src/main/java/kr/cityawakening/core/AbilityManager.java").read_text(encoding="utf-8")
+    java_ids = re.findall(r'\\{"([a-z0-9_]+)","[^"]+","[^"]+"', java)
+    assert manifest_ids == java_ids, "Weapon manifest order/IDs do not match Java CustomModelData registration order"
+    assert manifest["unique_icons"] == 50 and manifest["unique_geometries"] == 50
     iron = json.loads((RP / "assets/minecraft/models/item/iron_sword.json").read_text(encoding="utf-8"))
     assert len(iron["overrides"]) == 50
     assert all(o["model"] == f"cityawakening:item/weapon_{i:02d}" for i, o in enumerate(iron["overrides"], 1))
