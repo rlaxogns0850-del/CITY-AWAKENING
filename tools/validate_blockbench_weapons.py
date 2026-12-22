@@ -83,16 +83,16 @@ def main():
         total_elements += len(elements)
         geometry_signatures.add(json.dumps(geometry, sort_keys=True))
         source_hashes.add(hashlib.sha256(source_path.read_bytes()).hexdigest())
-        archetypes.add(" ".join(source["name"].split()[2:-1]))
+        archetypes.add(source["model_identifier"])
     assert len(geometry_signatures) == 50, "Weapon models must have 50 unique geometries"
     assert total_rotations >= 200, f"Expected 200+ rotated parts, got {total_rotations}"
     assert len(source_hashes) == 50, "Blockbench source projects must be unique"
-    assert len(archetypes) == 10, f"Expected 10 archetypes, got {len(archetypes)}"
+    assert len(archetypes) == 50, f"Expected 50 individual mythic weapon identities, got {len(archetypes)}"
     iron = json.loads((RP / "assets/minecraft/models/item/iron_sword.json").read_text(encoding="utf-8"))
     assert len(iron["overrides"]) == 50
     assert all(o["model"] == f"cityawakening:item/weapon_{i:02d}" for i, o in enumerate(iron["overrides"], 1))
     assert (SOURCE_DIR / "README.md").is_file()
-    print(f"Validated 50 Blockbench source projects, 50 unique Java models, {total_elements} cuboids, {total_rotations} rotated parts, 10 archetypes, 50 CustomModelData mappings")
+    print(f"Validated 50 Blockbench source projects, 50 unique Java models, {total_elements} cuboids, {total_rotations} rotated parts, 50 individual mythic weapon identities, 50 CustomModelData mappings")
 
 if __name__ == "__main__":
     main()
