@@ -481,6 +481,17 @@ public final class AbilityManager implements Listener {
                     origin.clone().add(Math.cos(angle) * r, y + 0.08, Math.sin(angle) * r),
                     1, 0, 0, 0, 0);
             }
+
+            // A restrained vertical pillar rises from the mandala center.
+            // Eight paired particle points per frame keep the effect bounded
+            // even when all 16 players trigger their ultimates together.
+            for (int level = 0; level < 8; level++) {
+                double beamY = 0.35 + level * 0.62 + progress * 0.35;
+                org.bukkit.Location beamPoint = origin.clone().add(0, beamY, 0);
+                origin.getWorld().spawnParticle(Particle.END_ROD, beamPoint, 1, 0, 0, 0, 0);
+                origin.getWorld().spawnParticle(Particle.SOUL_FIRE_FLAME,
+                    beamPoint, 1, 0.025, 0.025, 0.025, 0);
+            }
             frame[0]++;
         }, 0L, 2L);
         player.getWorld().playSound(origin, Sound.BLOCK_BEACON_POWER_SELECT, 0.8f, 1.35f);
