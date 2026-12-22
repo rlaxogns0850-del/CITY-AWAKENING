@@ -244,6 +244,8 @@ def model_elements(kind,seed):
     r=.65+(d[7]%5)*.12
     add("maker_seal",8-r,2.2-r,4.6,8+r,2.2+r,11.4,"gem")
     if len(elements)<12:raise ValueError(f"{kind} generated too few parts: {len(elements)}")
+    # First component is a textured 3D body, not a flat full-weapon plane.
+    elements[0]["faces"]=bb.cube_faces("metal",sprite=True)
     return elements
 
 def main():
