@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Strict validation for the 50 deity-specific ultimate mandala assets."""
-import hashlib,json,struct
+import hashlib,json,struct,re
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 RP=ROOT/"resourcepack"
@@ -38,7 +38,10 @@ def main():
     for i,v in enumerate(VARIANTS):
         assert mapping.get(1001+i)==f"cityawakening:item/ultimate_mandala/{v['id']}"
     java=(ROOT/"src/main/java/kr/cityawakening/core/AbilityManager.java").read_text(encoding="utf-8")
+    java_ids=re.findall(r'\\{"([a-z0-9_]+)","[^"]+","[^"]+"',java)
+    assert java_ids==ids, f"Mandala order/IDs do not match the 50 registered abilities: {java_ids}"
     assert "meta.setCustomModelData(1001 + abilities.indexOf(ability));" in java
     assert "playUltimateMandala(player, ability);" in java
-    print("Validated 50 unique mandala PNG textures, 50 unique 3D item models, 50 nether-star CustomModelData overrides and Java item wiring.")
+    assert "Particle.SOUL_FIRE_FLAME" in java and "Particle.END_ROD" in java
+    print("Validated 50 unique mandala PNG textures, 50 unique 3D item models, 50 nether-star CustomModelData overrides, Java ability ID order and vertical pillar wiring.")
 if __name__=="__main__":main()
