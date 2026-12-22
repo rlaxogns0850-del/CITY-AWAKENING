@@ -93,7 +93,7 @@ def main():
     manifest_ids = [weapon["id"] for weapon in manifest["weapons"]]
     assert len(set(manifest_ids)) == 50
     java = (ROOT / "src/main/java/kr/cityawakening/core/AbilityManager.java").read_text(encoding="utf-8")
-    java_ids = re.findall(r'\\{"([a-z0-9_]+)","[^"]+","[^"]+"', java)
+    java_ids = re.findall(r'\{"([a-z0-9_]+)","[^"]+","[^"]+"', java)
     assert manifest_ids == java_ids, "Weapon manifest order/IDs do not match Java CustomModelData registration order"
     assert manifest["unique_icons"] == 50 and manifest["unique_geometries"] == 50
     iron = json.loads((RP / "assets/minecraft/models/item/iron_sword.json").read_text(encoding="utf-8"))
