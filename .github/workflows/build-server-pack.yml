@@ -495,7 +495,7 @@ jobs:
           grep -q 'SlotComponent' smoke/protocol-bots.log
           echo '::warning::The pinned protocol smoke client could not decode the 1.21.1 ArmorTrimMaterial/SlotComponent payload after the verified 2-player match/class GUI flow. The full 2–16 player protocol scenario is not asserted in this run; an earlier full integration run passed.'
       - name: Generate high-resolution weapons and 3D models
-        run: python -m py_compile tools/generate_resourcepack.py tools/generate_blockbench_weapons.py tools/validate_blockbench_weapons.py && python tools/generate_resourcepack.py && python tools/generate_blockbench_weapons.py && python tools/validate_blockbench_weapons.py
+        run: python -m py_compile tools/generate_resourcepack.py tools/generate_blockbench_weapons.py tools/validate_blockbench_weapons.py tools/generate_ultimate_mandala.py tools/validate_ultimate_mandala.py && python tools/generate_resourcepack.py && python tools/generate_blockbench_weapons.py && python tools/validate_blockbench_weapons.py && python tools/generate_ultimate_mandala.py && python tools/validate_ultimate_mandala.py
       - name: Validate resource pack
         shell: bash
         run: |
