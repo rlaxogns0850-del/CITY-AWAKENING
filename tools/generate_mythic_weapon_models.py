@@ -141,6 +141,8 @@ def model_elements(kind,seed):
         if kind=="shield":
             add("upper_rim",2.5,13.2,5.0,13.5,14.2,11.0,"accent")
             add("lower_point",6.5,2.5,5.5,9.5,5.5,10.5,"gem")
+            add("left_guard_strap",3.5,6,4.8,5.0,11,11.2,"edge")
+            add("right_guard_strap",11.0,6,4.8,12.5,11,11.2,"edge")
         else:
             for j in range(4):add(f"finger_plate_{j}",3+j*2.4,11.5,5,5+j*2.4,15.5,11,"accent",22.5,(4+j*2.4,13.5,8))
     elif kind=="bow":
@@ -160,7 +162,7 @@ def model_elements(kind,seed):
         add("fan_hub",6.3,3,5.0,9.7,6,11.0,"gem")
         for j in range(7):
             x=2.5+j*1.8
-            add(f"fan_rib_{j}",x,5,5.6,x+1.1,15.5,10.4,"metal",(j-3)*11.25,(8,7,8))
+            add(f"fan_rib_{j}",x,5,5.6,x+1.1,15.5,10.4,"metal",22.5 if j%2 else -22.5,(8,7,8))
         add("fan_guard",3,4,5,13,5,11,"accent")
     elif kind in ("feather","claw","triple","crystal"):
         if kind=="feather":
@@ -174,11 +176,15 @@ def model_elements(kind,seed):
             for j in range(3):
                 x=3+j*3.7
                 add(f"talon_{j}",x,9,5.1,x+2.2,16,10.9,"metal",(-1 if j%2 else 1)*22.5,(x+1,12,8))
+            add("wrist_cuff",4,4,5.0,12,6,11.0,"accent")
+            add("knuckle_plate",5,7,4.8,11,9,11.2,"gem")
         elif kind=="triple":
             add("triple_socket",5,4,5,11,8,11,"edge",sprite=True)
             for j in range(3):
                 x=2.2+j*4.5
                 add(f"fang_{j}",x,8,5,x+2.8,15.8,11,"gem" if j==1 else "metal",(-1 if j==0 else 1)*22.5,(x+1.4,12,8))
+            add("triple_grip",6.5,1,5.5,9.5,7,10.5,"edge")
+            add("triple_crossbar",4,7,5,12,8,11,"accent")
         else:
             add("crystal_cage",4,5,5,12,13,11,"edge",sprite=True)
             add("crystal_core",6,7,4.5,10,12,11.5,"gem",22.5,(8,9.5,8))
@@ -196,6 +202,8 @@ def model_elements(kind,seed):
         add("right_tine",10.8,10.5,5.5,13.5,15,10.5,"metal",-22.5,(12,13,8))
         add("cross_socket",5,9.5,5,11,11,11,"accent")
         add("shaft",7.2,.4,5.8,8.8,10.2,10.2,"edge")
+        add("tine_socket_left",3.8,10.1,5.1,5.5,11.2,10.9,"gem")
+        add("tine_socket_right",10.5,10.1,5.1,12.2,11.2,10.9,"gem")
     elif kind=="vajra":
         add("central_grip",6.7,5,5.4,9.3,11,10.6,"edge",sprite=True)
         for y,flip in ((1,1),(11,-1)):
@@ -248,19 +256,23 @@ def model_elements(kind,seed):
     elements[0]["faces"]=bb.cube_faces("metal",sprite=True)
     return elements
 
+def save_png(path,width,height,pixels):
+    rows=[bytearray(channel for px in row for channel in px) for row in pixels]
+    bb.png_write_rgba(path,width,height,rows)
+
 def main():
     designs=read_designs();atlas=[[ (0,0,0,0) for _ in range(640)] for _ in range(320)]
     sprite_hashes=set();geometry_hashes=set()
     for i,row in enumerate(designs):
         wid=row["id"];kind=KINDS[wid];seed=hashlib.sha256((wid+"|"+row["weapon"]+"|"+row["direction"]).encode()).digest();pal=colors(seed)
         pixels=icon(kind,seed,pal);name=f"weapon_{i+1:02d}"
-        bb.write_png(TEX/f"{name}.png",64,64,pixels)
+        save_png(TEX/f"{name}.png",64,64,pixels)
         sprite_hashes.add(hashlib.sha256((TEX/f"{name}.png").read_bytes()).hexdigest())
         for y in range(64):
             for x in range(64):atlas[(i//10)*64+y][(i%10)*64+x]=pixels[y][x]
         swatches=[(*pal[3],255),(*pal[1],255),(*pal[0],255),(*pal[2],255)]
         mat=[[swatches[min(3,x//4)] for x in range(16)] for _ in range(16)]
-        bb.write_png(TEX/f"{name}_materials.png",16,16,mat)
+        save_png(TEX/f"{name}_materials.png",16,16,mat)
         elements=model_elements(kind,seed)
         model=bb.model_json(i,elements)
         (MODEL/f"{name}.json").write_text(json.dumps(model,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
@@ -269,7 +281,7 @@ def main():
         source["model_identifier"]=name
         (SOURCE/f"{name}.bbmodel").write_text(json.dumps(source,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
         geometry_hashes.add(hashlib.sha256(json.dumps([(e["from"],e["to"],e.get("rotation")) for e in elements],sort_keys=True).encode()).hexdigest())
-    bb.write_png(TEX/"weapon_atlas.png",640,320,atlas)
+    save_png(TEX/"weapon_atlas.png",640,320,atlas)
     manifest={"count":len(designs),"weapons":[{"id":r["id"],"figure":r["figure"],"weapon":r["weapon"],"kind":KINDS[r["id"]],"elements":len(model_elements(KINDS[r["id"]],hashlib.sha256((r["id"]+"|"+r["weapon"]+"|"+r["direction"]).encode()).digest()))} for r in designs],"unique_icons":len(sprite_hashes),"unique_geometries":len(geometry_hashes)}
     (RP/"mythic-weapon-manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(f"Generated {len(designs)} individually designed mythic weapons; unique icons={len(sprite_hashes)}, unique 3D geometries={len(geometry_hashes)}")
