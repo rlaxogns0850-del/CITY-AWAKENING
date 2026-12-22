@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""Strict validation for the 50 deity-specific ultimate mandala assets."""
+import hashlib,json,struct
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+RP=ROOT/"resourcepack"
+SPEC=json.loads((ROOT/"design/ultimate-mandala/ultimate_mandala_variants.json").read_text(encoding="utf-8"))
+VARIANTS=SPEC["variants"]
+TEX=RP/"assets/cityawakening/textures/item/ultimate_mandala"
+MODELS=RP/"assets/cityawakening/models/item/ultimate_mandala"
+def main():
+    assert len(VARIANTS)==50
+    ids=[v["id"] for v in VARIANTS]
+    assert len(set(ids))==50
+    textures=[TEX/f"{x}.png" for x in ids]
+    models=[MODELS/f"{x}.json" for x in ids]
+    assert all(p.is_file() and p.stat().st_size>100 for p in textures+models)
+    tex_hashes=set();geom_hashes=set()
+    for v,tp,mp in zip(VARIANTS,textures,models):
+        raw=tp.read_bytes()
+        assert raw[:8]==b"\x89PNG\r\n\x1a\n",tp
+        w,h=struct.unpack(">II",raw[16:24]);assert (w,h)==(64,64),(tp,w,h)
+        tex_hashes.add(hashlib.sha256(raw).hexdigest())
+        doc=json.loads(mp.read_text(encoding="utf-8"))
+        assert doc["textures"]["layer0"]==f"cityawakening:item/ultimate_mandala/{v['id']}"
+        els=doc["elements"];assert len(els)>=8,(mp,len(els))
+        for e in els:
+            assert len(e["from"])==len(e["to"])==3
+            assert all(0<=n<=16 for n in e["from"]+e["to"]),(mp,e["name"])
+            assert all(a<b for a,b in zip(e["from"],e["to"])),(mp,e["name"])
+            assert set(e["faces"])=={"north","south","east","west","up","down"}
+        geom_hashes.add(hashlib.sha256(json.dumps(els,sort_keys=True).encode()).hexdigest())
+    assert len(tex_hashes)==50,"Mandala textures are not all visually distinct"
+    assert len(geom_hashes)==50,"Mandala 3D geometries are not all distinct"
+    star=json.loads((RP/"assets/minecraft/models/item/nether_star.json").read_text(encoding="utf-8"))
+    mapping={o["predicate"].get("custom_model_data"):o["model"] for o in star["overrides"]}
+    assert len(mapping)==50
+    for i,v in enumerate(VARIANTS):
+        assert mapping.get(1001+i)==f"cityawakening:item/ultimate_mandala/{v['id']}"
+    java=(ROOT/"src/main/java/kr/cityawakening/core/AbilityManager.java").read_text(encoding="utf-8")
+    assert "meta.setCustomModelData(1001 + abilities.indexOf(ability));" in java
+    assert "playUltimateMandala(player, ability);" in java
+    print("Validated 50 unique mandala PNG textures, 50 unique 3D item models, 50 nether-star CustomModelData overrides and Java item wiring.")
+if __name__=="__main__":main()
