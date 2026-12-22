@@ -38,7 +38,7 @@ def main():
     for i,v in enumerate(VARIANTS):
         assert mapping.get(1001+i)==f"cityawakening:item/ultimate_mandala/{v['id']}"
     java=(ROOT/"src/main/java/kr/cityawakening/core/AbilityManager.java").read_text(encoding="utf-8")
-    java_ids=re.findall(r'\\{"([a-z0-9_]+)","[^"]+","[^"]+"',java)
+    java_ids=re.findall(r'\{"([a-z0-9_]+)","[^"]+","[^"]+"',java)
     assert java_ids==ids, f"Mandala order/IDs do not match the 50 registered abilities: {java_ids}"
     assert "meta.setCustomModelData(1001 + abilities.indexOf(ability));" in java
     assert "playUltimateMandala(player, ability);" in java
