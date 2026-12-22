@@ -100,6 +100,13 @@ def icon(kind,seed,pal):
     elif kind=="fan":
         c.poly([(32,49),(9,12),(17,8),(32,39),(47,8),(55,12)],a,4)
         for x in (17,25,32,39,47):c.line(32,49,x,12,b,2)
+    elif kind=="staff":
+        c.circle(32,15,9,a,4)
+        c.circle(32,15,4,g,3)
+        c.poly([(24,8),(32,3),(40,8),(40,22),(32,27),(24,22)],b,2)
+        c.line(32,25,32,57,d,6)
+        c.line(32,31,32,52,g,2)
+        c.circle(32,44,4,a,2)
     elif kind in ("feather","claw","tentacle","chain","triple","crystal"):
         if kind=="feather":
             c.poly([(31,58),(20,35),(22,12),(33,4),(43,20),(38,42)],a,3)
