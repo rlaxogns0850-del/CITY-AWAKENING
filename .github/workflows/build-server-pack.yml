@@ -599,6 +599,12 @@ jobs:
           PAPER_BUILD: ${{ steps.paper.outputs.build }}
         run: |
           set -euo pipefail
+          grep -q 'CITY-AWAKENING-0.11.0.jar' server/start.bat
+          grep -q 'CITY-AWAKENING-0.11.0.jar' server/start.sh
+          grep -q 'CITY-AWAKENING-ResourcePack-v0.11.0.zip' server/start.bat
+          grep -q 'CITY-AWAKENING-ResourcePack-v0.11.0.zip' server/start.sh
+          ! grep -q '0.10.0' server/start.bat
+          ! grep -q '0.10.0' server/start.sh
           mkdir -p dist/CITY-AWAKENING-Server/plugins dist/CITY-AWAKENING-Server/resourcepacks
           cp paper-1.21.1.jar dist/CITY-AWAKENING-Server/paper-1.21.1.jar
           cp build/libs/CITY-AWAKENING-0.11.0.jar downloaded-plugins/*.jar dist/CITY-AWAKENING-Server/plugins/
