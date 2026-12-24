@@ -153,7 +153,12 @@ def main():
     assert "pixels=icon(kind,seed,pal,wid)" in generator
     assert "apply_identity_silhouette(elements, identity)" in generator
     assert "add_identity_parts(identity, add)" in generator
-    assert (SOURCE_DIR / "README.md").is_file()
+    source_readme = (SOURCE_DIR / "README.md").read_text(encoding="utf-8")
+    assert "50 individually designed mythic weapon projects" in source_readme
+    assert "ten-archetype/five-tier" in source_readme
+    assert "CustomModelData 1–50" in source_readme
+    assert "CustomModelData 1001–1050" in source_readme
+    assert "10 archetypes × 5 tiers" not in source_readme
     print(f"Validated 50 Blockbench source projects, 50 unique Java models, {total_elements} cuboids, {total_rotations} rotated parts, 50 individual mythic weapon identities, 50 CustomModelData mappings")
 
 if __name__ == "__main__":

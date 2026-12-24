@@ -635,6 +635,37 @@ def main():
     save_png(TEX/"weapon_atlas.png",640,320,atlas)
     manifest={"count":len(designs),"weapons":[{"id":r["id"],"figure":r["figure"],"weapon":r["weapon"],"kind":KINDS[r["id"]],"elements":len(model_elements(KINDS[r["id"]],hashlib.sha256((r["id"]+"|"+r["weapon"]+"|"+r["direction"]).encode()).digest(),r["id"]))} for r in designs],"unique_icons":len(sprite_hashes),"unique_geometries":len(geometry_hashes)}
     (RP/"mythic-weapon-manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    readme = """# CITY: AWAKENING — Mythic Blockbench weapon sources v0.11.0
+
+This directory contains **50 individually designed mythic weapon projects**. It is not a ten-archetype/five-tier reskin set.
+
+## Files
+- `weapon_01.bbmodel` through `weapon_50.bbmodel`: editable Blockbench Java Block/Item projects.
+- `../assets/cityawakening/models/item/weapon_01.json` through `weapon_50.json`: exported Minecraft item models.
+- `../assets/cityawakening/textures/item/weapon_01.png` through `weapon_50.png`: independent 64×64 inventory icons.
+- Matching `*_materials.png` files: 16×16 material swatches embedded in each project.
+- `../mythic-weapon-manifest.json`: ability ID, mythic figure, in-game weapon name, weapon form and cuboid count for all 50 entries.
+- `../assets/cityawakening/textures/item/weapon_atlas.png`: 10×5 contact atlas for review only.
+
+## Editing
+Open a `.bbmodel` file in Blockbench using File → Open Model. The model uses the Java Block/Item format and embeds its two PNG textures. Keep the exported Java model texture paths and the corresponding `iron_sword.json` CustomModelData override in sync when editing.
+
+## Design intent
+Each ability ID has its own mythic anchor, weapon name, silhouette proportions, additional 3D geometry and separately composed 64×64 sigil. Do not replace these with shared rarity tiers or generic ornaments. The in-game weapon item uses CustomModelData 1–50; the ultimate mandala is a separate Nether Star item using CustomModelData 1001–1050.
+
+The mythic figure and cultural motifs are design references. Unless a source explicitly attests an artifact, do not describe an inspired game weapon as a canonical historical weapon.
+
+## Project QA
+The generation pipeline checks 50 model files, 50 editable projects, unique geometry and icon data, cuboid/rotation bounds, embedded PNG integrity, model display transforms, ID/name order and all item overrides. Passing these automated checks does not replace inspection inside a Minecraft 1.21.1 client (first person, third person, GUI and dropped-item views).
+
+## Tooling and licensing
+- Blockbench: https://github.com/JannisX11/blockbench
+- Blockbench BBModel documentation: https://blockbench.net/wiki/docs/bbmodel/
+- Blockbench format documentation: https://blockbench.net/wiki/blockbench/formats/
+
+Blockbench is used as an open-source editor and format reference. The weapon geometry, textures and sigils in this folder are original CITY: AWAKENING project assets; this repository does not redistribute the Blockbench application.
+"""
+    (SOURCE/"README.md").write_text(readme,encoding="utf-8")
     print(f"Generated {len(designs)} individually designed mythic weapons; unique icons={len(sprite_hashes)}, unique 3D geometries={len(geometry_hashes)}")
     if len(sprite_hashes)!=50 or len(geometry_hashes)!=50:raise SystemExit("Mythic weapon uniqueness check failed")
 if __name__=="__main__":main()
