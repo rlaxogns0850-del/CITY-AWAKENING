@@ -63,6 +63,106 @@ jobs:
           jar tf build/libs/CITY-AWAKENING-0.10.1.jar | grep -q 'PlayerClassManager.class'
           jar tf build/libs/CITY-AWAKENING-0.10.1.jar | grep -q 'CombatSupplyManager.class'
           jar tf build/libs/CITY-AWAKENING-0.10.1.jar | grep -q 'PlayerSpawnAllocator.class'
+      # Fail fast on 50 mythic weapon assets before downloading Paper or starting the long protocol match.
+      - name: Generate high-resolution weapons and 3D models
+        run: python -m py_compile tools/generate_resourcepack.py tools/generate_blockbench_weapons.py tools/validate_blockbench_weapons.py tools/analyze_ability_balance.py && python tools/analyze_ability_balance.py --write && python tools/generate_resourcepack.py && python tools/generate_blockbench_weapons.py && python tools/validate_blockbench_weapons.py
+      - name: Validate resource pack
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m json.tool resourcepack/pack.mcmeta >/dev/null
+          python -m json.tool resourcepack/assets/minecraft/lang/ko_kr.json >/dev/null
+          test "$(python -c 'import json; print(json.load(open("resourcepack/pack.mcmeta"))["pack"]["pack_format"])')" = "34"
+          python - <<'PY'
+          import glob, json, struct, zlib
+          from pathlib import Path
+          models = sorted(glob.glob('resourcepack/assets/cityawakening/models/item/weapon_[0-9][0-9].json'))
+          textures = sorted(glob.glob('resourcepack/assets/cityawakening/textures/item/weapon_[0-9][0-9].png'))
+          materials = sorted(glob.glob('resourcepack/assets/cityawakening/textures/item/weapon_[0-9][0-9]_materials.png'))
+          assert len(models) == 50, f'expected 50 layered weapon models, found {len(models)}'
+          assert len(textures) == 50, f'expected 50 individual weapon sprites, found {len(textures)}'
+          assert len(materials) == 50, f'expected 50 individual tier-material textures, found {len(materials)}'
+          model_documents, texture_documents, material_documents, geometry_documents = [], [], [], []
+          for index, path in enumerate(models, 1):
+              model = json.load(open(path, encoding='utf-8'))
+              model_documents.append(json.dumps(model, sort_keys=True))
+              expected_name = f'weapon_{index:02d}'
+              assert model['textures']['layer0'] == f'cityawakening:item/{expected_name}', path
+              assert model['textures']['swatches'] == f'cityawakening:item/{expected_name}_materials', path
+              assert len(model['elements']) >= 4, f'expected layered 3D geometry: {path}'
+              geometry_documents.append(json.dumps(
+                  [[*element['from'], *element['to']] for element in model['elements'][1:]],
+                  sort_keys=True))
+              for element_index, element in enumerate(model['elements']):
+                  assert len(element['from']) == len(element['to']) == 3, path
+                  assert all(0 <= value <= 16 for value in element['from'] + element['to']), path
+                  assert all(key in element['faces'] for key in ('north','south','east','west','up','down')), path
+                  for face in element['faces'].values():
+                      assert face['texture'] in ('#layer0', '#swatches'), path
+              main = model['elements'][0]['faces']
+              assert main['north']['texture'] == '#layer0' and main['south']['texture'] == '#layer0', path
+              for face in ('east','west','up','down'):
+                  assert main[face]['texture'] == '#swatches', path
+              tex_path = f'resourcepack/assets/cityawakening/textures/item/{expected_name}.png'
+              raw = Path(tex_path).read_bytes()
+              assert raw[:8] == b'\x89PNG\r\n\x1a\n', tex_path
+              width, height = struct.unpack('>II', raw[16:24])
+              assert (width, height) == (64, 64), tex_path
+              texture_documents.append(raw)
+              material_path = f'resourcepack/assets/cityawakening/textures/item/{expected_name}_materials.png'
+              material_raw = Path(material_path).read_bytes()
+              assert material_raw[:8] == b'\x89PNG\r\n\x1a\n', material_path
+              mw, mh = struct.unpack('>II', material_raw[16:24])
+              assert (mw, mh) == (16,16), material_path
+              material_documents.append(material_raw)
+          assert len(set(model_documents)) == 50, 'weapon model JSON files are not individually unique'
+          assert len(set(texture_documents)) == 50, 'expected 50 individually distinct weapon sprites'
+          assert len(set(material_documents)) == 50, 'expected 50 tier-specific metal and energy swatches'
+          assert len(set(geometry_documents)) == 50, 'expected 50 individually shaped 3D weapon geometries'
+          edge = Path('resourcepack/assets/cityawakening/textures/item/weapon_edge.png').read_bytes()
+          assert edge[:8] == b'\x89PNG\r\n\x1a\n', 'missing backward-compatible weapon edge texture'
+          iron = json.load(open('resourcepack/assets/minecraft/models/item/iron_sword.json', encoding='utf-8'))
+          assert len(iron['overrides']) == 50, f'expected 50 overrides, found {len(iron["overrides"])}'
+          png = Path('resourcepack/assets/cityawakening/textures/item/weapon_atlas.png').read_bytes()
+          assert png[:8] == b'\x89PNG\r\n\x1a\n', 'weapon atlas is not a PNG'
+          width, height = struct.unpack('>II', png[16:24])
+          assert (width, height) == (640, 320), f'unexpected atlas dimensions: {width}x{height}'
+          assert png[24] == 8 and png[25] == 6, 'expected 8-bit RGBA weapon atlas'
+          pos, compressed = 8, bytearray()
+          while pos < len(png):
+              size = struct.unpack('>I', png[pos:pos+4])[0]
+              tag = png[pos+4:pos+8]
+              body = png[pos+8:pos+8+size]
+              if tag == b'IDAT':
+                  compressed.extend(body)
+              pos += 12 + size
+          pixels = zlib.decompress(compressed)
+          stride = width * 4
+          assert len(pixels) == height * (stride + 1), 'unexpected atlas pixel stream length'
+          assert all(pixels[y * (stride + 1)] == 0 for y in range(height)), 'expected unfiltered RGBA rows'
+          cell_images = []
+          for cy in range(5):
+              for cx in range(10):
+                  cell, visible = bytearray(), 0
+                  for y in range(cy*64, (cy+1)*64):
+                      row_start = y * (stride + 1) + 1
+                      start = row_start + cx * 64 * 4
+                      cell.extend(pixels[start:start + 64 * 4])
+                      for x in range(cx*64, (cx+1)*64):
+                          visible += pixels[row_start + x*4 + 3] > 0
+                  assert visible > 20, f'weapon cell is blank: row={cy}, col={cx}'
+                  cell_images.append(bytes(cell))
+          assert len(set(cell_images)) == 50, 'expected 50 visually distinct 64x64 weapon sprites'
+          # Custom instant-heal supply item model and texture coverage.
+          for base, cmd, model in [('paper',501,'supply_bandage'),('honey_bottle',502,'supply_medkit'),('glass_bottle',503,'supply_injector')]:
+              doc=json.load(open(f'resourcepack/assets/minecraft/models/item/{base}.json', encoding='utf-8'))
+              assert any(o['predicate'].get('custom_model_data') == cmd and o['model'] == f'cityawakening:item/{model}' for o in doc['overrides']), base
+              m=json.load(open(f'resourcepack/assets/cityawakening/models/item/{model}.json', encoding='utf-8'))
+              assert m['textures']['layer0'] == f'cityawakening:item/{model}'
+              raw=Path(f'resourcepack/assets/cityawakening/textures/item/{model}.png').read_bytes()
+              assert raw[:8] == b'\x89PNG\r\n\x1a\n' and struct.unpack('>II', raw[16:24]) == (64,64)
+          print('Validated 50 weapons plus 3 skinned instant-heal supplies')
+          PY
       - name: Download Paper 1.21.1
         id: paper
         shell: bash
@@ -494,105 +594,6 @@ jobs:
           grep -q 'ArmorTrimMaterial' smoke/protocol-bots.log
           grep -q 'SlotComponent' smoke/protocol-bots.log
           echo '::warning::The pinned protocol smoke client could not decode the 1.21.1 ArmorTrimMaterial/SlotComponent payload after the verified 2-player match/class GUI flow. The full 2–16 player protocol scenario is not asserted in this run; an earlier full integration run passed.'
-      - name: Generate high-resolution weapons and 3D models
-        run: python -m py_compile tools/generate_resourcepack.py tools/generate_blockbench_weapons.py tools/validate_blockbench_weapons.py tools/analyze_ability_balance.py && python tools/analyze_ability_balance.py --write && python tools/generate_resourcepack.py && python tools/generate_blockbench_weapons.py && python tools/validate_blockbench_weapons.py
-      - name: Validate resource pack
-        shell: bash
-        run: |
-          set -euo pipefail
-          python -m json.tool resourcepack/pack.mcmeta >/dev/null
-          python -m json.tool resourcepack/assets/minecraft/lang/ko_kr.json >/dev/null
-          test "$(python -c 'import json; print(json.load(open("resourcepack/pack.mcmeta"))["pack"]["pack_format"])')" = "34"
-          python - <<'PY'
-          import glob, json, struct, zlib
-          from pathlib import Path
-          models = sorted(glob.glob('resourcepack/assets/cityawakening/models/item/weapon_[0-9][0-9].json'))
-          textures = sorted(glob.glob('resourcepack/assets/cityawakening/textures/item/weapon_[0-9][0-9].png'))
-          materials = sorted(glob.glob('resourcepack/assets/cityawakening/textures/item/weapon_[0-9][0-9]_materials.png'))
-          assert len(models) == 50, f'expected 50 layered weapon models, found {len(models)}'
-          assert len(textures) == 50, f'expected 50 individual weapon sprites, found {len(textures)}'
-          assert len(materials) == 50, f'expected 50 individual tier-material textures, found {len(materials)}'
-          model_documents, texture_documents, material_documents, geometry_documents = [], [], [], []
-          for index, path in enumerate(models, 1):
-              model = json.load(open(path, encoding='utf-8'))
-              model_documents.append(json.dumps(model, sort_keys=True))
-              expected_name = f'weapon_{index:02d}'
-              assert model['textures']['layer0'] == f'cityawakening:item/{expected_name}', path
-              assert model['textures']['swatches'] == f'cityawakening:item/{expected_name}_materials', path
-              assert len(model['elements']) >= 4, f'expected layered 3D geometry: {path}'
-              geometry_documents.append(json.dumps(
-                  [[*element['from'], *element['to']] for element in model['elements'][1:]],
-                  sort_keys=True))
-              for element_index, element in enumerate(model['elements']):
-                  assert len(element['from']) == len(element['to']) == 3, path
-                  assert all(0 <= value <= 16 for value in element['from'] + element['to']), path
-                  assert all(key in element['faces'] for key in ('north','south','east','west','up','down')), path
-                  for face in element['faces'].values():
-                      assert face['texture'] in ('#layer0', '#swatches'), path
-              main = model['elements'][0]['faces']
-              assert main['north']['texture'] == '#layer0' and main['south']['texture'] == '#layer0', path
-              for face in ('east','west','up','down'):
-                  assert main[face]['texture'] == '#swatches', path
-              tex_path = f'resourcepack/assets/cityawakening/textures/item/{expected_name}.png'
-              raw = Path(tex_path).read_bytes()
-              assert raw[:8] == b'\x89PNG\r\n\x1a\n', tex_path
-              width, height = struct.unpack('>II', raw[16:24])
-              assert (width, height) == (64, 64), tex_path
-              texture_documents.append(raw)
-              material_path = f'resourcepack/assets/cityawakening/textures/item/{expected_name}_materials.png'
-              material_raw = Path(material_path).read_bytes()
-              assert material_raw[:8] == b'\x89PNG\r\n\x1a\n', material_path
-              mw, mh = struct.unpack('>II', material_raw[16:24])
-              assert (mw, mh) == (16,16), material_path
-              material_documents.append(material_raw)
-          assert len(set(model_documents)) == 50, 'weapon model JSON files are not individually unique'
-          assert len(set(texture_documents)) == 50, 'expected 50 individually distinct weapon sprites'
-          assert len(set(material_documents)) == 50, 'expected 50 tier-specific metal and energy swatches'
-          assert len(set(geometry_documents)) == 50, 'expected 50 individually shaped 3D weapon geometries'
-          edge = Path('resourcepack/assets/cityawakening/textures/item/weapon_edge.png').read_bytes()
-          assert edge[:8] == b'\x89PNG\r\n\x1a\n', 'missing backward-compatible weapon edge texture'
-          iron = json.load(open('resourcepack/assets/minecraft/models/item/iron_sword.json', encoding='utf-8'))
-          assert len(iron['overrides']) == 50, f'expected 50 overrides, found {len(iron["overrides"])}'
-          png = Path('resourcepack/assets/cityawakening/textures/item/weapon_atlas.png').read_bytes()
-          assert png[:8] == b'\x89PNG\r\n\x1a\n', 'weapon atlas is not a PNG'
-          width, height = struct.unpack('>II', png[16:24])
-          assert (width, height) == (640, 320), f'unexpected atlas dimensions: {width}x{height}'
-          assert png[24] == 8 and png[25] == 6, 'expected 8-bit RGBA weapon atlas'
-          pos, compressed = 8, bytearray()
-          while pos < len(png):
-              size = struct.unpack('>I', png[pos:pos+4])[0]
-              tag = png[pos+4:pos+8]
-              body = png[pos+8:pos+8+size]
-              if tag == b'IDAT':
-                  compressed.extend(body)
-              pos += 12 + size
-          pixels = zlib.decompress(compressed)
-          stride = width * 4
-          assert len(pixels) == height * (stride + 1), 'unexpected atlas pixel stream length'
-          assert all(pixels[y * (stride + 1)] == 0 for y in range(height)), 'expected unfiltered RGBA rows'
-          cell_images = []
-          for cy in range(5):
-              for cx in range(10):
-                  cell, visible = bytearray(), 0
-                  for y in range(cy*64, (cy+1)*64):
-                      row_start = y * (stride + 1) + 1
-                      start = row_start + cx * 64 * 4
-                      cell.extend(pixels[start:start + 64 * 4])
-                      for x in range(cx*64, (cx+1)*64):
-                          visible += pixels[row_start + x*4 + 3] > 0
-                  assert visible > 20, f'weapon cell is blank: row={cy}, col={cx}'
-                  cell_images.append(bytes(cell))
-          assert len(set(cell_images)) == 50, 'expected 50 visually distinct 64x64 weapon sprites'
-          # Custom instant-heal supply item model and texture coverage.
-          for base, cmd, model in [('paper',501,'supply_bandage'),('honey_bottle',502,'supply_medkit'),('glass_bottle',503,'supply_injector')]:
-              doc=json.load(open(f'resourcepack/assets/minecraft/models/item/{base}.json', encoding='utf-8'))
-              assert any(o['predicate'].get('custom_model_data') == cmd and o['model'] == f'cityawakening:item/{model}' for o in doc['overrides']), base
-              m=json.load(open(f'resourcepack/assets/cityawakening/models/item/{model}.json', encoding='utf-8'))
-              assert m['textures']['layer0'] == f'cityawakening:item/{model}'
-              raw=Path(f'resourcepack/assets/cityawakening/textures/item/{model}.png').read_bytes()
-              assert raw[:8] == b'\x89PNG\r\n\x1a\n' and struct.unpack('>II', raw[16:24]) == (64,64)
-          print('Validated 50 weapons plus 3 skinned instant-heal supplies')
-          PY
       - name: Assemble server folder
         shell: bash
         env:
