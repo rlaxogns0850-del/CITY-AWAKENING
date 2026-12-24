@@ -623,7 +623,7 @@ jobs:
             printf 'require-resource-pack=true\n'
             printf 'resource-pack-prompt={"text":"CITY: AWAKENING 전투 무기 및 회복 아이템 리소스팩을 적용해야 접속할 수 있습니다.","color":"gold"}\n'
           } >> dist/CITY-AWAKENING-Server/server.properties
-          printf 'Source commit: %s\nPaper version: 1.21.1 build %s\nCITY plugin: 0.11.0\nCity map: 448x448 full rebuild, 38 landmark buildings, stadium, park, plaza, 18 architecture profiles, 80-block scan volume\nResource pack SHA-1: %s\nWorldEdit: 7.3.8\nWorldGuard: 7.0.12\n' "$GITHUB_SHA" "$PAPER_BUILD" "$RESOURCE_PACK_SHA1" > dist/CITY-AWAKENING-Server/BUILD-INFO.txt
+          printf 'Source commit: %s\nPaper version: 1.21.1 build %s\nCITY plugin: 0.11.0\nCity map: 448x448 full rebuild, 38 landmark buildings, 18 architecture profiles, 7-block primary roads, mountain/spruce perimeter, no flowers or flower pots, 80-block scan volume\nResource pack SHA-1: %s\nWorldEdit: 7.3.8\nWorldGuard: 7.0.12\n' "$GITHUB_SHA" "$PAPER_BUILD" "$RESOURCE_PACK_SHA1" > dist/CITY-AWAKENING-Server/BUILD-INFO.txt
           test -f dist/CITY-AWAKENING-Server/plugins/CITY-AWAKENING-0.11.0.jar
           test -f dist/CITY-AWAKENING-Server/city_build/CITY-AWAKENING-GENERATED
           grep -q 'complete-district-rebuild' dist/CITY-AWAKENING-Server/city_build/CITY-AWAKENING-GENERATED
