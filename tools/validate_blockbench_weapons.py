@@ -49,6 +49,23 @@ def main():
         assert model["textures"]["swatches"] == f"cityawakening:item/{name}_materials"
         assert set(model["display"]) == {"thirdperson_righthand", "thirdperson_lefthand", "firstperson_righthand", "firstperson_lefthand", "gui", "ground", "fixed"}
         elements, bb_elements = model["elements"], source["elements"]
+        assert elements[0]["name"] == "weapon_sprite_body", (model_path, elements[0]["name"])
+        sprite_elements = [
+            element for element in elements
+            if any(face["texture"] == "#layer0" for face in element["faces"].values())
+        ]
+        assert len(sprite_elements) == 1 and sprite_elements[0]["name"] == "weapon_sprite_body", (
+            model_path, [element["name"] for element in sprite_elements]
+        )
+        sprite_body = elements[0]
+        body_size = [sprite_body["to"][axis] - sprite_body["from"][axis] for axis in range(3)]
+        assert body_size[0] >= 11.0 and body_size[1] >= 12.5 and body_size[2] <= 1.2, (
+            model_path, body_size
+        )
+        assert any(
+            ("grip" in element["name"] or "hilt" in element["name"])
+            for element in elements
+        ), f"Weapon has no shaped handhold: {model_path}"
         assert len(elements) >= 12 and len(elements) == len(bb_elements)
         assert len(source["outliner"]) == len(bb_elements)
         element_ids = {e["uuid"] for e in bb_elements}
