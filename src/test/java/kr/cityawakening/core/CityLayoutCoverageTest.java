@@ -92,6 +92,14 @@ class CityLayoutCoverageTest {
     }
 
     @Test
+    void serviceKiosksHaveCompactFootprintsThatFitBesideTheRoads() throws IOException {
+        String src = source();
+        assertTrue(src.contains("box(x - 5, 0, z - 3, x + 5, 0, z + 3, Material.DEEPSLATE_TILES)"));
+        assertTrue(src.contains("box(x - 6, 5, z - 3, x + 6, 5, z + 3, accent)"));
+        assertTrue(src.contains("new Footprint(x - 6, z - 3, x + 6, z + 3)"));
+    }
+
+    @Test
     void mainAndDistrictCarriagewaysUsePlayerScaleWidths() throws IOException {
         String src = source();
         assertTrue(src.contains("box(-3, 0, -224, 3, 0, 223, Material.BLACK_CONCRETE)"));
@@ -147,7 +155,7 @@ class CityLayoutCoverageTest {
         while (kiosks.find()) {
             int x = Integer.parseInt(kiosks.group(1));
             int z = Integer.parseInt(kiosks.group(2));
-            Footprint kiosk = new Footprint(x - 5, z - 4, x + 5, z + 4);
+            Footprint kiosk = new Footprint(x - 6, z - 3, x + 6, z + 3);
             assertTrue(kiosk.insideMap());
             for (Footprint structure : structures) assertFalse(kiosk.overlaps(structure), "Service kiosk overlaps a building");
             for (Footprint road : roads) assertFalse(kiosk.overlaps(road), "Service kiosk blocks a road");

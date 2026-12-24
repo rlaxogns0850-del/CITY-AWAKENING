@@ -902,13 +902,14 @@ final class CityBlueprint {
     }
 
     private void kiosk(int x, int z, Material accent) {
-        box(x - 5, 0, z - 4, x + 5, 0, z + 4, Material.DEEPSLATE_TILES);
-        box(x - 5, 1, z - 4, x + 5, 4, z - 4, Material.GRAY_CONCRETE);
-        box(x - 5, 1, z + 4, x + 5, 4, z + 4, Material.GRAY_CONCRETE);
-        box(x - 5, 1, z - 4, x - 5, 4, z + 4, Material.GRAY_CONCRETE);
-        box(x + 5, 1, z - 4, x + 5, 4, z + 4, Material.GRAY_CONCRETE);
-        box(x - 4, 2, z - 4, x + 4, 3, z - 4, Material.CYAN_STAINED_GLASS);
-        box(x - 6, 5, z - 5, x + 6, 5, z + 5, accent);
+        // A shallow 13x7 footprint fits the pocket between the district sidewalk and nearby lots.
+        box(x - 5, 0, z - 3, x + 5, 0, z + 3, Material.DEEPSLATE_TILES);
+        box(x - 5, 1, z - 3, x + 5, 4, z - 3, Material.GRAY_CONCRETE);
+        box(x - 5, 1, z + 3, x + 5, 4, z + 3, Material.GRAY_CONCRETE);
+        box(x - 5, 1, z - 3, x - 5, 4, z + 3, Material.GRAY_CONCRETE);
+        box(x + 5, 1, z - 3, x + 5, 4, z + 3, Material.GRAY_CONCRETE);
+        box(x - 4, 2, z - 3, x + 4, 3, z - 3, Material.CYAN_STAINED_GLASS);
+        box(x - 6, 5, z - 3, x + 6, 5, z + 3, accent);
         box(x - 2, 1, z - 1, x + 2, 1, z + 1, Material.SPRUCE_PLANKS);
         box(x - 1, 2, z - 1, x + 1, 3, z - 1, Material.SEA_LANTERN);
     }
