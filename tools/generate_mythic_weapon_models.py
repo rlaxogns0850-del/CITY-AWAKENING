@@ -855,6 +855,26 @@ def model_elements(kind,seed,identity):
     add_category_fittings(kind, add)
     seal_radius=.65+(d[7]%5)*.12
     add("maker_seal",8-seal_radius,2.2-seal_radius,4.6,8+seal_radius,2.2+seal_radius,11.4,"gem")
+
+    # Minecraft Java item models are cuboid-based. Earlier details used a 5–7 block
+    # depth across almost every fitting, which made the 3D silhouettes look like
+    # stacked crates. Compress thickness by weapon family while retaining a little
+    # extra mass on hammers, axes, shields and gauntlets.
+    depth_scale = {
+        "sword":0.38, "dagger":0.36, "katana":0.37, "khopesh":0.40,
+        "dual_swords":0.36, "spear":0.40, "trident":0.44, "staff":0.40,
+        "axe":0.48, "hammer":0.50, "maul":0.50, "mace":0.48,
+        "scythe":0.40, "sickle":0.38, "bow":0.34, "fan":0.34,
+        "feather":0.34, "chain":0.40, "tentacle":0.40, "vajra":0.40,
+        "shield":0.48, "gauntlet":0.48, "claw":0.40, "triple":0.42,
+        "crystal":0.40,
+    }.get(kind,0.42)
+    for element in elements:
+        local_scale = 0.72 if element["name"] == "weapon_sprite_body" else depth_scale
+        z1, z2 = element["from"][2], element["to"][2]
+        element["from"][2] = round(8.0 + (z1 - 8.0) * local_scale, 3)
+        element["to"][2] = round(8.0 + (z2 - 8.0) * local_scale, 3)
+
     if len(elements)<12:raise ValueError(f"{kind} generated too few parts: {len(elements)}")
     # First component is a textured 3D body, not a flat full-weapon plane.
     elements[0]["faces"]=bb.cube_faces("metal",sprite=True)
