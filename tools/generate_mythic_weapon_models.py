@@ -645,9 +645,12 @@ def model_elements(kind,seed,identity):
                 x1,y1,x2,y2=cx+(x1-cx)*low,cy+(y1-cy)*low,cx+(x2-cx)*low,cy+(y2-cy)*low
                 if not within_rotated_bounds(x1,y1,x2,y2):
                     raise ValueError(f"{identity}/{name} remains outside rotated model bounds")
-        el={"name":name,"from":[round(x1,3),round(y1,3),round(z1,3)],"to":[round(x2,3),round(y2,3),round(z2,3)],"faces":bb.cube_faces(mat,sprite=sprite)}
+        el={"name":name,"from":[round(x1,3),round(y1,3),round(z1,3)],"to":[round(x2,3),round(y2,3),round(z2,3)],"faces":bb.cube_faces(mat,sprite=(sprite and name=="weapon_sprite_body"))}
         if angle:el["rotation"]={"angle":angle,"axis":"z","origin":[round(x,3) for x in pivot],"rescale":True}
         elements.append(el)
+    # One full-area textured body carries the 64x64 silhouette for the whole weapon.
+    # Small grips, blades and fittings must never receive the complete sprite themselves.
+    add("weapon_sprite_body",0.75,0.25,7.55,15.25,15.75,8.45,"edge",sprite=True)
     # Category-specific structural silhouettes.
     if kind in ("shield","gauntlet"):
         add("primary_guard",3,4,5.0,13,14,11.0,"metal",sprite=True)
@@ -760,6 +763,88 @@ def model_elements(kind,seed,identity):
             add("blade_tip",12.2,14.2,5,15.6,16,11,"gem",22.5,(14,15,8))
         else:
             add("signature_head",4,11,5,12,15.8,11,"metal",sprite=True)
+    # Replace the old universal full-length haft and square grip rings with profiles
+    # sized to each weapon family. The base icon above remains the only sprite-mapped cube.
+    obsolete_handles = {"haft","shaft","handle","grip","triple_grip","central_grip","grip_-1","grip_1"}
+    elements = [e for e in elements if e["name"] not in obsolete_handles and not re.fullmatch(r"grip_wrap_\\d+", e["name"])]
+
+    def add_wrap_set(prefix, x1, x2, y_values, z_front=5.92, z_back=10.08):
+        for j, y in enumerate(y_values):
+            angle = 22.5 if j % 2 == 0 else -22.5
+            material = "accent" if j % 2 == 0 else "gem"
+            # Separate front/back straps sit partly inside the grip core so none float.
+            add(f"{prefix}_wrap_front_{j}", x1, y, z_front, x2, y + 0.28, z_front + 0.42,
+                material, angle, (8, y + 0.14, 8))
+            add(f"{prefix}_wrap_back_{j}", x1, y, z_back - 0.42, x2, y + 0.28, z_back,
+                material, angle, (8, y + 0.14, 8))
+
+    def add_grip_profile(prefix, x1, x2, y1, y2, z1=6.25, z2=9.75,
+                         wrap_count=3, pommel=True, ferrule=True):
+        add(f"{prefix}_core", x1, y1, z1, x2, y2, z2, "edge")
+        # A narrow metal spine/inlay adds a readable front-facing edge without widening the grip.
+        add(f"{prefix}_spine", (x1+x2)/2-0.22, y1+0.45, z1-0.28,
+            (x1+x2)/2+0.22, y2-0.45, z1+0.08, "metal")
+        if wrap_count > 0 and y2 - y1 > 1.5:
+            usable = max(0.4, y2-y1-1.3)
+            ys = [y1+0.65 + usable*j/max(1,wrap_count-1) for j in range(wrap_count)]
+            add_wrap_set(prefix, x1-0.08, x2+0.08, ys, z_front=z1-0.12, z_back=z2+0.12)
+        if pommel:
+            add(f"{prefix}_pommel", x1-0.38, y1-0.95, z1-0.38,
+                x2+0.38, y1+0.18, z2+0.38, "metal")
+            add(f"{prefix}_pommel_gem", (x1+x2)/2-0.34, y1-0.72, z1-0.58,
+                (x1+x2)/2+0.34, y1-0.18, z1-0.14, "gem")
+        if ferrule:
+            add(f"{prefix}_upper_ferrule", x1-0.22, y2-0.32, z1-0.26,
+                x2+0.22, y2+0.30, z2+0.26, "accent")
+
+    if kind in ("sword","katana","khopesh"):
+        add_grip_profile("hilt",7.18,8.82,2.15,9.45,wrap_count=3)
+    elif kind == "dagger":
+        add_grip_profile("dagger_hilt",7.2,8.8,4.05,9.45,wrap_count=2)
+    elif kind in ("spear","staff","axe","hammer","maul","mace","trident"):
+        shaft_top = 10.5 if kind == "trident" else 11.2
+        add("pole_shaft",7.38,0.45,6.72,8.62,shaft_top,9.28,"edge")
+        add_grip_profile("pole_grip",7.05,8.95,1.9,7.55,wrap_count=3,pommel=True,ferrule=True)
+        add("pole_butt_cap",6.9,0.35,6.35,9.1,1.05,9.65,"metal")
+    elif kind == "scythe":
+        add("scythe_shaft",7.4,0.45,6.7,8.6,11.1,9.3,"edge")
+        add_grip_profile("scythe_lower_grip",7.05,8.95,1.65,4.5,wrap_count=2)
+        add_grip_profile("scythe_upper_grip",7.05,8.95,7.0,9.4,wrap_count=2,pommel=False)
+        add("scythe_butt_cap",6.9,0.35,6.3,9.1,1.1,9.7,"metal")
+    elif kind == "sickle":
+        add_grip_profile("sickle_hilt",7.2,8.8,4.1,10.25,wrap_count=2)
+    elif kind == "bow":
+        add_grip_profile("bow_grip",7.18,8.82,5.0,10.9,wrap_count=2)
+        add("bow_grip_thumb_rest",6.65,7.0,5.55,7.35,8.25,10.45,"metal")
+    elif kind == "dual_swords":
+        for side in (-1,1):
+            cx = 8 + side*3
+            add_grip_profile(f"dual_hilt_{side}",cx-0.72,cx+0.72,1.5,6.95,
+                             z1=6.25,z2=9.75,wrap_count=2)
+    elif kind in ("chain","tentacle"):
+        add_grip_profile("chain_hilt",7.22,8.78,0.55,4.95,wrap_count=2)
+    elif kind == "fan":
+        add_grip_profile("fan_handle",7.05,8.95,0.45,4.55,wrap_count=1)
+    elif kind == "vajra":
+        add_grip_profile("vajra_grip",6.72,9.28,5.0,10.8,wrap_count=2,
+                         pommel=False,ferrule=True)
+    elif kind == "feather":
+        add_grip_profile("feather_grip",7.25,8.75,0.6,5.0,wrap_count=2)
+    elif kind == "triple":
+        add_grip_profile("triple_hilt",6.8,9.2,1.0,7.0,wrap_count=2)
+    elif kind == "crystal":
+        add_grip_profile("crystal_hilt",7.2,8.8,0.55,5.3,wrap_count=2)
+    elif kind == "shield":
+        # Shield straps are already on the reverse face; add a padded rear grip bridge.
+        add("shield_padded_grip",6.0,6.4,3.75,10.0,8.4,5.35,"edge")
+        add("shield_grip_buckle",7.1,7.0,3.45,8.9,7.8,4.1,"metal")
+    elif kind == "gauntlet":
+        add("gauntlet_palm_grip",5.0,4.2,5.0,11.0,7.0,10.8,"edge")
+        add("gauntlet_palm_buckle",6.4,5.0,4.7,9.6,6.0,11.1,"gem")
+    elif kind == "claw":
+        add("claw_wrist_grip",5.0,3.0,5.8,11.0,5.6,10.2,"edge")
+        add("claw_wrist_lock",6.4,4.0,5.55,9.6,4.65,10.45,"metal")
+
     apply_identity_silhouette(elements, identity)
     add_identity_parts(identity, add)
     # The base silhouette already carries the weapon form; avoid a repeated radial ornament ring.
