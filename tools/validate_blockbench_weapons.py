@@ -127,6 +127,13 @@ def main():
         assert override["predicate"].get("custom_model_data") == index, (index, override)
         assert override["model"] == f"cityawakening:item/weapon_{index:02d}", (index, override)
     generator = (ROOT / "tools/generate_mythic_weapon_models.py").read_text(encoding="utf-8")
+    palette_block = generator.split("WEAPON_PALETTES = {", 1)[1].split("\n}", 1)[0]
+    palette_entries = re.findall(r'"([a-z0-9_]+)":\(("([0-9A-Fa-f]{6})","([0-9A-Fa-f]{6})","([0-9A-Fa-f]{6})","([0-9A-Fa-f]{6})")\)', palette_block)
+    palette_ids = [entry[0] for entry in palette_entries]
+    palette_values = [entry[1] for entry in palette_entries]
+    assert palette_ids == manifest_ids, "Art-directed palette IDs/order mismatch"
+    assert len(set(palette_values)) == 50, "All 50 weapon palettes must be individually unique"
+    assert all(len(color) == 6 for entry in palette_entries for color in entry[2:]), "Palette colors must be 6-digit RGB hex"
     tuning_block = generator.split("SILHOUETTE_TUNING = {", 1)[1].split("\n}", 1)[0]
     tuning_ids = re.findall(r'"([a-z0-9_]+)":\(', tuning_block)
     assert tuning_ids == manifest_ids, "Identity silhouette tuning order/IDs mismatch"

@@ -30,6 +30,62 @@ KINDS={
 "kraken":"tentacle","chimera":"triple","cerberus":"hammer","pegasus":"spear",
 "titan":"gauntlet","oracle":"crystal"
 }
+
+# Explicit myth-specific material keys. Each tuple is primary, secondary,
+# luminous metal/energy, and deep shadow. These are art-directed, not hash-random.
+WEAPON_PALETTES = {
+"aether":("58BFD8","DCEFF5","A6D9E5","243F58"),
+"atlas":("B77A3D","293B59","E0B56A","342A29"),
+"helios":("D89A24","FFF1B0","F6C84A","81451E"),
+"selene":("91B7D8","DDEAF5","CED5E2","2B3F63"),
+"nyx":("342B4C","6F4C82","B6A1C7","14101E"),
+"zephyr":("4FB9A6","D4EFE5","A3DCCB","245B58"),
+"gaia":("6E6A40","7E9C5A","D0B070","3A3423"),
+"poseidon":("176D8A","6CB8C8","C5DDE4","102F4A"),
+"ares":("942C32","B95A45","C7A58A","29252A"),
+"athena":("D8D0B1","9AA36B","F2E7C2","353A38"),
+"hermes":("B88433","6BB6C9","F4D26F","392B27"),
+"artemis":("8FA6C4","547A54","E4E4D2","323D4B"),
+"hephaestus":("B84925","E7802F","E6B44D","282626"),
+"demeter":("B69A49","668A4E","E6CC80","4C4129"),
+"dionysus":("6D3B75","A45D80","D3B55B","2B2537"),
+"hades":("342B35","6D283B","A88A75","120F1B"),
+"persephone":("9C3449","6E975B","E6BD9A","382C35"),
+"thor":("597DA5","C6D9E8","A6B8CA","243747"),
+"freya":("BF876E","D7B36D","F0D8BD","63424D"),
+"odin":("334D75","B89B54","D3D4C9","1D253C"),
+"loki":("267B65","6B4379","9FC5A7","211E2F"),
+"fenrir":("D8D8CF","7B8D9E","F4F0E5","313A45"),
+"jormungandr":("1E6B62","267F87","B0C7AE","182F39"),
+"valkyrie":("A4B7C9","E5E4D6","7F9FBD","4A5262"),
+"ra":("D9A62E","1B6B7D","F4D97C","56402A"),
+"anubis":("1D1B24","C19A46","6A8A8D","42313C"),
+"isis":("1F6B83","D8D4C0","B89A4B","28424C"),
+"horus":("4D8EB7","DBB85D","A6D4E7","25394D"),
+"set":("9A4B38","C47C48","D1AA71","31262C"),
+"osiris":("387653","1C302B","D2B36A","151F1B"),
+"amaterasu":("B73F31","E1A93A","F4D9A1","3F2626"),
+"susanoo":("376B91","82A8B8","D1E1E4","293342"),
+"tsukuyomi":("493E76","A5A8C3","E4E0F0","24253F"),
+"izanagi":("E1DDC9","6AA6B8","FAF4DC","465363"),
+"izanami":("29232E","695066","A18B9D","13141C"),
+"indra":("6C4CA3","A88BD8","E4C66B","2B254A"),
+"agni":("B73C25","E36B35","F4C65C","4B2525"),
+"varuna":("1B637A","438F93","B6D5CB","1F3441"),
+"vayu":("5AAE9F","D5EDE1","A6D9C8","31555A"),
+"kali":("2A222B","A33541","C7A6A0","111015"),
+"shiva":("40567F","D3D5D9","A4B3C8","1D2A42"),
+"ganesha":("C67535","4E9B8C","F1D2A0","49313A"),
+"fenice":("C35B2C","E7A63C","F7D27B","54283A"),
+"griffin":("A57A38","6FAAC3","E9D8A1","3B3440"),
+"kraken":("1A3F59","6F4B7A","459AA2","111D30"),
+"chimera":("AA4C31","87934A","E3B45C","34252A"),
+"cerberus":("2B2328","943A3A","C28A57","151116"),
+"pegasus":("D8DDE3","8DBCD4","F2F5F5","5A6577"),
+"titan":("676A69","9A8A6C","C2B59C","2A2D31"),
+"oracle":("64528D","A4A0D1","D7C8F0","28233D")
+}
+
 def read_designs():
     rows=[]
     for line in BIBLE.read_text(encoding="utf-8").splitlines():
@@ -58,9 +114,10 @@ class Pixel:
             a=2*math.pi*j/n;b=2*math.pi*(j+1)/n
             self.line(x+r*math.cos(a),y+r*math.sin(a),x+r*math.cos(b),y+r*math.sin(b),c,w)
 
-def colors(d):
-    h=int.from_bytes(d[:2],"big")/65535
-    return tuple(tuple(round(v*255) for v in colorsys.hsv_to_rgb((h+off)%1,s,val)) for off,s,val in [(0,.72,.95),(.08,.35,1),(.14,.65,.95),(.48,.62,.24)])
+def colors(identity):
+    if identity not in WEAPON_PALETTES:
+        raise ValueError(f"Missing art-directed weapon palette for {identity}")
+    return tuple(tuple(int(WEAPON_PALETTES[identity][j][k:k+2],16) for k in (0,2,4)) for j in range(4))
 
 
 # Identity-specific icon crests layered over the central weapon grip/guard.
@@ -615,7 +672,7 @@ def main():
     designs=read_designs();atlas=[[ (0,0,0,0) for _ in range(640)] for _ in range(320)]
     sprite_hashes=set();geometry_hashes=set()
     for i,row in enumerate(designs):
-        wid=row["id"];kind=KINDS[wid];seed=hashlib.sha256((wid+"|"+row["weapon"]+"|"+row["direction"]).encode()).digest();pal=colors(seed)
+        wid=row["id"];kind=KINDS[wid];seed=hashlib.sha256((wid+"|"+row["weapon"]+"|"+row["direction"]).encode()).digest();pal=colors(wid)
         pixels=icon(kind,seed,pal,wid);name=f"weapon_{i+1:02d}"
         save_png(TEX/f"{name}.png",64,64,pixels)
         sprite_hashes.add(hashlib.sha256((TEX/f"{name}.png").read_bytes()).hexdigest())
@@ -651,7 +708,7 @@ This directory contains **50 individually designed mythic weapon projects**. It 
 Open a `.bbmodel` file in Blockbench using File → Open Model. The model uses the Java Block/Item format and embeds its two PNG textures. Keep the exported Java model texture paths and the corresponding `iron_sword.json` CustomModelData override in sync when editing.
 
 ## Design intent
-Each ability ID has its own mythic anchor, weapon name, silhouette proportions, additional 3D geometry and separately composed 64×64 sigil. Do not replace these with shared rarity tiers or generic ornaments. The in-game weapon item uses CustomModelData 1–50; the ultimate mandala is a separate Nether Star item using CustomModelData 1001–1050.
+Each ability ID has its own mythic anchor, weapon name, art-directed four-color palette, silhouette proportions, additional 3D geometry and separately composed 64×64 sigil. Do not replace these with shared rarity tiers or generic ornaments. The in-game weapon item uses CustomModelData 1–50; the ultimate mandala is a separate Nether Star item using CustomModelData 1001–1050.
 
 The mythic figure and cultural motifs are design references. Unless a source explicitly attests an artifact, do not describe an inspired game weapon as a canonical historical weapon.
 
