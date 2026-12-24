@@ -613,6 +613,55 @@ def build_elements(index: int):
     else:
         raise ValueError(f"Unknown weapon shape {kind}: {weapon_name}")
 
+    # The deity's motif changes the 3D silhouette, not only its color palette.
+    if motif == "sun":
+        add("Solar ray left", 4.2, 13.7, 6.0, 5.7, 15.2, 10.0, "gold", -22.5, "z")
+        add("Solar ray right", 10.3, 13.7, 6.0, 11.8, 15.2, 10.0, "gold", 22.5, "z")
+        add("Solar crown", 6.6, 14.8, 5.7, 9.4, 15.8, 10.3, "glow")
+        add("Solar side flare left", 5.0, 12.4, 5.8, 6.0, 13.2, 10.2, "accent", 22.5, "y")
+        add("Solar side flare right", 10.0, 12.4, 5.8, 11.0, 13.2, 10.2, "accent", -22.5, "y")
+    elif motif in ("moon", "eclipse", "night", "underworld"):
+        add("Lunar crescent left", 4.4, 13.1, 5.7, 6.3, 15.5, 10.3, "gem", -22.5, "z")
+        add("Lunar crescent right", 9.7, 13.1, 5.7, 11.6, 15.5, 10.3, "accent", 22.5, "z")
+        add("Crescent inner point left", 5.2, 14.4, 5.5, 6.3, 15.8, 10.5, "glow")
+        add("Crescent inner point right", 9.7, 14.4, 5.5, 10.8, 15.8, 10.5, "glow")
+    elif motif in ("star", "rune", "creation", "eye", "globe", "mountain"):
+        add("Mythic sigil frame", 6.3, 12.7, 5.4, 9.7, 15.2, 10.6, "gold")
+        add("Sigil upper ray", 7.4, 14.8, 5.2, 8.6, 16.0, 10.8, "glow", 22.5, "z")
+        add("Sigil left ray", 5.4, 13.3, 5.7, 6.8, 14.5, 10.3, "accent", -22.5, "z")
+        add("Sigil right ray", 9.2, 13.3, 5.7, 10.6, 14.5, 10.3, "gem", 22.5, "z")
+        add("Sigil eye stone", 7.25, 13.3, 5.1, 8.75, 14.9, 10.9, "gem")
+    elif motif in ("serpent", "tentacle", "wolf", "hound", "chimera", "jackal"):
+        for y, x in ((6.2, 6.0), (7.9, 9.0), (9.5, 6.2), (11.0, 9.0)):
+            add("Mythic scale plate", x, y, 5.8, x+1.0, y+0.8, 10.2, "accent", 22.5 if x < 8 else -22.5, "z")
+        add("Mythic fang left", 5.0, 12.7, 5.8, 6.2, 14.7, 10.2, "ivory", 22.5, "z")
+        add("Mythic fang right", 9.8, 12.7, 5.8, 11.0, 14.7, 10.2, "ivory", -22.5, "z")
+    elif motif in ("wing", "eagle", "owl", "phoenix", "feather"):
+        for y, left, right in ((10.8, 4.5, 11.5), (12.0, 4.0, 12.0), (13.2, 4.8, 11.2)):
+            add("Mythic feather left", left, y, 6.0, left+1.2, y+1.5, 10.0, "metal_light", -22.5, "z")
+            add("Mythic feather right", right, y, 6.0, right+1.2, y+1.5, 10.0, "accent", 22.5, "z")
+        add("Wing crest jewel", 7.2, 13.5, 5.3, 8.8, 15.1, 10.7, "gem")
+    elif motif in ("flower", "lotus", "grain", "root", "vine", "rebirth"):
+        add("Petal upper", 7.1, 14.2, 5.9, 8.9, 15.8, 10.1, "gem", 22.5, "z")
+        add("Petal left", 5.6, 13.2, 5.9, 7.4, 14.4, 10.1, "accent", -22.5, "z")
+        add("Petal right", 8.6, 13.2, 5.9, 10.4, 14.4, 10.1, "glow", 22.5, "z")
+        add("Petal lower", 7.1, 12.3, 5.9, 8.9, 13.5, 10.1, "gold", -22.5, "z")
+        add("Stem rune", 7.6, 9.7, 5.7, 8.4, 11.8, 10.3, "rune")
+    elif motif in ("lightning", "storm", "wind", "wave", "cycle"):
+        add("Storm fork left upper", 4.8, 12.5, 5.8, 6.6, 13.4, 10.2, "glow", 22.5, "z")
+        add("Storm fork left lower", 5.5, 11.0, 5.8, 7.0, 12.1, 10.2, "accent", -22.5, "z")
+        add("Storm fork right upper", 9.4, 12.5, 5.8, 11.2, 13.4, 10.2, "gem", -22.5, "z")
+        add("Storm fork right lower", 9.0, 11.0, 5.8, 10.5, 12.1, 10.2, "accent", 22.5, "z")
+        add("Storm core", 7.2, 12.2, 5.4, 8.8, 14.2, 10.6, "gold")
+    elif motif in ("flame", "forge", "war", "destruction"):
+        add("Flame crest centre", 7.0, 13.6, 5.8, 9.0, 15.7, 10.2, "glow", 22.5, "z")
+        add("Flame tongue left", 5.0, 12.9, 5.9, 6.6, 15.0, 10.1, "accent", -22.5, "z")
+        add("Flame tongue right", 9.4, 12.9, 5.9, 11.0, 15.0, 10.1, "gold", 22.5, "z")
+        add("Ember spine", 7.6, 10.8, 5.6, 8.4, 13.0, 10.4, "rune")
+    else:
+        add("Relic crest left", 5.2, 12.7, 5.8, 6.6, 14.8, 10.2, "gold", 22.5, "z")
+        add("Relic crest right", 9.4, 12.7, 5.8, 10.8, 14.8, 10.2, "accent", -22.5, "z")
+        add("Relic jewel", 7.2, 13.3, 5.5, 8.8, 14.9, 10.5, "gem")
     # Four small angled fittings add visible depth while preserving hand clearance.
     # Their positions are varied per weapon, so repeated shapes never share geometry.
     top_y = 10.2 + (index % 4) * 0.35
