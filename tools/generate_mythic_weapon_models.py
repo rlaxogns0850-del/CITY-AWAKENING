@@ -153,10 +153,14 @@ def model_elements(kind,seed):
         else:
             for j in range(4):add(f"finger_plate_{j}",3+j*2.4,11.5,5,5+j*2.4,15.5,11,"accent",22.5,(4+j*2.4,13.5,8))
     elif kind=="bow":
+        # Mirrored left/right limbs must each have valid positive-width cuboids.
+        # The earlier formula reversed the X bounds on the left side, silently
+        # dropping that limb and its tip and leaving only ten model elements.
         add("grip",7,5,5.5,9,11,10.5,"edge")
-        for side in (-1,1):
-            add(f"bow_limb_{side}",7+side*1.0,9,5.5,8+side*5,15.5,10.5,"metal",22.5*side,(8+side*3,12,8))
-            add(f"bow_tip_{side}",7+side*4,14.2,5.1,8+side*5,16,10.9,"gem")
+        add("bow_limb_left",3.5,9,5.5,6.8,15.4,10.5,"metal",-22.5,(5.2,12.1,8))
+        add("bow_limb_right",9.2,9,5.5,12.5,15.4,10.5,"metal",22.5,(10.8,12.1,8))
+        add("bow_tip_left",2.8,14.1,5.1,5.4,16,10.9,"gem")
+        add("bow_tip_right",10.6,14.1,5.1,13.2,16,10.9,"gem")
         add("bow_string",7.75,.6,7.7,8.25,15.4,8.3,"accent")
     elif kind in ("chain","tentacle"):
         add("handle",7.1,.4,5.8,8.9,5,10.2,"edge")
