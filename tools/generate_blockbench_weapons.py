@@ -317,13 +317,6 @@ def weapon_icon(spec):
                    (38, 35), (31, 31), (42, 25), (51, 16), (55, 10), (46, 15)],
                   silver, outline, 3)
         c.line(42, 26, 55, 10, bright, 2)
-    elif kind == "staff":
-        add("Staff crown socket", 5.8, 11.3, 5.7, 10.2, 13.3, 10.3, "gold")
-        add("Staff crystal core", 6.8, 12.1, 5.6, 9.2, 15.5, 10.4, "gem")
-        add("Staff left orbital wing", 4.3, 12.0, 6.0, 6.0, 14.6, 10.0, "accent", 22.5, "z", (5.2, 13.3, 8))
-        add("Staff right orbital wing", 10.0, 12.0, 6.0, 11.7, 14.6, 10.0, "metal_light", -22.5, "z", (10.8, 13.3, 8))
-        add("Staff halo ring", 5.7, 13.7, 5.5, 10.3, 14.2, 10.5, "gold", 22.5, "y")
-        add("Staff lower rune", 7.0, 8.8, 5.7, 9.0, 9.7, 10.3, "rune")
     elif kind == "shield":
         c.polygon([(32, 5), (48, 11), (46, 35), (32, 50), (18, 35), (16, 11)],
                   main, outline, 3)
@@ -441,6 +434,13 @@ def build_elements(index: int):
     # The first element is a real, narrow handhold, not a full-size icon plane.
     if kind in ("gauntlet", "claw"):
         grip_box = (6.5, 1.2, 6.5, 9.5, 5.2, 9.5)
+    elif kind == "staff":
+        add("Staff crown socket", 5.8, 11.3, 5.7, 10.2, 13.3, 10.3, "gold")
+        add("Staff crystal core", 6.8, 12.1, 5.6, 9.2, 15.5, 10.4, "gem")
+        add("Staff left orbital wing", 4.3, 12.0, 6.0, 6.0, 14.6, 10.0, "accent", 22.5, "z", (5.2, 13.3, 8))
+        add("Staff right orbital wing", 10.0, 12.0, 6.0, 11.7, 14.6, 10.0, "metal_light", -22.5, "z", (10.8, 13.3, 8))
+        add("Staff halo ring", 5.7, 13.7, 5.5, 10.3, 14.2, 10.5, "gold", 22.5, "y")
+        add("Staff lower rune", 7.0, 8.8, 5.7, 9.0, 9.7, 10.3, "rune")
     elif kind == "shield":
         grip_box = (7.15, 2.0, 9.2, 8.85, 5.4, 10.8)
     elif kind == "fan":
