@@ -79,6 +79,12 @@ def main():
             all(face["texture"] == "#swatches" for face in element["faces"].values())
             for element in grip_elements
         ), f"Full weapon sprite must not be stretched over a handle: {model_path}"
+        voxel_parts = [element for element in elements if element["name"].startswith("icon_voxel_")]
+        assert len(voxel_parts) >= 12, (model_path, f"missing extruded silhouette: {len(voxel_parts)}")
+        assert all(
+            all(face["texture"] == "#swatches" for face in element["faces"].values())
+            for element in voxel_parts
+        ), f"Voxel silhouette side faces must use material swatches: {model_path}"
         assert len(elements) >= 12 and len(elements) == len(bb_elements)
         assert len(source["outliner"]) == len(bb_elements)
         element_ids = {e["uuid"] for e in bb_elements}
