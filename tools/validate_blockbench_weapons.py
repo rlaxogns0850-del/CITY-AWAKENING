@@ -81,6 +81,9 @@ def main():
         ), f"Full weapon sprite must not be stretched over a handle: {model_path}"
         voxel_parts = [element for element in elements if element["name"].startswith("icon_voxel_")]
         assert len(voxel_parts) >= 12, (model_path, f"missing extruded silhouette: {len(voxel_parts)}")
+        assert min(element["from"][2] for element in voxel_parts) > sprite_body["to"][2], (
+            model_path, "extruded silhouette must sit behind the front sprite body"
+        )
         assert all(
             all(face["texture"] == "#swatches" for face in element["faces"].values())
             for element in voxel_parts
