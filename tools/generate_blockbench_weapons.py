@@ -7,6 +7,7 @@ Geometry is built from independent cuboids: there is deliberately no full-size
 """
 from __future__ import annotations
 
+import ast
 import base64
 import json
 import struct
@@ -435,12 +436,7 @@ def build_elements(index: int):
     if kind in ("gauntlet", "claw"):
         grip_box = (6.5, 1.2, 6.5, 9.5, 5.2, 9.5)
     elif kind == "staff":
-        add("Staff crown socket", 5.8, 11.3, 5.7, 10.2, 13.3, 10.3, "gold")
-        add("Staff crystal core", 6.8, 12.1, 5.6, 9.2, 15.5, 10.4, "gem")
-        add("Staff left orbital wing", 4.3, 12.0, 6.0, 6.0, 14.6, 10.0, "accent", 22.5, "z", (5.2, 13.3, 8))
-        add("Staff right orbital wing", 10.0, 12.0, 6.0, 11.7, 14.6, 10.0, "metal_light", -22.5, "z", (10.8, 13.3, 8))
-        add("Staff halo ring", 5.7, 13.7, 5.5, 10.3, 14.2, 10.5, "gold", 22.5, "y")
-        add("Staff lower rune", 7.0, 8.8, 5.7, 9.0, 9.7, 10.3, "rune")
+        grip_box = (7.2, 1.2, 6.8, 8.8, 5.6, 9.2)
     elif kind == "shield":
         grip_box = (7.15, 2.0, 9.2, 8.85, 5.4, 10.8)
     elif kind == "fan":
@@ -547,6 +543,16 @@ def build_elements(index: int):
         add("Scythe inner blade", 8.7, 12.4, 5.8, 12.3, 15.1, 10.2, "metal_light", -22.5, "z", (10.4, 13.7, 8))
         add("Scythe outer blade", 11.0, 14.0, 5.9, 15.6, 15.6, 10.1, "accent", 22.5, "z", (13.1, 14.8, 8))
         add("Scythe cutting edge", 10.6, 13.0, 5.3, 14.5, 14.1, 10.7, "gem", -22.5, "z")
+    elif kind == "staff":
+        add("Staff crown socket", 5.8, 11.3, 5.7, 10.2, 13.3, 10.3, "gold")
+        add("Staff crystal core", 6.8, 12.1, 5.6, 9.2, 15.5, 10.4, "gem")
+        add("Staff left orbital wing", 4.3, 12.0, 6.0, 6.0, 14.6, 10.0, "accent", 22.5, "z", (5.2, 13.3, 8))
+        add("Staff right orbital wing", 10.0, 12.0, 6.0, 11.7, 14.6, 10.0, "metal_light", -22.5, "z", (10.8, 13.3, 8))
+        add("Staff halo upper arc", 5.7, 14.0, 5.4, 10.3, 14.6, 10.6, "gold", 22.5, "y")
+        add("Staff halo lower arc", 6.2, 11.3, 5.4, 9.8, 11.9, 10.6, "gold", -22.5, "y")
+        add("Staff lower rune", 7.0, 8.8, 5.7, 9.0, 9.7, 10.3, "rune")
+        add("Staff crown left prong", 5.0, 13.1, 5.9, 6.3, 15.1, 10.1, "accent", 22.5, "z")
+        add("Staff crown right prong", 9.7, 13.1, 5.9, 11.0, 15.1, 10.1, "accent", -22.5, "z")
     elif kind == "shield":
         add("Shield reverse grip strap", 6.1, 3.0, 10.0, 9.9, 4.2, 11.4, "grip")
         add("Shield body", 4.5, 6.0, 6.2, 11.5, 14.8, 10.5, "accent")
@@ -751,7 +757,48 @@ def bbmodel_json(index, elements, texture_path: Path, swatch_path: Path):
     }
 
 
+def validate_geometry_shape_coverage():
+    """Fail early when any registered weapon shape lacks a 3D geometry branch."""
+    module = ast.parse(Path(__file__).read_text(encoding="utf-8"))
+    builder = next(node for node in module.body
+                   if isinstance(node, ast.FunctionDef) and node.name == "build_elements")
+    shape_names = {row[3] for row in WEAPONS}
+    primary = next((node for node in ast.walk(builder)
+                    if isinstance(node, ast.If)
+                    and isinstance(node.test, ast.Compare)
+                    and isinstance(node.test.left, ast.Name)
+                    and node.test.left.id == "kind"
+                    and len(node.test.ops) == 1
+                    and isinstance(node.test.ops[0], ast.Eq)
+                    and any(isinstance(value, ast.Constant) and value.value == "spear"
+                            for value in node.test.comparators)), None)
+    if primary is None:
+        raise RuntimeError("Could not locate the primary spear/staff/weapon geometry dispatch.")
+    supported = set()
+    branch = primary
+    while isinstance(branch, ast.If):
+        test = branch.test
+        if isinstance(test, ast.Compare) and isinstance(test.left, ast.Name) and test.left.id == "kind":
+            for comparator in test.comparators:
+                if isinstance(comparator, ast.Constant) and isinstance(comparator.value, str):
+                    supported.add(comparator.value)
+                elif isinstance(comparator, (ast.Tuple, ast.List)):
+                    supported.update(element.value for element in comparator.elts
+                                     if isinstance(element, ast.Constant) and isinstance(element.value, str))
+        has_geometry = any(isinstance(node, ast.Call)
+                           and isinstance(node.func, ast.Name) and node.func.id == "add"
+                           for statement in branch.body for node in ast.walk(statement))
+        if not has_geometry:
+            raise RuntimeError("Weapon geometry branch has no 3D cuboid parts: " + ast.dump(branch.test))
+        branch = branch.orelse[0] if len(branch.orelse) == 1 and isinstance(branch.orelse[0], ast.If) else None
+    missing = sorted(shape_names - supported)
+    if missing:
+        raise RuntimeError("Missing primary 3D geometry branches for weapon shapes: " + ", ".join(missing))
+    return sorted(shape_names)
+
+
 def main():
+    covered_shapes = validate_geometry_shape_coverage()
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
     TEX_DIR.mkdir(parents=True, exist_ok=True)
     SOURCE_DIR.mkdir(parents=True, exist_ok=True)
@@ -793,6 +840,7 @@ The project uses Blockbench's open Java Block/Item format as an editing workflow
 it does not redistribute Blockbench or copy third-party weapon models.
 """
     (SOURCE_DIR / "README.md").write_text(readme, encoding="utf-8")
+    print(f"Validated {len(covered_shapes)} weapon geometry families before generating the 50 mythic weapons.")
     print(f"Generated {len(WEAPONS)} mythic weapons, {total_elements} cuboids, {total_rotations} rotated fittings.")
     print("Generated 50 individual 64x64 material atlases, 50 Blockbench projects, and a 640x320 icon atlas.")
 

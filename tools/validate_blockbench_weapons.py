@@ -25,6 +25,8 @@ def main():
     ability_rows = re.findall(r'\{"([^"]+)","([^"]+)","([^"]+)"\s*,', ability_source)
     generator_namespace = runpy.run_path(str(ROOT / "tools/generate_blockbench_weapons.py"))
     weapon_rows = [(row[0], row[2]) for row in generator_namespace["WEAPONS"]]
+    geometry_shapes = generator_namespace["validate_geometry_shape_coverage"]()
+    assert len(geometry_shapes) >= 20, f"Expected 20+ distinct geometry families, got {len(geometry_shapes)}"
     registered_rows = [(row[0], row[2]) for row in ability_rows]
     assert len(registered_rows) == 50, f"Expected 50 Java ability registrations, got {len(registered_rows)}"
     assert weapon_rows == registered_rows, "The 50 model IDs/names must match AbilityManager in the same order."

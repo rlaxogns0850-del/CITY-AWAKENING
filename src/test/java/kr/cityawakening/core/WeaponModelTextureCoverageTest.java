@@ -36,6 +36,17 @@ class WeaponModelTextureCoverageTest {
             "A full-size flat sprite behind the 3D geometry is not allowed.");
     }
 
+
+    @Test
+    void everyRegisteredGeometryFamilyHasARealPrimaryCuboidDispatch() throws IOException {
+        String generator = Files.readString(Path.of("tools/generate_blockbench_weapons.py"));
+        assertTrue(generator.contains("def validate_geometry_shape_coverage()"));
+        assertTrue(generator.contains("covered_shapes = validate_geometry_shape_coverage()"));
+        assertTrue(generator.contains("Missing primary 3D geometry branches for weapon shapes:"));
+        assertTrue(generator.contains("elif kind == \"staff\":"));
+        assertTrue(generator.contains("add(\"Staff crown socket\""));
+    }
+
     @Test
     void vanillaIronSwordStillRoutesAllFiftyCustomModelDataValues() throws IOException {
         String model = Files.readString(Path.of(
