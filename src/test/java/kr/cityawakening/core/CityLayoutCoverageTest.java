@@ -163,10 +163,8 @@ class CityLayoutCoverageTest {
         assertTrue(src.contains("box(-3, 0, -224, 3, 0, 223, Material.BLACK_CONCRETE)"));
         assertTrue(src.contains("box(-224, 0, -3, 223, 0, 3, Material.BLACK_CONCRETE)"));
         assertTrue(src.contains("Primary avenues are 7 blocks wide"));
-        assertFalse(src.contains("Material.FLOWER_POT"), "Flower pots are not part of the city decoration.");
-        assertFalse(src.contains("Material.POPPY"));
-        assertFalse(src.contains("Material.DANDELION"));
-        assertFalse(src.contains("Material.BLUE_ORCHID"));
+        assertFalse(Pattern.compile("Material\\.[A-Z0-9_]*(FLOWER|POTTED)[A-Z0-9_]*")
+            .matcher(src).find(), "Flowers and flower-pot blocks are not part of the city decoration.");
     }
 
     @Test

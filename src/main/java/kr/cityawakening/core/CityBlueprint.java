@@ -937,7 +937,7 @@ final class CityBlueprint {
             box(x2 - 4, 1, z1 + 3, x2 - 2, 1, z1 + 5, Material.MOSS_BLOCK);
         } else {
             box(x1 + 2, 6, z2 - 2, x1 + 4, 8, z2 - 2, Material.BRICKS);
-            box(x2 - 4, 2, z1 + 2, x2 - 2, 2, z1 + 4, Material.LANTERN);
+            box(x2 - 3, 2, z1 + 3, x2 - 3, 2, z1 + 3, Material.LANTERN);
         }
     }
 }
