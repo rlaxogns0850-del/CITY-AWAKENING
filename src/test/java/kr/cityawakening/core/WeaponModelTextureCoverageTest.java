@@ -44,7 +44,9 @@ class WeaponModelTextureCoverageTest {
         assertTrue(generator.contains("def colors(identity):"));
         assertTrue(generator.contains("draw_identity_sigil(c,identity,pal)"));
         assertTrue(generator.contains("pixels=icon(kind,seed,pal,wid)"));
-        assertTrue(generator.contains("elements=model_elements(kind,seed,wid)"));
+        assertTrue(generator.contains("elements=model_elements(kind,seed,wid,pixels,pal)"));
+        assertTrue(generator.contains("icon_voxel_"), "The 3D model must include silhouette extrusion cuboids.");
+        assertTrue(generator.contains("depth_scale = {"), "Weapon depth must be tuned by weapon family.");
         assertTrue(generator.contains("(SOURCE/f\"{name}.bbmodel\").write_text"));
         assertTrue(validator.contains("All 50 weapon palettes must be individually unique"));
         assertTrue(validator.contains("All 50 myth-specific icon sigils must have unique geometry"));
