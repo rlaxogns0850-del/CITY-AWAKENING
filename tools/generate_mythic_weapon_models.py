@@ -500,25 +500,115 @@ def add_identity_parts(identity, add):
         add(*part)
 
 def add_category_fittings(kind, add):
-    """Add a form-specific construction fitting instead of another radial ornament."""
-    if kind == "spear":
-        add("spear_butt_cap",6.7,.4,6.2,9.3,1.5,9.8,"metal")
-    elif kind == "trident":
-        add("trident_neck_collar",5.7,8.8,4.6,10.3,9.8,11.4,"accent")
-    elif kind == "shield":
-        add("shield_hand_grip",6.1,6.8,3.9,9.9,8.6,5.4,"edge")
-    elif kind == "gauntlet":
-        add("gauntlet_wrist_bracer",3.4,1.2,4.5,12.6,3.0,11.5,"edge")
-    elif kind == "bow":
-        add("bow_upper_nock",6.8,13.8,5.0,9.2,15.0,11.0,"accent")
-    elif kind == "claw":
-        add("claw_joint_left",3.3,8.9,4.8,5.5,10.2,11.2,"accent")
-    elif kind == "triple":
-        add("triple_fang_mount",5.0,6.8,4.7,11.0,8.2,11.3,"edge")
-    elif kind == "crystal":
-        add("crystal_setting_base",5.2,4.0,4.3,10.8,6.4,11.7,"edge")
-    elif kind == "dual_swords":
-        add("dual_blade_fuller_left",3.5,9.0,4.5,4.3,14.5,5.2,"accent")
+    """Add two practical construction details for every weapon form."""
+    fittings = {
+        "spear": [
+            ("spear_butt_cap",6.7,.4,6.2,9.3,1.5,9.8,"metal"),
+            ("spear_shaft_socket",6.2,5.3,4.8,9.8,6.2,11.2,"accent"),
+        ],
+        "gauntlet": [
+            ("gauntlet_wrist_bracer",3.4,1.2,4.5,12.6,3.0,11.5,"edge"),
+            ("gauntlet_thumb_guard",9.5,6.0,4.4,13.5,9.5,11.6,"metal"),
+        ],
+        "sword": [
+            ("sword_crossguard_pin_left",3.4,6.0,4.7,5.0,7.1,11.3,"accent"),
+            ("sword_crossguard_pin_right",11.0,6.0,4.7,12.6,7.1,11.3,"accent"),
+        ],
+        "bow": [
+            ("bow_upper_nock",6.8,13.8,5.0,9.2,15.0,11.0,"accent"),
+            ("bow_lower_nock",6.8,.8,5.0,9.2,2.0,11.0,"accent"),
+        ],
+        "dagger": [
+            ("dagger_guard_pin_left",4.5,5.6,4.6,6.1,6.7,11.4,"accent"),
+            ("dagger_guard_pin_right",9.9,5.6,4.6,11.5,6.7,11.4,"accent"),
+        ],
+        "dual_swords": [
+            ("dual_blade_fuller_left",3.5,9.0,4.5,4.3,14.5,5.2,"accent"),
+            ("dual_blade_fuller_right",11.7,9.0,4.5,12.5,14.5,5.2,"accent"),
+        ],
+        "maul": [
+            ("maul_head_band",2.5,12.0,4.4,13.5,13.2,11.6,"edge"),
+            ("maul_haft_collar",6.0,7.2,4.7,10.0,8.4,11.3,"accent"),
+        ],
+        "trident": [
+            ("trident_neck_collar",5.7,8.8,4.6,10.3,9.8,11.4,"accent"),
+            ("trident_tine_socket",6.0,13.8,4.7,10.0,14.8,11.3,"edge"),
+        ],
+        "axe": [
+            ("axe_head_socket",5.8,8.4,4.6,10.2,9.6,11.4,"edge"),
+            ("axe_poll_cap",10.8,11.0,4.7,13.2,12.2,11.3,"metal"),
+        ],
+        "shield": [
+            ("shield_hand_grip",6.1,6.8,3.9,9.9,8.6,5.4,"edge"),
+            ("shield_rivet_band",4.0,11.8,4.7,12.0,12.7,11.3,"accent"),
+        ],
+        "hammer": [
+            ("hammer_neck_socket",6.0,9.2,4.6,10.0,10.4,11.4,"edge"),
+            ("hammer_face_rim",2.5,13.8,4.6,13.5,14.8,11.4,"accent"),
+        ],
+        "sickle": [
+            ("sickle_blade_heel",9.8,11.0,4.7,12.0,13.0,11.3,"edge"),
+            ("sickle_grip_ring",6.0,3.4,4.7,10.0,4.4,11.3,"accent"),
+        ],
+        "staff": [
+            ("staff_upper_ferrule",6.2,13.0,4.7,9.8,14.2,11.3,"edge"),
+            ("staff_lower_ferrule",6.2,1.8,4.7,9.8,3.0,11.3,"accent"),
+        ],
+        "scythe": [
+            ("scythe_blade_socket",8.6,11.0,4.5,11.2,12.4,11.5,"edge"),
+            ("scythe_counterweight",6.2,.8,4.7,9.8,2.0,11.3,"metal"),
+        ],
+        "feather": [
+            ("feather_quill_collar",6.1,4.8,4.6,9.9,6.0,11.4,"edge"),
+            ("feather_vane_rivet",6.8,12.0,4.7,9.2,13.0,11.3,"accent"),
+        ],
+        "claw": [
+            ("claw_joint_left",3.3,8.9,4.8,5.5,10.2,11.2,"accent"),
+            ("claw_joint_right",10.5,8.9,4.8,12.7,10.2,11.2,"accent"),
+        ],
+        "chain": [
+            ("chain_swivel_ring",5.8,6.4,4.4,10.2,7.6,11.6,"edge"),
+            ("chain_terminal_clasp",6.2,13.2,4.5,9.8,14.6,11.5,"accent"),
+        ],
+        "khopesh": [
+            ("khopesh_blade_heel",9.0,11.0,4.7,11.4,12.2,11.3,"edge"),
+            ("khopesh_grip_wrap",6.0,3.0,4.7,10.0,4.2,11.3,"accent"),
+        ],
+        "mace": [
+            ("mace_head_collar",5.8,11.2,4.5,10.2,12.4,11.5,"edge"),
+            ("mace_haft_band",6.0,4.2,4.7,10.0,5.4,11.3,"accent"),
+        ],
+        "katana": [
+            ("katana_tsuba",5.2,6.0,4.5,10.8,7.2,11.5,"edge"),
+            ("katana_hilt_wrap",6.0,2.8,4.7,10.0,4.0,11.3,"accent"),
+        ],
+        "fan": [
+            ("fan_hinge_pin",7.0,4.0,4.5,9.0,6.0,11.5,"metal"),
+            ("fan_handle_cap",6.3,1.0,4.7,9.7,2.2,11.3,"accent"),
+        ],
+        "vajra": [
+            ("vajra_center_grip",5.6,7.0,4.6,10.4,8.2,11.4,"edge"),
+            ("vajra_end_ring",6.0,13.6,4.7,10.0,14.8,11.3,"accent"),
+        ],
+        "tentacle": [
+            ("tentacle_suction_left",2.2,9.2,4.6,4.8,11.8,11.4,"accent"),
+            ("tentacle_suction_right",11.2,9.2,4.6,13.8,11.8,11.4,"accent"),
+        ],
+        "triple": [
+            ("triple_fang_mount_left",2.0,7.0,4.8,5.5,8.8,11.2,"edge"),
+            ("triple_fang_mount_right",10.5,7.0,4.8,14.0,8.8,11.2,"edge"),
+        ],
+        "crystal": [
+            ("crystal_setting_base",5.2,4.0,4.3,10.8,6.4,11.7,"edge"),
+            ("crystal_guard_rail",3.0,10.3,4.6,13.0,11.3,11.4,"accent"),
+        ],
+    }
+    if kind not in fittings:
+        raise ValueError(f"Missing category fittings for weapon form {kind}")
+    for fitting in fittings[kind]:
+        add(*fitting)
+
+
 
 
 def model_elements(kind,seed,identity):
