@@ -68,7 +68,7 @@ def main():
             element for element in elements
             if any(
                 term in element["name"]
-                for term in ("grip","hilt","handhold","wrist","palm","thumb","finger_plate","cuff","strap")
+                for term in ("grip","hilt","handle","handhold","wrist","palm","thumb","finger_plate","cuff","strap")
             )
         ]
         assert len(grip_elements) >= 3, (
