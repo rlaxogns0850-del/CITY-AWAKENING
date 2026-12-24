@@ -34,14 +34,17 @@ public final class AbilityManager implements Listener {
     private static final String DRAFT_TITLE = ChatColor.DARK_AQUA + "CITY 능력 드래프트";
     private final CityAwakeningPlugin plugin;
     private final UniqueAbilityEngine uniqueAbilityEngine;
+    private static final long MOBILITY_COOLDOWN_MILLIS = 16_000L;
     private final NamespacedKey abilityKey;
     private final NamespacedKey ultimateKey;
+    private final NamespacedKey mobilityKey;
     private final NamespacedKey testWeaponKey;
     private final NamespacedKey testDropKey;
     private final Map<UUID, List<Ability>> offers = new HashMap<>();
     private final Map<UUID, Ability> selected = new HashMap<>();
     private final Map<UUID, Map<String, Long>> cooldowns = new HashMap<>();
     private final Map<UUID, Long> ultimateCooldowns = new HashMap<>();
+    private final Map<UUID, Long> mobilityCooldowns = new HashMap<>();
     private final List<Ability> abilities = new ArrayList<>();
     private final AbilityUsageTracker usageTracker;
 
@@ -50,6 +53,7 @@ public final class AbilityManager implements Listener {
         this.uniqueAbilityEngine = new UniqueAbilityEngine(plugin);
         this.abilityKey = new NamespacedKey(plugin, "city_ability");
         this.ultimateKey = new NamespacedKey(plugin, "city_ultimate");
+        this.mobilityKey = new NamespacedKey(plugin, "city_mobility");
         this.testWeaponKey = new NamespacedKey(plugin, "city_weapon_test");
         this.testDropKey = new NamespacedKey(plugin, "city_weapon_test_drop");
         this.usageTracker = new AbilityUsageTracker(plugin);
@@ -91,6 +95,10 @@ public final class AbilityManager implements Listener {
 
     public long ultimateCooldownRemainingSeconds(UUID playerId) {
         return remainingSeconds(ultimateCooldowns.getOrDefault(playerId, 0L));
+    }
+
+    public long mobilityCooldownRemainingSeconds(UUID playerId) {
+        return remainingSeconds(mobilityCooldowns.getOrDefault(playerId, 0L));
     }
 
     private long remainingSeconds(long readyAtMillis) {
@@ -224,7 +232,8 @@ public final class AbilityManager implements Listener {
         usageTracker.recordSelection(ability.id, ability.name);
         player.closeInventory();
         player.sendMessage(ChatColor.GREEN + "선택한 능력: " + ability.name + " / 무기: " + ability.weapon);
-        player.sendMessage(ChatColor.LIGHT_PURPLE + "우클릭: 액티브 / 궁극기 아이템 우클릭: 궁극기 (90초 재사용 대기시간)");
+        player.sendMessage(ChatColor.LIGHT_PURPLE + "우클릭: 액티브 / 궁극기 아이템 우클릭: 궁극기");
+        player.sendMessage(ChatColor.AQUA + "기동 장치 우클릭: 질풍 도약 / 웅크리고 우클릭: 전술 질주 (공유 쿨다운 16초)");
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.2f);
     }
 
@@ -236,6 +245,7 @@ public final class AbilityManager implements Listener {
         }
         player.getInventory().addItem(createAbilityItem(ability, false));
         player.getInventory().addItem(createUltimateItem(ability));
+        player.getInventory().addItem(createMobilityItem());
     }
 
     /**
@@ -326,6 +336,21 @@ public final class AbilityManager implements Listener {
         return item;
     }
 
+    private ItemStack createMobilityItem() {
+        ItemStack item = new ItemStack(Material.FEATHER);
+        ItemMeta meta = item.getItemMeta();
+        meta.setDisplayName(ChatColor.AQUA + "기동 장치 — 질풍 도약");
+        meta.setLore(List.of(
+            ChatColor.WHITE + "우클릭: 전방으로 높이 도약",
+            ChatColor.WHITE + "웅크리고 우클릭: 낮고 빠르게 전술 질주",
+            ChatColor.GRAY + "두 동작은 16초의 공유 재사용 대기시간을 사용합니다.",
+            ChatColor.GRAY + "지면에 서 있을 때만 발동할 수 있습니다.",
+            ChatColor.DARK_AQUA + "이동 전용 기술 — 피해를 주지 않습니다."));
+        meta.getPersistentDataContainer().set(mobilityKey, PersistentDataType.BYTE, (byte) 1);
+        item.setItemMeta(meta);
+        return item;
+    }
+
     @EventHandler(ignoreCancelled = true)
     public void onWeaponHit(EntityDamageByEntityEvent event) {
         if (!(event.getDamager() instanceof Player player)) return;
@@ -347,6 +372,11 @@ public final class AbilityManager implements Listener {
         ItemStack item = event.getItem();
         if (item == null || !item.hasItemMeta()) return;
         var data = item.getItemMeta().getPersistentDataContainer();
+        if (data.has(mobilityKey, PersistentDataType.BYTE)) {
+            event.setCancelled(true);
+            useMobility(event.getPlayer());
+            return;
+        }
         String id = data.get(abilityKey, PersistentDataType.STRING);
         boolean ultimate = false;
         if (id == null) {
@@ -385,6 +415,64 @@ public final class AbilityManager implements Listener {
         usageTracker.recordActiveUse(ability.id, ability.name);
         player.sendMessage(ChatColor.GREEN + "능력 발동: " + ability.name);
         cooldowns.computeIfAbsent(player.getUniqueId(), k -> new HashMap<>()).put(id, now + ability.cooldown * 1000L);
+    }
+
+    private void useMobility(Player player) {
+        MatchManager match = plugin.getMatchManager();
+        if (match == null || match.getState() != MatchState.ACTIVE
+            || !match.isParticipant(player.getUniqueId())) return;
+        if (plugin.getDownedManager().isDowned(player.getUniqueId())) {
+            player.sendMessage(ChatColor.RED + "쓰러진 상태에서는 기동할 수 없습니다.");
+            return;
+        }
+        if (!player.isOnGround()) {
+            player.sendMessage(ChatColor.RED + "기동 장치는 지면에 착지한 상태에서 사용할 수 있습니다.");
+            return;
+        }
+
+        long now = System.currentTimeMillis();
+        long readyAt = mobilityCooldowns.getOrDefault(player.getUniqueId(), 0L);
+        if (readyAt > now) {
+            player.sendMessage(ChatColor.RED + "기동 재사용 대기: " + Math.max(1, (readyAt - now + 999) / 1000) + "초");
+            return;
+        }
+
+        boolean sprint = player.isSneaking();
+        MobilitySkillPolicy.Mode mode = sprint
+            ? MobilitySkillPolicy.Mode.SPRINT : MobilitySkillPolicy.Mode.LEAP;
+        float yaw = player.getLocation().getYaw();
+        double radians = Math.toRadians(yaw);
+        double directionX = -Math.sin(radians);
+        double directionZ = Math.cos(radians);
+        MobilitySkillPolicy.Motion motion = MobilitySkillPolicy.calculate(
+            directionX, directionZ, player.getVelocity().getY(), mode);
+
+        player.setVelocity(new Vector(motion.velocityX(), motion.velocityY(), motion.velocityZ()));
+        player.setFallDistance(0.0f);
+        if (motion.slowFallingTicks() > 0) {
+            player.addPotionEffect(new PotionEffect(
+                PotionEffectType.SLOW_FALLING, motion.slowFallingTicks(), 0, false, false, true));
+        }
+        if (motion.speedDurationTicks() > 0) {
+            player.addPotionEffect(new PotionEffect(
+                PotionEffectType.SPEED, motion.speedDurationTicks(), motion.speedAmplifier(), false, false, true));
+        }
+
+        var location = player.getLocation();
+        var world = player.getWorld();
+        if (sprint) {
+            var trail = location.clone().subtract(directionX * 0.8, 0.15, directionZ * 0.8);
+            world.spawnParticle(Particle.CLOUD, trail, 24, 0.32, 0.18, 0.32, 0.035);
+            world.spawnParticle(Particle.CRIT, trail, 10, 0.22, 0.2, 0.22, 0.03);
+            world.playSound(location, Sound.ITEM_TRIDENT_RIPTIDE_1, 0.75f, 0.85f);
+            player.sendMessage(ChatColor.AQUA + "전술 질주!");
+        } else {
+            world.spawnParticle(Particle.CLOUD, location, 22, 0.45, 0.18, 0.45, 0.04);
+            world.spawnParticle(Particle.END_ROD, location.clone().add(0, 0.7, 0), 16, 0.22, 0.45, 0.22, 0.035);
+            world.playSound(location, Sound.ITEM_TRIDENT_RIPTIDE_1, 0.9f, 1.25f);
+            player.sendMessage(ChatColor.AQUA + "질풍 도약!");
+        }
+        mobilityCooldowns.put(player.getUniqueId(), now + MOBILITY_COOLDOWN_MILLIS);
     }
 
     private void activateUltimate(Player player, Ability ability) {
@@ -623,7 +711,9 @@ public final class AbilityManager implements Listener {
             ItemStack item = inventory.getItem(slot);
             if (item == null || !item.hasItemMeta()) continue;
             var data = item.getItemMeta().getPersistentDataContainer();
-            if (data.has(abilityKey, PersistentDataType.STRING) || data.has(ultimateKey, PersistentDataType.STRING))
+            if (data.has(abilityKey, PersistentDataType.STRING)
+                || data.has(ultimateKey, PersistentDataType.STRING)
+                || data.has(mobilityKey, PersistentDataType.BYTE))
                 inventory.setItem(slot, null);
         }
     }
@@ -633,6 +723,7 @@ public final class AbilityManager implements Listener {
         selected.remove(id);
         cooldowns.remove(id);
         ultimateCooldowns.remove(id);
+        mobilityCooldowns.remove(id);
         uniqueAbilityEngine.clearPlayer(id);
         Player player = Bukkit.getPlayer(id);
         if (player != null) removeAbilityItems(player);
@@ -646,5 +737,6 @@ public final class AbilityManager implements Listener {
         selected.clear();
         cooldowns.clear();
         ultimateCooldowns.clear();
+        mobilityCooldowns.clear();
     }
 }

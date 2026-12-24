@@ -386,8 +386,10 @@ public final class MatchManager {
         lines.add(ChatColor.LIGHT_PURPLE + "능력: " + ChatColor.WHITE + abilityName);
         long active = plugin.getAbilityManager().activeCooldownRemainingSeconds(id);
         long ultimate = plugin.getAbilityManager().ultimateCooldownRemainingSeconds(id);
+        long mobility = plugin.getAbilityManager().mobilityCooldownRemainingSeconds(id);
         lines.add(ChatColor.GREEN + "액티브: " + ChatColor.WHITE + (active == 0 ? "준비" : active + "초"));
         lines.add(ChatColor.DARK_PURPLE + "궁극기: " + ChatColor.WHITE + (ultimate == 0 ? "준비" : ultimate + "초"));
+        lines.add(ChatColor.AQUA + "기동: " + ChatColor.WHITE + (mobility == 0 ? "준비" : mobility + "초"));
         lines.add(ChatColor.GRAY + "CITY: AWAKENING");
 
         int score = lines.size();
@@ -401,6 +403,7 @@ public final class MatchManager {
         String abilityName = plugin.getAbilityManager().selectedAbilityName(id);
         long active = plugin.getAbilityManager().activeCooldownRemainingSeconds(id);
         long ultimate = plugin.getAbilityManager().ultimateCooldownRemainingSeconds(id);
+        long mobility = plugin.getAbilityManager().mobilityCooldownRemainingSeconds(id);
 
         Component actionBar = Component.text("\uE000", NamedTextColor.LIGHT_PURPLE).font(HUD_ICON_FONT)
             .append(Component.text(" " + abilityName + "  |  ", NamedTextColor.WHITE))
@@ -410,8 +413,11 @@ public final class MatchManager {
                 active == 0L ? NamedTextColor.GREEN : NamedTextColor.RED))
             .append(Component.text(ultimate == 0L ? "\uE003" : "\uE002",
                 ultimate == 0L ? NamedTextColor.GREEN : NamedTextColor.LIGHT_PURPLE).font(HUD_ICON_FONT))
-            .append(Component.text(" " + (ultimate == 0L ? "준비" : ultimate + "초"),
-                ultimate == 0L ? NamedTextColor.GREEN : NamedTextColor.RED));
+            .append(Component.text(" " + (ultimate == 0L ? "준비" : ultimate + "초") + "  |  ",
+                ultimate == 0L ? NamedTextColor.GREEN : NamedTextColor.RED))
+            .append(Component.text("↗ 기동 ", NamedTextColor.AQUA))
+            .append(Component.text(mobility == 0L ? "준비" : mobility + "초",
+                mobility == 0L ? NamedTextColor.GREEN : NamedTextColor.GOLD));
         player.sendActionBar(actionBar);
     }
 

@@ -53,6 +53,7 @@ jobs:
           unzip -p build/libs/CITY-AWAKENING-0.10.1.jar plugin.yml | grep -q "version: 0.10.1"
           jar tf build/libs/CITY-AWAKENING-0.10.1.jar | grep -q 'AbilityManager.class'
           jar tf build/libs/CITY-AWAKENING-0.10.1.jar | grep -q 'UniqueAbilityEngine.class'
+          jar tf build/libs/CITY-AWAKENING-0.10.1.jar | grep -q 'MobilitySkillPolicy.class'
           jar tf build/libs/CITY-AWAKENING-0.10.1.jar | grep -q 'MatchCombatPolicy.class'
           jar tf build/libs/CITY-AWAKENING-0.10.1.jar | grep -q 'PlayerSnapshotStore.class'
           jar tf build/libs/CITY-AWAKENING-0.10.1.jar | grep -q 'PlayerSnapshotPersistenceVerifier.class'
