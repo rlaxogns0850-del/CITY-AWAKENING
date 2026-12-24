@@ -38,6 +38,8 @@ public final class AbilityManager implements Listener {
     private final NamespacedKey ultimateKey;
     private final NamespacedKey testWeaponKey;
     private final NamespacedKey testDropKey;
+    private final NamespacedKey testMandalaKey;
+    private final NamespacedKey testMandalaDropKey;
     private final Map<UUID, List<Ability>> offers = new HashMap<>();
     private final Map<UUID, Ability> selected = new HashMap<>();
     private final Map<UUID, Map<String, Long>> cooldowns = new HashMap<>();
@@ -51,6 +53,8 @@ public final class AbilityManager implements Listener {
         this.ultimateKey = new NamespacedKey(plugin, "city_ultimate");
         this.testWeaponKey = new NamespacedKey(plugin, "city_weapon_test");
         this.testDropKey = new NamespacedKey(plugin, "city_weapon_test_drop");
+        this.testMandalaKey = new NamespacedKey(plugin, "city_mandala_test");
+        this.testMandalaDropKey = new NamespacedKey(plugin, "city_mandala_test_drop");
         registerAbilities();
         Bukkit.getScheduler().runTaskTimer(plugin, this::applyPassives, 20L, 20L);
     }
@@ -251,6 +255,57 @@ public final class AbilityManager implements Listener {
         player.sendMessage(ChatColor.GRAY + "리소스팩을 켜면 1~50번 무기 모델을 확인할 수 있습니다. 다시 실행하면 이전 테스트 무기 묶음을 교체합니다.");
     }
 
+    /**
+     * Gives all 50 deity-specific ultimate mandala items for visual testing.
+     * Repeated calls replace the previous batch; overflow is dropped and tagged safely.
+     */
+    public void giveAllMandalaItemsForTesting(Player player) {
+        removePreviousTestMandalaItems(player);
+        List<ItemStack> testItems = new ArrayList<>(abilities.size());
+        for (Ability ability : abilities) {
+            ItemStack item = createUltimateItem(ability);
+            ItemMeta meta = item.getItemMeta();
+            meta.getPersistentDataContainer().set(testMandalaKey, PersistentDataType.BYTE, (byte) 1);
+            item.setItemMeta(meta);
+            testItems.add(item);
+        }
+
+        Map<Integer, ItemStack> overflow = player.getInventory().addItem(testItems.toArray(ItemStack[]::new));
+        int droppedCount = 0;
+        for (ItemStack itemStack : overflow.values()) {
+            Item dropped = player.getWorld().dropItemNaturally(player.getLocation(), itemStack);
+            dropped.getPersistentDataContainer().set(testMandalaDropKey, PersistentDataType.BYTE, (byte) 1);
+            dropped.setPickupDelay(20);
+            droppedCount += itemStack.getAmount();
+        }
+        player.updateInventory();
+        player.sendMessage(ChatColor.LIGHT_PURPLE + "궁극기 만다라 50종을 모두 소환했습니다. 인벤토리 지급: "
+            + (testItems.size() - droppedCount) + "개 / 바닥 지급: " + droppedCount + "개");
+        player.sendMessage(ChatColor.GRAY + "네더의 별 CMD 1001~1050을 확인하세요. 다시 실행하면 이전 테스트 묶음을 교체합니다.");
+    }
+
+    private void removePreviousTestMandalaItems(Player player) {
+        var inventory = player.getInventory();
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            ItemStack existing = inventory.getItem(slot);
+            if (existing == null || !existing.hasItemMeta()) continue;
+            if (existing.getItemMeta().getPersistentDataContainer().has(testMandalaKey, PersistentDataType.BYTE)) {
+                inventory.setItem(slot, null);
+            }
+        }
+        ItemStack offhand = player.getInventory().getItemInOffHand();
+        if (offhand.hasItemMeta()
+            && offhand.getItemMeta().getPersistentDataContainer().has(testMandalaKey, PersistentDataType.BYTE)) {
+            player.getInventory().setItemInOffHand(null);
+        }
+        for (var nearby : player.getNearbyEntities(8.0, 8.0, 8.0)) {
+            if (nearby instanceof Item dropped
+                && dropped.getPersistentDataContainer().has(testMandalaDropKey, PersistentDataType.BYTE)) {
+                dropped.remove();
+            }
+        }
+    }
+
     private void removePreviousTestWeapons(Player player) {
         var inventory = player.getInventory();
         for (int slot = 0; slot < inventory.getSize(); slot++) {
@@ -296,6 +351,8 @@ public final class AbilityManager implements Listener {
         ItemStack item = new ItemStack(Material.NETHER_STAR);
         ItemMeta meta = item.getItemMeta();
         meta.setDisplayName(ChatColor.LIGHT_PURPLE + ability.name + " — 궁극기");
+        // CustomModelData 1001..1050 selects the deity-specific mandala item model.
+        meta.setCustomModelData(1001 + abilities.indexOf(ability));
         meta.setLore(List.of(
             ChatColor.LIGHT_PURPLE + "궁극기 효과",
             ChatColor.WHITE + UniqueAbilityEngine.ultimateDescription(ability.id),
@@ -368,6 +425,7 @@ public final class AbilityManager implements Listener {
 
     private void activateUltimate(Player player, Ability ability) {
         var world = player.getWorld();
+        playUltimateMandala(player, ability);
         switch (ability.skill) {
             case DASH -> {
                 player.setVelocity(player.getLocation().getDirection().multiply(2.0 + ability.power).setY(0.6 + ability.power * 0.2));
@@ -436,6 +494,62 @@ public final class AbilityManager implements Listener {
         world.spawnParticle(Particle.TOTEM_OF_UNDYING, player.getLocation().add(0, 1, 0), 50, 1, 1, 1, 0.1);
         world.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 0.7f);
         player.sendMessage(ChatColor.LIGHT_PURPLE + "궁극기 발동: " + ability.name);
+    }
+
+    /**
+     * Expands a deity-specific mandala on the ground before the ultimate effect.
+     * The petal count and angular offset are stable per ability ID, so the 50
+     * ultimate items have distinct visual signatures without changing combat balance.
+     */
+    private void playUltimateMandala(Player player, Ability ability) {
+        final int index = Math.max(0, abilities.indexOf(ability));
+        final int petals = 6 + (index % 7);
+        final double offset = (index % 11) * Math.PI / 44.0;
+        final org.bukkit.Location origin = player.getLocation().clone();
+        final org.bukkit.scheduler.BukkitTask[] task = new org.bukkit.scheduler.BukkitTask[1];
+        final int[] frame = {0};
+        task[0] = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+            if (!player.isOnline() || frame[0] >= 14) {
+                task[0].cancel();
+                return;
+            }
+            double progress = (frame[0] + 1) / 14.0;
+            double radius = 0.65 + progress * 3.4;
+            double y = 0.12 + (frame[0] % 3) * 0.025;
+            for (int ring = 0; ring < 3; ring++) {
+                double ringRadius = radius * (0.42 + ring * 0.29);
+                int points = 12 + ring * 6;
+                for (int point = 0; point < points; point++) {
+                    double angle = (Math.PI * 2.0 * point / points)
+                        + offset + (frame[0] * (ring % 2 == 0 ? 0.035 : -0.025));
+                    double x = Math.cos(angle) * ringRadius;
+                    double z = Math.sin(angle) * ringRadius;
+                    origin.getWorld().spawnParticle(
+                        ring == 1 ? Particle.ENCHANT : Particle.END_ROD,
+                        origin.clone().add(x, y, z), 1, 0, 0, 0, 0);
+                }
+            }
+            for (int ray = 0; ray < petals; ray++) {
+                double angle = Math.PI * 2.0 * ray / petals + offset;
+                double r = radius * (0.78 + 0.12 * Math.sin(frame[0] * 0.25 + ray));
+                origin.getWorld().spawnParticle(Particle.END_ROD,
+                    origin.clone().add(Math.cos(angle) * r, y + 0.08, Math.sin(angle) * r),
+                    1, 0, 0, 0, 0);
+            }
+
+            // A restrained vertical pillar rises from the mandala center.
+            // Eight paired particle points per frame keep the effect bounded
+            // even when all 16 players trigger their ultimates together.
+            for (int level = 0; level < 8; level++) {
+                double beamY = 0.35 + level * 0.62 + progress * 0.35;
+                org.bukkit.Location beamPoint = origin.clone().add(0, beamY, 0);
+                origin.getWorld().spawnParticle(Particle.END_ROD, beamPoint, 1, 0, 0, 0, 0);
+                origin.getWorld().spawnParticle(Particle.SOUL_FIRE_FLAME,
+                    beamPoint, 1, 0.025, 0.025, 0.025, 0);
+            }
+            frame[0]++;
+        }, 0L, 2L);
+        player.getWorld().playSound(origin, Sound.BLOCK_BEACON_POWER_SELECT, 0.8f, 1.35f);
     }
 
     private boolean isEnemyTarget(Player source, LivingEntity target) {

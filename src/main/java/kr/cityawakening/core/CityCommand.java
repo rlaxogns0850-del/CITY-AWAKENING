@@ -100,6 +100,21 @@ public final class CityCommand implements CommandExecutor, TabCompleter {
                 }
                 plugin.getAbilityManager().giveAllWeaponsForTesting(player);
             }
+            case "mandalas" -> {
+                if (args.length != 2 || !args[1].equalsIgnoreCase("all")) {
+                    sender.sendMessage(ChatColor.YELLOW + "사용법: /city mandalas all");
+                    return true;
+                }
+                if (!(sender instanceof Player player)) {
+                    sender.sendMessage(ChatColor.RED + "게임 안에서 플레이어가 직접 실행해야 합니다.");
+                    return true;
+                }
+                if (manager.getState() != MatchState.LOBBY) {
+                    sender.sendMessage(ChatColor.RED + "만다라 테스트 소환은 경기가 진행 중이지 않을 때만 사용할 수 있습니다.");
+                    return true;
+                }
+                plugin.getAbilityManager().giveAllMandalaItemsForTesting(player);
+            }
             case "mode" -> {
                 if (args.length != 2) { sender.sendMessage(ChatColor.YELLOW + "사용법: /city mode <solo|team>"); return true; }
                 GameModeType mode;
@@ -146,18 +161,20 @@ public final class CityCommand implements CommandExecutor, TabCompleter {
                 else { plugin.getCityMapBuilder().cancelBuild("관리자가 도시 건축을 취소했습니다."); sender.sendMessage(ChatColor.YELLOW + "도시 건축을 취소했습니다."); }
             }
             case "reload" -> { plugin.reloadSettings(); sender.sendMessage(ChatColor.GREEN + "설정을 다시 불러왔습니다."); }
-            default -> sender.sendMessage(ChatColor.YELLOW + "사용법: /city <status|stats|weapons all|mode <solo|team>|start|cancel|stop|setlobby|build|buildcancel|visit|reload>");
+            default -> sender.sendMessage(ChatColor.YELLOW + "사용법: /city <status|stats|weapons all|mandalas all|mode <solo|team>|start|cancel|stop|setlobby|build|buildcancel|visit|reload>");
         }
         return true;
     }
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command,
                                                 @NotNull String alias, @NotNull String[] args) {
-        if (args.length == 1) return List.of("status", "stats", "weapons", "mode", "start", "cancel", "stop", "setlobby", "build", "buildcancel", "visit", "reload")
+        if (args.length == 1) return List.of("status", "stats", "weapons", "mandalas", "mode", "start", "cancel", "stop", "setlobby", "build", "buildcancel", "visit", "reload")
             .stream().filter(s -> s.startsWith(args[0].toLowerCase(Locale.ROOT))).toList();
         if (args.length == 2 && args[0].equalsIgnoreCase("mode"))
             return List.of("solo", "team").stream().filter(s -> s.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
         if (args.length == 2 && args[0].equalsIgnoreCase("weapons"))
+            return List.of("all").stream().filter(s -> s.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
+        if (args.length == 2 && args[0].equalsIgnoreCase("mandalas"))
             return List.of("all").stream().filter(s -> s.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
         return List.of();
     }

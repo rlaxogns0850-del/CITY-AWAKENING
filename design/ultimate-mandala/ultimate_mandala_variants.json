@@ -1,0 +1,422 @@
+{
+  "schema_version": 1,
+  "item_id": "ultimate_mandala",
+  "display_name_ko": "궁극기 만다라",
+  "description_ko": "신화의 힘을 응축한 궁극기 발동 매개체. 신화별 고유 문양과 색채를 가진다.",
+  "design_rules": {
+    "silhouette": "중앙 핵 + 2~3개의 동심 회전환 + 6~12개의 방사형 상징부",
+    "readability": "16x16 아이콘에서도 중심핵과 외곽 실루엣이 식별되어야 함",
+    "palette": "각 신화별 2개 주색 + 1개 금속색 + 제한적인 발광색",
+    "minecraft_model": "아이템 모델은 얇은 평면 텍스처에 의존하지 않고 중심 코어, 링, 방사 장식의 개별 3D 큐브/메시로 구성",
+    "animation": "사용 전 약한 맥동, 사용 시 회전환 확장, 발동 시 지면 만다라와 수직 광기둥을 순차 표시",
+    "balance": "아이템 외형/색상은 능력 수치나 판정 로직을 변경하지 않음"
+  },
+  "variants": [
+    {
+      "id": "aether",
+      "name_ko": "에테르",
+      "palette": "청백·은",
+      "radial_motif": "8중 바람 고리",
+      "center_emblem": "중앙 공명핵과 바깥으로 뻗는 돌풍 문양",
+      "ability_visual_cues": "돌진·충격파·부유"
+    },
+    {
+      "id": "atlas",
+      "name_ko": "아틀라스",
+      "palette": "청동·남색",
+      "radial_motif": "지구를 받치는 4축",
+      "center_emblem": "중앙 구체를 떠받치는 네 기둥과 방패형 테두리",
+      "ability_visual_cues": "보호막·저항"
+    },
+    {
+      "id": "helios",
+      "name_ko": "헬리오스",
+      "palette": "금·주홍",
+      "radial_motif": "태양광선 12갈래",
+      "center_emblem": "원형 태양판과 불꽃 톱니",
+      "ability_visual_cues": "화염·실명"
+    },
+    {
+      "id": "selene",
+      "name_ko": "셀레네",
+      "palette": "은백·빙청",
+      "radial_motif": "초승달 2중환",
+      "center_emblem": "달의 위상과 별점이 반복되는 얇은 고리",
+      "ability_visual_cues": "탐지·감속"
+    },
+    {
+      "id": "nyx",
+      "name_ko": "닉스",
+      "palette": "흑요·보라",
+      "radial_motif": "밤의 눈동자",
+      "center_emblem": "검은 중심과 별빛이 새어 나오는 음각 방사형 문양",
+      "ability_visual_cues": "은신·연막"
+    },
+    {
+      "id": "zephyr",
+      "name_ko": "제피로스",
+      "palette": "민트·백금",
+      "radial_motif": "회오리 6익",
+      "center_emblem": "날개처럼 휘는 여섯 갈래 바람살",
+      "ability_visual_cues": "돌진·가속"
+    },
+    {
+      "id": "gaia",
+      "name_ko": "가이아",
+      "palette": "옥색·대지갈색",
+      "radial_motif": "생명의 뿌리",
+      "center_emblem": "중앙 씨앗에서 뻗는 뿌리형 동심원",
+      "ability_visual_cues": "지진·넉백"
+    },
+    {
+      "id": "poseidon",
+      "name_ko": "포세이돈",
+      "palette": "심해청·은",
+      "radial_motif": "삼지 파도",
+      "center_emblem": "삼지창을 연상시키는 세 갈래 물결과 조개형 중심",
+      "ability_visual_cues": "끌어당김·수중"
+    },
+    {
+      "id": "ares",
+      "name_ko": "아레스",
+      "palette": "진홍·철",
+      "radial_motif": "전쟁의 방패별",
+      "center_emblem": "창끝 같은 8개 방사침과 철제 중심판",
+      "ability_visual_cues": "강화·충격파"
+    },
+    {
+      "id": "athena",
+      "name_ko": "아테나",
+      "palette": "백금·올리브",
+      "radial_motif": "아이기스 눈",
+      "center_emblem": "부엉이 눈과 방패 테두리, 올리브 잎의 반복",
+      "ability_visual_cues": "방어·아군 회복"
+    },
+    {
+      "id": "hermes",
+      "name_ko": "헤르메스",
+      "palette": "황금·하늘",
+      "radial_motif": "날개 달린 길",
+      "center_emblem": "양쪽 날개와 빠른 궤적이 겹치는 원형 패턴",
+      "ability_visual_cues": "순간이동·가속"
+    },
+    {
+      "id": "artemis",
+      "name_ko": "아르테미스",
+      "palette": "달빛은·숲녹",
+      "radial_motif": "사냥꾼의 조준환",
+      "center_emblem": "활의 곡선과 사슴뿔을 닮은 초승달 방사형",
+      "ability_visual_cues": "표식·탐지"
+    },
+    {
+      "id": "hephaestus",
+      "name_ko": "헤파이스토스",
+      "palette": "용암주황·흑철",
+      "radial_motif": "대장간의 모루",
+      "center_emblem": "모루형 중앙과 망치 타격 파문",
+      "ability_visual_cues": "화염"
+    },
+    {
+      "id": "demeter",
+      "name_ko": "데메테르",
+      "palette": "밀금·초록",
+      "radial_motif": "수확의 이삭",
+      "center_emblem": "곡식 이삭이 겹쳐진 12방향 문양",
+      "ability_visual_cues": "회복·재생"
+    },
+    {
+      "id": "dionysus",
+      "name_ko": "디오니소스",
+      "palette": "포도보라·금",
+      "radial_motif": "덩굴의 잔",
+      "center_emblem": "포도송이와 덩굴이 얽힌 유기적 동심원",
+      "ability_visual_cues": "혼란·약화"
+    },
+    {
+      "id": "hades",
+      "name_ko": "하데스",
+      "palette": "흑자주·망은",
+      "radial_motif": "저승의 관문",
+      "center_emblem": "세 겹 관문과 아래로 향하는 창날형 방사침",
+      "ability_visual_cues": "흡혈·위더"
+    },
+    {
+      "id": "persephone",
+      "name_ko": "페르세포네",
+      "palette": "석류홍·봄녹",
+      "radial_motif": "석류꽃의 순환",
+      "center_emblem": "석류 씨앗과 꽃잎이 교차하는 생사 순환 문양",
+      "ability_visual_cues": "치유·재생"
+    },
+    {
+      "id": "thor",
+      "name_ko": "토르",
+      "palette": "전격청·은",
+      "radial_motif": "번개의 망치환",
+      "center_emblem": "망치 실루엣을 중심으로 번개가 네 방향 분기",
+      "ability_visual_cues": "낙뢰"
+    },
+    {
+      "id": "freya",
+      "name_ko": "프레이야",
+      "palette": "장미금·깃털백",
+      "radial_motif": "매깃털 태양",
+      "center_emblem": "깃털 8장이 원형으로 포개진 문양",
+      "ability_visual_cues": "도약·부유·재생"
+    },
+    {
+      "id": "odin",
+      "name_ko": "오딘",
+      "palette": "룬청·금",
+      "radial_motif": "지혜의 룬환",
+      "center_emblem": "북유럽 룬을 닮은 각진 8방향 표식과 한눈의 중심",
+      "ability_visual_cues": "탐지·약화 표식"
+    },
+    {
+      "id": "loki",
+      "name_ko": "로키",
+      "palette": "에메랄드·자주",
+      "radial_motif": "변화의 매듭",
+      "center_emblem": "끊임없이 교차하는 매듭과 비대칭 거울상",
+      "ability_visual_cues": "은신·기습"
+    },
+    {
+      "id": "fenrir",
+      "name_ko": "펜리르",
+      "palette": "서리백·늑대회",
+      "radial_motif": "늑대의 송곳니",
+      "center_emblem": "송곳니 4개와 사슬이 맞물린 중심",
+      "ability_visual_cues": "도약·독"
+    },
+    {
+      "id": "jormungandr",
+      "name_ko": "요르문간드",
+      "palette": "심해녹·청",
+      "radial_motif": "세계뱀의 고리",
+      "center_emblem": "꼬리를 문 뱀의 2중 원환",
+      "ability_visual_cues": "끌어당김·독"
+    },
+    {
+      "id": "valkyrie",
+      "name_ko": "발키리",
+      "palette": "은백·하늘",
+      "radial_motif": "발키리의 날개",
+      "center_emblem": "날개와 창끝이 교차하는 대칭형 문양",
+      "ability_visual_cues": "방패·돌진"
+    },
+    {
+      "id": "ra",
+      "name_ko": "라",
+      "palette": "태양금·청금",
+      "radial_motif": "태양 원반",
+      "center_emblem": "태양 원반과 매의 날개를 조합한 광휘환",
+      "ability_visual_cues": "화염·실명"
+    },
+    {
+      "id": "anubis",
+      "name_ko": "아누비스",
+      "palette": "흑금·사막청",
+      "radial_motif": "저울의 심판",
+      "center_emblem": "저울축과 자칼 귀 형태의 방사형 문양",
+      "ability_visual_cues": "위더·표식"
+    },
+    {
+      "id": "isis",
+      "name_ko": "이시스",
+      "palette": "청금·백금",
+      "radial_motif": "이시스의 날개",
+      "center_emblem": "넓게 펼친 날개와 생명 매듭",
+      "ability_visual_cues": "치유"
+    },
+    {
+      "id": "horus",
+      "name_ko": "호루스",
+      "palette": "하늘청·금",
+      "radial_motif": "호루스의 눈",
+      "center_emblem": "눈 문양을 감싼 매의 깃털 방사환",
+      "ability_visual_cues": "도약·탐지"
+    },
+    {
+      "id": "set",
+      "name_ko": "세트",
+      "palette": "모래적·흑철",
+      "radial_motif": "폭풍의 갈고리",
+      "center_emblem": "비대칭 사막 폭풍 갈고리와 회전하는 모래환",
+      "ability_visual_cues": "끌어당김·공중제어"
+    },
+    {
+      "id": "osiris",
+      "name_ko": "오시리스",
+      "palette": "옥색·금",
+      "radial_motif": "재생의 왕관",
+      "center_emblem": "왕홀과 재생의 층이 쌓인 관문형 문양",
+      "ability_visual_cues": "보호막·재생"
+    },
+    {
+      "id": "amaterasu",
+      "name_ko": "아마테라스",
+      "palette": "주홍·금",
+      "radial_motif": "태양 거울",
+      "center_emblem": "일본 신사 거울을 연상시키는 원형 광휘와 꽃잎",
+      "ability_visual_cues": "태양·열기"
+    },
+    {
+      "id": "susanoo",
+      "name_ko": "스사노오",
+      "palette": "파랑·은",
+      "radial_motif": "폭풍의 칼날",
+      "center_emblem": "파도와 칼날이 번갈아 배치된 8방향 문양",
+      "ability_visual_cues": "충격파·넉백"
+    },
+    {
+      "id": "tsukuyomi",
+      "name_ko": "츠쿠요미",
+      "palette": "남보라·은",
+      "radial_motif": "달의 부채",
+      "center_emblem": "부채살과 달 위상이 겹치는 부드러운 동심원",
+      "ability_visual_cues": "실명·감속"
+    },
+    {
+      "id": "izanagi",
+      "name_ko": "이자나기",
+      "palette": "백금·청",
+      "radial_motif": "창조의 물결",
+      "center_emblem": "창끝 중심에서 퍼지는 창세의 물결",
+      "ability_visual_cues": "치유·보호막"
+    },
+    {
+      "id": "izanami",
+      "name_ko": "이자나미",
+      "palette": "먹빛·자주",
+      "radial_motif": "황천의 문",
+      "center_emblem": "아래로 열리는 문과 검은 꽃잎",
+      "ability_visual_cues": "위더·약화"
+    },
+    {
+      "id": "indra",
+      "name_ko": "인드라",
+      "palette": "번개보라·금",
+      "radial_motif": "바즈라의 광륜",
+      "center_emblem": "금강저의 교차축과 번개 8갈래",
+      "ability_visual_cues": "낙뢰"
+    },
+    {
+      "id": "agni",
+      "name_ko": "아그니",
+      "palette": "화염주홍·금",
+      "radial_motif": "불꽃 연꽃",
+      "center_emblem": "불꽃잎이 층층이 포개진 연화형 만다라",
+      "ability_visual_cues": "화염·감속"
+    },
+    {
+      "id": "varuna",
+      "name_ko": "바루나",
+      "palette": "바다청·은",
+      "radial_motif": "심해의 결속환",
+      "center_emblem": "물결과 밧줄 매듭이 교차하는 원환",
+      "ability_visual_cues": "끌어당김·수중"
+    },
+    {
+      "id": "vayu",
+      "name_ko": "바유",
+      "palette": "바람청록·백",
+      "radial_motif": "바람의 활",
+      "center_emblem": "활의 곡선과 바람깃이 이어지는 타원형 문양",
+      "ability_visual_cues": "돌진·가속·부유"
+    },
+    {
+      "id": "kali",
+      "name_ko": "칼리",
+      "palette": "흑적·은",
+      "radial_motif": "시간의 칼날",
+      "center_emblem": "날카로운 다중 칼날과 시간의 눈",
+      "ability_visual_cues": "충격파·약화"
+    },
+    {
+      "id": "shiva",
+      "name_ko": "시바",
+      "palette": "남청·백금",
+      "radial_motif": "삼사라의 삼지창",
+      "center_emblem": "삼지창 세 축과 순환 고리",
+      "ability_visual_cues": "보호막·충격파"
+    },
+    {
+      "id": "ganesha",
+      "name_ko": "가네샤",
+      "palette": "주황·옥색",
+      "radial_motif": "장애를 여는 코끼리 문양",
+      "center_emblem": "코끼리 머리 실루엣을 단순화한 중심과 둥근 방패환",
+      "ability_visual_cues": "아군 회복·흡수"
+    },
+    {
+      "id": "fenice",
+      "name_ko": "피닉스",
+      "palette": "불꽃금·주홍",
+      "radial_motif": "불사조의 깃털",
+      "center_emblem": "깃털이 불꽃처럼 상승하는 나선환",
+      "ability_visual_cues": "도약·부유·재생"
+    },
+    {
+      "id": "griffin",
+      "name_ko": "그리핀",
+      "palette": "금·하늘",
+      "radial_motif": "그리핀의 발톱",
+      "center_emblem": "독수리 날개와 사자 발톱을 결합한 네 갈래",
+      "ability_visual_cues": "도약·강타"
+    },
+    {
+      "id": "kraken",
+      "name_ko": "크라켄",
+      "palette": "심해청·자주",
+      "radial_motif": "심해 촉수환",
+      "center_emblem": "여덟 촉수가 중앙의 심연핵을 감싸는 형태",
+      "ability_visual_cues": "끌어당김·감속·수중"
+    },
+    {
+      "id": "chimera",
+      "name_ko": "키메라",
+      "palette": "주홍·독녹·금",
+      "radial_motif": "세 짐승의 결합",
+      "center_emblem": "사자·염소·뱀의 머리 상징을 세 갈래로 배치",
+      "ability_visual_cues": "화염·독·약화"
+    },
+    {
+      "id": "cerberus",
+      "name_ko": "케르베로스",
+      "palette": "흑철·화염홍",
+      "radial_motif": "삼두의 문지기",
+      "center_emblem": "세 개의 송곳니형 방사부와 사슬 테두리",
+      "ability_visual_cues": "위더·충격파"
+    },
+    {
+      "id": "pegasus",
+      "name_ko": "페가수스",
+      "palette": "은백·하늘청",
+      "radial_motif": "비상의 날개환",
+      "center_emblem": "말의 이마 장식과 양쪽 날개가 위로 펼쳐지는 문양",
+      "ability_visual_cues": "도약·부유·가속"
+    },
+    {
+      "id": "titan",
+      "name_ko": "티탄",
+      "palette": "암석회·금",
+      "radial_motif": "거인의 주먹",
+      "center_emblem": "주먹 관절을 연상시키는 다섯 방사판과 육중한 원환",
+      "ability_visual_cues": "보호막·강화"
+    },
+    {
+      "id": "oracle",
+      "name_ko": "오라클",
+      "palette": "수정청·보라",
+      "radial_motif": "예언의 수정안",
+      "center_emblem": "다층 수정구와 별자리 연결선, 눈금 원환",
+      "ability_visual_cues": "탐지·야간시야·약화 표식"
+    }
+  ],
+  "implementation_notes": [
+    "이 JSON은 디자인 데이터 기준이며 아직 게임에 연결된 상태가 아니다.",
+    "모든 50개 항목은 독립적인 만다라 문양 정의를 가지며 등급별 10종 반복 팔레트 방식으로 생성하지 않는다.",
+    "모든 무기/궁극기 모델은 기존 플러그인의 실제 ability ID와 일치시켜야 한다.",
+    "실제 배포 전 resource pack override, CustomModelData 또는 현재 프로젝트의 아이템 식별 방식을 확인하고 연결한다."
+  ]
+}

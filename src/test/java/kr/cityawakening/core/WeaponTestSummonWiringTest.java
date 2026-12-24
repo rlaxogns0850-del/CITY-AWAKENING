@@ -33,6 +33,36 @@ class WeaponTestSummonWiringTest {
     }
 
     @Test
+    void allRegisteredUltimateMandalaItemsAreCreatedAndInventoryOverflowIsDroppedSafely() throws IOException {
+        String ability = Files.readString(Path.of(
+            "src/main/java/kr/cityawakening/core/AbilityManager.java"));
+
+        assertTrue(ability.contains("public void giveAllMandalaItemsForTesting(Player player)"));
+        assertTrue(ability.contains("for (Ability ability : abilities)"));
+        assertTrue(ability.contains("createUltimateItem(ability)"),
+            "The preview command must use the actual ultimate-item factory.");
+        assertTrue(ability.contains("testMandalaKey, PersistentDataType.BYTE"));
+        assertTrue(ability.contains("player.getInventory().addItem(testItems.toArray(ItemStack[]::new))"));
+        assertTrue(ability.contains("testMandalaDropKey, PersistentDataType.BYTE"));
+        assertTrue(ability.contains("removePreviousTestMandalaItems(player)"));
+        assertTrue(ability.contains("meta.setCustomModelData(1001 + abilities.indexOf(ability));"));
+    }
+
+    @Test
+    void mandalaSummonCommandIsAdminOnlyLobbyOnlyAndTabCompletable() throws IOException {
+        String command = Files.readString(Path.of(
+            "src/main/java/kr/cityawakening/core/CityCommand.java"));
+        String plugin = Files.readString(Path.of("src/main/resources/plugin.yml"));
+
+        assertTrue(command.contains("case \"mandalas\" ->"));
+        assertTrue(command.contains("args[1].equalsIgnoreCase(\"all\")"));
+        assertTrue(command.contains("manager.getState() != MatchState.LOBBY"));
+        assertTrue(command.contains("plugin.getAbilityManager().giveAllMandalaItemsForTesting(player)"));
+        assertTrue(command.contains("args[0].equalsIgnoreCase(\"mandalas\")"));
+        assertTrue(plugin.contains("mandalas all"));
+    }
+
+    @Test
     void weaponSummonCommandIsAdminOnlyLobbyOnlyAndTabCompletable() throws IOException {
         String command = Files.readString(Path.of(
             "src/main/java/kr/cityawakening/core/CityCommand.java"));
