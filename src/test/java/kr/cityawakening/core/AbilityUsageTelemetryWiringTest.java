@@ -30,6 +30,25 @@ class AbilityUsageTelemetryWiringTest {
         assertTrue(manager.contains("complete.sort(Comparator.comparingLong"));
     }
 
+
+    @Test
+    void abilityUsagePersistenceVerifierIsExecutedInTheRealPaperSmokeServer() throws IOException {
+        String tracker = Files.readString(Path.of(
+            "src/main/java/kr/cityawakening/core/AbilityUsageTracker.java"));
+        String verifier = Files.readString(Path.of(
+            "src/main/java/kr/cityawakening/core/AbilityUsagePersistenceVerifier.java"));
+        String plugin = Files.readString(Path.of(
+            "src/main/java/kr/cityawakening/core/CityAwakeningPlugin.java"));
+        String workflow = Files.readString(Path.of(".github/workflows/build-server-pack.yml"));
+
+        assertTrue(tracker.contains("AbilityUsageTracker(JavaPlugin plugin, File dataFolder)"));
+        assertTrue(verifier.contains("new AbilityUsageTracker(plugin, folder.toFile())"));
+        assertTrue(verifier.contains("new-store reload and incremental update"));
+        assertTrue(plugin.contains("AbilityUsagePersistenceVerifier.verify(this)"));
+        assertTrue(workflow.contains("-Dcity.ability.usage.selftest=true"));
+        assertTrue(workflow.contains("Ability usage telemetry self-test passed"));
+    }
+
     @Test
     void administratorsCanViewAbilityUsageTopTenOrAllFifty() throws IOException {
         String command = Files.readString(Path.of(

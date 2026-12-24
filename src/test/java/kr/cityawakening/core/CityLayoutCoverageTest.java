@@ -39,11 +39,12 @@ class CityLayoutCoverageTest {
 
     private List<Footprint> roads() {
         List<Footprint> result = new ArrayList<>();
+        // Include carriageways, curbs and pedestrian edges in the protected road corridor.
         result.add(new Footprint(-5, -224, 5, 223));
         result.add(new Footprint(-224, -5, 223, 5));
         for (int axis : new int[]{-98, 98}) {
-            result.add(new Footprint(axis - 2, -190, axis + 2, 189));
-            result.add(new Footprint(-190, axis - 2, 189, axis + 2));
+            result.add(new Footprint(axis - 3, -190, axis + 3, 189));
+            result.add(new Footprint(-190, axis - 3, 189, axis + 3));
         }
         result.add(new Footprint(-147, -184, -145, 183));
         result.add(new Footprint(-53, -184, -51, 145));
@@ -88,6 +89,17 @@ class CityLayoutCoverageTest {
                     "Building lots overlap: " + lots.get(i) + " / " + lots.get(j));
             }
         }
+    }
+
+    @Test
+    void mainAndDistrictCarriagewaysUsePlayerScaleWidths() throws IOException {
+        String src = source();
+        assertTrue(src.contains("box(-3, 0, -224, 3, 0, 223, Material.BLACK_CONCRETE)"));
+        assertTrue(src.contains("box(-224, 0, -3, 223, 0, 3, Material.BLACK_CONCRETE)"));
+        assertTrue(src.contains("box(axis - 1, 0, -190, axis + 1, 0, 189, Material.GRAY_CONCRETE)"));
+        assertTrue(src.contains("box(-190, 0, axis - 1, 189, 0, axis + 1, Material.GRAY_CONCRETE)"));
+        assertFalse(src.contains("box(-5, 0, -224, 5, 0, 223, Material.BLACK_CONCRETE)"));
+        assertFalse(src.contains("box(axis - 2, 0, -190, axis + 2, 0, 189, Material.GRAY_CONCRETE)"));
     }
 
     @Test
@@ -173,7 +185,7 @@ class CityLayoutCoverageTest {
         assertTrue(generator.contains("private static final int MAP_SIZE = 448;"));
         assertTrue(generator.contains("private static final int HEIGHT = 80;"));
         assertTrue(generator.contains("jobs.addAll(CityBlueprint.create());"));
-        assertTrue(generator.contains("CITY: AWAKENING city map v0.11.0 - complete-district-rebuild-448x448"));
+        assertTrue(generator.contains("CITY: AWAKENING city map v0.12.0 - compact-street-rebuild-448x448"));
     }
 
     @Test

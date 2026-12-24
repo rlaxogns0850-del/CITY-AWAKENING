@@ -33,7 +33,7 @@ echo [5/7] 448x448 도시 월드 확인 중...
 if not exist "city_build\level.dat" goto :world_missing
 if not exist "city_build\region" goto :world_region_missing
 if not exist "city_build\CITY-AWAKENING-GENERATED" goto :world_marker_missing
-findstr /c:"complete-district-rebuild" "city_build\CITY-AWAKENING-GENERATED" >nul
+findstr /c:"compact-street-rebuild-448x448" "city_build\CITY-AWAKENING-GENERATED" >nul
 if errorlevel 1 goto :old_world
 
 echo [6/7] 리소스팩 확인 중...
@@ -104,7 +104,7 @@ goto :failed
 echo [ERROR] 도시 생성 마커가 없습니다.
 goto :failed
 :old_world
-echo [ERROR] 이전 도시 월드입니다. v0.10.1 패키지의 city_build 폴더를 통째로 교체하세요.
+echo [ERROR] 이전 도시 월드입니다. v0.10.1 패키지의 v0.12.0 city_build 폴더를 통째로 교체하세요.
 goto :failed
 :resourcepack_missing
 echo [ERROR] 리소스팩 ZIP이 없습니다. 서버 ZIP을 다시 완전히 압축 해제하세요.

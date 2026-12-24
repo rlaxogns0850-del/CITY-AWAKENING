@@ -11,7 +11,7 @@ JAVA_SPEC="$(java -XshowSettings:properties -version 2>&1 | awk -F'= ' '/java.sp
 [[ -f "plugins/worldedit-bukkit-7.3.8.jar" ]] || fail "WorldEdit 7.3.8 is missing."
 [[ -f "plugins/worldguard-bukkit-7.0.12.jar" ]] || fail "WorldGuard 7.0.12 is missing."
 [[ -f "city_build/level.dat" && -d "city_build/region" && -f "city_build/CITY-AWAKENING-GENERATED" ]] || fail "The 448x448 complete-district-rebuild city_build world is incomplete."
-grep -q 'complete-district-rebuild' city_build/CITY-AWAKENING-GENERATED || fail "The city_build world uses an older building layout; replace it with the v0.10.1 world."
+grep -q 'compact-street-rebuild-448x448' city_build/CITY-AWAKENING-GENERATED || fail "The city_build world uses an older building layout; replace it with the v0.10.1 world."
 if [[ ! -f "resourcepacks/CITY-AWAKENING-ResourcePack.zip" && -f "CITY-AWAKENING-ResourcePack-v0.10.1.zip" ]]; then
   mkdir -p resourcepacks
   cp "CITY-AWAKENING-ResourcePack-v0.10.1.zip" "resourcepacks/CITY-AWAKENING-ResourcePack.zip"

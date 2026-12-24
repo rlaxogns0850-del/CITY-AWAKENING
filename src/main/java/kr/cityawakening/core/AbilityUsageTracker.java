@@ -37,8 +37,12 @@ public final class AbilityUsageTracker {
     private YamlConfiguration persisted;
 
     public AbilityUsageTracker(JavaPlugin plugin) {
+        this(plugin, plugin.getDataFolder());
+    }
+
+    AbilityUsageTracker(JavaPlugin plugin, File dataFolder) {
         this.plugin = plugin;
-        this.file = new File(plugin.getDataFolder(), "ability-usage.yml");
+        this.file = new File(dataFolder, "ability-usage.yml");
         this.persisted = YamlConfiguration.loadConfiguration(file);
     }
 

@@ -33,6 +33,9 @@ public final class CityAwakeningPlugin extends JavaPlugin {
         if (Boolean.getBoolean("city.snapshot.selftest")) {
             PlayerSnapshotPersistenceVerifier.verify(this);
         }
+        if (Boolean.getBoolean("city.ability.usage.selftest")) {
+            AbilityUsagePersistenceVerifier.verify(this);
+        }
         PluginCommand command = getCommand("city");
         if (command == null) {
             getLogger().severe("Command 'city' is missing from plugin.yml. Disabling plugin.");

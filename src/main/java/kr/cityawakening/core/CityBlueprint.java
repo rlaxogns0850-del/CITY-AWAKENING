@@ -49,27 +49,27 @@ final class CityBlueprint {
     private void foundationAndRoadGrid() {
         box(-224, 0, -224, 223, 0, 223, Material.STONE);
 
-        // Primary avenues are 11 blocks wide, with a dark asphalt carriageway,
-        // curbs and separated pedestrian edges.
-        box(-5, 0, -224, 5, 0, 223, Material.BLACK_CONCRETE);
-        box(-224, 0, -5, 223, 0, 5, Material.BLACK_CONCRETE);
-        box(-7, 0, -224, -6, 0, 223, Material.SMOOTH_STONE);
-        box(6, 0, -224, 7, 0, 223, Material.SMOOTH_STONE);
-        box(-224, 0, -7, 223, 0, -6, Material.SMOOTH_STONE);
-        box(-224, 0, 6, 223, 0, 7, Material.SMOOTH_STONE);
-        box(-9, 0, -224, -8, 0, 223, Material.LIGHT_GRAY_CONCRETE);
-        box(8, 0, -224, 9, 0, 223, Material.LIGHT_GRAY_CONCRETE);
-        box(-224, 0, -9, 223, 0, -8, Material.LIGHT_GRAY_CONCRETE);
-        box(-224, 0, 8, 223, 0, 9, Material.LIGHT_GRAY_CONCRETE);
+        // Primary avenues use a 7-block two-lane carriageway sized for player-scale combat,
+        // with compact one-block curbs and one-block pedestrian edges on each side.
+        box(-3, 0, -224, 3, 0, 223, Material.BLACK_CONCRETE);
+        box(-224, 0, -3, 223, 0, 3, Material.BLACK_CONCRETE);
+        box(-4, 0, -224, -4, 0, 223, Material.SMOOTH_STONE);
+        box(4, 0, -224, 4, 0, 223, Material.SMOOTH_STONE);
+        box(-224, 0, -4, 223, 0, -4, Material.SMOOTH_STONE);
+        box(-224, 0, 4, 223, 0, 4, Material.SMOOTH_STONE);
+        box(-5, 0, -224, -5, 0, 223, Material.LIGHT_GRAY_CONCRETE);
+        box(5, 0, -224, 5, 0, 223, Material.LIGHT_GRAY_CONCRETE);
+        box(-224, 0, -5, 223, 0, -5, Material.LIGHT_GRAY_CONCRETE);
+        box(-224, 0, 5, 223, 0, 5, Material.LIGHT_GRAY_CONCRETE);
 
-        // District avenues separate the four quadrants without swallowing the lots.
+        // District avenues are narrowed to three carriageway blocks with compact two-block sidewalks.
         for (int axis : new int[]{-98, 98}) {
-            box(axis - 2, 0, -190, axis + 2, 0, 189, Material.GRAY_CONCRETE);
-            box(-190, 0, axis - 2, 189, 0, axis + 2, Material.GRAY_CONCRETE);
-            box(axis - 4, 0, -190, axis - 3, 0, 189, Material.SMOOTH_STONE);
-            box(axis + 3, 0, -190, axis + 4, 0, 189, Material.SMOOTH_STONE);
-            box(-190, 0, axis - 4, 189, 0, axis - 3, Material.SMOOTH_STONE);
-            box(-190, 0, axis + 3, 189, 0, axis + 4, Material.SMOOTH_STONE);
+            box(axis - 1, 0, -190, axis + 1, 0, 189, Material.GRAY_CONCRETE);
+            box(-190, 0, axis - 1, 189, 0, axis + 1, Material.GRAY_CONCRETE);
+            box(axis - 3, 0, -190, axis - 2, 0, 189, Material.SMOOTH_STONE);
+            box(axis + 2, 0, -190, axis + 3, 0, 189, Material.SMOOTH_STONE);
+            box(-190, 0, axis - 3, 189, 0, axis - 2, Material.SMOOTH_STONE);
+            box(-190, 0, axis + 2, 189, 0, axis + 3, Material.SMOOTH_STONE);
         }
 
         // Three-block local streets form a finer street mesh within each district.

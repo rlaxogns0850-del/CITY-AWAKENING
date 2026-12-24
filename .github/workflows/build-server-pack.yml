@@ -228,7 +228,7 @@ jobs:
           cp build/libs/CITY-AWAKENING-0.10.1.jar downloaded-plugins/*.jar smoke/plugins/
           printf 'eula=true\n' > smoke/eula.txt
           mkfifo smoke/console
-          (cd smoke && timeout 600s java -Dcity.snapshot.selftest=true -Xms1G -Xmx3G -jar paper.jar --nogui < console > startup.log 2>&1) &
+          (cd smoke && timeout 600s java -Dcity.snapshot.selftest=true -Dcity.ability.usage.selftest=true -Xms1G -Xmx3G -jar paper.jar --nogui < console > startup.log 2>&1) &
           SERVER_PID=$!
           exec 3>smoke/console
           for _ in $(seq 1 120); do
@@ -240,6 +240,7 @@ jobs:
           if ! grep -q 'CITY: AWAKENING enabled' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
           if ! grep -q 'abilities=50' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
           if ! grep -q 'Player snapshot persistence self-test passed' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
+          if ! grep -q 'Ability usage telemetry self-test passed' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
           if ! grep -Eqi 'Enabling WorldEdit v7.3.8|Loading server plugin WorldEdit v7.3.8' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
           if ! grep -Eqi 'Enabling WorldGuard v7.0.12|Loading server plugin WorldGuard v7.0.12' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
           echo 'city build' >&3
@@ -264,7 +265,7 @@ jobs:
             cat smoke/startup.log
             exit 1
           fi
-          if ! grep -q 'CITY: AWAKENING city map v0.11.0 - complete-district-rebuild-448x448' smoke/city_build/CITY-AWAKENING-GENERATED; then
+          if ! grep -q 'CITY: AWAKENING city map v0.12.0 - compact-street-rebuild-448x448' smoke/city_build/CITY-AWAKENING-GENERATED; then
             echo 'Generated city marker does not identify the 448x448 map.'
             cat smoke/city_build/CITY-AWAKENING-GENERATED
             exit 1
@@ -584,7 +585,7 @@ jobs:
           set -euo pipefail
           test -f smoke/city_build/level.dat
           test -d smoke/city_build/region
-          grep -q 'CITY: AWAKENING city map v0.11.0 - complete-district-rebuild-448x448' smoke/city_build/CITY-AWAKENING-GENERATED
+          grep -q 'CITY: AWAKENING city map v0.12.0 - compact-street-rebuild-448x448' smoke/city_build/CITY-AWAKENING-GENERATED
           grep -q 'City build completed in city_build' smoke/startup.log
           grep -q 'CITY: AWAKENING 경기가 시작되었습니다! 방식: SOLO / 참가자: 2명' smoke/startup.log
           grep -q 'BOT_LOGIN_SUCCESS=2' smoke/protocol-bots.log
@@ -618,10 +619,10 @@ jobs:
             printf 'require-resource-pack=true\n'
             printf 'resource-pack-prompt={"text":"CITY: AWAKENING 전투 무기 및 회복 아이템 리소스팩을 적용해야 접속할 수 있습니다.","color":"gold"}\n'
           } >> dist/CITY-AWAKENING-Server/server.properties
-          printf 'Source commit: %s\nPaper version: 1.21.1 build %s\nCITY plugin: 0.10.1\nCity map: 448x448 full rebuild, 38 landmark buildings, stadium, park, plaza, 18 architecture profiles, 80-block scan volume\nResource pack SHA-1: %s\nWorldEdit: 7.3.8\nWorldGuard: 7.0.12\n' "$GITHUB_SHA" "$PAPER_BUILD" "$RESOURCE_PACK_SHA1" > dist/CITY-AWAKENING-Server/BUILD-INFO.txt
+          printf 'Source commit: %s\nPaper version: 1.21.1 build %s\nCITY plugin: 0.10.1\nCity map: 448x448 compact-street rebuild, 7-block main and 3-block district/local carriageways, 38 landmark buildings, stadium, park, plaza, 18 architecture profiles, 80-block scan volume\nResource pack SHA-1: %s\nWorldEdit: 7.3.8\nWorldGuard: 7.0.12\n' "$GITHUB_SHA" "$PAPER_BUILD" "$RESOURCE_PACK_SHA1" > dist/CITY-AWAKENING-Server/BUILD-INFO.txt
           test -f dist/CITY-AWAKENING-Server/plugins/CITY-AWAKENING-0.10.1.jar
           test -f dist/CITY-AWAKENING-Server/city_build/CITY-AWAKENING-GENERATED
-          grep -q 'complete-district-rebuild' dist/CITY-AWAKENING-Server/city_build/CITY-AWAKENING-GENERATED
+          grep -q 'compact-street-rebuild-448x448' dist/CITY-AWAKENING-Server/city_build/CITY-AWAKENING-GENERATED
           unzip -t dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip
           PACK_SHA1_CHECK="$(sha1sum dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip | awk '{print $1}')"
           grep -q "resource-pack-sha1=$PACK_SHA1_CHECK" dist/CITY-AWAKENING-Server/server.properties
