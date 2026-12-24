@@ -142,8 +142,10 @@ def main():
     assert list(motif_counts) == manifest_ids, "Myth-specific structural motif IDs/order mismatch"
     assert all(count == 3 for count in motif_counts.values()), motif_counts
     icon_block = generator.split("ICON_SIGILS = {", 1)[1].split("\n}\n\ndef draw_identity_sigil", 1)[0]
+    icon_entries = [line.strip().split(":", 1)[1] for line in icon_block.splitlines() if re.match(r'"[a-z0-9_]+":', line)]
     icon_ids = re.findall(r'"([a-z0-9_]+)":\[', icon_block)
     assert icon_ids == manifest_ids, "Myth-specific icon sigil IDs/order mismatch"
+    assert len(set(icon_entries)) == 50, "All 50 myth-specific icon sigils must have unique geometry"
     assert "def draw_identity_sigil(canvas, identity, palette):" in generator
     assert "draw_identity_sigil(c,identity,pal)" in generator
     assert "pixels=icon(kind,seed,pal,wid)" in generator
