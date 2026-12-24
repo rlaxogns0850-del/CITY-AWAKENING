@@ -26,10 +26,14 @@ class CityLayoutCoverageTest {
         return Files.readString(Path.of("src/main/java/kr/cityawakening/core/CityBlueprint.java"));
     }
 
-    private List<Footprint> buildings(String source) {
+    private String planSource() throws IOException {
+        return Files.readString(Path.of("src/main/java/kr/cityawakening/core/CitySitePlan.java"));
+    }
+
+    private List<Footprint> buildings(String plan) {
         Matcher matcher = Pattern.compile(
-            "building\\(\"[a-z0-9_]+\",\\s*(-?\\d+),\\s*(-?\\d+),\\s*(-?\\d+),\\s*(-?\\d+),\\s*\\d+,\\s*Style\\.")
-            .matcher(source);
+            "new Parcel\\(\"[a-z0-9_]+\",\\s*\"[A-Z_]+\",\\s*(-?\\d+),\\s*(-?\\d+),\\s*(-?\\d+),\\s*(-?\\d+),\\s*\\d+,\\s*\\d+,\\s*\\d+,\\s*\"[A-Z_]+\"")
+            .matcher(plan);
         List<Footprint> result = new ArrayList<>();
         while (matcher.find()) result.add(new Footprint(
             Integer.parseInt(matcher.group(1)), Integer.parseInt(matcher.group(2)),
@@ -80,7 +84,7 @@ class CityLayoutCoverageTest {
 
     @Test
     void allThirtyEightBuildingLotsAreInsideTheCityAndDoNotOverlapEachOther() throws IOException {
-        List<Footprint> lots = buildings(source());
+        List<Footprint> lots = buildings(planSource());
         assertEquals(38, lots.size(), "Expected 38 independently placed buildings");
         for (Footprint lot : lots) assertTrue(lot.insideMap(), "Building outside the 448x448 map: " + lot);
         for (int i = 0; i < lots.size(); i++) {
@@ -116,7 +120,7 @@ class CityLayoutCoverageTest {
     void buildingsAndSpecialLandmarksDoNotOccupyRoadCorridors() throws IOException {
         String src = source();
         List<Footprint> roads = roads();
-        List<Footprint> lots = new ArrayList<>(buildings(src));
+        List<Footprint> lots = new ArrayList<>(buildings(planSource()));
         lots.addAll(customLandmarks());
         for (Footprint lot : lots) {
             for (Footprint road : roads) {
@@ -128,7 +132,7 @@ class CityLayoutCoverageTest {
     @Test
     void stadiumParkHomesKiosksAndBusStopsHaveSeparatePlayableFootprints() throws IOException {
         String src = source();
-        List<Footprint> structures = buildings(src);
+        List<Footprint> structures = buildings(planSource());
         structures.addAll(customLandmarks());
         List<Footprint> roads = roads();
 
@@ -199,7 +203,7 @@ class CityLayoutCoverageTest {
         assertTrue(generator.contains("private static final int MAP_SIZE = 448;"));
         assertTrue(generator.contains("private static final int HEIGHT = 80;"));
         assertTrue(generator.contains("jobs.addAll(CityBlueprint.create());"));
-        assertTrue(generator.contains("CITY: AWAKENING city map v0.12.0 - compact-street-rebuild-448x448"));
+        assertTrue(generator.contains("CITY: AWAKENING city map v0.13.0 - human-scale-parcel-plan-448x448"));
     }
 
     @Test

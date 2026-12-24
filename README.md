@@ -14,6 +14,8 @@ Paper 1.21.1 / Java 21 기반 미래형 능력 배틀 서버 프로젝트입니�
 - `/city abilitystats top|all`로 50개 능력의 선택·액티브·궁극기 사용량을 확인하고, 데이터는 `plugins/CityAwakening/ability-usage.yml`에 저장.
 - 전투 HUD는 BossBar + Sidebar + ActionBar로 구성되며 ActionBar에서 현재 능력과 액티브/궁극기 쿨다운을 확인.
 
+설계·전투 상세 문서: [도시 건축 설계서](docs/CITY-ARCHITECTURAL-DESIGN-v0.13.0.md), [액티브 공격/이펙트 보완](docs/COMBAT-OFFENSE-REWORK-v0.10.1.md).
+
 ### v0.10.1 개발 QA 자료
 - 무기 모델 생성 전 50종 shape-dispatch coverage 검사로 3D 생성기 분기 누락을 차단.
 - 정적 능력 수치 범위 감사 보고서를 docs/ABILITY-BALANCE-BASELINE-v0.10.1.md에 생성.

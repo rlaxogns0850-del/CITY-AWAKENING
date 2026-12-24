@@ -573,7 +573,7 @@ def main():
     write_hud_font_resources()
     (RP / "pack.mcmeta").write_text(json.dumps({
         "pack": {"pack_format": 34,
-                 "description": "CITY: AWAKENING - 50 3D weapons and custom instant-heal supplies"}
+                 "description": "CITY: AWAKENING - 50 3D weapons, instant-heal supplies, and combat HUD glyphs"}
     },ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 
     lang_dir = RP / "assets" / "minecraft" / "lang"
