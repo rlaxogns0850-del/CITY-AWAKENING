@@ -38,55 +38,55 @@ public final class UniqueAbilityEngine {
 
     private static final Map<String, TechniqueText> TECHNIQUE_TEXT = Map.ofEntries(
         Map.entry("aether", new TechniqueText("전방 창격으로 적을 밀쳐냅니다.", "강화 창격과 충격파로 적을 공중에 띄웁니다.")),
-        Map.entry("atlas", new TechniqueText("거신의 진동파를 지면에 내려 주변 적을 밀쳐내며 피해를 줍니다.", "대지의 방벽을 폭발시켜 넓은 충격파와 큰 피해를 줍니다."))
+        Map.entry("atlas", new TechniqueText("거신의 진동파를 지면에 내려 주변 적을 밀쳐내며 피해를 줍니다.", "대지의 방벽을 폭발시켜 넓은 충격파와 큰 피해를 줍니다.")),
         Map.entry("helios", new TechniqueText("주변 적을 불태우고 실명시킵니다.", "더 넓은 화염으로 큰 피해와 실명을 줍니다.")),
-        Map.entry("selene", new TechniqueText("달빛 파편을 관통 사격하고 적의 위치를 드러내 둔화합니다.", "월식의 관통 화살을 발사해 더 강한 피해와 추적 표식을 남깁니다."))
-        Map.entry("nyx", new TechniqueText("암야의 단검 파편을 쏘고 투명화해 그림자 속으로 후퇴합니다.", "그림자 단검을 연속 발사한 뒤 기습과 암흑 연막을 펼칩니다."))
-        Map.entry("zephyr", new TechniqueText("질풍의 이중 검기가 전방을 가르며 적을 밀쳐냅니다.", "폭풍처럼 돌진해 교차하는 검기를 날리고 강화된 속도를 얻습니다."))
+        Map.entry("selene", new TechniqueText("달빛 파편을 관통 사격하고 적의 위치를 드러내 둔화합니다.", "월식의 관통 화살을 발사해 더 강한 피해와 추적 표식을 남깁니다.")),
+        Map.entry("nyx", new TechniqueText("암야의 단검 파편을 쏘고 투명화해 그림자 속으로 후퇴합니다.", "그림자 단검을 연속 발사한 뒤 기습과 암흑 연막을 펼칩니다.")),
+        Map.entry("zephyr", new TechniqueText("질풍의 이중 검기가 전방을 가르며 적을 밀쳐냅니다.", "폭풍처럼 돌진해 교차하는 검기를 날리고 강화된 속도를 얻습니다.")),
         Map.entry("gaia", new TechniqueText("대지 충격파로 적을 밀치고 둔화합니다.", "넓은 대지 충격파로 강한 피해를 줍니다.")),
         Map.entry("poseidon", new TechniqueText("주변 적을 끌어당기고 둔화합니다.", "더 넓은 해일로 먼 적까지 끌어당깁니다.")),
-        Map.entry("ares", new TechniqueText("전방에 전쟁의 검기를 날려 적을 베고 전투 능력을 끌어올립니다.", "연속 검기와 전투 강화를 함께 일으켜 전방의 적을 제압합니다."))
-        Map.entry("athena", new TechniqueText("현자의 방패를 투척해 적을 타격하고 자신과 아군을 보호합니다.", "방패의 귀환 충격파로 적을 공격하며 광역 보호막과 치유를 펼칩니다."))
-        Map.entry("hermes", new TechniqueText("초고속 돌진과 함께 전방을 가르는 연속 검격을 가합니다.", "빛처럼 돌진하며 긴 검격을 날려 전방의 적을 관통합니다."))
-        Map.entry("artemis", new TechniqueText("달빛 화살을 발사해 적을 관통하고 약화 표식을 남깁니다.", "강화된 사냥 화살로 먼 적을 관통하고 추적·약화합니다."))
+        Map.entry("ares", new TechniqueText("전방에 전쟁의 검기를 날려 적을 베고 전투 능력을 끌어올립니다.", "연속 검기와 전투 강화를 함께 일으켜 전방의 적을 제압합니다.")),
+        Map.entry("athena", new TechniqueText("현자의 방패를 투척해 적을 타격하고 자신과 아군을 보호합니다.", "방패의 귀환 충격파로 적을 공격하며 광역 보호막과 치유를 펼칩니다.")),
+        Map.entry("hermes", new TechniqueText("초고속 돌진과 함께 전방을 가르는 연속 검격을 가합니다.", "빛처럼 돌진하며 긴 검격을 날려 전방의 적을 관통합니다.")),
+        Map.entry("artemis", new TechniqueText("달빛 화살을 발사해 적을 관통하고 약화 표식을 남깁니다.", "강화된 사냥 화살로 먼 적을 관통하고 추적·약화합니다.")),
         Map.entry("hephaestus", new TechniqueText("주변을 불태우고 화염 저항을 얻습니다.", "강한 화염과 약화 효과를 넓게 퍼뜨립니다.")),
-        Map.entry("demeter", new TechniqueText("생명의 씨앗을 발사해 적을 공격하고 자신과 아군을 회복합니다.", "거대한 가시 씨앗을 쏘아 피해를 주고 아군을 크게 회복합니다."))
+        Map.entry("demeter", new TechniqueText("생명의 씨앗을 발사해 적을 공격하고 자신과 아군을 회복합니다.", "거대한 가시 씨앗을 쏘아 피해를 주고 아군을 크게 회복합니다.")),
         Map.entry("dionysus", new TechniqueText("혼란의 파동으로 주변 적을 약화합니다.", "넓은 파동으로 적을 더 오래 약화합니다.")),
         Map.entry("hades", new TechniqueText("주변 적의 생명력을 흡수하고 위더를 겁니다.", "더 넓은 범위에서 생명력을 강하게 흡수합니다.")),
-        Map.entry("persephone", new TechniqueText("장미 가시를 발사해 적을 중독시키고 아군을 치유합니다.", "지하의 장미 폭발로 적을 공격하고 강화 치유와 재생을 부여합니다."))
+        Map.entry("persephone", new TechniqueText("장미 가시를 발사해 적을 중독시키고 아군을 치유합니다.", "지하의 장미 폭발로 적을 공격하고 강화 치유와 재생을 부여합니다.")),
         Map.entry("thor", new TechniqueText("번개로 적을 타격하고 약화합니다.", "더 넓은 범위에 강력한 번개를 내립니다.")),
-        Map.entry("freya", new TechniqueText("마력 깃털을 쏘아 적을 꿰뚫고 공중 기동과 재생을 얻습니다.", "여신의 깃털 폭풍을 날려 적을 공격하고 강화 회복을 얻습니다."))
-        Map.entry("odin", new TechniqueText("룬 창을 투척해 적을 공격하고 주변의 적을 드러냅니다.", "현자의 룬 창을 강화해 관통 피해와 광역 약화 표식을 남깁니다."))
-        Map.entry("loki", new TechniqueText("환영 단검을 던진 뒤 투명화하고 기습적으로 돌진합니다.", "기만의 환영탄을 발사하고 투명 기습 후 실명 연막을 퍼뜨립니다."))
+        Map.entry("freya", new TechniqueText("마력 깃털을 쏘아 적을 꿰뚫고 공중 기동과 재생을 얻습니다.", "여신의 깃털 폭풍을 날려 적을 공격하고 강화 회복을 얻습니다.")),
+        Map.entry("odin", new TechniqueText("룬 창을 투척해 적을 공격하고 주변의 적을 드러냅니다.", "현자의 룬 창을 강화해 관통 피해와 광역 약화 표식을 남깁니다.")),
+        Map.entry("loki", new TechniqueText("환영 단검을 던진 뒤 투명화하고 기습적으로 돌진합니다.", "기만의 환영탄을 발사하고 투명 기습 후 실명 연막을 퍼뜨립니다.")),
         Map.entry("fenrir", new TechniqueText("도약하며 전방을 할퀴고 독을 겁니다.", "강화 도약과 긴 직선 공격으로 적을 중독시킵니다.")),
         Map.entry("jormungandr", new TechniqueText("적을 끌어당기고 독을 겁니다.", "더 넓은 범위의 적을 끌어당기고 중독시킵니다.")),
         Map.entry("valkyrie", new TechniqueText("보호막을 두르고 돌진하며 전방을 공격합니다.", "강화 방어와 강력한 돌격 공격을 연계합니다.")),
         Map.entry("ra", new TechniqueText("태양 화염으로 적을 태우고 실명시킵니다.", "더 넓은 태양 화염으로 강하게 제압합니다.")),
-        Map.entry("anubis", new TechniqueText("영혼의 심판탄을 발사해 적에게 위더 표식을 남깁니다.", "명계의 심판탄이 폭발해 광역 피해와 강한 위더를 남깁니다."))
-        Map.entry("isis", new TechniqueText("태양의 앙크 광탄으로 적을 타격하고 주변 아군을 회복합니다.", "부활의 빛을 폭발시켜 적을 공격하고 아군을 크게 치유합니다."))
-        Map.entry("horus", new TechniqueText("매의 급강하 검격으로 전방을 공격하고 적의 위치를 드러냅니다.", "하늘에서 급강하해 긴 전방을 베고 넓은 범위의 적을 탐지합니다."))
+        Map.entry("anubis", new TechniqueText("영혼의 심판탄을 발사해 적에게 위더 표식을 남깁니다.", "명계의 심판탄이 폭발해 광역 피해와 강한 위더를 남깁니다.")),
+        Map.entry("isis", new TechniqueText("태양의 앙크 광탄으로 적을 타격하고 주변 아군을 회복합니다.", "부활의 빛을 폭발시켜 적을 공격하고 아군을 크게 치유합니다.")),
+        Map.entry("horus", new TechniqueText("매의 급강하 검격으로 전방을 공격하고 적의 위치를 드러냅니다.", "하늘에서 급강하해 긴 전방을 베고 넓은 범위의 적을 탐지합니다.")),
         Map.entry("set", new TechniqueText("적을 끌어올려 공중에 띄웁니다.", "더 넓은 범위의 적을 끌어당겨 공중 제어합니다.")),
-        Map.entry("osiris", new TechniqueText("미라의 모래 충격파로 적을 공격하며 방어와 재생을 얻습니다.", "왕좌의 모래 폭풍이 광역 피해를 주고 강화 방어·재생을 부여합니다."))
+        Map.entry("osiris", new TechniqueText("미라의 모래 충격파로 적을 공격하며 방어와 재생을 얻습니다.", "왕좌의 모래 폭풍이 광역 피해를 주고 강화 방어·재생을 부여합니다.")),
         Map.entry("amaterasu", new TechniqueText("전방에 화염 검격을 날리고 불태웁니다.", "더 긴 화염 검격으로 넓은 전방을 공격합니다.")),
         Map.entry("susanoo", new TechniqueText("폭풍 충격파로 적을 밀치고 둔화합니다.", "더 넓고 강한 폭풍 충격파를 일으킵니다.")),
-        Map.entry("tsukuyomi", new TechniqueText("월영의 초승달 참격으로 전방을 베고 적에게 둔화를 겁니다.", "월식의 달빛 칼날이 넓은 전방을 베고 암흑 파동을 일으킵니다."))
-        Map.entry("izanagi", new TechniqueText("창세의 창격으로 전방을 베고 아군을 치유하며 보호막을 얻습니다.", "창세의 연속 참격과 강화 치유·흡수 보호막을 함께 펼칩니다."))
+        Map.entry("tsukuyomi", new TechniqueText("월영의 초승달 참격으로 전방을 베고 적에게 둔화를 겁니다.", "월식의 달빛 칼날이 넓은 전방을 베고 암흑 파동을 일으킵니다.")),
+        Map.entry("izanagi", new TechniqueText("창세의 창격으로 전방을 베고 아군을 치유하며 보호막을 얻습니다.", "창세의 연속 참격과 강화 치유·흡수 보호막을 함께 펼칩니다.")),
         Map.entry("izanami", new TechniqueText("위더 파동으로 주변 적을 약화합니다.", "더 넓고 강한 위더 파동을 방출합니다.")),
         Map.entry("indra", new TechniqueText("번개로 주변 적을 공격합니다.", "더 넓은 범위에 강력한 번개를 내립니다.")),
         Map.entry("agni", new TechniqueText("화염으로 적을 태우고 둔화합니다.", "더 넓은 화염으로 적을 태우고 둔화합니다.")),
         Map.entry("varuna", new TechniqueText("적을 끌어당기고 둔화합니다.", "더 넓은 범위의 적을 강하게 끌어당깁니다.")),
-        Map.entry("vayu", new TechniqueText("질풍 돌진과 함께 바람의 칼날을 전방으로 날립니다.", "초고속 돌진 후 넓은 바람 검기를 날리고 공중 기동을 얻습니다."))
+        Map.entry("vayu", new TechniqueText("질풍 돌진과 함께 바람의 칼날을 전방으로 날립니다.", "초고속 돌진 후 넓은 바람 검기를 날리고 공중 기동을 얻습니다.")),
         Map.entry("kali", new TechniqueText("충격파로 적을 약화하고 힘을 얻습니다.", "더 강한 충격파와 강화된 힘을 얻습니다.")),
         Map.entry("shiva", new TechniqueText("보호막과 둔화 충격파를 함께 사용합니다.", "더 강한 보호막과 넓은 충격파를 펼칩니다.")),
-        Map.entry("ganesha", new TechniqueText("수호의 상아 충격탄으로 적을 타격하고 아군을 치유합니다.", "장애를 부수는 거대한 상아 파동으로 적을 공격하고 광역 보호합니다."))
-        Map.entry("fenice", new TechniqueText("불사조의 깃불을 발사해 적을 태우고 재생 비행을 시작합니다.", "불사조의 화염 깃털을 날려 적을 공격하고 강화 재생과 비행을 얻습니다."))
+        Map.entry("ganesha", new TechniqueText("수호의 상아 충격탄으로 적을 타격하고 아군을 치유합니다.", "장애를 부수는 거대한 상아 파동으로 적을 공격하고 광역 보호합니다.")),
+        Map.entry("fenice", new TechniqueText("불사조의 깃불을 발사해 적을 태우고 재생 비행을 시작합니다.", "불사조의 화염 깃털을 날려 적을 공격하고 강화 재생과 비행을 얻습니다.")),
         Map.entry("griffin", new TechniqueText("도약한 뒤 전방을 강하게 공격합니다.", "더 높이 도약하고 긴 전방 공격을 가합니다.")),
         Map.entry("kraken", new TechniqueText("촉수의 힘으로 적을 끌어당기고 둔화합니다.", "더 넓은 범위의 적을 강하게 끌어당깁니다.")),
         Map.entry("chimera", new TechniqueText("화염과 독을 퍼뜨리고 적을 약화합니다.", "넓은 화염·독 공격과 약화 파동을 연계합니다.")),
         Map.entry("cerberus", new TechniqueText("강력한 위더 충격파와 힘 증가를 얻습니다.", "더 큰 피해를 주는 위더 충격파를 펼칩니다.")),
-        Map.entry("pegasus", new TechniqueText("비상의 창격으로 전방을 꿰뚫고 공중 기동과 속도를 얻습니다.", "천공 강하로 넓은 전방을 공격하고 강화된 비행 속도를 얻습니다."))
-        Map.entry("titan", new TechniqueText("거신의 발구름으로 주변 적에게 피해와 둔화를 주며 방어합니다.", "대지 분쇄 충격파로 광역 피해를 주고 초강화 방어를 얻습니다."))
-        Map.entry("oracle", new TechniqueText("예지의 별빛 광탄을 발사해 적을 공격하고 위치를 탐지합니다.", "예언의 별 폭우로 적을 연속 타격하고 넓은 약화 표식을 남깁니다."))
+        Map.entry("pegasus", new TechniqueText("비상의 창격으로 전방을 꿰뚫고 공중 기동과 속도를 얻습니다.", "천공 강하로 넓은 전방을 공격하고 강화된 비행 속도를 얻습니다.")),
+        Map.entry("titan", new TechniqueText("거신의 발구름으로 주변 적에게 피해와 둔화를 주며 방어합니다.", "대지 분쇄 충격파로 광역 피해를 주고 초강화 방어를 얻습니다.")),
+        Map.entry("oracle", new TechniqueText("예지의 별빛 광탄을 발사해 적을 공격하고 위치를 탐지합니다.", "예언의 별 폭우로 적을 연속 타격하고 넓은 약화 표식을 남깁니다.")),
     );
 
     static Set<String> descriptionIds() {
