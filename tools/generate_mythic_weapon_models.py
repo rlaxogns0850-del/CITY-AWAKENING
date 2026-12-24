@@ -611,7 +611,7 @@ def add_category_fittings(kind, add):
 
 
 
-def model_elements(kind,seed,identity):
+def model_elements(kind,seed,identity,pixels,palette):
     # All parts have real depth. Every ID gets independent proportions and a distinct crest.
     d=seed;w=0.75+(d[0]%5)*.12;z0=5.2+(d[1]%4)*.25;elements=[]
     def add(name,x1,y1,z1,x2,y2,z2,mat="metal",angle=0,origin=None,sprite=False):
@@ -875,6 +875,67 @@ def model_elements(kind,seed,identity):
         element["from"][2] = round(8.0 + (z1 - 8.0) * local_scale, 3)
         element["to"][2] = round(8.0 + (z2 - 8.0) * local_scale, 3)
 
+    # Add a true pixel-silhouette extrusion behind the icon face. Each 4x4 icon
+    # pixel cell becomes a 1x1 Minecraft cuboid run, so the transparent areas
+    # stay open and the weapon's actual outline has physical thickness.
+    mask = [[False for _ in range(16)] for _ in range(16)]
+    for gy in range(16):
+        for gx in range(16):
+            alpha = max(
+                pixels[gy*4+dy][gx*4+dx][3]
+                for dy in range(4) for dx in range(4)
+            )
+            mask[gy][gx] = alpha >= 32
+
+    components, seen = [], set()
+    for gy in range(16):
+        for gx in range(16):
+            if not mask[gy][gx] or (gx,gy) in seen:
+                continue
+            stack, component = [(gx,gy)], []
+            seen.add((gx,gy))
+            while stack:
+                px,py=stack.pop()
+                component.append((px,py))
+                for ny in range(max(0,py-1),min(16,py+2)):
+                    for nx in range(max(0,px-1),min(16,px+2)):
+                        if mask[ny][nx] and (nx,ny) not in seen:
+                            seen.add((nx,ny))
+                            stack.append((nx,ny))
+            components.append(component)
+    if not components:
+        raise ValueError(f"{identity} icon has no opaque silhouette pixels")
+    largest = max(range(len(components)), key=lambda n:len(components[n]))
+    kept = set(components[largest])
+    for n,component in enumerate(components):
+        if n != largest and len(component) >= 3:
+            kept.update(component)
+    for gy in range(16):
+        gx=0
+        run_index=0
+        while gx<16:
+            if (gx,gy) not in kept:
+                gx+=1
+                continue
+            start=gx
+            while gx<16 and (gx,gy) in kept:
+                gx+=1
+            end=gx
+            samples=[
+                pixels[gy*4+dy][px*4+dx][:3]
+                for px in range(start,end)
+                for dy in range(4) for dx in range(4)
+                if pixels[gy*4+dy][px*4+dx][3] >= 32
+            ]
+            avg=tuple(sum(c[k] for c in samples)//max(1,len(samples)) for k in range(3))
+            material_colors={"edge":palette[3],"accent":palette[1],"metal":palette[0],"gem":palette[2]}
+            material=min(
+                material_colors,
+                key=lambda key:sum((avg[k]-material_colors[key][k])**2 for k in range(3))
+            )
+            add(f"icon_voxel_{gy:02d}_{run_index:02d}",start,15-gy,6.35,end,16-gy,7.75,material)
+            run_index+=1
+
     if len(elements)<12:raise ValueError(f"{kind} generated too few parts: {len(elements)}")
     # First component is a textured 3D body, not a flat full-weapon plane.
     elements[0]["faces"]=bb.cube_faces("metal",sprite=True)
@@ -886,7 +947,7 @@ def save_png(path,width,height,pixels):
 
 def main():
     designs=read_designs();atlas=[[ (0,0,0,0) for _ in range(640)] for _ in range(320)]
-    sprite_hashes=set();geometry_hashes=set()
+    sprite_hashes=set();geometry_hashes=set();element_counts=[]
     for i,row in enumerate(designs):
         wid=row["id"];kind=KINDS[wid];seed=hashlib.sha256((wid+"|"+row["weapon"]+"|"+row["direction"]).encode()).digest();pal=colors(wid)
         pixels=icon(kind,seed,pal,wid);name=f"weapon_{i+1:02d}"
@@ -897,7 +958,8 @@ def main():
         swatches=[(*pal[3],255),(*pal[1],255),(*pal[0],255),(*pal[2],255)]
         mat=[[swatches[min(3,x//4)] for x in range(16)] for _ in range(16)]
         save_png(TEX/f"{name}_materials.png",16,16,mat)
-        elements=model_elements(kind,seed,wid)
+        elements=model_elements(kind,seed,wid,pixels,pal)
+        element_counts.append(len(elements))
         model=bb.model_json(i,elements)
         (MODEL/f"{name}.json").write_text(json.dumps(model,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
         source=bb.bbmodel_json(i,elements,TEX/f"{name}.png",TEX/f"{name}_materials.png")
@@ -906,7 +968,7 @@ def main():
         (SOURCE/f"{name}.bbmodel").write_text(json.dumps(source,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
         geometry_hashes.add(hashlib.sha256(json.dumps([(e["from"],e["to"],e.get("rotation")) for e in elements],sort_keys=True).encode()).hexdigest())
     save_png(TEX/"weapon_atlas.png",640,320,atlas)
-    manifest={"count":len(designs),"weapons":[{"id":r["id"],"figure":r["figure"],"weapon":r["weapon"],"kind":KINDS[r["id"]],"elements":len(model_elements(KINDS[r["id"]],hashlib.sha256((r["id"]+"|"+r["weapon"]+"|"+r["direction"]).encode()).digest(),r["id"]))} for r in designs],"unique_icons":len(sprite_hashes),"unique_geometries":len(geometry_hashes)}
+    manifest={"count":len(designs),"weapons":[{"id":r["id"],"figure":r["figure"],"weapon":r["weapon"],"kind":KINDS[r["id"]],"elements":element_counts[j]} for j,r in enumerate(designs)],"unique_icons":len(sprite_hashes),"unique_geometries":len(geometry_hashes)}
     (RP/"mythic-weapon-manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     readme = """# CITY: AWAKENING — Mythic Blockbench weapon sources v0.11.0
 
@@ -927,9 +989,9 @@ Open a `.bbmodel` file in Blockbench using File → Open Model. The model uses t
 Each ability ID has its own mythic anchor, weapon name, art-directed four-color palette, silhouette proportions, additional 3D geometry and separately composed 64×64 sigil. Do not replace these with shared rarity tiers or generic ornaments. The in-game weapon item uses CustomModelData 1–50; the ultimate mandala is a separate Nether Star item using CustomModelData 1001–1050.
 
 ## Grip and silhouette construction
-- The 64×64 weapon sprite is assigned only to one broad, shallow silhouette body. The full weapon image is never stretched across a narrow grip or a small decorative cube.
+- The 64×64 weapon sprite is assigned to one shallow icon face. A second layer of row-run cuboids extrudes the opaque pixel silhouette, so transparent parts remain open and the weapon outline has actual thickness. The full image is never stretched across a narrow grip or a small decorative cube.
 - Grips are rebuilt by weapon family: compact sword and dagger hilts, long polearm hafts, a two-handed scythe with separated grip zones, paired dagger hilts, a bow riser, and handholds for shields, gauntlets, fans and chain weapons.
-- Grip profiles use narrow cores, wrapped bands, metal ferrules and end caps so the handle reads as a deliberate part of the weapon instead of an oversized square stick.
+- Grip profiles use narrow cores, wrapped bands, metal ferrules and end caps so the handle reads as a deliberate part of the weapon instead of an oversized square stick. Blade, head, bow and ornament depth is compressed by weapon family: light weapons stay slim while hammers, axes and worn shields retain extra mass.
 - The visual direction takes broad inspiration from the readable, myth-themed and power-specific identity of Minecraft large-content weapons. It does not reproduce existing Mark Age weapon models or textures.
 
 The mythic figure and cultural motifs are design references. Unless a source explicitly attests an artifact, do not describe an inspired game weapon as a canonical historical weapon.
