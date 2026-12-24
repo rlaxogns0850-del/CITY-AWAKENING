@@ -627,7 +627,7 @@ jobs:
           RESOURCE_PACK_URL="https://github.com/rlaxogns0850-del/CITY-AWAKENING/releases/download/v0.11.0/CITY-AWAKENING-ResourcePack-v0.11.0.zip"
           test "${#RESOURCE_PACK_SHA1}" -eq 40
           {
-            printf '\n# Automatically delivered by CITY: AWAKENING v0.11.0\n'
+            printf '\n# CITY: AWAKENING v0.11.0 resource-pack delivery configuration\n'
             printf 'resource-pack=%s\n' "$RESOURCE_PACK_URL"
             printf 'resource-pack-sha1=%s\n' "$RESOURCE_PACK_SHA1"
             printf 'require-resource-pack=true\n'
