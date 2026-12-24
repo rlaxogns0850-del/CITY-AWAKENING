@@ -159,6 +159,8 @@ def main():
     assert "draw_identity_sigil(c,identity,pal)" in generator
     assert "pixels=icon(kind,seed,pal,wid)" in generator
     assert "apply_identity_silhouette(elements, identity)" in generator
+    assert "add_category_fittings(kind, add)" in generator
+    assert "mythic_relief_" not in generator, "Generic radial ornament ring must not return"
     assert "add_identity_parts(identity, add)" in generator
     source_readme = (SOURCE_DIR / "README.md").read_text(encoding="utf-8")
     assert "50 individually designed mythic weapon projects" in source_readme

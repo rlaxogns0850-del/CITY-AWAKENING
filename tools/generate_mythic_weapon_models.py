@@ -499,6 +499,28 @@ def add_identity_parts(identity, add):
     for part in IDENTITY_PARTS[identity]:
         add(*part)
 
+def add_category_fittings(kind, add):
+    """Add a form-specific construction fitting instead of another radial ornament."""
+    if kind == "spear":
+        add("spear_butt_cap",6.7,.4,6.2,9.3,1.5,9.8,"metal")
+    elif kind == "trident":
+        add("trident_neck_collar",5.7,8.8,4.6,10.3,9.8,11.4,"accent")
+    elif kind == "shield":
+        add("shield_hand_grip",6.1,6.8,3.9,9.9,8.6,5.4,"edge")
+    elif kind == "gauntlet":
+        add("gauntlet_wrist_bracer",3.4,1.2,4.5,12.6,3.0,11.5,"edge")
+    elif kind == "bow":
+        add("bow_upper_nock",6.8,13.8,5.0,9.2,15.0,11.0,"accent")
+    elif kind == "claw":
+        add("claw_joint_left",3.3,8.9,4.8,5.5,10.2,11.2,"accent")
+    elif kind == "triple":
+        add("triple_fang_mount",5.0,6.8,4.7,11.0,8.2,11.3,"edge")
+    elif kind == "crystal":
+        add("crystal_setting_base",5.2,4.0,4.3,10.8,6.4,11.7,"edge")
+    elif kind == "dual_swords":
+        add("dual_blade_fuller_left",3.5,9.0,4.5,4.3,14.5,5.2,"accent")
+
+
 def model_elements(kind,seed,identity):
     # All parts have real depth. Every ID gets independent proportions and a distinct crest.
     d=seed;w=0.75+(d[0]%5)*.12;z0=5.2+(d[1]%4)*.25;elements=[]
@@ -650,14 +672,8 @@ def model_elements(kind,seed,identity):
             add("signature_head",4,11,5,12,15.8,11,"metal",sprite=True)
     apply_identity_silhouette(elements, identity)
     add_identity_parts(identity, add)
-    # Five distinct mythic relief parts, all with real thickness and a per-ID radial offset.
-    phase=(d[6]%8)*math.pi/16
-    for j in range(5):
-        ang=phase+j*math.pi/4
-        x=8+4.4*math.cos(ang);y=8+4.4*math.sin(ang)
-        add(f"mythic_relief_{j}",x-.55,y-.9,4.7,x+.55,y+.9,11.3,"gem" if j==0 else "accent",22.5 if j%2 else -22.5,(x,y,8))
-    # Every weapon gets a different pommel / maker's seal position and dimensions.
-    r=.65+(d[7]%5)*.12
+    # The base silhouette already carries the weapon form; avoid a repeated radial ornament ring.
+    add_category_fittings(kind, add)
     add("maker_seal",8-r,2.2-r,4.6,8+r,2.2+r,11.4,"gem")
     if len(elements)<12:raise ValueError(f"{kind} generated too few parts: {len(elements)}")
     # First component is a textured 3D body, not a flat full-weapon plane.

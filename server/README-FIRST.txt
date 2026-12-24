@@ -135,3 +135,9 @@ CITY: AWAKENING — SERVER PACK v0.11.0
 - v0.9.18: 29개 주요 건물에 8종의 외관/옥상 건축 양식 적용
 - v0.9.19: 마인고 스타일 학교/병원/영화관/대저택/주택가 및 리소스팩 자동 적용
 - v0.11.0: 신화 기반 독립 무기 50종, Blockbench 편집 소스 50개, 궁극기 만다라 50종 및 수직 빛기둥 연출을 추가
+
+  
+PR/CI 미리보기 서버 패키지의 리소스팩:
+- 공개 Release가 생성되기 전 미리보기 ZIP은 공개되지 않은 다운로드 주소를 강제하지 않습니다.
+- 미리보기에서는 `CITY-AWAKENING-ResourcePack-v0.11.0.zip`을 Minecraft 클라이언트의 `.minecraft/resourcepacks`에 복사한 후 게임 내 설정에서 직접 선택하세요.
+- `BUILD-INFO.txt`의 `Resource pack delivery: manual-preview`는 수동 설치 미리보기를 의미합니다. 정식 Release는 `automatic-release`로 표기되며 자동 전송이 활성화됩니다.
