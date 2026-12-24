@@ -72,6 +72,7 @@ jobs:
           set -euo pipefail
           python -m json.tool resourcepack/pack.mcmeta >/dev/null
           python -m json.tool resourcepack/assets/minecraft/lang/ko_kr.json >/dev/null
+          python -m json.tool resourcepack/assets/cityawakening/font/hud.json >/dev/null
           test "$(python -c 'import json; print(json.load(open("resourcepack/pack.mcmeta"))["pack"]["pack_format"])')" = "34"
           python - <<'PY'
           import glob, json, struct, zlib
@@ -161,7 +162,16 @@ jobs:
               assert m['textures']['layer0'] == f'cityawakening:item/{model}'
               raw=Path(f'resourcepack/assets/cityawakening/textures/item/{model}.png').read_bytes()
               assert raw[:8] == b'\x89PNG\r\n\x1a\n' and struct.unpack('>II', raw[16:24]) == (64,64)
-          print('Validated 50 weapons plus 3 skinned instant-heal supplies')
+          font = json.load(open('resourcepack/assets/cityawakening/font/hud.json', encoding='utf-8'))
+          assert len(font['providers']) == 1
+          provider = font['providers'][0]
+          assert provider['type'] == 'bitmap'
+          assert provider['file'] == 'cityawakening:font/hud_icons.png'
+          assert provider['chars'] == ['\ue000\ue001\ue002\ue003']
+          hud_png = Path('resourcepack/assets/cityawakening/textures/font/hud_icons.png').read_bytes()
+          assert hud_png[:8] == b'\x89PNG\r\n\x1a\n'
+          assert struct.unpack('>II', hud_png[16:24]) == (64, 16)
+          print('Validated 50 weapons, 3 instant-heal supplies, and four HUD font glyphs')
           PY
       - name: Download Paper 1.21.1
         id: paper

@@ -484,6 +484,58 @@ def write_medical_supply_resources():
             json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+def write_hud_font_resources():
+    """Write four original 16px glyphs for the in-game ability ActionBar."""
+    atlas = Canvas(64, 16)
+    icons = []
+
+    ability = Canvas(16, 16)
+    ability.polygon([(8,1),(14,5),(12,12),(8,15),(4,12),(2,5)],
+                    rgba((27,54,85)), rgba((246,197,89)), 1)
+    ability.polygon([(8,3),(11,6),(8,12),(5,6)],
+                    rgba((91,196,223)), rgba((228,244,251)), 1)
+    ability.put(8,7,rgba((255,255,255)))
+    icons.append(ability)
+
+    active = Canvas(16,16)
+    active.polygon([(9,0),(3,9),(7,9),(5,16),(13,6),(9,6)],
+                   rgba((255,207,75)), rgba((117,67,25)), 1)
+    active.line(9,2,6,8,rgba((255,255,228)),1)
+    icons.append(active)
+
+    ultimate = Canvas(16,16)
+    ultimate.polygon([(8,0),(10,5),(15,5),(11,9),(13,15),(8,12),(3,15),(5,9),(1,5),(6,5)],
+                     rgba((202,157,255)), rgba((74,45,129)), 1)
+    ultimate.circle(8,7,2,rgba((255,255,255)))
+    icons.append(ultimate)
+
+    ready = Canvas(16,16)
+    ready.circle(8,8,7,rgba((66,194,130)),fill=False,thickness=2)
+    ready.line(4,8,7,11,rgba((236,255,246)),2)
+    ready.line(7,11,12,5,rgba((236,255,246)),2)
+    icons.append(ready)
+
+    for index, icon in enumerate(icons):
+        for y in range(16):
+            for x in range(16):
+                atlas.p[y][index*16+x] = icon.p[y][x]
+
+    font_texture = OUT / "textures" / "font" / "hud_icons.png"
+    font_definition = OUT / "font" / "hud.json"
+    write_png(font_texture, 64, 16, atlas.p)
+    font_definition.parent.mkdir(parents=True, exist_ok=True)
+    font_definition.write_text(json.dumps({
+        "providers": [{
+            "type": "bitmap",
+            "file": "cityawakening:font/hud_icons.png",
+            "ascent": 12,
+            "height": 16,
+            "chars": ["\ue000\ue001\ue002\ue003"]
+        }]
+    }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print("Generated CITY: AWAKENING HUD bitmap font: ability, active, ultimate, ready.")
+
+
 def main():
     atlas = [[(0,0,0,0) for _ in range(CELL*COLS)] for _ in range(CELL*ROWS)]
     TEXTURE_DIR.mkdir(parents=True, exist_ok=True)
@@ -518,6 +570,7 @@ def main():
     write_png(TEXTURE_DIR / "weapon_edge.png", 16, 16,
               [[rgba((17,25,42)) for _ in range(16)] for _ in range(16)])
     write_medical_supply_resources()
+    write_hud_font_resources()
     (RP / "pack.mcmeta").write_text(json.dumps({
         "pack": {"pack_format": 34,
                  "description": "CITY: AWAKENING - 50 3D weapons and custom instant-heal supplies"}
