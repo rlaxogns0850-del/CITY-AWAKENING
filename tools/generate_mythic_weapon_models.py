@@ -933,7 +933,7 @@ def model_elements(kind,seed,identity,pixels,palette):
                 material_colors,
                 key=lambda key:sum((avg[k]-material_colors[key][k])**2 for k in range(3))
             )
-            add(f"icon_voxel_{gy:02d}_{run_index:02d}",start,15-gy,6.35,end,16-gy,7.75,material)
+            add(f"icon_voxel_{gy:02d}_{run_index:02d}",start,15-gy,10.0,end,16-gy,13.0,material)
             run_index+=1
 
     if len(elements)<12:raise ValueError(f"{kind} generated too few parts: {len(elements)}")
