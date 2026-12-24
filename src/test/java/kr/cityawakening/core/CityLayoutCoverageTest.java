@@ -39,8 +39,8 @@ class CityLayoutCoverageTest {
 
     private List<Footprint> roads() {
         List<Footprint> result = new ArrayList<>();
-        result.add(new Footprint(-5, -224, 5, 223));
-        result.add(new Footprint(-224, -5, 223, 5));
+        result.add(new Footprint(-3, -224, 3, 223));
+        result.add(new Footprint(-224, -3, 223, 3));
         for (int axis : new int[]{-98, 98}) {
             result.add(new Footprint(axis - 2, -190, axis + 2, 189));
             result.add(new Footprint(-190, axis - 2, 189, axis + 2));
@@ -155,6 +155,18 @@ class CityLayoutCoverageTest {
             stopCount++;
         }
         assertEquals(4, stopCount);
+    }
+
+    @Test
+    void primaryAvenuesUseSevenBlockCarriagewaysAndTheBlueprintContainsNoFlowerDecor() throws IOException {
+        String src = source();
+        assertTrue(src.contains("box(-3, 0, -224, 3, 0, 223, Material.BLACK_CONCRETE)"));
+        assertTrue(src.contains("box(-224, 0, -3, 223, 0, 3, Material.BLACK_CONCRETE)"));
+        assertTrue(src.contains("Primary avenues are 7 blocks wide"));
+        assertFalse(src.contains("Material.FLOWER_POT"), "Flower pots are not part of the city decoration.");
+        assertFalse(src.contains("Material.POPPY"));
+        assertFalse(src.contains("Material.DANDELION"));
+        assertFalse(src.contains("Material.BLUE_ORCHID"));
     }
 
     @Test

@@ -49,18 +49,19 @@ final class CityBlueprint {
     private void foundationAndRoadGrid() {
         box(-224, 0, -224, 223, 0, 223, Material.STONE);
 
-        // Primary avenues are 11 blocks wide, with a dark asphalt carriageway,
-        // curbs and separated pedestrian edges.
-        box(-5, 0, -224, 5, 0, 223, Material.BLACK_CONCRETE);
-        box(-224, 0, -5, 223, 0, 5, Material.BLACK_CONCRETE);
-        box(-7, 0, -224, -6, 0, 223, Material.SMOOTH_STONE);
-        box(6, 0, -224, 7, 0, 223, Material.SMOOTH_STONE);
-        box(-224, 0, -7, 223, 0, -6, Material.SMOOTH_STONE);
-        box(-224, 0, 6, 223, 0, 7, Material.SMOOTH_STONE);
-        box(-9, 0, -224, -8, 0, 223, Material.LIGHT_GRAY_CONCRETE);
-        box(8, 0, -224, 9, 0, 223, Material.LIGHT_GRAY_CONCRETE);
-        box(-224, 0, -9, 223, 0, -8, Material.LIGHT_GRAY_CONCRETE);
-        box(-224, 0, 8, 223, 0, 9, Material.LIGHT_GRAY_CONCRETE);
+        // Primary avenues are 7 blocks wide for player-scale proportions.
+        // Two-block curbs and two-block pedestrian strips keep the road readable
+        // without making the carriageway dominate the city.
+        box(-3, 0, -224, 3, 0, 223, Material.BLACK_CONCRETE);
+        box(-224, 0, -3, 223, 0, 3, Material.BLACK_CONCRETE);
+        box(-5, 0, -224, -4, 0, 223, Material.SMOOTH_STONE);
+        box(4, 0, -224, 5, 0, 223, Material.SMOOTH_STONE);
+        box(-224, 0, -5, 223, 0, -4, Material.SMOOTH_STONE);
+        box(-224, 0, 4, 223, 0, 5, Material.SMOOTH_STONE);
+        box(-7, 0, -224, -6, 0, 223, Material.LIGHT_GRAY_CONCRETE);
+        box(6, 0, -224, 7, 0, 223, Material.LIGHT_GRAY_CONCRETE);
+        box(-224, 0, -7, 223, 0, -6, Material.LIGHT_GRAY_CONCRETE);
+        box(-224, 0, 6, 223, 0, 7, Material.LIGHT_GRAY_CONCRETE);
 
         // District avenues separate the four quadrants without swallowing the lots.
         for (int axis : new int[]{-98, 98}) {
@@ -936,7 +937,7 @@ final class CityBlueprint {
             box(x2 - 4, 1, z1 + 3, x2 - 2, 1, z1 + 5, Material.MOSS_BLOCK);
         } else {
             box(x1 + 2, 6, z2 - 2, x1 + 4, 8, z2 - 2, Material.BRICKS);
-            box(x2 - 4, 2, z1 + 2, x2 - 2, 2, z1 + 4, Material.FLOWER_POT);
+            box(x2 - 4, 2, z1 + 2, x2 - 2, 2, z1 + 4, Material.LANTERN);
         }
     }
 }
