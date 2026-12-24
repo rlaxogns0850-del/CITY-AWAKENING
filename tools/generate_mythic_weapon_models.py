@@ -674,7 +674,8 @@ def model_elements(kind,seed,identity):
     add_identity_parts(identity, add)
     # The base silhouette already carries the weapon form; avoid a repeated radial ornament ring.
     add_category_fittings(kind, add)
-    add("maker_seal",8-r,2.2-r,4.6,8+r,2.2+r,11.4,"gem")
+    seal_radius=.65+(d[7]%5)*.12
+    add("maker_seal",8-seal_radius,2.2-seal_radius,4.6,8+seal_radius,2.2+seal_radius,11.4,"gem")
     if len(elements)<12:raise ValueError(f"{kind} generated too few parts: {len(elements)}")
     # First component is a textured 3D body, not a flat full-weapon plane.
     elements[0]["faces"]=bb.cube_faces("metal",sprite=True)

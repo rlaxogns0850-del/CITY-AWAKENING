@@ -38,6 +38,8 @@ public final class AbilityManager implements Listener {
     private final NamespacedKey ultimateKey;
     private final NamespacedKey testWeaponKey;
     private final NamespacedKey testDropKey;
+    private final NamespacedKey testMandalaKey;
+    private final NamespacedKey testMandalaDropKey;
     private final Map<UUID, List<Ability>> offers = new HashMap<>();
     private final Map<UUID, Ability> selected = new HashMap<>();
     private final Map<UUID, Map<String, Long>> cooldowns = new HashMap<>();
@@ -51,6 +53,8 @@ public final class AbilityManager implements Listener {
         this.ultimateKey = new NamespacedKey(plugin, "city_ultimate");
         this.testWeaponKey = new NamespacedKey(plugin, "city_weapon_test");
         this.testDropKey = new NamespacedKey(plugin, "city_weapon_test_drop");
+        this.testMandalaKey = new NamespacedKey(plugin, "city_mandala_test");
+        this.testMandalaDropKey = new NamespacedKey(plugin, "city_mandala_test_drop");
         registerAbilities();
         Bukkit.getScheduler().runTaskTimer(plugin, this::applyPassives, 20L, 20L);
     }
@@ -249,6 +253,57 @@ public final class AbilityManager implements Listener {
         player.sendMessage(ChatColor.GREEN + "CITY 무기 50종을 모두 소환했습니다. 인벤토리 지급: "
             + (testWeapons.size() - droppedCount) + "개 / 바닥 지급: " + droppedCount + "개");
         player.sendMessage(ChatColor.GRAY + "리소스팩을 켜면 1~50번 무기 모델을 확인할 수 있습니다. 다시 실행하면 이전 테스트 무기 묶음을 교체합니다.");
+    }
+
+    /**
+     * Gives all 50 deity-specific ultimate mandala items for visual testing.
+     * Repeated calls replace the previous batch; overflow is dropped and tagged safely.
+     */
+    public void giveAllMandalaItemsForTesting(Player player) {
+        removePreviousTestMandalaItems(player);
+        List<ItemStack> testItems = new ArrayList<>(abilities.size());
+        for (Ability ability : abilities) {
+            ItemStack item = createUltimateItem(ability);
+            ItemMeta meta = item.getItemMeta();
+            meta.getPersistentDataContainer().set(testMandalaKey, PersistentDataType.BYTE, (byte) 1);
+            item.setItemMeta(meta);
+            testItems.add(item);
+        }
+
+        Map<Integer, ItemStack> overflow = player.getInventory().addItem(testItems.toArray(ItemStack[]::new));
+        int droppedCount = 0;
+        for (ItemStack itemStack : overflow.values()) {
+            Item dropped = player.getWorld().dropItemNaturally(player.getLocation(), itemStack);
+            dropped.getPersistentDataContainer().set(testMandalaDropKey, PersistentDataType.BYTE, (byte) 1);
+            dropped.setPickupDelay(20);
+            droppedCount += itemStack.getAmount();
+        }
+        player.updateInventory();
+        player.sendMessage(ChatColor.LIGHT_PURPLE + "궁극기 만다라 50종을 모두 소환했습니다. 인벤토리 지급: "
+            + (testItems.size() - droppedCount) + "개 / 바닥 지급: " + droppedCount + "개");
+        player.sendMessage(ChatColor.GRAY + "네더의 별 CMD 1001~1050을 확인하세요. 다시 실행하면 이전 테스트 묶음을 교체합니다.");
+    }
+
+    private void removePreviousTestMandalaItems(Player player) {
+        var inventory = player.getInventory();
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            ItemStack existing = inventory.getItem(slot);
+            if (existing == null || !existing.hasItemMeta()) continue;
+            if (existing.getItemMeta().getPersistentDataContainer().has(testMandalaKey, PersistentDataType.BYTE)) {
+                inventory.setItem(slot, null);
+            }
+        }
+        ItemStack offhand = player.getInventory().getItemInOffHand();
+        if (offhand.hasItemMeta()
+            && offhand.getItemMeta().getPersistentDataContainer().has(testMandalaKey, PersistentDataType.BYTE)) {
+            player.getInventory().setItemInOffHand(null);
+        }
+        for (var nearby : player.getNearbyEntities(8.0, 8.0, 8.0)) {
+            if (nearby instanceof Item dropped
+                && dropped.getPersistentDataContainer().has(testMandalaDropKey, PersistentDataType.BYTE)) {
+                dropped.remove();
+            }
+        }
     }
 
     private void removePreviousTestWeapons(Player player) {
