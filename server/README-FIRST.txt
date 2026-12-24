@@ -110,6 +110,7 @@ CITY: AWAKENING — SERVER PACK v0.11.0
 - /city buildcancel
 - /city reload
 - /city weapons all — 로비에서 무기 50종 테스트 소환. 리소스팩 활성화 필요.
+- /city mandalas all — 로비에서 궁극기 만다라 50종 테스트 소환. 리소스팩 활성화 필요.
 
 주요 시스템
 - 개인전 / 팀전, RED / BLUE 균형 배정, 아군 공격 방지
