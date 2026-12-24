@@ -141,6 +141,12 @@ def main():
             motif_counts[current_id] += 1
     assert list(motif_counts) == manifest_ids, "Myth-specific structural motif IDs/order mismatch"
     assert all(count == 3 for count in motif_counts.values()), motif_counts
+    icon_block = generator.split("ICON_SIGILS = {", 1)[1].split("\n}\n\ndef draw_identity_sigil", 1)[0]
+    icon_ids = re.findall(r\'"([a-z0-9_]+)":\\[\', icon_block)
+    assert icon_ids == manifest_ids, "Myth-specific icon sigil IDs/order mismatch"
+    assert "def draw_identity_sigil(canvas, identity, palette):" in generator
+    assert "draw_identity_sigil(c,identity,pal)" in generator
+    assert "pixels=icon(kind,seed,pal,wid)" in generator
     assert "apply_identity_silhouette(elements, identity)" in generator
     assert "add_identity_parts(identity, add)" in generator
     assert (SOURCE_DIR / "README.md").is_file()
