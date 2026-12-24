@@ -58,7 +58,7 @@ class WeaponTestSummonWiringTest {
         assertTrue(command.contains("args[1].equalsIgnoreCase(\"all\")"));
         assertTrue(command.contains("manager.getState() != MatchState.LOBBY"));
         assertTrue(command.contains("plugin.getAbilityManager().giveAllMandalaItemsForTesting(player)"));
-        assertTrue(command.contains('args[0].equalsIgnoreCase("mandalas")'));
+        assertTrue(command.contains("args[0].equalsIgnoreCase(\"mandalas\")"));
         assertTrue(plugin.contains("mandalas all"));
     }
 

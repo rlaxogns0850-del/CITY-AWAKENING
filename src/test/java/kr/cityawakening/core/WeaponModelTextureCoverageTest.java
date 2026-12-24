@@ -28,8 +28,7 @@ class WeaponModelTextureCoverageTest {
 
         String kinds = generator.split("KINDS=\\{", 2)[1].split("\\n}", 2)[0];
         long kindCount = kinds.lines()
-            .filter(line -> line.matches("\"[a-z0-9_]+\":\"[a-z_]+\"", 0) ||
-                line.matches("\"[a-z0-9_]+\":\"[a-z_]+\","))
+            .filter(line -> line.matches("\"[a-z0-9_]+\":\"[a-z_]+\",?"))
             .count();
         assertEquals(50, kindCount, "The model generator must define 50 individual weapon forms.");
 
@@ -48,7 +47,7 @@ class WeaponModelTextureCoverageTest {
         assertTrue(generator.contains("draw_identity_sigil(c,identity,pal)"));
         assertTrue(generator.contains("pixels=icon(kind,seed,pal,wid)"));
         assertTrue(generator.contains("elements=model_elements(kind,seed,wid)"));
-        assertTrue(generator.contains('(SOURCE/f"{name}.bbmodel").write_text'));
+        assertTrue(generator.contains("(SOURCE/f\"{name}.bbmodel\").write_text"));
         assertTrue(validator.contains("All 50 weapon palettes must be individually unique"));
         assertTrue(validator.contains("All 50 myth-specific icon sigils must have unique geometry"));
         assertTrue(validator.contains("50 individually designed mythic weapon projects"));
@@ -64,8 +63,8 @@ class WeaponModelTextureCoverageTest {
         assertTrue(generator.contains("from generate_mythic_weapon_models import ICON_SIGILS, WEAPON_PALETTES"));
         assertTrue(generator.contains("def material_texture(v,index):"));
         assertTrue(generator.contains("strokes=ICON_SIGILS[v[\"id\"]]"));
-        assertTrue(generator.contains('uv=[tile_x,0,tile_x+4,16]'));
-        assertTrue(generator.contains('save_png(TEX/(v["id"]+"_materials.png"),material_texture(v,i))'));
+        assertTrue(generator.contains("uv=[tile_x,0,tile_x+4,16]"));
+        assertTrue(generator.contains("save_png(TEX/(v[\"id\"]+\"_materials.png\"),material_texture(v,i))"));
         assertTrue(validator.contains("Mandala material palettes are not all distinct"));
         assertTrue(validator.contains("sigil_elements"));
         assertTrue(validator.contains("Mandala 3D geometries are not all distinct"));
