@@ -132,7 +132,245 @@ def icon(kind,seed,pal):
         c.circle(x,y,1.5,b,1)
     return c.p
 
-def model_elements(kind,seed):
+
+# Per-identity proportions and structural motifs. These are deliberately authored
+# from the design bible rather than derived from a hash or a shared rarity tier.
+SILHOUETTE_TUNING = {
+"aether":(.86,.98),"atlas":(.98,.86),"helios":(.94,.92),"selene":(.84,.99),"nyx":(.82,.88),
+"zephyr":(.98,.94),"gaia":(.99,.86),"poseidon":(.92,.98),"ares":(.98,.89),"athena":(.98,.98),
+"hermes":(.84,.92),"artemis":(.82,.99),"hephaestus":(.98,.86),"demeter":(.88,.98),"dionysus":(.92,.99),
+"hades":(.98,.92),"persephone":(.90,.99),"thor":(.99,.82),"freya":(.82,.99),"odin":(.84,.99),
+"loki":(.88,.90),"fenrir":(.86,.92),"jormungandr":(.98,.86),"valkyrie":(.90,.99),"ra":(.92,.99),
+"anubis":(.90,.94),"isis":(.90,.99),"horus":(.82,.92),"set":(.99,.86),"osiris":(.90,.98),
+"amaterasu":(.84,.99),"susanoo":(.92,.97),"tsukuyomi":(.99,.90),"izanagi":(.84,.99),"izanami":(.88,.98),
+"indra":(.99,.88),"agni":(.86,.99),"varuna":(.98,.86),"vayu":(.82,.99),"kali":(.99,.86),
+"shiva":(.92,.99),"ganesha":(.99,.98),"fenice":(.82,.99),"griffin":(.98,.90),"kraken":(.99,.86),
+"chimera":(.98,.88),"cerberus":(.99,.84),"pegasus":(.84,.99),"titan":(.99,.82),"oracle":(.90,.99)
+}
+
+# [name, from-x, from-y, from-z, to-x, to-y, to-z, material, rotation, rotation-origin]
+# All additions are 3D cuboids. They alter each silhouette and carry recognizable
+# mythology-specific construction, not just a color or random stud variation.
+IDENTITY_PARTS = {
+"aether":[
+("aether_sky_fin_l",1.2,12.0,5.2,5.8,15.2,10.8,"gem",-22.5,(3.5,13.6,8)),
+("aether_sky_fin_r",10.2,12.0,5.2,14.8,15.2,10.8,"gem",22.5,(12.5,13.6,8)),
+("aether_airfoil_socket",5.8,10.8,4.8,10.2,12.0,11.2,"accent",0,None)],
+"atlas":[
+("atlas_load_ring",2.5,3.0,4.8,13.5,5.0,11.2,"accent",0,None),
+("atlas_celestial_plate",3.2,10.8,4.6,12.8,14.2,11.4,"gem",0,None),
+("atlas_knuckle_bar",2.2,7.0,4.4,13.8,8.4,11.6,"metal",0,None)],
+"helios":[
+("helios_solar_disc",4.0,11.0,4.2,12.0,15.0,11.8,"gem",0,None),
+("helios_ray_left",1.5,12.2,5.2,4.3,14.0,10.8,"accent",-22.5,(2.9,13.1,8)),
+("helios_ray_right",11.7,12.2,5.2,14.5,14.0,10.8,"accent",22.5,(13.1,13.1,8))],
+"selene":[
+("selene_crescent_outer_l",1.0,11.2,5.1,5.0,15.5,10.9,"gem",22.5,(3,13,8)),
+("selene_crescent_inner_r",11.0,11.2,5.1,15.0,15.5,10.9,"accent",-22.5,(13,13,8)),
+("selene_phase_rivet",6.4,8.5,4.8,9.6,10.5,11.2,"gem",0,None)],
+"nyx":[
+("nyx_void_guard_l",3.0,8.0,4.5,5.8,10.8,11.5,"edge",-22.5,(4.4,9.4,8)),
+("nyx_void_guard_r",10.2,8.0,4.5,13.0,10.8,11.5,"edge",22.5,(11.6,9.4,8)),
+("nyx_absence_spine",7.1,11.0,4.6,8.9,15.8,11.4,"gem",0,None)],
+"zephyr":[
+("zephyr_swept_fin_left",1.0,9.0,5.2,4.8,14.5,10.8,"accent",-22.5,(2.9,11.8,8)),
+("zephyr_swept_fin_right",11.2,8.8,5.2,15.0,14.8,10.8,"gem",22.5,(13,11.7,8)),
+("zephyr_crossgrip",5.0,5.0,4.8,11.0,6.4,11.2,"edge",0,None)],
+"gaia":[
+("gaia_strata_upper",2.0,11.5,4.6,14.0,13.5,11.4,"edge",0,None),
+("gaia_strata_lower",3.0,13.6,4.8,13.0,15.6,11.2,"gem",0,None),
+("gaia_root_brace",4.0,8.8,4.7,12.0,11.0,11.3,"accent",22.5,(8,10,8))],
+"poseidon":[
+("poseidon_wave_tine_l",1.4,12.0,5.0,5.2,16.0,11.0,"gem",-22.5,(3.3,14,8)),
+("poseidon_wave_tine_r",10.8,12.0,5.0,14.6,16.0,11.0,"gem",22.5,(12.7,14,8)),
+("poseidon_tidal_socket",4.8,9.2,4.7,11.2,11.5,11.3,"accent",0,None)],
+"ares":[
+("ares_counterblade_l",0.8,11.0,4.8,4.8,14.8,11.2,"metal",-22.5,(2.8,13,8)),
+("ares_counterblade_r",11.2,11.0,4.8,15.2,14.8,11.2,"accent",22.5,(13.2,13,8)),
+("ares_bloodgroove",6.2,13.8,4.6,9.8,15.8,11.4,"gem",0,None)],
+"athena":[
+("athena_owl_wings_l",2.0,8.8,4.6,6.4,12.4,11.4,"accent",-22.5,(4.2,10.6,8)),
+("athena_owl_wings_r",9.6,8.8,4.6,14.0,12.4,11.4,"accent",22.5,(11.8,10.6,8)),
+("athena_gorgon_boss",6.0,11.8,4.2,10.0,15.0,11.8,"gem",0,None)],
+"hermes":[
+("hermes_wing_guard_l",1.2,8.8,4.8,6.6,11.0,11.2,"gem",-22.5,(3.9,10,8)),
+("hermes_wing_guard_r",9.4,8.8,4.8,14.8,11.0,11.2,"accent",22.5,(12.1,10,8)),
+("hermes_serpent_grip",6.4,3.0,4.7,9.6,6.4,11.3,"edge",22.5,(8,4.7,8))],
+"artemis":[
+("artemis_recurve_l",0.8,9.8,5.0,4.8,15.6,11.0,"gem",-22.5,(2.8,12.7,8)),
+("artemis_recurve_r",11.2,9.8,5.0,15.2,15.6,11.0,"gem",22.5,(13.2,12.7,8)),
+("artemis_sight_notch",6.8,11.2,4.5,9.2,14.0,11.5,"accent",0,None)],
+"hephaestus":[
+("hephaestus_anvil_face",1.2,11.2,4.6,14.8,15.6,11.4,"metal",0,None),
+("hephaestus_heat_vent_l",2.4,9.8,4.5,4.8,11.0,11.5,"accent",0,None),
+("hephaestus_heat_vent_r",11.2,9.8,4.5,13.6,11.0,11.5,"accent",0,None)],
+"demeter":[
+("demeter_harvest_hook",9.2,11.4,4.8,15.4,15.6,11.2,"gem",22.5,(12.3,13.5,8)),
+("demeter_grain_cluster_l",2.0,12.4,4.8,5.0,15.0,11.2,"accent",-22.5,(3.5,13.7,8)),
+("demeter_grain_cluster_r",5.0,13.8,4.8,8.0,16.0,11.2,"gem",0,None)],
+"dionysus":[
+("dionysus_pinecone_tip",5.2,12.8,4.6,10.8,16.0,11.4,"gem",0,None),
+("dionysus_vine_left",2.8,7.0,4.7,5.0,12.2,11.3,"accent",22.5,(3.9,9.6,8)),
+("dionysus_vine_right",11.0,5.6,4.7,13.2,10.8,11.3,"gem",-22.5,(12.1,8.2,8))],
+"hades":[
+("hades_obsidian_socket",4.0,11.0,4.4,12.0,14.8,11.6,"edge",0,None),
+("hades_chain_link_l",1.6,8.6,4.8,5.2,11.6,11.2,"accent",22.5,(3.4,10.1,8)),
+("hades_chain_link_r",10.8,7.4,4.8,14.4,10.4,11.2,"accent",-22.5,(12.6,8.9,8))],
+"persephone":[
+("persephone_petal_l",1.4,11.0,4.7,5.2,15.0,11.3,"gem",-22.5,(3.3,13,8)),
+("persephone_petal_r",10.8,11.0,4.7,14.6,15.0,11.3,"accent",22.5,(12.7,13,8)),
+("persephone_bloom_core",6.0,12.6,4.4,10.0,16.0,11.6,"gem",0,None)],
+"thor":[
+("thor_mjolnir_compact_head",2.0,11.2,4.4,14.0,15.8,11.6,"metal",0,None),
+("thor_mjolnir_sidecap_l",0.8,11.8,4.7,2.6,15.2,11.3,"accent",0,None),
+("thor_mjolnir_sidecap_r",13.4,11.8,4.7,15.2,15.2,11.3,"gem",0,None)],
+"freya":[
+("freya_falcon_vane_l",1.0,8.2,4.8,6.0,12.0,11.2,"accent",-22.5,(3.5,10.1,8)),
+("freya_falcon_vane_r",10.0,10.0,4.8,15.0,14.0,11.2,"gem",22.5,(12.5,12,8)),
+("freya_brisingamen_stud",6.0,12.0,4.4,10.0,15.8,11.6,"accent",0,None)],
+"odin":[
+("odin_gungnir_needle",6.9,13.8,4.5,9.1,16.0,11.5,"gem",0,None),
+("odin_rune_socket_l",4.8,10.8,4.7,6.6,12.8,11.3,"accent",0,None),
+("odin_rune_socket_r",9.4,10.8,4.7,11.2,12.8,11.3,"accent",0,None)],
+"loki":[
+("loki_interlock_l",1.4,10.0,4.7,6.0,13.2,11.3,"edge",22.5,(3.7,11.6,8)),
+("loki_interlock_r",10.0,8.4,4.7,14.6,11.6,11.3,"gem",-22.5,(12.3,10,8)),
+("loki_split_edge",7.4,12.4,4.4,10.0,16.0,11.6,"accent",22.5,(8.7,14.2,8))],
+"fenrir":[
+("fenrir_fang_tip",5.8,12.8,4.4,10.2,16.0,11.6,"gem",0,None),
+("fenrir_binding_ring_l",2.4,6.0,4.7,5.6,7.8,11.3,"accent",0,None),
+("fenrir_binding_ring_r",10.4,6.0,4.7,13.6,7.8,11.3,"accent",0,None)],
+"jormungandr":[
+("jormungandr_scale_l",1.0,8.0,4.7,5.0,10.4,11.3,"accent",22.5,(3,9.2,8)),
+("jormungandr_scale_r",11.0,8.0,4.7,15.0,10.4,11.3,"accent",-22.5,(13,9.2,8)),
+("jormungandr_serpent_head",4.8,13.0,4.4,11.2,16.0,11.6,"gem",0,None)],
+"valkyrie":[
+("valkyrie_wing_socket_l",1.2,10.8,4.7,5.8,14.0,11.3,"accent",-22.5,(3.5,12.4,8)),
+("valkyrie_wing_socket_r",10.2,10.8,4.7,14.8,14.0,11.3,"accent",22.5,(12.5,12.4,8)),
+("valkyrie_lance_counterweight",6.5,2.2,4.8,9.5,4.8,11.2,"edge",0,None)],
+"ra":[
+("ra_solar_disk",4.8,11.8,4.2,11.2,16.0,11.8,"gem",0,None),
+("ra_uraeus_l",2.6,10.8,4.7,5.4,14.2,11.3,"accent",22.5,(4,12.5,8)),
+("ra_uraeus_r",10.6,10.8,4.7,13.4,14.2,11.3,"accent",-22.5,(12,12.5,8))],
+"anubis":[
+("anubis_maat_feather",2.0,10.8,4.6,5.6,15.6,11.4,"gem",-22.5,(3.8,13.2,8)),
+("anubis_khopesh_tip",10.8,11.0,4.6,15.0,15.8,11.4,"edge",22.5,(12.9,13.4,8)),
+("anubis_judgement_socket",6.0,10.0,4.4,10.0,13.0,11.6,"accent",0,None)],
+"isis":[
+("isis_wing_collar_l",1.2,10.2,4.6,6.0,13.6,11.4,"accent",-22.5,(3.6,11.9,8)),
+("isis_wing_collar_r",10.0,10.2,4.6,14.8,13.6,11.4,"accent",22.5,(12.4,11.9,8)),
+("isis_ankh_crossbar",4.0,8.8,4.4,12.0,10.0,11.6,"gem",0,None)],
+"horus":[
+("horus_talon_l",0.8,11.2,4.7,4.8,16.0,11.3,"gem",-22.5,(2.8,13.6,8)),
+("horus_talon_r",11.2,11.2,4.7,15.2,16.0,11.3,"gem",22.5,(13.2,13.6,8)),
+("horus_eye_guard",5.8,8.8,4.4,10.2,11.2,11.6,"accent",0,None)],
+"set":[
+("set_storm_hook_l",1.0,10.2,4.7,5.4,14.4,11.3,"edge",-22.5,(3.2,12.3,8)),
+("set_storm_hook_r",10.6,10.2,4.7,15.0,14.4,11.3,"edge",22.5,(12.8,12.3,8)),
+("set_desert_spike",6.0,13.4,4.4,10.0,16.0,11.6,"gem",0,None)],
+"osiris":[
+("osiris_crook_crossguard",1.2,8.8,4.6,14.8,10.4,11.4,"accent",0,None),
+("osiris_flail_weight",11.0,11.0,4.6,15.2,15.2,11.4,"gem",22.5,(13.1,13.1,8)),
+("osiris_regrowth_spine",6.8,11.0,4.6,9.2,15.6,11.4,"edge",0,None)],
+"amaterasu":[
+("amaterasu_mirror_tsuba",4.0,8.8,4.5,12.0,11.6,11.5,"gem",0,None),
+("amaterasu_sun_edge",7.0,12.0,4.5,9.0,16.0,11.5,"accent",0,None),
+("amaterasu_hilt_wrap",6.0,3.0,4.6,10.0,5.0,11.4,"edge",0,None)],
+"susanoo":[
+("susanoo_wave_hamon",4.6,12.2,4.5,6.4,15.4,11.5,"gem",22.5,(5.5,13.8,8)),
+("susanoo_serpent_scale_l",2.0,9.8,4.7,5.0,11.8,11.3,"accent",0,None),
+("susanoo_serpent_scale_r",11.0,9.8,4.7,14.0,11.8,11.3,"accent",0,None)],
+"tsukuyomi":[
+("tsukuyomi_fan_crescent_l",0.8,11.4,4.6,4.2,15.6,11.4,"gem",-22.5,(2.5,13.5,8)),
+("tsukuyomi_fan_crescent_r",11.8,11.4,4.6,15.2,15.6,11.4,"gem",22.5,(13.5,13.5,8)),
+("tsukuyomi_moon_rivet",6.2,5.0,4.4,9.8,8.6,11.6,"accent",0,None)],
+"izanagi":[
+("izanagi_creation_drop",6.0,13.2,4.3,10.0,16.0,11.7,"gem",0,None),
+("izanagi_spiral_l",2.0,10.0,4.7,5.4,12.8,11.3,"accent",22.5,(3.7,11.4,8)),
+("izanagi_spiral_r",10.6,10.0,4.7,14.0,12.8,11.3,"accent",-22.5,(12.3,11.4,8))],
+"izanami":[
+("izanami_ash_hook",9.0,11.8,4.6,15.2,15.8,11.4,"edge",22.5,(12.1,13.8,8)),
+("izanami_wither_branch_l",2.0,11.4,4.7,5.4,14.6,11.3,"accent",-22.5,(3.7,13,8)),
+("izanami_wither_branch_r",6.0,13.8,4.7,9.0,16.0,11.3,"gem",0,None)],
+"indra":[
+("indra_vajra_prong_l",0.8,11.0,4.5,4.8,15.0,11.5,"gem",-22.5,(2.8,13,8)),
+("indra_vajra_prong_r",11.2,11.0,4.5,15.2,15.0,11.5,"gem",22.5,(13.2,13,8)),
+("indra_vajra_hub",6.0,10.0,4.2,10.0,12.4,11.8,"accent",0,None)],
+"agni":[
+("agni_flame_tongue_l",1.4,11.4,4.6,5.2,15.8,11.4,"gem",-22.5,(3.3,13.6,8)),
+("agni_flame_tongue_r",10.8,11.4,4.6,14.6,15.8,11.4,"accent",22.5,(12.7,13.6,8)),
+("agni_altar_socket",6.0,9.8,4.4,10.0,12.0,11.6,"edge",0,None)],
+"varuna":[
+("varuna_makara_head",5.0,13.0,4.4,11.0,16.0,11.6,"gem",0,None),
+("varuna_noose_l",1.2,8.6,4.7,5.0,11.4,11.3,"accent",22.5,(3.1,10,8)),
+("varuna_noose_r",11.0,8.6,4.7,14.8,11.4,11.3,"accent",-22.5,(12.9,10,8))],
+"vayu":[
+("vayu_wind_streamer_l",0.8,7.8,4.8,3.2,14.8,11.2,"accent",-22.5,(2,11.3,8)),
+("vayu_wind_streamer_r",12.8,7.8,4.8,15.2,14.8,11.2,"gem",22.5,(14,11.3,8)),
+("vayu_airfoil_grip",6.0,5.0,4.5,10.0,9.0,11.5,"edge",0,None)],
+"kali":[
+("kali_broad_edge",2.0,11.4,4.5,14.0,16.0,11.5,"edge",22.5,(8,13.7,8)),
+("kali_dark_guard",2.0,8.6,4.7,14.0,10.0,11.3,"accent",0,None),
+("kali_red_spine",7.2,12.2,4.4,8.8,16.0,11.6,"gem",0,None)],
+"shiva":[
+("shiva_trishula_center",6.2,12.0,4.3,9.8,16.0,11.7,"gem",0,None),
+("shiva_trishula_side_l",1.4,10.4,4.7,5.0,14.6,11.3,"accent",-22.5,(3.2,12.5,8)),
+("shiva_damaru",10.8,8.0,4.4,14.0,11.0,11.6,"edge",22.5,(12.4,9.5,8))],
+"ganesha":[
+("ganesha_trunk_curve_l",1.0,7.8,4.7,5.0,10.8,11.3,"edge",-22.5,(3,9.3,8)),
+("ganesha_trunk_curve_r",10.0,9.0,4.7,14.0,12.0,11.3,"edge",22.5,(12,10.5,8)),
+("ganesha_lotus_boss",5.8,12.0,4.3,10.2,15.8,11.7,"gem",0,None)],
+"fenice":[
+("fenice_phoenix_vane_l",1.4,9.0,4.7,6.2,12.2,11.3,"accent",-22.5,(3.8,10.6,8)),
+("fenice_phoenix_vane_r",9.8,11.0,4.7,14.6,14.2,11.3,"gem",22.5,(12.2,12.6,8)),
+("fenice_ember_tip",6.0,13.8,4.3,10.0,16.0,11.7,"gem",0,None)],
+"griffin":[
+("griffin_eagle_talon_l",0.8,11.2,4.6,4.6,16.0,11.4,"gem",-22.5,(2.7,13.6,8)),
+("griffin_eagle_talon_r",11.4,11.2,4.6,15.2,16.0,11.4,"gem",22.5,(13.3,13.6,8)),
+("griffin_lion_cuff",4.8,6.4,4.4,11.2,9.0,11.6,"edge",0,None)],
+"kraken":[
+("kraken_suction_l",1.6,8.0,4.5,5.0,10.0,11.5,"gem",0,None),
+("kraken_suction_r",11.0,8.0,4.5,14.4,10.0,11.5,"gem",0,None),
+("kraken_barbed_tip",5.4,13.0,4.5,10.6,16.0,11.5,"edge",22.5,(8,14.5,8))],
+"chimera":[
+("chimera_lion_fang",0.8,12.0,4.5,4.6,16.0,11.5,"metal",-22.5,(2.7,14,8)),
+("chimera_goat_fang",5.8,13.0,4.3,10.2,16.0,11.7,"gem",0,None),
+("chimera_serpent_fang",11.4,11.2,4.5,15.2,15.4,11.5,"accent",22.5,(13.3,13.3,8))],
+"cerberus":[
+("cerberus_head_left",0.8,11.0,4.4,4.8,15.6,11.6,"edge",-22.5,(2.8,13.3,8)),
+("cerberus_head_center",5.8,12.0,4.2,10.2,16.0,11.8,"gem",0,None),
+("cerberus_head_right",11.2,11.0,4.4,15.2,15.6,11.6,"accent",22.5,(13.2,13.3,8))],
+"pegasus":[
+("pegasus_wing_l",0.8,9.2,4.7,5.2,14.0,11.3,"gem",-22.5,(3,11.6,8)),
+("pegasus_wing_r",10.8,9.2,4.7,15.2,14.0,11.3,"accent",22.5,(13,11.6,8)),
+("pegasus_mane_fin",6.0,12.0,4.4,10.0,16.0,11.6,"edge",0,None)],
+"titan":[
+("titan_tectonic_plate_l",1.2,7.0,4.5,6.0,10.0,11.5,"edge",-22.5,(3.6,8.5,8)),
+("titan_tectonic_plate_r",10.0,7.0,4.5,14.8,10.0,11.5,"edge",22.5,(12.4,8.5,8)),
+("titan_heavy_knuckle",3.0,11.0,4.3,13.0,15.6,11.7,"metal",0,None)],
+"oracle":[
+("oracle_sight_ring_l",1.0,10.0,4.6,5.0,14.0,11.4,"accent",-22.5,(3,12,8)),
+("oracle_sight_ring_r",11.0,10.0,4.6,15.0,14.0,11.4,"accent",22.5,(13,12,8)),
+("oracle_crystal_crown",5.6,12.2,4.2,10.4,16.0,11.8,"gem",0,None)]
+}
+
+def apply_identity_silhouette(elements, identity):
+    if identity not in SILHOUETTE_TUNING:
+        raise ValueError(f"Missing mythic silhouette tuning for {identity}")
+    sx, sy = SILHOUETTE_TUNING[identity]
+    for element in elements:
+        for axis, scale in ((0, sx), (1, sy)):
+            for endpoint in ("from", "to"):
+                value = element[endpoint][axis]
+                element[endpoint][axis] = round(8.0 + (value - 8.0) * scale, 3)
+
+def add_identity_parts(identity, add):
+    if identity not in IDENTITY_PARTS:
+        raise ValueError(f"Missing mythology-specific geometry for {identity}")
+    for part in IDENTITY_PARTS[identity]:
+        add(*part)
+
+def model_elements(kind,seed,identity):
     # All parts have real depth. Every ID gets independent proportions and a distinct crest.
     d=seed;w=0.75+(d[0]%5)*.12;z0=5.2+(d[1]%4)*.25;elements=[]
     def add(name,x1,y1,z1,x2,y2,z2,mat="metal",angle=0,origin=None,sprite=False):
@@ -253,6 +491,8 @@ def model_elements(kind,seed):
             add("blade_tip",12.2,14.2,5,15.6,16,11,"gem",22.5,(14,15,8))
         else:
             add("signature_head",4,11,5,12,15.8,11,"metal",sprite=True)
+    apply_identity_silhouette(elements, identity)
+    add_identity_parts(identity, add)
     # Five distinct mythic relief parts, all with real thickness and a per-ID radial offset.
     phase=(d[6]%8)*math.pi/16
     for j in range(5):
@@ -284,7 +524,7 @@ def main():
         swatches=[(*pal[3],255),(*pal[1],255),(*pal[0],255),(*pal[2],255)]
         mat=[[swatches[min(3,x//4)] for x in range(16)] for _ in range(16)]
         save_png(TEX/f"{name}_materials.png",16,16,mat)
-        elements=model_elements(kind,seed)
+        elements=model_elements(kind,seed,wid)
         model=bb.model_json(i,elements)
         (MODEL/f"{name}.json").write_text(json.dumps(model,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
         source=bb.bbmodel_json(i,elements,TEX/f"{name}.png",TEX/f"{name}_materials.png")
@@ -293,7 +533,7 @@ def main():
         (SOURCE/f"{name}.bbmodel").write_text(json.dumps(source,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
         geometry_hashes.add(hashlib.sha256(json.dumps([(e["from"],e["to"],e.get("rotation")) for e in elements],sort_keys=True).encode()).hexdigest())
     save_png(TEX/"weapon_atlas.png",640,320,atlas)
-    manifest={"count":len(designs),"weapons":[{"id":r["id"],"figure":r["figure"],"weapon":r["weapon"],"kind":KINDS[r["id"]],"elements":len(model_elements(KINDS[r["id"]],hashlib.sha256((r["id"]+"|"+r["weapon"]+"|"+r["direction"]).encode()).digest()))} for r in designs],"unique_icons":len(sprite_hashes),"unique_geometries":len(geometry_hashes)}
+    manifest={"count":len(designs),"weapons":[{"id":r["id"],"figure":r["figure"],"weapon":r["weapon"],"kind":KINDS[r["id"]],"elements":len(model_elements(KINDS[r["id"]],hashlib.sha256((r["id"]+"|"+r["weapon"]+"|"+r["direction"]).encode()).digest(),r["id"]))} for r in designs],"unique_icons":len(sprite_hashes),"unique_geometries":len(geometry_hashes)}
     (RP/"mythic-weapon-manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(f"Generated {len(designs)} individually designed mythic weapons; unique icons={len(sprite_hashes)}, unique 3D geometries={len(geometry_hashes)}")
     if len(sprite_hashes)!=50 or len(geometry_hashes)!=50:raise SystemExit("Mythic weapon uniqueness check failed")
