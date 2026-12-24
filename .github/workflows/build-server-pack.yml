@@ -539,10 +539,32 @@ jobs:
                   assert all(key in element['faces'] for key in ('north','south','east','west','up','down')), path
                   for face in element['faces'].values():
                       assert face['texture'] in ('#layer0', '#swatches'), path
-              main = model['elements'][0]['faces']
-              assert main['north']['texture'] == '#layer0' and main['south']['texture'] == '#layer0', path
-              for face in ('east','west','up','down'):
-                  assert main[face]['texture'] == '#swatches', path
+              voxel_parts = [
+                  element for element in model['elements']
+                  if element['name'].startswith('icon_voxel_')
+              ]
+              assert 30 <= len(voxel_parts) <= 96, (path, f'unexpected silhouette voxel runs: {len(voxel_parts)}')
+              layer_faces = [
+                  element for element in model['elements']
+                  if any(face['texture'] == '#layer0' for face in element['faces'].values())
+              ]
+              assert len(layer_faces) == len(voxel_parts), (path, 'only voxel silhouette runs may use the weapon icon')
+              for voxel in voxel_parts:
+                  faces = voxel['faces']
+                  assert faces['north']['texture'] == '#layer0' and faces['south']['texture'] == '#layer0', (
+                      path, voxel['name'], 'front/back icon faces missing'
+                  )
+                  for face in ('east','west','up','down'):
+                      assert faces[face]['texture'] == '#swatches', (path, voxel['name'], face)
+                  uv = faces['north']['uv']
+                  width = voxel['to'][0] - voxel['from'][0]
+                  height = voxel['to'][1] - voxel['from'][1]
+                  assert abs((uv[2]-uv[0])-width) < 0.002, (path, voxel['name'], 'width UV mismatch')
+                  assert abs((uv[3]-uv[1])-height) < 0.002, (path, voxel['name'], 'height UV mismatch')
+              assert all(
+                  all(face['texture'] == '#swatches' for face in element['faces'].values())
+                  for element in model['elements'] if not element['name'].startswith('icon_voxel_')
+              ), (path, 'non-silhouette part must not use weapon icon')
               tex_path = f'resourcepack/assets/cityawakening/textures/item/{expected_name}.png'
               raw = Path(tex_path).read_bytes()
               assert raw[:8] == b'\x89PNG\r\n\x1a\n', tex_path
