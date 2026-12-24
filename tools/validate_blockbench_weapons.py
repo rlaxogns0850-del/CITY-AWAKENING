@@ -127,13 +127,13 @@ def main():
         assert override["predicate"].get("custom_model_data") == index, (index, override)
         assert override["model"] == f"cityawakening:item/weapon_{index:02d}", (index, override)
     generator = (ROOT / "tools/generate_mythic_weapon_models.py").read_text(encoding="utf-8")
-    tuning_block = generator.split("SILHOUETTE_TUNING = {", 1)[1].split("\\n}", 1)[0]
-    tuning_ids = re.findall(r'"([a-z0-9_]+)":\\(', tuning_block)
+    tuning_block = generator.split("SILHOUETTE_TUNING = {", 1)[1].split("\n}", 1)[0]
+    tuning_ids = re.findall(r'"([a-z0-9_]+)":\(', tuning_block)
     assert tuning_ids == manifest_ids, "Identity silhouette tuning order/IDs mismatch"
-    motif_block = generator.split("IDENTITY_PARTS = {", 1)[1].split("\\n}\\n\\ndef apply_identity_silhouette", 1)[0]
+    motif_block = generator.split("IDENTITY_PARTS = {", 1)[1].split("\n}\n\ndef apply_identity_silhouette", 1)[0]
     motif_counts, current_id = {}, None
     for line in motif_block.splitlines():
-        match = re.match(r'"([a-z0-9_]+)":\\[', line)
+        match = re.match(r'"([a-z0-9_]+)":\[', line)
         if match:
             current_id = match.group(1)
             motif_counts[current_id] = 0
