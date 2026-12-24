@@ -22,11 +22,11 @@ KINDS={
 "zephyr":"dual_swords","gaia":"maul","poseidon":"trident","ares":"axe","athena":"shield",
 "hermes":"dagger","artemis":"bow","hephaestus":"hammer","demeter":"sickle","dionysus":"staff",
 "hades":"scythe","persephone":"sword","thor":"hammer","freya":"feather","odin":"spear",
-"loki":"dagger","fenrir":"claw","jormungandr":"chain","valkyrie":"spear","ra":"staff",
+"loki":"dagger","fenrir":"dagger","jormungandr":"chain","valkyrie":"spear","ra":"staff",
 "anubis":"khopesh","isis":"staff","horus":"claw","set":"mace","osiris":"sword",
 "amaterasu":"katana","susanoo":"sword","tsukuyomi":"fan","izanagi":"spear",
 "izanami":"sickle","indra":"vajra","agni":"spear","varuna":"chain","vayu":"bow",
-"kali":"sword","shiva":"trident","ganesha":"shield","fenice":"feather","griffin":"claw",
+"kali":"khopesh","shiva":"trident","ganesha":"shield","fenice":"feather","griffin":"claw",
 "kraken":"tentacle","chimera":"triple","cerberus":"hammer","pegasus":"spear",
 "titan":"gauntlet","oracle":"crystal"
 }
