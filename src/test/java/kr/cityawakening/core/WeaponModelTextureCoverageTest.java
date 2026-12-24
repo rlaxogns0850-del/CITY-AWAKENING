@@ -45,6 +45,8 @@ class WeaponModelTextureCoverageTest {
         assertTrue(generator.contains("Missing primary 3D geometry branches for weapon shapes:"));
         assertTrue(generator.contains("elif kind == \"staff\":"));
         assertTrue(generator.contains("add(\"Staff crown socket\""));
+        assertTrue(generator.contains("used_element_names = set()"));
+        assertTrue(generator.contains("while name in used_element_names"));
     }
 
     @Test

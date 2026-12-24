@@ -409,10 +409,17 @@ def build_elements(index: int):
     spec = WEAPONS[index]
     _, god, weapon_name, kind, accent, dark, highlight, motif = spec
     elements = []
+    used_element_names = set()
     offset = (index + 1) * 0.002
 
     def add(name, x1, y1, z1, x2, y2, z2, material="metal",
             angle=0, axis="z", origin=None, grip_front=False):
+        base_name = name
+        suffix = 2
+        while name in used_element_names:
+            name = f"{base_name} {suffix}"
+            suffix += 1
+        used_element_names.add(name)
         values = (x1, y1, z1, x2, y2, z2)
         if min(values[:3]) < 0 or max(values[3:]) > 16 or any(a >= b for a, b in zip(values[:3], values[3:])):
             raise ValueError(f"Invalid weapon cuboid {index + 1}: {name} {values}")
