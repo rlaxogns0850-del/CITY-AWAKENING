@@ -62,9 +62,14 @@ def main():
         assert body_size[0] >= 11.0 and body_size[1] >= 12.5 and body_size[2] <= 1.2, (
             model_path, body_size
         )
+        # Handheld weapons use grips/hilts; worn and strapped forms use
+        # palm, wrist, finger, cuff and strap assemblies instead.
         grip_elements = [
             element for element in elements
-            if any(term in element["name"] for term in ("grip","hilt","handhold"))
+            if any(
+                term in element["name"]
+                for term in ("grip","hilt","handhold","wrist","palm","thumb","finger_plate","cuff","strap")
+            )
         ]
         assert len(grip_elements) >= 3, (
             f"Weapon must have a multi-part shaped handhold: {model_path}",
