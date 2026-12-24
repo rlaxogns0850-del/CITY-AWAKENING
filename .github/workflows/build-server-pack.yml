@@ -401,6 +401,30 @@ jobs:
             cat smoke/startup.log
             exit 1
           fi
+          touch smoke/use-mobility.signal
+          for _ in $(seq 1 15); do
+            if test -f smoke/bots-mobility-used.ready && test -f smoke/bots-mobility-cooldown.ready; then break; fi
+            if ! kill -0 "$BOT_PID" 2>/dev/null; then cat smoke/protocol-bots.log; exit 1; fi
+            sleep 1
+          done
+          if ! test -f smoke/bots-mobility-used.ready; then
+            echo 'The mobility item did not trigger its leap through a real use_item packet.'
+            cat smoke/startup.log
+            cat smoke/protocol-bots.log
+            exit 1
+          fi
+          if ! test -f smoke/bots-mobility-cooldown.ready; then
+            echo 'The immediate second mobility use was not rejected by its shared cooldown.'
+            cat smoke/startup.log
+            cat smoke/protocol-bots.log
+            exit 1
+          fi
+          if ! grep -q 'BOT_MOBILITY_LEAP_SUCCESS=CityBot01' smoke/protocol-bots.log
+            || ! grep -q 'BOT_MOBILITY_COOLDOWN_CONFIRMED=CityBot01' smoke/protocol-bots.log; then
+            echo 'Mobility leap/cooldown feedback was not confirmed by the protocol client.'
+            cat smoke/protocol-bots.log
+            exit 1
+          fi
           touch smoke/use-ability.signal
           for _ in $(seq 1 15); do
             if test -f smoke/bots-ability-used.ready; then break; fi

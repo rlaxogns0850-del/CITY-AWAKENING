@@ -425,15 +425,14 @@ public final class AbilityManager implements Listener {
             player.sendMessage(ChatColor.RED + "쓰러진 상태에서는 기동할 수 없습니다.");
             return;
         }
-        if (!player.isOnGround()) {
-            player.sendMessage(ChatColor.RED + "기동 장치는 지면에 착지한 상태에서 사용할 수 있습니다.");
-            return;
-        }
-
         long now = System.currentTimeMillis();
         long readyAt = mobilityCooldowns.getOrDefault(player.getUniqueId(), 0L);
         if (readyAt > now) {
             player.sendMessage(ChatColor.RED + "기동 재사용 대기: " + Math.max(1, (readyAt - now + 999) / 1000) + "초");
+            return;
+        }
+        if (!player.isOnGround()) {
+            player.sendMessage(ChatColor.RED + "기동 장치는 지면에 착지한 상태에서 사용할 수 있습니다.");
             return;
         }
 

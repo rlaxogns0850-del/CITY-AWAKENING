@@ -30,6 +30,8 @@ class MobilitySkillWiringTest {
         assertTrue(ability.contains("MobilitySkillPolicy.Mode.LEAP"));
         assertTrue(ability.contains("boolean sprint = player.isSneaking();"));
         assertTrue(ability.contains("if (!player.isOnGround())"));
+        assertTrue(ability.indexOf("if (readyAt > now)") < ability.indexOf("if (!player.isOnGround())"),
+            "Cooldown feedback must be checked before the landing-state gate.");
         assertTrue(ability.contains("mobilityCooldowns.put(player.getUniqueId(), now + MOBILITY_COOLDOWN_MILLIS)"));
         assertTrue(ability.contains("private static final long MOBILITY_COOLDOWN_MILLIS = 16_000L"));
     }
