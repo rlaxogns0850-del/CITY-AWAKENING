@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """Generate and integrate 50 deity-specific ultimate mandala assets into the pack."""
 from __future__ import annotations
-import colorsys, hashlib, json, math, struct, zlib
+import hashlib, json, math, struct, zlib, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+# Reuse the authored 50-symbol library and 50 art-directed palettes so weapon
+# and ultimate visuals stay culturally and chromatically consistent.
+from generate_mythic_weapon_models import ICON_SIGILS, WEAPON_PALETTES
 SPEC = ROOT / "design/ultimate-mandala/ultimate_mandala_variants.json"
 RP = ROOT / "resourcepack"
 SIZE = 64
@@ -12,22 +16,24 @@ TEX = RP / "assets/cityawakening/textures/item/ultimate_mandala"
 MODELS = RP / "assets/cityawakening/models/item/ultimate_mandala"
 VANILLA = RP / "assets/minecraft/models/item"
 
-def rgb(h, s, v):
-    return tuple(round(x*255) for x in colorsys.hsv_to_rgb(h % 1.0, max(0,min(1,s)), max(0,min(1,v))))
-
 def palette(variant, index):
-    # Each deity receives its own hue, saturation and luminance; no 10-color cycle.
-    digest = hashlib.sha256((variant["id"]+"|"+variant["palette"]+"|"+variant["center_emblem"]).encode()).digest()
-    hue = (int.from_bytes(digest[:2],"big") / 65535.0 + index*0.013) % 1.0
-    return (rgb(hue,.72,.95), rgb(hue+.055,.35,1.0), rgb(hue+.13,.62,.98), rgb(hue+.48,.72,.24))
+    identity = variant["id"]
+    if identity not in WEAPON_PALETTES or identity not in ICON_SIGILS:
+        raise ValueError(f"Missing mythology-specific palette or emblem: {identity}")
+    values = WEAPON_PALETTES[identity]
+    return tuple(tuple(int(values[i][j:j+2], 16) for j in (0, 2, 4)) for i in range(4))
 
 def png_chunk(kind, data):
     body=kind+data
     return struct.pack(">I",len(data))+body+struct.pack(">I",zlib.crc32(body)&0xffffffff)
 
 def save_png(path, pixels):
+    height = len(pixels)
+    width = len(pixels[0]) if height else 0
+    if not width or any(len(row) != width for row in pixels):
+        raise ValueError(f"Invalid pixel dimensions for {path}")
     raw=b"".join(b"\0"+bytes(v for px in row for v in px) for row in pixels)
-    data=b"\x89PNG\r\n\x1a\n"+png_chunk(b"IHDR",struct.pack(">IIBBBBB",SIZE,SIZE,8,6,0,0,0))
+    data=b"\x89PNG\r\n\x1a\n"+png_chunk(b"IHDR",struct.pack(">IIBBBBB",width,height,8,6,0,0,0))
     data+=png_chunk(b"IDAT",zlib.compress(raw,9))+png_chunk(b"IEND",b"")
     path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(data)
 
@@ -63,88 +69,169 @@ class Canvas:
         self.poly(pts,c)
 
 def texture(v,index):
-    primary,light,metal,dark=palette(v,index);d=hashlib.sha256((v["radial_motif"]+v["center_emblem"]).encode()).digest()
+    primary,light,metal,dark=palette(v,index)
+    d=hashlib.sha256((v["id"]+"|"+v["radial_motif"]+"|"+v["center_emblem"]).encode()).digest()
     c=Canvas();cx=cy=31.5
-    rings=2+d[0]%3
-    for j in range(rings):
-        r=10+j*6
+
+    # Two/three concentric bands frame the deity's own central emblem.
+    ring_count=2+d[0]%2
+    for j in range(ring_count):
+        r=14+j*7
         c.circle(cx,cy,r,light if j%2==0 else primary,2 if j==0 else 1)
         c.circle(cx,cy,r-1,metal,1)
-    rays=6+d[1]%8;rot=(int.from_bytes(d[2:4],"big")/65535)*math.pi/8
+        if j==1:
+            c.circle(cx,cy,r+1,dark,1)
+
+    # A deity-specific number and arrangement of radial anchors.
+    rays=6+d[1]%8
+    rot=(int.from_bytes(d[2:4],"big")/65535)*math.pi/8
     for k in range(rays):
         a=2*math.pi*k/rays+rot
-        r0=12+d[4]%5;r1=25+d[5]%5
-        c.line(cx+r0*math.cos(a),cy+r0*math.sin(a),cx+r1*math.cos(a),cy+r1*math.sin(a),light,1+d[6]%2)
-        x,y=cx+28*math.cos(a),cy+28*math.sin(a)
-        if d[7]%3==0:c.diamond(x,y,2.5,4,metal,a)
-        elif d[7]%3==1:c.star(x,y,3.8,1.8,4,metal,a)
+        r0=15+d[4]%3
+        r1=28+d[5]%3
+        c.line(cx+r0*math.cos(a),cy+r0*math.sin(a),
+               cx+r1*math.cos(a),cy+r1*math.sin(a),light,1+d[6]%2)
+        x,y=cx+29*math.cos(a),cy+29*math.sin(a)
+        if d[7]%3==0:
+            c.diamond(x,y,2.2,3.5,metal,a)
+        elif d[7]%3==1:
+            c.star(x,y,3.2,1.5,4,metal,a)
         else:
             px,py=-math.sin(a),math.cos(a)
-            c.line(x,y,x+px*4,y+py*4,primary,2);c.line(x,y,x-px*4,y-py*4,primary,2)
-    # Motif-specific center emblem: hash-derived, but keyed to each deity's authored symbol.
-    emblem=(v["center_emblem"]+" "+v["radial_motif"]).lower()
-    c.circle(cx,cy,9,metal,2);c.circle(cx,cy,6,light,1)
-    if any(k in emblem for k in ("eye","눈","owl","눈동자","예언")):
-        c.circle(cx,cy,4,primary,2);c.circle(cx,cy,1.7,metal,2);c.line(20,32,27,32,light,2);c.line(37,32,44,32,light,2)
-    elif any(k in emblem for k in ("wing","날개","feather","깃털")):
-        for side in (-1,1):
-            for q in range(3):
-                x=cx+side*(4+q*3);c.line(cx,cy,x,cy-4-q*2,primary,2)
-    elif any(k in emblem for k in ("wave","물결","파도","바다","심해")):
-        for q in range(3):
-            y=26+q*5
-            for x in range(21,43,4):c.line(x,y+math.sin((x+q*5)/3)*2,x+3,y+math.sin((x+3+q*5)/3)*2,primary,2)
-    elif any(k in emblem for k in ("flower","꽃","연꽃","석류")):
-        for q in range(8):
-            a=q*math.pi/4+rot;x=cx+4*math.cos(a);y=cy+4*math.sin(a)
-            c.diamond(x,y,2.5,4,primary,a)
-    elif any(k in emblem for k in ("fang","송곳니","claw","발톱","tooth")):
-        for q in range(4):
-            a=q*math.pi/2+rot;x=cx+5*math.cos(a);y=cy+5*math.sin(a)
-            c.line(x,y,x-4*math.cos(a),y-4*math.sin(a),primary,3)
-    elif any(k in emblem for k in ("chain","사슬","매듭","결속","뱀","serpent")):
-        for q in range(4):
-            a=q*math.pi/2+rot;x=cx+4*math.cos(a);y=cy+4*math.sin(a)
-            c.diamond(x,y,2,4,primary,a)
-    elif any(k in emblem for k in ("hammer","망치","모루","주먹","fist")):
-        c.poly([(25,27),(38,27),(40,34),(35,38),(28,38),(24,34)],primary,2)
-        c.line(32,38,32,44,metal,3)
-    else:
-        n=4+d[8]%5;c.star(cx,cy,6,2.5,n,primary,rot)
-        c.diamond(cx,cy,3,3,metal,rot/2)
-    c.circle(cx,cy,1.5,(255,255,255),1)
-    for k in range(3):
-        a=2*math.pi*k/3+rot;c.circle(cx+18*math.cos(a),cy+18*math.sin(a),1.8,metal,1)
+            c.line(x,y,x+px*3.5,y+py*3.5,primary,2)
+            c.line(x,y,x-px*3.5,y-py*3.5,primary,2)
+
+    # Render the authored identity sigil at readable scale in the center.
+    c.circle(cx,cy,10.5,dark,2)
+    c.circle(cx,cy,9.2,metal,1)
+    strokes=ICON_SIGILS[v["id"]]
+    for points,color_index,width in strokes:
+        scaled=[(cx+x*1.48,cy+y*1.48) for x,y in points]
+        c.poly(scaled,(primary,light,metal,dark)[color_index],max(1,width))
+    c.circle(cx,cy,2.0,primary,1)
+    c.circle(cx,cy,1.0,(255,255,255),1)
+
+    # Four quarter anchors vary in orientation and color but retain the same emblem.
+    for k in range(4):
+        a=math.pi/2*k+rot
+        x,y=cx+20.0*math.cos(a),cy+20.0*math.sin(a)
+        c.diamond(x,y,2.0,3.0,(metal,light,primary,dark)[k],a)
     return c.p
 
-def cube(name, a, b, material="#layer0", rotation=None):
-    faces={side:{"uv":[0,0,16,16],"texture":material} for side in ("north","south","east","west","up","down")}
-    d={"name":name,"from":[round(x,3) for x in a],"to":[round(x,3) for x in b],"faces":faces}
-    if rotation:d["rotation"]=rotation
-    return d
+
+def material_texture(v,index):
+    primary,light,metal,dark=palette(v,index)
+    colors=(primary,light,metal,dark)
+    pixels=[]
+    # Four 8x8 solid swatches in a 16x16 canvas, each with a tiny corner key
+    # so faces remain distinct at item-model scale.
+    for y in range(16):
+        row=[]
+        for x in range(16):
+            band=(0 if x<8 and y<8 else 1 if x>=8 and y<8 else 2 if x<8 else 3)
+            row.append((*colors[band],255))
+        pixels.append(row)
+    return pixels
+
+def cube(name, a, b, swatch=0, front_texture=False):
+    tile_x=(swatch%4)*4
+    uv=[tile_x,0,tile_x+4,4]
+    faces={side:{"uv":uv,"texture":"#swatches"} for side in ("north","south","east","west","up","down")}
+    if front_texture:
+        faces["north"]={"uv":[0,0,16,16],"texture":"#layer0"}
+        faces["south"]={"uv":[0,0,16,16],"texture":"#layer0"}
+    return {"name":name,"from":[round(x,3) for x in a],"to":[round(x,3) for x in b],"faces":faces}
 
 def model(v,index):
-    d=hashlib.sha256((v["id"]+v["radial_motif"]+v["center_emblem"]).encode()).digest()
-    rays=6+d[0]%8;elements=[cube("mandala_core",[5.6,5.6,7.0],[10.4,10.4,9.0]),cube("raised_emblem",[6.7,6.7,6.2],[9.3,9.3,9.8])]
-    # Faceted ring: independent cuboids around the core with deity-specific angular spacing.
-    rot=int.from_bytes(d[1:3],"big")/65535*math.pi/8
-    for k in range(rays):
-        a=2*math.pi*k/rays+rot
-        r=5.4+(d[3]%8)/10
-        x=8+r*math.cos(a);y=8+r*math.sin(a)
-        w=.55+(d[4]%4)*.08;h=1.0+(d[5]%6)*.12
-        elements.append(cube(f"sigil_ray_{k:02d}",[x-w,y-h,7.1],[x+w,y+h,8.9]))
-    for ring in range(3):
-        y=3.0+ring*4.8
-        z=7.15+ring*.25
-        elements.append(cube(f"orbit_band_{ring}",[3.0,y,z],[13.0,y+.32,z+.55]))
-    # Add a unique raised crest derived from the deity's central emblem signature.
+    d=hashlib.sha256((v["id"]+"|"+v["radial_motif"]+"|"+v["center_emblem"]).encode()).digest()
+    rays=6+d[0]%8
+    elements=[
+        cube("mandala_core",[5.4,5.4,6.2],[10.6,10.6,9.8],3,True),
+        cube("raised_emblem_base",[6.4,6.4,5.7],[9.6,9.6,10.3],2)
+    ]
+
+    # Two concentric raised square/ring courses, deliberately built from 3D pieces.
+    for ring, radius, count in ((0,3.0,12),(1,5.1,20)):
+        for k in range(count):
+            a=2*math.pi*k/count+(d[1]%31)*math.pi/496
+            x=8+radius*math.cos(a);y=8+radius*math.sin(a)
+            half=.34 if ring==0 else .27
+            elements.append(cube(
+                f"orbit_{ring}_{k:02d}",
+                [x-half,y-half,7.0+ring*.12],
+                [x+half,y+half,9.0+ring*.12],
+                (ring+1)%4
+            ))
+
+    # Radial spokes vary by identity while remaining physically raised cuboids.
+    for ray in range(rays):
+        a=2*math.pi*ray/rays+(d[2]%31)*math.pi/496
+        for step in range(3):
+            radius=2.5+step*1.55
+            x=8+radius*math.cos(a);y=8+radius*math.sin(a)
+            half=.26 if step<2 else .36
+            elements.append(cube(
+                f"radial_{ray:02d}_{step}",
+                [x-half,y-half,6.7],
+                [x+half,y+half,9.3],
+                (ray+step)%4
+            ))
+
+    # Build each authored sigil as a small raised mosaic of cuboids. Every deity
+    # therefore has a different 3D center emblem, not only a different color.
+    strokes=ICON_SIGILS[v["id"]]
+    placed=set()
+    for stroke_index,(points,color_index,width) in enumerate(strokes):
+        for segment_index,(p0,p1) in enumerate(zip(points,points[1:])):
+            dx=p1[0]-p0[0];dy=p1[1]-p0[1]
+            length=math.hypot(dx,dy)
+            samples=max(1,math.ceil(length*1.25))
+            half=.20+width*.07
+            for sample in range(samples+1):
+                t=sample/samples
+                x=8+(p0[0]+dx*t)*1.28
+                y=8+(p0[1]+dy*t)*1.28
+                key=(round(x*4),round(y*4),color_index)
+                if key in placed:
+                    continue
+                placed.add(key)
+                if not (half<=x<=16-half and half<=y<=16-half):
+                    continue
+                z0=5.75+color_index*.08
+                z1=10.0+color_index*.08
+                elements.append(cube(
+                    f"sigil_{stroke_index}_{segment_index}_{sample}",
+                    [x-half,y-half,z0],
+                    [x+half,y+half,z1],
+                    color_index
+                ))
+
+    # A small top crest varies by the deity's signed center-emblem identity.
     crest=d[6]%4
-    if crest==0:elements.append(cube("crest_diamond",[7.0,12.2,6.0],[9.0,14.6,10.0]))
-    elif crest==1:elements.append(cube("crest_wing_left",[2.5,10.5,6.4],[7.0,12.0,9.6]))
-    elif crest==2:elements.append(cube("crest_eye",[6.2,6.2,5.8],[9.8,9.8,10.2]))
-    else:elements.append(cube("crest_spire",[7.2,11.2,6.0],[8.8,15.0,10.0]))
-    return {"parent":"minecraft:item/generated","textures":{"layer0":f"cityawakening:item/ultimate_mandala/{v['id']}"},"gui_light":"front","display":{"gui":{"rotation":[30,225,0],"translation":[0,0,0],"scale":[1,1,1]},"ground":{"translation":[0,2,0],"scale":[.5,.5,.5]},"firstperson_righthand":{"rotation":[0,-90,25],"translation":[1.13,3.2,1.13],"scale":[.8,.8,.8]},"thirdperson_righthand":{"rotation":[0,-90,55],"translation":[0,4,.5],"scale":[.8,.8,.8]}},"elements":elements}
+    if crest==0:
+        elements.append(cube("crest_diamond",[7.0,12.2,5.7],[9.0,14.6,10.3],2))
+    elif crest==1:
+        elements.append(cube("crest_wing_left",[2.5,10.5,6.0],[7.0,12.0,10.0],1))
+    elif crest==2:
+        elements.append(cube("crest_eye",[6.2,6.2,5.7],[9.8,9.8,10.3],0))
+    else:
+        elements.append(cube("crest_spire",[7.2,11.2,5.8],[8.8,15.0,10.2],2))
+
+    return {
+        "parent":"minecraft:item/generated",
+        "textures":{
+            "layer0":f"cityawakening:item/ultimate_mandala/{v['id']}",
+            "swatches":f"cityawakening:item/ultimate_mandala/{v['id']}_materials"
+        },
+        "gui_light":"front",
+        "display":{
+            "gui":{"rotation":[30,225,0],"translation":[0,0,0],"scale":[1,1,1]},
+            "ground":{"translation":[0,2,0],"scale":[.5,.5,.5]},
+            "firstperson_righthand":{"rotation":[0,-90,25],"translation":[1.13,3.2,1.13],"scale":[.8,.8,.8]},
+            "thirdperson_righthand":{"rotation":[0,-90,55],"translation":[0,4,.5],"scale":[.8,.8,.8]}
+        },
+        "elements":elements
+    }
 
 def main():
     spec=json.loads(SPEC.read_text(encoding="utf-8"));variants=spec["variants"]
@@ -152,9 +239,10 @@ def main():
     TEX.mkdir(parents=True,exist_ok=True);MODELS.mkdir(parents=True,exist_ok=True);VANILLA.mkdir(parents=True,exist_ok=True)
     for i,v in enumerate(variants):
         save_png(TEX/(v["id"]+".png"),texture(v,i))
+        save_png(TEX/(v["id"]+"_materials.png"),material_texture(v,i))
         (MODELS/(v["id"]+".json")).write_text(json.dumps(model(v,i),ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     overrides=[{"predicate":{"custom_model_data":1001+i},"model":f"cityawakening:item/ultimate_mandala/{v['id']}"} for i,v in enumerate(variants)]
     (VANILLA/"nether_star.json").write_text(json.dumps({"parent":"minecraft:item/generated","textures":{"layer0":"minecraft:item/nether_star"},"overrides":overrides},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    print(f"Integrated {len(variants)} deity-specific mandala textures, 3D models and CustomModelData overrides.")
+    print(f"Integrated {len(variants)} myth-specific mandala textures, material swatches, raised 3D sigils and CustomModelData overrides.")
 
 if __name__=="__main__":main()
