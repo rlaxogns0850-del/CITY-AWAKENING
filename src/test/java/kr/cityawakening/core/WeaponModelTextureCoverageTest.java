@@ -27,9 +27,7 @@ class WeaponModelTextureCoverageTest {
             "Generic radial ornament rings must not replace myth-specific construction.");
 
         String kinds = generator.split("KINDS=\\{", 2)[1].split("\\n}", 2)[0];
-        long kindCount = kinds.lines()
-            .filter(line -> line.matches("\"[a-z0-9_]+\":\"[a-z_]+\",?"))
-            .count();
+        long kindCount = kinds.split("\"[a-z0-9_]+\":\"[a-z_]+\"", -1).length - 1;
         assertEquals(50, kindCount, "The model generator must define 50 individual weapon forms.");
 
         long designRows = designBible.lines()
