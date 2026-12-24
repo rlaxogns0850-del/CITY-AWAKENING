@@ -615,6 +615,14 @@ jobs:
           cp dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip dist/CITY-AWAKENING-ResourcePack-v0.11.0.zip
           RESOURCE_PACK_SHA1="$(sha1sum dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip | awk '{print $1}')"
           RESOURCE_PACK_URL="https://github.com/rlaxogns0850-del/CITY-AWAKENING/releases/download/v0.11.0/CITY-AWAKENING-ResourcePack-v0.11.0.zip"
+          test "${#RESOURCE_PACK_SHA1}" -eq 40
+          {
+            printf '\n# CITY: AWAKENING v0.11.0 resource pack\n'
+            printf 'resource-pack=%s\n' "$RESOURCE_PACK_URL"
+            printf 'resource-pack-sha1=%s\n' "$RESOURCE_PACK_SHA1"
+            printf 'require-resource-pack=true\n'
+            printf 'resource-pack-prompt={"text":"CITY: AWAKENING 전투 무기 및 회복 아이템 리소스팩을 적용해야 접속할 수 있습니다.","color":"gold"}\n'
+          } >> dist/CITY-AWAKENING-Server/server.properties
           if [[ "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF" == "refs/heads/main" ]]; then
             RESOURCE_PACK_DELIVERY="automatic-release"
           else
@@ -624,14 +632,6 @@ jobs:
             sed -i 's|^require-resource-pack=.*|require-resource-pack=false|' dist/CITY-AWAKENING-Server/server.properties
             sed -i '/^resource-pack-prompt=/d' dist/CITY-AWAKENING-Server/server.properties
           fi
-          test "${#RESOURCE_PACK_SHA1}" -eq 40
-          {
-            printf '\n# Automatically delivered by CITY: AWAKENING v0.11.0\n'
-            printf 'resource-pack=%s\n' "$RESOURCE_PACK_URL"
-            printf 'resource-pack-sha1=%s\n' "$RESOURCE_PACK_SHA1"
-            printf 'require-resource-pack=true\n'
-            printf 'resource-pack-prompt={"text":"CITY: AWAKENING 전투 무기 및 회복 아이템 리소스팩을 적용해야 접속할 수 있습니다.","color":"gold"}\n'
-          } >> dist/CITY-AWAKENING-Server/server.properties
           printf 'Source commit: %s\nPaper version: 1.21.1 build %s\nCITY plugin: 0.11.0\nCity map: 448x448 full rebuild, 38 landmark buildings, 18 architecture profiles, 7-block primary roads, mountain/spruce perimeter, no flowers or flower pots, 80-block scan volume\nResource pack SHA-1: %s\nWorldEdit: 7.3.8\nWorldGuard: 7.0.12\n' "$GITHUB_SHA" "$PAPER_BUILD" "$RESOURCE_PACK_SHA1" > dist/CITY-AWAKENING-Server/BUILD-INFO.txt
           printf 'Resource pack delivery: %s\n' "$RESOURCE_PACK_DELIVERY" >> dist/CITY-AWAKENING-Server/BUILD-INFO.txt
           test -f dist/CITY-AWAKENING-Server/plugins/CITY-AWAKENING-0.11.0.jar
@@ -645,7 +645,10 @@ jobs:
             grep -Fxq "require-resource-pack=true" dist/CITY-AWAKENING-Server/server.properties
           else
             grep -Fqx 'resource-pack=' dist/CITY-AWAKENING-Server/server.properties
-            grep -q '^require-resource-pack=false
+            grep -Fxq 'require-resource-pack=false' dist/CITY-AWAKENING-Server/server.properties
+            ! grep -q '^resource-pack-sha1=' dist/CITY-AWAKENING-Server/server.properties
+            ! grep -q '^resource-pack-prompt=' dist/CITY-AWAKENING-Server/server.properties
+          fi
           (cd dist && zip -qr CITY-AWAKENING-Server-Pack-v0.11.0.zip CITY-AWAKENING-Server)
           unzip -t dist/CITY-AWAKENING-Server-Pack-v0.11.0.zip
       - uses: actions/upload-artifact@v4
