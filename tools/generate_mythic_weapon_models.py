@@ -363,6 +363,12 @@ def apply_identity_silhouette(elements, identity):
             for endpoint in ("from", "to"):
                 value = element[endpoint][axis]
                 element[endpoint][axis] = round(8.0 + (value - 8.0) * scale, 3)
+        # Keep rotation pivots attached to their parts as identity proportions change.
+        rotation = element.get("rotation")
+        if rotation:
+            pivot = rotation["origin"]
+            pivot[0] = round(8.0 + (pivot[0] - 8.0) * sx, 3)
+            pivot[1] = round(8.0 + (pivot[1] - 8.0) * sy, 3)
 
 def add_identity_parts(identity, add):
     if identity not in IDENTITY_PARTS:
