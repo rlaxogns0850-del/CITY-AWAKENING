@@ -43,6 +43,7 @@ public final class AbilityManager implements Listener {
     private final Map<UUID, Map<String, Long>> cooldowns = new HashMap<>();
     private final Map<UUID, Long> ultimateCooldowns = new HashMap<>();
     private final List<Ability> abilities = new ArrayList<>();
+    private final AbilityUsageTracker usageTracker;
 
     public AbilityManager(CityAwakeningPlugin plugin) {
         this.plugin = plugin;
@@ -51,12 +52,15 @@ public final class AbilityManager implements Listener {
         this.ultimateKey = new NamespacedKey(plugin, "city_ultimate");
         this.testWeaponKey = new NamespacedKey(plugin, "city_weapon_test");
         this.testDropKey = new NamespacedKey(plugin, "city_weapon_test_drop");
+        this.usageTracker = new AbilityUsageTracker(plugin);
         registerAbilities();
         Bukkit.getScheduler().runTaskTimer(plugin, this::applyPassives, 20L, 20L);
+        Bukkit.getScheduler().runTaskTimer(plugin, usageTracker::flush, 1200L, 1200L);
     }
 
     public int abilityCount() { return abilities.size(); }
     public int selectedCount() { return selected.size(); }
+    public List<AbilityUsageTracker.AbilityUsage> topUsage(int limit) { return usageTracker.top(limit); }
 
 
     public String selectedAbilityName(UUID playerId) {
@@ -203,6 +207,7 @@ public final class AbilityManager implements Listener {
         offers.remove(playerId);
         if (!player.isOnline()) return;
         selected.put(playerId, ability);
+        usageTracker.recordSelection(ability.id, ability.name);
         player.closeInventory();
         player.sendMessage(ChatColor.GREEN + "선택한 능력: " + ability.name + " / 무기: " + ability.weapon);
         player.sendMessage(ChatColor.LIGHT_PURPLE + "우클릭: 액티브 / 궁극기 아이템 우클릭: 궁극기 (90초 재사용 대기시간)");
@@ -353,6 +358,7 @@ public final class AbilityManager implements Listener {
                 return;
             }
             activateUltimate(player, ability);
+            usageTracker.recordUltimateUse(ability.id, ability.name);
             ultimateCooldowns.put(player.getUniqueId(), now + 90_000L);
             return;
         }
@@ -362,6 +368,7 @@ public final class AbilityManager implements Listener {
             return;
         }
         activate(player, ability);
+        usageTracker.recordActiveUse(ability.id, ability.name);
         player.sendMessage(ChatColor.GREEN + "능력 발동: " + ability.name);
         cooldowns.computeIfAbsent(player.getUniqueId(), k -> new HashMap<>()).put(id, now + ability.cooldown * 1000L);
     }
@@ -618,6 +625,7 @@ public final class AbilityManager implements Listener {
     }
 
     public void clearAll() {
+        usageTracker.flush();
         uniqueAbilityEngine.clearAll();
         for (Player player : Bukkit.getOnlinePlayers()) removeAbilityItems(player);
         offers.clear();

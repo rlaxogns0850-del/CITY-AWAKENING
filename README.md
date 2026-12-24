@@ -99,6 +99,7 @@ Paper 1.21.1 / Java 21 기반 미래형 능력 배틀 서버 프로젝트입니�
 
 ### 구현된 기능
 - 개인전/팀전, RED/BLUE 팀 균형 배정 및 아군 공격 방지
+- 능력별 선택/액티브/궁극기 사용량을 ability-usage.yml에 누적 저장하고 /city abilitystats top|all로 확인
 - /city start, /city cancel, /city stop, /city mode solo|team
 - /city build 및 /city visit: 좌표 기반 448×448 새 도시 월드 생성/방문(주요 건물 38개, 18종 건축 프로필)
 - 4개 직업 선택 후 50개 능력·무기 선택지, 3지선다 드래프트
