@@ -46,6 +46,10 @@ class WeaponModelTextureCoverageTest {
         assertTrue(generator.contains("pixels=icon(kind,seed,pal,wid)"));
         assertTrue(generator.contains("elements=model_elements(kind,seed,wid,pixels,pal)"));
         assertTrue(generator.contains("icon_voxel_"), "The 3D model must include silhouette extrusion cuboids.");
+        assertTrue(generator.contains("range(32)"), "The 3D silhouette must retain half-block pixel detail.");
+        assertTrue(generator.contains('element["faces"]["north"]'), "The pixel runs must carry local front-face UV slices.");
+        assertTrue(validator.contains("unexpected silhouette run count"));
+        assertTrue(validator.contains("front and back must use the icon UV slice"));
         assertTrue(generator.contains("depth_scale = {"), "Weapon depth must be tuned by weapon family.");
         assertTrue(generator.contains("(SOURCE/f\"{name}.bbmodel\").write_text"));
         assertTrue(validator.contains("All 50 weapon palettes must be individually unique"));
