@@ -62,10 +62,18 @@ def main():
         assert body_size[0] >= 11.0 and body_size[1] >= 12.5 and body_size[2] <= 1.2, (
             model_path, body_size
         )
-        assert any(
-            ("grip" in element["name"] or "hilt" in element["name"])
-            for element in elements
-        ), f"Weapon has no shaped handhold: {model_path}"
+        grip_elements = [
+            element for element in elements
+            if any(term in element["name"] for term in ("grip","hilt","handhold"))
+        ]
+        assert len(grip_elements) >= 3, (
+            f"Weapon must have a multi-part shaped handhold: {model_path}",
+            [element["name"] for element in grip_elements]
+        )
+        assert all(
+            all(face["texture"] == "#swatches" for face in element["faces"].values())
+            for element in grip_elements
+        ), f"Full weapon sprite must not be stretched over a handle: {model_path}"
         assert len(elements) >= 12 and len(elements) == len(bb_elements)
         assert len(source["outliner"]) == len(bb_elements)
         element_ids = {e["uuid"] for e in bb_elements}
