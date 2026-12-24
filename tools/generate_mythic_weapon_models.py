@@ -906,6 +906,12 @@ Open a `.bbmodel` file in Blockbench using File → Open Model. The model uses t
 ## Design intent
 Each ability ID has its own mythic anchor, weapon name, art-directed four-color palette, silhouette proportions, additional 3D geometry and separately composed 64×64 sigil. Do not replace these with shared rarity tiers or generic ornaments. The in-game weapon item uses CustomModelData 1–50; the ultimate mandala is a separate Nether Star item using CustomModelData 1001–1050.
 
+## Grip and silhouette construction
+- The 64×64 weapon sprite is assigned only to one broad, shallow silhouette body. The full weapon image is never stretched across a narrow grip or a small decorative cube.
+- Grips are rebuilt by weapon family: compact sword and dagger hilts, long polearm hafts, a two-handed scythe with separated grip zones, paired dagger hilts, a bow riser, and handholds for shields, gauntlets, fans and chain weapons.
+- Grip profiles use narrow cores, wrapped bands, metal ferrules and end caps so the handle reads as a deliberate part of the weapon instead of an oversized square stick.
+- The visual direction takes broad inspiration from the readable, myth-themed and power-specific identity of Minecraft large-content weapons. It does not reproduce existing Mark Age weapon models or textures.
+
 The mythic figure and cultural motifs are design references. Unless a source explicitly attests an artifact, do not describe an inspired game weapon as a canonical historical weapon.
 
 ## Project QA
