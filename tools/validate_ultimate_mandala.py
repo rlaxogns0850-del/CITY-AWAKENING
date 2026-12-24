@@ -42,7 +42,7 @@ def main():
             for face in e["faces"].values():
                 if face["texture"]=="#swatches":
                     uv=face["uv"]
-                    assert uv[1]==0 and uv[3]==16 and uv[2]-uv[0]==4,(mp,e["name"],uv),(mp,e["name"])
+                    assert uv[1]==0 and uv[3]==16 and uv[2]-uv[0]==4,(mp,e["name"],uv)
         assert doc["elements"][0]["faces"]["north"]["texture"]=="#layer0"
         assert doc["elements"][0]["faces"]["south"]["texture"]=="#layer0"
         geom_hashes.add(hashlib.sha256(json.dumps(els,sort_keys=True).encode()).hexdigest())
