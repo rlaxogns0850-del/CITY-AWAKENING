@@ -457,7 +457,9 @@ def model_elements(kind,seed,identity):
                         dx,dy=xx-pivot[0],yy-pivot[1]
                         rx=pivot[0]+dx*math.cos(rad)-dy*math.sin(rad)
                         ry=pivot[1]+dx*math.sin(rad)+dy*math.cos(rad)
-                        if rx < -1e-3 or rx > 16.001 or ry < -1e-3 or ry > 16.001:
+                        # Keep a 0.05-block safety margin so 3-decimal model
+                        # coordinates remain inside the bounds after serialization.
+                        if rx < 0.05 or rx > 15.95 or ry < 0.05 or ry > 15.95:
                             return False
                 return True
             if not within_rotated_bounds(x1,y1,x2,y2):
