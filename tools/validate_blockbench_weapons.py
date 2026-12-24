@@ -104,6 +104,8 @@ def main():
             assert len(element["from"]) == len(element["to"]) == 3
             assert all(0 <= v <= 16 for v in element["from"] + element["to"]), (model_path, ei)
             assert all(a < b for a, b in zip(element["from"], element["to"])), (model_path, ei)
+            thickness = element["to"][2] - element["from"][2]
+            assert thickness <= 3.85, (model_path, element["name"], thickness)
             assert set(element["faces"]) == {"north", "south", "east", "west", "up", "down"}
             for face in element["faces"].values():
                 assert face["texture"] in ("#layer0", "#swatches")
