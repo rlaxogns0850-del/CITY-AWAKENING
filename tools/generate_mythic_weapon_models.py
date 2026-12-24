@@ -766,7 +766,7 @@ def model_elements(kind,seed,identity):
     # Replace the old universal full-length haft and square grip rings with profiles
     # sized to each weapon family. The base icon above remains the only sprite-mapped cube.
     obsolete_handles = {"haft","shaft","handle","grip","triple_grip","central_grip","grip_-1","grip_1"}
-    elements = [e for e in elements if e["name"] not in obsolete_handles and not re.fullmatch(r"grip_wrap_\\d+", e["name"])]
+    elements = [e for e in elements if e["name"] not in obsolete_handles and not re.fullmatch(r"grip_wrap_\d+", e["name"])]
 
     def add_wrap_set(prefix, x1, x2, y_values, z_front=5.92, z_back=10.08):
         for j, y in enumerate(y_values):
@@ -822,18 +822,22 @@ def model_elements(kind,seed,identity):
             add_grip_profile(f"dual_hilt_{side}",cx-0.72,cx+0.72,1.5,6.95,
                              z1=6.25,z2=9.75,wrap_count=2)
     elif kind in ("chain","tentacle"):
-        add_grip_profile("chain_hilt",7.22,8.78,0.55,4.95,wrap_count=2)
+        add_grip_profile("chain_hilt",7.22,8.78,0.55,4.95,wrap_count=2,pommel=False)
+        add("chain_hilt_butt_cap",6.85,0.4,6.0,9.15,1.05,10.0,"metal")
     elif kind == "fan":
-        add_grip_profile("fan_handle",7.05,8.95,0.45,4.55,wrap_count=1)
+        add_grip_profile("fan_handle",7.05,8.95,0.45,4.55,wrap_count=1,pommel=False)
+        add("fan_handle_butt_cap",6.8,0.35,6.0,9.2,1.0,10.0,"metal")
     elif kind == "vajra":
         add_grip_profile("vajra_grip",6.72,9.28,5.0,10.8,wrap_count=2,
                          pommel=False,ferrule=True)
     elif kind == "feather":
-        add_grip_profile("feather_grip",7.25,8.75,0.6,5.0,wrap_count=2)
+        add_grip_profile("feather_grip",7.25,8.75,0.6,5.0,wrap_count=2,pommel=False)
+        add("feather_grip_butt_cap",6.85,0.4,6.0,9.15,1.05,10.0,"metal")
     elif kind == "triple":
         add_grip_profile("triple_hilt",6.8,9.2,1.0,7.0,wrap_count=2)
     elif kind == "crystal":
-        add_grip_profile("crystal_hilt",7.2,8.8,0.55,5.3,wrap_count=2)
+        add_grip_profile("crystal_hilt",7.2,8.8,0.55,5.3,wrap_count=2,pommel=False)
+        add("crystal_hilt_butt_cap",6.85,0.4,6.0,9.15,1.05,10.0,"metal")
     elif kind == "shield":
         # Shield straps are already on the reverse face; add a padded rear grip bridge.
         add("shield_padded_grip",6.0,6.4,3.75,10.0,8.4,5.35,"edge")
