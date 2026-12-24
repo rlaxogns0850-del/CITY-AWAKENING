@@ -764,8 +764,8 @@ final class CityBlueprint {
 
     private void addPublicRealm() {
         // Bus shelters and taxi pull-ins along the main avenues.
-        busStop(-105, -34);
-        busStop(105, -34);
+        busStop(-107, -34);
+        busStop(107, -34);
         busStop(-34, 105);
         busStop(34, -105);
 

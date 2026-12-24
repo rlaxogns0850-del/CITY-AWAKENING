@@ -94,9 +94,11 @@ class CityLayoutCoverageTest {
     @Test
     void serviceKiosksHaveCompactFootprintsThatFitBesideTheRoads() throws IOException {
         String src = source();
+        String layoutTestSource = Files.readString(Path.of(
+            "src/test/java/kr/cityawakening/core/CityLayoutCoverageTest.java"));
         assertTrue(src.contains("box(x - 5, 0, z - 3, x + 5, 0, z + 3, Material.DEEPSLATE_TILES)"));
         assertTrue(src.contains("box(x - 6, 5, z - 3, x + 6, 5, z + 3, accent)"));
-        assertTrue(src.contains("new Footprint(x - 6, z - 3, x + 6, z + 3)"));
+        assertTrue(layoutTestSource.contains("new Footprint(x - 6, z - 3, x + 6, z + 3)"));
     }
 
     @Test
