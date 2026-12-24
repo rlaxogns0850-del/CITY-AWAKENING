@@ -48,7 +48,7 @@ class WeaponModelTextureCoverageTest {
         assertTrue(generator.contains("icon_voxel_"), "The 3D model must include silhouette extrusion cuboids.");
         assertFalse(generator.contains("weapon_sprite_body"), "The 3D model must not use a full rectangular sprite plane.");
         assertTrue(generator.contains("range(32)"), "The 3D silhouette must retain half-block pixel detail.");
-        assertTrue(generator.contains("element[\\\"faces\\\"][\\\"north\\\"]"), "The pixel runs must carry local front-face UV slices.");
+        assertTrue(generator.contains("element[\"faces\"][\"north\"]"), "The pixel runs must carry local front-face UV slices.");
         assertTrue(validator.contains("unexpected silhouette run count"));
         assertTrue(validator.contains("front and back must use the icon UV slice"));
         assertTrue(generator.contains("depth_scale = {"), "Weapon depth must be tuned by weapon family.");
