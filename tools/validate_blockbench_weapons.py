@@ -96,7 +96,11 @@ def main():
             assert all(0 <= v <= 16 for v in element["from"] + element["to"]), (name, ei)
             assert all(a < b for a, b in zip(element["from"], element["to"])), (name, ei)
             spans = [b - a for a, b in zip(element["from"], element["to"])]
-            assert max(spans) <= 12.1, (name, ei, spans)
+            # Long, slender structural parts (e.g. bow strings and shafts) are
+            # valid; reject billboard-like slabs that are wide in two axes.
+            ordered_spans = sorted(spans)
+            if ordered_spans[2] > 12.1:
+                assert ordered_spans[1] <= 2.5, (name, ei, "long element is not slender", spans)
             assert spans[2] >= 0.5, (name, ei, "no meaningful depth")
             assert set(element["faces"]) == {"north", "south", "east", "west", "up", "down"}
             for face in element["faces"].values():

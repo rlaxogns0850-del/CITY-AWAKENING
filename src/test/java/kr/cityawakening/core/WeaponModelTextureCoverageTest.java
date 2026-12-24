@@ -38,6 +38,14 @@ class WeaponModelTextureCoverageTest {
 
 
     @Test
+    void weaponGeometryValidatorAllowsThinBowStringsButRejectsBillboardSlabs() throws IOException {
+        String validator = Files.readString(Path.of("tools/validate_blockbench_weapons.py"));
+        assertTrue(validator.contains("ordered_spans[2] > 12.1"));
+        assertTrue(validator.contains("ordered_spans[1] <= 2.5"));
+        assertTrue(validator.contains("long element is not slender"));
+    }
+
+    @Test
     void everyRegisteredGeometryFamilyHasARealPrimaryCuboidDispatch() throws IOException {
         String generator = Files.readString(Path.of("tools/generate_blockbench_weapons.py"));
         assertTrue(generator.contains("def validate_geometry_shape_coverage()"));
