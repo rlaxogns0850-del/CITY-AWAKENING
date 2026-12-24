@@ -764,10 +764,10 @@ final class CityBlueprint {
 
     private void addPublicRealm() {
         // Bus shelters and taxi pull-ins along the main avenues.
-        busStop(-107, -34);
-        busStop(107, -34);
-        busStop(-34, 105);
-        busStop(34, -105);
+        busStop(-160, -105);
+        busStop(160, -105);
+        busStop(-90, 105);
+        busStop(90, 105);
 
         // Pocket plazas with covered kiosks create smaller meeting and loot hotspots.
         kiosk(-126, -106, Material.YELLOW_CONCRETE);

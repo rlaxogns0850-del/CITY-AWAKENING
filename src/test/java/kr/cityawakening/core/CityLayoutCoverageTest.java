@@ -177,6 +177,10 @@ class CityLayoutCoverageTest {
             stopCount++;
         }
         assertEquals(4, stopCount);
+        assertTrue(src.contains("busStop(-160, -105)"));
+        assertTrue(src.contains("busStop(160, -105)"));
+        assertTrue(src.contains("busStop(-90, 105)"));
+        assertTrue(src.contains("busStop(90, 105)"));
     }
 
     @Test
