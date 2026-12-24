@@ -520,7 +520,7 @@ def main():
     write_medical_supply_resources()
     (RP / "pack.mcmeta").write_text(json.dumps({
         "pack": {"pack_format": 34,
-                 "description": "CITY: AWAKENING - 50 3D weapons and custom instant-heal supplies"}
+                 "description": "CITY: AWAKENING - 50 mythic 3D weapons, 50 deity mandalas and instant-heal supplies"}
     },ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 
     lang_dir = RP / "assets" / "minecraft" / "lang"

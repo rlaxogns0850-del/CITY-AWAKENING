@@ -502,7 +502,17 @@ jobs:
           set -euo pipefail
           python -m json.tool resourcepack/pack.mcmeta >/dev/null
           python -m json.tool resourcepack/assets/minecraft/lang/ko_kr.json >/dev/null
-          test "$(python -c 'import json; print(json.load(open("resourcepack/pack.mcmeta"))["pack"]["pack_format"])')" = "34"
+                    test "$(python -c 'import json; print(json.load(open("resourcepack/pack.mcmeta"))["pack"]["pack_format"])')" = "34"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          meta=json.loads(Path('resourcepack/pack.mcmeta').read_text(encoding='utf-8'))
+          description=meta['pack']['description']
+          assert '50 mythic 3D weapons' in description, description
+          assert '50 deity mandalas' in description, description
+          bbmodels=list(Path('resourcepack/blockbench_source').glob('weapon_[0-9][0-9].bbmodel'))
+          assert len(bbmodels)==50, f'expected 50 editable Blockbench projects, found {len(bbmodels)}'
+          PY
           python - <<'PY'
           import glob, json, struct, zlib
           from pathlib import Path
@@ -511,7 +521,7 @@ jobs:
           materials = sorted(glob.glob('resourcepack/assets/cityawakening/textures/item/weapon_[0-9][0-9]_materials.png'))
           assert len(models) == 50, f'expected 50 layered weapon models, found {len(models)}'
           assert len(textures) == 50, f'expected 50 individual weapon sprites, found {len(textures)}'
-          assert len(materials) == 50, f'expected 50 individual tier-material textures, found {len(materials)}'
+          assert len(materials) == 50, f'expected 50 individual mythic material swatches, found {len(materials)}'
           model_documents, texture_documents, material_documents, geometry_documents = [], [], [], []
           for index, path in enumerate(models, 1):
               model = json.load(open(path, encoding='utf-8'))
@@ -547,7 +557,7 @@ jobs:
               material_documents.append(material_raw)
           assert len(set(model_documents)) == 50, 'weapon model JSON files are not individually unique'
           assert len(set(texture_documents)) == 50, 'expected 50 individually distinct weapon sprites'
-          assert len(set(material_documents)) == 50, 'expected 50 tier-specific metal and energy swatches'
+          assert len(set(material_documents)) == 50, 'expected 50 art-directed mythic metal and energy swatches'
           assert len(set(geometry_documents)) == 50, 'expected 50 individually shaped 3D weapon geometries'
           edge = Path('resourcepack/assets/cityawakening/textures/item/weapon_edge.png').read_bytes()
           assert edge[:8] == b'\x89PNG\r\n\x1a\n', 'missing backward-compatible weapon edge texture'

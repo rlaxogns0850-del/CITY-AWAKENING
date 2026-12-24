@@ -111,7 +111,10 @@ Paper 1.21.1 / Java 21 기반 미래형 능력 배틀 서버 프로젝트입니�
 - Paper 1.21.1, WorldEdit 7.3.8, WorldGuard 7.0.12 패키징
 
 ### 리소스팩 설치
-v0.11.0 서버 패키지는 공개 HTTPS GitHub Release 주소와 SHA-1이 설정되어 있어 접속 시 클라이언트에 리소스팩 적용 확인창이 표시됩니다. '리소스 팩 적용'을 수락하세요. 서버는 리소스팩을 필수로 요구하므로 거절하면 접속이 종료됩니다. 수동 설치는 더 이상 필요하지 않으며, 서버 폴더의 resourcepacks ZIP은 관리/백업용으로 포함됩니다.
+서버 패키지의 `RESOURCE-PACK-DELIVERY.txt`와 `BUILD-INFO.txt`를 확인해 설치 방식을 구분하세요.
+
+- `automatic-release`: 정식 Release 모드입니다. 공개 HTTPS GitHub Release URL과 SHA-1이 설정됩니다. 접속 시 리소스팩 확인창에서 수락해야 하며, 거절하면 접속이 종료됩니다.
+- `manual-preview`: PR/CI 미리보기 모드입니다. 서버는 리소스팩 다운로드를 강제하지 않습니다. 패키지의 `CITY-AWAKENING-ResourcePack-v0.11.0.zip`을 클라이언트 `.minecraft/resourcepacks`에 복사한 뒤 게임 내 설정에서 직접 활성화하세요.
 
 무기 모델은 Minecraft Java 아이템 모델의 cuboid 요소로 제작한 다층 3D 형태입니다. Blockbench에서 편집할 수 있는 50개 `.bbmodel` 프로젝트가 `resourcepack/blockbench_source/`에 포함됩니다. Minecraft 기본 아이템 모델은 자유 메시 기반이 아니라 회전 가능한 cuboid 구조이며, 이번 버전은 애니메이션 메시 모델은 아닙니다.
 
@@ -187,6 +190,4 @@ CI는 별도의 Offline Mode Paper 테스트 서버에 16개의 Minecraft 1.21.1
 프로젝트 소스는 공개 저장소에 게시되어 있지만, 프로젝트 자체 코드의 재사용 라이선스는 아직 선택하지 않았습니다. 공개 저장소라는 사실만으로 재사용 권한이 생기는 것은 아닙니다.
 
   
-> PR/CI 미리보기 패키지는 아직 공개 Release 파일이 없으므로 리소스팩 자동 다운로드를 요구하지 않습니다. 서버 폴더의 리소스팩 ZIP을 클라이언트 `.minecraft/resourcepacks`에 복사해 직접 선택해야 합니다. 정식 Release 패키지는 자동 전송/필수 적용이 활성화됩니다.
-
-> PR/CI 미리보기 서버 패키지는 공개 Release 주소를 강제하지 않습니다. 서버의 `RESOURCE-PACK-DELIVERY.txt`가 `manual-preview`이면 리소스팩 ZIP을 클라이언트 `.minecraft/resourcepacks`에 복사해 직접 선택해야 합니다. 정식 Release에서는 자동 전송이 활성화됩니다.
+> CI 자동 통과는 실제 Minecraft 클라이언트에서의 1인칭·3인칭·인벤토리·드롭 렌더링 검수를 대신하지 않습니다. PR/CI 미리보기는 `manual-preview`이며, 정식 Release에서는 `automatic-release`로 전환됩니다.
