@@ -161,12 +161,28 @@ def main():
     assert "apply_identity_silhouette(elements, identity)" in generator
     assert "add_category_fittings(kind, add)" in generator
     assert "mythic_relief_" not in generator, "Generic radial ornament ring must not return"
-    kinds_block = generator.split("KINDS={", 1)[1].split("\\n}", 1)[0]
+    kinds_block = generator.split("KINDS={", 1)[1].split("\n}", 1)[0]
     weapon_forms = set(re.findall(r'"[a-z0-9_]+":"([a-z_]+)"', kinds_block))
-    fittings_block = generator.split("def add_category_fittings(kind, add):", 1)[1].split("\\n\\n\\ndef model_elements", 1)[0]
+    assert len(weapon_forms) == 25, f"Expected 25 weapon forms, found {len(weapon_forms)}"
+
+    fittings_function = generator.split("def add_category_fittings(kind, add):", 1)[1]
+    fittings_block = fittings_function.split("\n    }", 1)[0]
     fitting_counts, current_form = {}, None
     for line in fittings_block.splitlines():
-        form_match = re.match(r'\\s*"([a-z_]+)":\\s*\\[
+        form_match = re.match(r'\s*"([a-z_]+)":\s*\[', line)
+        if form_match:
+            current_form = form_match.group(1)
+            fitting_counts[current_form] = 0
+        elif current_form and line.strip().startswith('("'):
+            fitting_counts[current_form] += 1
+    assert set(fitting_counts) == weapon_forms, (
+        "Every weapon form must have category fittings",
+        sorted(weapon_forms - set(fitting_counts)),
+        sorted(set(fitting_counts) - weapon_forms)
+    )
+    assert all(count == 2 for count in fitting_counts.values()), fitting_counts
+    assert "add_category_fittings(kind, add)" in generator
+
     assert "add_identity_parts(identity, add)" in generator
     source_readme = (SOURCE_DIR / "README.md").read_text(encoding="utf-8")
     assert "50 individually designed mythic weapon projects" in source_readme
@@ -174,7 +190,7 @@ def main():
     assert "CustomModelData 1–50" in source_readme
     assert "CustomModelData 1001–1050" in source_readme
     assert "10 archetypes × 5 tiers" not in source_readme
-    print(f"Validated 50 Blockbench source projects, 50 unique Java models, {total_elements} cuboids, {total_rotations} rotated parts, 50 individual mythic weapon identities, 50 CustomModelData mappings")
+    print(f"Validated 50 Blockbench source projects, 50 unique Java models, {total_elements} cuboids, {total_rotations} rotated parts, 50 individual mythic weapon identities, 50 CustomModelData mappings, and {len(weapon_forms)} forms with two unique structural fittings each.")
 
 if __name__ == "__main__":
     main()
