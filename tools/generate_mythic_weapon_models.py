@@ -645,7 +645,7 @@ def model_elements(kind,seed,identity,pixels,palette):
                 x1,y1,x2,y2=cx+(x1-cx)*low,cy+(y1-cy)*low,cx+(x2-cx)*low,cy+(y2-cy)*low
                 if not within_rotated_bounds(x1,y1,x2,y2):
                     raise ValueError(f"{identity}/{name} remains outside rotated model bounds")
-        el={"name":name,"from":[round(x1,3),round(y1,3),round(z1,3)],"to":[round(x2,3),round(y2,3),round(z2,3)],"faces":bb.cube_faces(mat,sprite=(sprite and name=="weapon_sprite_body"))}
+        el={"name":name,"from":[round(x1,3),round(y1,3),round(z1,3)],"to":[round(x2,3),round(y2,3),round(z2,3)],"faces":bb.cube_faces(mat)}
         if angle:el["rotation"]={"angle":angle,"axis":"z","origin":[round(x,3) for x in pivot],"rescale":True}
         elements.append(el)
     # The 64x64 front art is reconstructed from textured row-run cuboids below.
@@ -868,7 +868,7 @@ def model_elements(kind,seed,identity,pixels,palette):
         "crystal":0.40,
     }.get(kind,0.42)
     for element in elements:
-        local_scale = 0.72 if element["name"] == "weapon_sprite_body" else depth_scale
+        local_scale = depth_scale
         z1, z2 = element["from"][2], element["to"][2]
         element["from"][2] = round(8.0 + (z1 - 8.0) * local_scale, 3)
         element["to"][2] = round(8.0 + (z2 - 8.0) * local_scale, 3)
