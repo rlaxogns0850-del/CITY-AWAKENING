@@ -84,6 +84,8 @@ function connectBot(index) {
     };
 
     client.citySmokeAbilityUseSent = false;
+    client.citySmokeMobilityUseSent = false;
+    client.citySmokeMobilityCooldownProbe = false;
     client.citySmokeDecodeErrorCount = 0;
     client.citySmokeEnded = false;
 
@@ -199,13 +201,28 @@ function connectBot(index) {
       });
 
       client.on('system_chat', packet => {
-        if (!client.citySmokeAbilityUseSent) return;
-        if (!JSON.stringify(packet).includes('능력 발동:')) return;
-        marker('bots-ability-used.ready', JSON.stringify({
-          username,
-          feedback: packet.content
-        }));
-        console.log('BOT_ACTIVE_ABILITY_SUCCESS=' + username);
+        const serialized = JSON.stringify(packet);
+        if (client.citySmokeAbilityUseSent && serialized.includes('능력 발동:')) {
+          marker('bots-ability-used.ready', JSON.stringify({
+            username,
+            feedback: packet.content
+          }));
+          console.log('BOT_ACTIVE_ABILITY_SUCCESS=' + username);
+        }
+        if (client.citySmokeMobilityUseSent && serialized.includes('질풍 도약!')) {
+          marker('bots-mobility-used.ready', JSON.stringify({
+            username,
+            feedback: packet.content
+          }));
+          console.log('BOT_MOBILITY_LEAP_SUCCESS=' + username);
+        }
+        if (client.citySmokeMobilityCooldownProbe && serialized.includes('기동 재사용 대기:')) {
+          marker('bots-mobility-cooldown.ready', JSON.stringify({
+            username,
+            feedback: packet.content
+          }));
+          console.log('BOT_MOBILITY_COOLDOWN_CONFIRMED=' + username);
+        }
       });
     }
 
@@ -272,15 +289,40 @@ async function main() {
     marker('bots-stage-2.ready', '2');
     console.log('BOT_LOGIN_SUCCESS=2');
 
-    await waitForSignal('use-ability.signal');
+    await waitForSignal('use-mobility.signal');
     if (clients.length < 1) throw new Error('The first protocol client is missing.');
     const firstClient = clients[0];
+    firstClient.citySmokeMobilityUseSent = true;
+    firstClient.write('held_item_slot', { slotId: 2 });
+    await delay(250);
+    firstClient.write('use_item', {
+      hand: 0,
+      sequence: 1,
+      rotation: { x: 0, y: 0 }
+    });
+    marker('bots-mobility-use.sent', 'main-hand slot 2');
+    console.log('BOT_MOBILITY_LEAP_SENT=CityBot01');
+    await waitForSignal('bots-mobility-used.ready', 10000);
+
+    // A second immediate click must be rejected by the shared mobility cooldown,
+    // even though the player is airborne after the leap.
+    firstClient.citySmokeMobilityCooldownProbe = true;
+    await delay(250);
+    firstClient.write('use_item', {
+      hand: 0,
+      sequence: 2,
+      rotation: { x: 0, y: 0 }
+    });
+    marker('bots-mobility-cooldown.sent', 'second use rejected while cooldown is active');
+    await waitForSignal('bots-mobility-cooldown.ready', 10000);
+
+    await waitForSignal('use-ability.signal');
     firstClient.citySmokeAbilityUseSent = true;
     firstClient.write('held_item_slot', { slotId: 0 });
     await delay(250);
     firstClient.write('use_item', {
       hand: 0,
-      sequence: 1,
+      sequence: 3,
       rotation: { x: 0, y: 0 }
     });
     marker('bots-ability-use.sent', 'main-hand slot 0');

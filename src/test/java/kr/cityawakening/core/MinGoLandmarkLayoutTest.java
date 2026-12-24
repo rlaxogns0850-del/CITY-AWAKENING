@@ -12,13 +12,16 @@ class MinGoLandmarkLayoutTest {
     @Test
     void newCityContainsDistinctCivicMedicalTransitAndEntertainmentLandmarks() throws IOException {
         String src = Files.readString(Path.of("src/main/java/kr/cityawakening/core/CityBlueprint.java"));
+        String plan = Files.readString(Path.of("src/main/java/kr/cityawakening/core/CitySitePlan.java"));
         for (String feature : new String[] {
             "north_university", "north_library", "north_transit_exchange",
             "ne_medical_tower", "west_cinema", "east_police_hq",
-            "sw_mansion", "south_civic_hall", "south_shopping_arcade",
+            "sw_mansion", "south_civic_hall", "south_shopping_arcade"
+        }) assertTrue(plan.contains(feature), "Missing new city parcel landmark: " + feature);
+        for (String feature : new String[] {
             "stadium(110, 110, 180, 180)", "park(-88, 148, -16, 180)",
             "smallHome(", "centralCivicSquare()"
-        }) assertTrue(src.contains(feature), "Missing new city landmark: " + feature);
+        }) assertTrue(src.contains(feature), "Missing constructed city landmark: " + feature);
     }
 
     @Test

@@ -26,8 +26,12 @@ import java.util.Map;
 import java.util.UUID;
 import java.nio.file.Files;
 import java.io.IOException;
+import net.kyori.adventure.key.Key;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 
 public final class MatchManager {
+    private static final Key HUD_ICON_FONT = Key.key("cityawakening", "hud");
     private final CityAwakeningPlugin plugin;
     private final TeamManager teamManager;
     private final Set<UUID> participants = new LinkedHashSet<>();
@@ -382,13 +386,39 @@ public final class MatchManager {
         lines.add(ChatColor.LIGHT_PURPLE + "능력: " + ChatColor.WHITE + abilityName);
         long active = plugin.getAbilityManager().activeCooldownRemainingSeconds(id);
         long ultimate = plugin.getAbilityManager().ultimateCooldownRemainingSeconds(id);
+        long mobility = plugin.getAbilityManager().mobilityCooldownRemainingSeconds(id);
         lines.add(ChatColor.GREEN + "액티브: " + ChatColor.WHITE + (active == 0 ? "준비" : active + "초"));
         lines.add(ChatColor.DARK_PURPLE + "궁극기: " + ChatColor.WHITE + (ultimate == 0 ? "준비" : ultimate + "초"));
+        lines.add(ChatColor.AQUA + "기동: " + ChatColor.WHITE + (mobility == 0 ? "준비" : mobility + "초"));
         lines.add(ChatColor.GRAY + "CITY: AWAKENING");
 
         int score = lines.size();
         for (String line : lines) objective.getScore(line).setScore(score--);
         previousHudLines.put(id, lines);
+        updatePlayerActionBar(player);
+    }
+
+    private void updatePlayerActionBar(Player player) {
+        UUID id = player.getUniqueId();
+        String abilityName = plugin.getAbilityManager().selectedAbilityName(id);
+        long active = plugin.getAbilityManager().activeCooldownRemainingSeconds(id);
+        long ultimate = plugin.getAbilityManager().ultimateCooldownRemainingSeconds(id);
+        long mobility = plugin.getAbilityManager().mobilityCooldownRemainingSeconds(id);
+
+        Component actionBar = Component.text("\uE000", NamedTextColor.LIGHT_PURPLE).font(HUD_ICON_FONT)
+            .append(Component.text(" " + abilityName + "  |  ", NamedTextColor.WHITE))
+            .append(Component.text(active == 0L ? "\uE003" : "\uE001",
+                active == 0L ? NamedTextColor.GREEN : NamedTextColor.GOLD).font(HUD_ICON_FONT))
+            .append(Component.text(" " + (active == 0L ? "준비" : active + "초") + "  |  ",
+                active == 0L ? NamedTextColor.GREEN : NamedTextColor.RED))
+            .append(Component.text(ultimate == 0L ? "\uE003" : "\uE002",
+                ultimate == 0L ? NamedTextColor.GREEN : NamedTextColor.LIGHT_PURPLE).font(HUD_ICON_FONT))
+            .append(Component.text(" " + (ultimate == 0L ? "준비" : ultimate + "초") + "  |  ",
+                ultimate == 0L ? NamedTextColor.GREEN : NamedTextColor.RED))
+            .append(Component.text("↗ 기동 ", NamedTextColor.AQUA))
+            .append(Component.text(mobility == 0L ? "준비" : mobility + "초",
+                mobility == 0L ? NamedTextColor.GREEN : NamedTextColor.GOLD));
+        player.sendActionBar(actionBar);
     }
 
     private void clearMatchHud() {

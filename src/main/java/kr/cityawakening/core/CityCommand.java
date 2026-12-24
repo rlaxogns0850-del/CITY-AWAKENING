@@ -100,6 +100,29 @@ public final class CityCommand implements CommandExecutor, TabCompleter {
                 }
                 plugin.getAbilityManager().giveAllWeaponsForTesting(player);
             }
+            case "abilitystats" -> {
+                if (args.length > 2 || (args.length == 2
+                    && !args[1].equalsIgnoreCase("top") && !args[1].equalsIgnoreCase("all"))) {
+                    sender.sendMessage(ChatColor.YELLOW + "사용법: /city abilitystats [top|all]");
+                    return true;
+                }
+                int limit = args.length == 2 && args[1].equalsIgnoreCase("all") ? 50 : 10;
+                List<AbilityUsageTracker.AbilityUsage> usage = plugin.getAbilityManager().topUsage(limit);
+                sender.sendMessage(ChatColor.GOLD + "=== 능력 사용 통계 TOP " + limit + " ===");
+                if (usage.stream().noneMatch(row -> row.selections() > 0L || row.totalUses() > 0L)) {
+                    sender.sendMessage(ChatColor.GRAY + "아직 능력 사용 기록이 없습니다. 실제 경기를 진행한 뒤 다시 확인하세요.");
+                } else {
+                    int rank = 1;
+                    for (AbilityUsageTracker.AbilityUsage row : usage) {
+                        sender.sendMessage(ChatColor.YELLOW + "" + rank++ + ". " + row.name()
+                            + ChatColor.GRAY + " | 선택 " + row.selections()
+                            + " | 액티브 " + row.activeUses()
+                            + " | 궁극기 " + row.ultimateUses()
+                            + " | 총 발동 " + row.totalUses());
+                    }
+                }
+                sender.sendMessage(ChatColor.DARK_GRAY + "원본 데이터: plugins/CityAwakening/ability-usage.yml");
+            }
             case "mode" -> {
                 if (args.length != 2) { sender.sendMessage(ChatColor.YELLOW + "사용법: /city mode <solo|team>"); return true; }
                 GameModeType mode;
@@ -146,15 +169,17 @@ public final class CityCommand implements CommandExecutor, TabCompleter {
                 else { plugin.getCityMapBuilder().cancelBuild("관리자가 도시 건축을 취소했습니다."); sender.sendMessage(ChatColor.YELLOW + "도시 건축을 취소했습니다."); }
             }
             case "reload" -> { plugin.reloadSettings(); sender.sendMessage(ChatColor.GREEN + "설정을 다시 불러왔습니다."); }
-            default -> sender.sendMessage(ChatColor.YELLOW + "사용법: /city <status|stats|weapons all|mode <solo|team>|start|cancel|stop|setlobby|build|buildcancel|visit|reload>");
+            default -> sender.sendMessage(ChatColor.YELLOW + "사용법: /city <status|stats|abilitystats [top|all]|weapons all|mode <solo|team>|start|cancel|stop|setlobby|build|buildcancel|visit|reload>");
         }
         return true;
     }
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command,
                                                 @NotNull String alias, @NotNull String[] args) {
-        if (args.length == 1) return List.of("status", "stats", "weapons", "mode", "start", "cancel", "stop", "setlobby", "build", "buildcancel", "visit", "reload")
+        if (args.length == 1) return List.of("status", "stats", "abilitystats", "weapons", "mode", "start", "cancel", "stop", "setlobby", "build", "buildcancel", "visit", "reload")
             .stream().filter(s -> s.startsWith(args[0].toLowerCase(Locale.ROOT))).toList();
+        if (args.length == 2 && args[0].equalsIgnoreCase("abilitystats"))
+            return List.of("top", "all").stream().filter(s -> s.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
         if (args.length == 2 && args[0].equalsIgnoreCase("mode"))
             return List.of("solo", "team").stream().filter(s -> s.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
         if (args.length == 2 && args[0].equalsIgnoreCase("weapons"))

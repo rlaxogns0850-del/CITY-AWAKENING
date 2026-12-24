@@ -1,27 +1,50 @@
 #!/usr/bin/env python3
-"""Validate Blockbench source projects and their Minecraft Java item-model exports."""
-import base64, hashlib, json, struct
+"""Validate all 50 myth-specific 3D models and embedded Blockbench projects."""
+import base64
+import hashlib
+import json
+import re
+import runpy
+import struct
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RP = ROOT / "resourcepack"
 MODEL_DIR = RP / "assets" / "cityawakening" / "models" / "item"
+TEXTURE_DIR = RP / "assets" / "cityawakening" / "textures" / "item"
 SOURCE_DIR = RP / "blockbench_source"
 
+
 def png_size(data):
-    assert data[:8] == b"\x89PNG\r\n\x1a\n", "Embedded texture is not PNG"
+    assert data[:8] == b"\x89PNG\r\n\x1a\n", "Texture is not PNG"
     return struct.unpack(">II", data[16:24])
 
+
 def main():
+    ability_source = (ROOT / "src/main/java/kr/cityawakening/core/AbilityManager.java").read_text(encoding="utf-8")
+    ability_rows = re.findall(r'\{"([^"]+)","([^"]+)","([^"]+)"\s*,', ability_source)
+    generator_namespace = runpy.run_path(str(ROOT / "tools/generate_blockbench_weapons.py"))
+    weapon_rows = [(row[0], row[2]) for row in generator_namespace["WEAPONS"]]
+    geometry_shapes = generator_namespace["validate_geometry_shape_coverage"]()
+    assert len(geometry_shapes) >= 20, f"Expected 20+ distinct geometry families, got {len(geometry_shapes)}"
+    registered_rows = [(row[0], row[2]) for row in ability_rows]
+    assert len(registered_rows) == 50, f"Expected 50 Java ability registrations, got {len(registered_rows)}"
+    assert weapon_rows == registered_rows, "The 50 model IDs/names must match AbilityManager in the same order."
+
     models = sorted(MODEL_DIR.glob("weapon_[0-9][0-9].json"))
     sources = sorted(SOURCE_DIR.glob("weapon_[0-9][0-9].bbmodel"))
-    assert len(models) == 50, f"Expected 50 Java item models, got {len(models)}"
-    assert len(sources) == 50, f"Expected 50 Blockbench source projects, got {len(sources)}"
-    source_hashes, geometry_signatures, archetypes = set(), set(), set()
+    textures = sorted(TEXTURE_DIR.glob("weapon_[0-9][0-9].png"))
+    swatches = sorted(TEXTURE_DIR.glob("weapon_[0-9][0-9]_materials.png"))
+    assert len(models) == len(sources) == len(textures) == len(swatches) == 50
+
+    model_names, source_hashes, geometry_signatures = set(), set(), set()
+    material_hashes, texture_hashes = set(), set()
     total_elements = total_rotations = 0
-    for model_path, source_path in zip(models, sources):
-        name = model_path.stem
-        assert source_path.stem == name
+    for index, (model_path, source_path, texture_path, swatch_path) in enumerate(
+        zip(models, sources, textures, swatches), 1
+    ):
+        name = f"weapon_{index:02d}"
+        assert model_path.stem == source_path.stem == texture_path.stem == name
         model = json.loads(model_path.read_text(encoding="utf-8"))
         source = json.loads(source_path.read_text(encoding="utf-8"))
         assert source["meta"]["format_version"] == "5.0"
@@ -30,42 +53,63 @@ def main():
         assert model["parent"] == "minecraft:item/handheld"
         assert model["textures"]["layer0"] == f"cityawakening:item/{name}"
         assert model["textures"]["swatches"] == f"cityawakening:item/{name}_materials"
-        assert set(model["display"]) == {"thirdperson_righthand", "thirdperson_lefthand", "firstperson_righthand", "firstperson_lefthand", "gui", "ground", "fixed"}
+        assert set(model["display"]) == {
+            "thirdperson_righthand", "thirdperson_lefthand",
+            "firstperson_righthand", "firstperson_lefthand",
+            "gui", "ground", "fixed",
+        }
+        assert len(source["name"]) > 10 and "CITY AWAKENING" in source["name"]
+        model_names.add(source["name"])
+
         elements, bb_elements = model["elements"], source["elements"]
-        assert len(elements) >= 12 and len(elements) == len(bb_elements)
+        assert len(elements) >= 12 and len(elements) == len(bb_elements), (name, len(elements))
         assert len(source["outliner"]) == len(bb_elements)
         element_ids = {e["uuid"] for e in bb_elements}
         assert len(element_ids) == len(bb_elements) and set(source["outliner"]) == element_ids
         assert len(source["textures"]) == 2
-        texture_bytes = []
-        for texture in source["textures"]:
-            encoded = texture["source"]
+
+        embedded = []
+        for tex in source["textures"]:
+            encoded = tex["source"]
             assert encoded.startswith("data:image/png;base64,")
             decoded = base64.b64decode(encoded.split(",", 1)[1], validate=True)
-            assert texture.get("mode") == "bitmap"
-            actual_size = png_size(decoded)
-            expected_size = (64, 64) if texture["id"] == "layer0" else (16, 16)
-            assert actual_size == expected_size, (source_path, texture["id"], actual_size)
-            assert (texture["width"], texture["height"]) == expected_size
-            assert (texture["uv_width"], texture["uv_height"]) == (16, 16)
-            texture_bytes.append(decoded)
-        assert len(set(texture_bytes)) == 2
+            assert tex.get("mode") == "bitmap"
+            expected = (64, 64) if tex["id"] == "layer0" else (16, 16)
+            assert png_size(decoded) == expected
+            assert (tex["width"], tex["height"]) == expected
+            assert (tex["uv_width"], tex["uv_height"]) == (16, 16)
+            embedded.append(decoded)
+        assert len(set(embedded)) == 2
+
+        texture_bytes = texture_path.read_bytes()
+        swatch_bytes = swatch_path.read_bytes()
+        assert png_size(texture_bytes) == (64, 64)
+        assert png_size(swatch_bytes) == (16, 16)
+        texture_hashes.add(hashlib.sha256(texture_bytes).hexdigest())
+        material_hashes.add(hashlib.sha256(swatch_bytes).hexdigest())
+
         assert {e["type"] for e in bb_elements} == {"cube"}
-        assert len({e["name"] for e in bb_elements}) > 6
-        geometry, rotated_this_model = [], 0
+        assert len({e["name"] for e in bb_elements}) == len(bb_elements)
+        geometry, rotated = [], 0
         for ei, (element, bb_element) in enumerate(zip(elements, bb_elements)):
             assert len(element["from"]) == len(element["to"]) == 3
-            assert all(0 <= v <= 16 for v in element["from"] + element["to"]), (model_path, ei)
-            assert all(a < b for a, b in zip(element["from"], element["to"])), (model_path, ei)
+            assert all(0 <= v <= 16 for v in element["from"] + element["to"]), (name, ei)
+            assert all(a < b for a, b in zip(element["from"], element["to"])), (name, ei)
+            spans = [b - a for a, b in zip(element["from"], element["to"])]
+            # Long, slender structural parts (e.g. bow strings and shafts) are
+            # valid; reject billboard-like slabs that are wide in two axes.
+            ordered_spans = sorted(spans)
+            if ordered_spans[2] > 12.1:
+                assert ordered_spans[1] <= 2.5, (name, ei, "long element is not slender", spans)
+            assert spans[2] >= 0.5, (name, ei, "no meaningful depth")
             assert set(element["faces"]) == {"north", "south", "east", "west", "up", "down"}
             for face in element["faces"].values():
                 assert face["texture"] in ("#layer0", "#swatches")
                 assert len(face["uv"]) == 4 and all(0 <= v <= 16 for v in face["uv"])
             rotation = element.get("rotation")
-            expected_rotation = [0, 0, 0]
-            expected_origin = [8, 8, 8]
+            expected_rotation, expected_origin = [0, 0, 0], [8, 8, 8]
             if rotation:
-                rotated_this_model += 1
+                rotated += 1
                 assert rotation["axis"] in ("x", "y", "z")
                 assert rotation["angle"] in (-45, -22.5, 22.5, 45)
                 assert len(rotation["origin"]) == 3
@@ -73,26 +117,52 @@ def main():
                 expected_origin = rotation["origin"]
             assert bb_element["from"] == element["from"] and bb_element["to"] == element["to"]
             assert bb_element["name"] == element["name"]
-            assert bb_element["rotation"] == expected_rotation and bb_element["origin"] == expected_origin
+            assert bb_element["rotation"] == expected_rotation
+            assert bb_element["origin"] == expected_origin
             for side, face in element["faces"].items():
                 bb_face = bb_element["faces"][side]
                 assert bb_face["uv"] == face["uv"]
                 assert bb_face["texture"] == (0 if face["texture"] == "#layer0" else 1)
             geometry.append((element["from"], element["to"], rotation))
-        total_rotations += rotated_this_model
+
+        # The first part is the player's narrow grip core, never a flat billboard.
+        grip = elements[0]
+        assert grip["name"] == "Grip core"
+        grip_span = [b - a for a, b in zip(grip["from"], grip["to"])]
+        assert max(grip_span) <= 5.0
+        assert grip["faces"]["north"]["texture"] == "#layer0"
+        assert grip["faces"]["south"]["texture"] == "#layer0"
+        for side in ("east", "west", "up", "down"):
+            assert grip["faces"][side]["texture"] == "#swatches"
+        assert rotated >= 4, (name, rotated)
+
+        total_rotations += rotated
         total_elements += len(elements)
         geometry_signatures.add(json.dumps(geometry, sort_keys=True))
         source_hashes.add(hashlib.sha256(source_path.read_bytes()).hexdigest())
-        archetypes.add(" ".join(source["name"].split()[2:-1]))
-    assert len(geometry_signatures) == 50, "Weapon models must have 50 unique geometries"
-    assert total_rotations >= 200, f"Expected 200+ rotated parts, got {total_rotations}"
-    assert len(source_hashes) == 50, "Blockbench source projects must be unique"
-    assert len(archetypes) == 10, f"Expected 10 archetypes, got {len(archetypes)}"
+
+    assert len(model_names) == 50, "Each mythic weapon must have its own named Blockbench source"
+    assert len(source_hashes) == 50
+    assert len(geometry_signatures) == 50, "All 50 weapons must have unique geometry"
+    assert len(texture_hashes) == 50, "All 50 material atlases must be unique"
+    assert len(material_hashes) == 50, "All 50 swatch textures must be unique"
+    assert total_rotations >= 200, f"Expected 200+ rotated fittings, got {total_rotations}"
+
+    atlas = (TEXTURE_DIR / "weapon_atlas.png").read_bytes()
+    assert png_size(atlas) == (640, 320)
+    assert atlas[24] == 8 and atlas[25] == 6
+
     iron = json.loads((RP / "assets/minecraft/models/item/iron_sword.json").read_text(encoding="utf-8"))
     assert len(iron["overrides"]) == 50
-    assert all(o["model"] == f"cityawakening:item/weapon_{i:02d}" for i, o in enumerate(iron["overrides"], 1))
+    for index, override in enumerate(iron["overrides"], 1):
+        assert override["predicate"].get("custom_model_data") == index
+        assert override["model"] == f"cityawakening:item/weapon_{index:02d}"
     assert (SOURCE_DIR / "README.md").is_file()
-    print(f"Validated 50 Blockbench source projects, 50 unique Java models, {total_elements} cuboids, {total_rotations} rotated parts, 10 archetypes, 50 CustomModelData mappings")
+    print(
+        f"Validated 50 named mythic weapons, {total_elements} independent cuboids, "
+        f"{total_rotations} rotated details, 50 unique geometries and 50 embedded Blockbench projects."
+    )
+
 
 if __name__ == "__main__":
     main()
