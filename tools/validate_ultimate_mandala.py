@@ -38,7 +38,11 @@ def main():
             assert all(0<=n<=16 for n in e["from"]+e["to"]),(mp,e["name"])
             assert all(a<b for a,b in zip(e["from"],e["to"])),(mp,e["name"])
             assert set(e["faces"])=={"north","south","east","west","up","down"}
-            assert all(face["texture"] in ("#layer0","#swatches") for face in e["faces"].values()),(mp,e["name"])
+            assert all(face["texture"] in ("#layer0","#swatches") for face in e["faces"].values())
+            for face in e["faces"].values():
+                if face["texture"]=="#swatches":
+                    uv=face["uv"]
+                    assert uv[1]==0 and uv[3]==16 and uv[2]-uv[0]==4,(mp,e["name"],uv),(mp,e["name"])
         assert doc["elements"][0]["faces"]["north"]["texture"]=="#layer0"
         assert doc["elements"][0]["faces"]["south"]["texture"]=="#layer0"
         geom_hashes.add(hashlib.sha256(json.dumps(els,sort_keys=True).encode()).hexdigest())

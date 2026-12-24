@@ -123,19 +123,19 @@ def material_texture(v,index):
     primary,light,metal,dark=palette(v,index)
     colors=(primary,light,metal,dark)
     pixels=[]
-    # Four 8x8 solid swatches in a 16x16 canvas, each with a tiny corner key
-    # so faces remain distinct at item-model scale.
+    # Four 4x16 vertical swatches. The model UVs select one full-height
+    # 4-pixel strip per palette index, so all four materials remain distinct.
     for y in range(16):
         row=[]
         for x in range(16):
-            band=(0 if x<8 and y<8 else 1 if x>=8 and y<8 else 2 if x<8 else 3)
+            band=min(3,x//4)
             row.append((*colors[band],255))
         pixels.append(row)
     return pixels
 
 def cube(name, a, b, swatch=0, front_texture=False):
     tile_x=(swatch%4)*4
-    uv=[tile_x,0,tile_x+4,4]
+    uv=[tile_x,0,tile_x+4,16]
     faces={side:{"uv":uv,"texture":"#swatches"} for side in ("north","south","east","west","up","down")}
     if front_texture:
         faces["north"]={"uv":[0,0,16,16],"texture":"#layer0"}
