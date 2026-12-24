@@ -648,9 +648,7 @@ def model_elements(kind,seed,identity,pixels,palette):
         el={"name":name,"from":[round(x1,3),round(y1,3),round(z1,3)],"to":[round(x2,3),round(y2,3),round(z2,3)],"faces":bb.cube_faces(mat,sprite=(sprite and name=="weapon_sprite_body"))}
         if angle:el["rotation"]={"angle":angle,"axis":"z","origin":[round(x,3) for x in pivot],"rescale":True}
         elements.append(el)
-    # One full-area textured body carries the 64x64 silhouette for the whole weapon.
-    # Small grips, blades and fittings must never receive the complete sprite themselves.
-    add("weapon_sprite_body",0.75,0.25,7.55,15.25,15.75,8.45,"edge",sprite=True)
+    # The 64x64 front art is reconstructed from textured row-run cuboids below.
     # Category-specific structural silhouettes.
     if kind in ("shield","gauntlet"):
         add("primary_guard",3,4,5.0,13,14,11.0,"metal",sprite=True)
@@ -875,21 +873,21 @@ def model_elements(kind,seed,identity,pixels,palette):
         element["from"][2] = round(8.0 + (z1 - 8.0) * local_scale, 3)
         element["to"][2] = round(8.0 + (z2 - 8.0) * local_scale, 3)
 
-    # Add a true pixel-silhouette extrusion behind the icon face. Each 4x4 icon
-    # pixel cell becomes a 1x1 Minecraft cuboid run, so the transparent areas
-    # stay open and the weapon's actual outline has physical thickness.
-    mask = [[False for _ in range(16)] for _ in range(16)]
-    for gy in range(16):
-        for gx in range(16):
+    # Build the visible weapon face as 32x32 textured voxel runs.
+    # Each cell samples 2x2 pixels from the 64x64 icon and becomes a half-block cuboid.
+    # Transparent cells are omitted; each front/back face uses only its matching UV slice.
+    mask = [[False for _ in range(32)] for _ in range(32)]
+    for gy in range(32):
+        for gx in range(32):
             alpha = max(
-                pixels[gy*4+dy][gx*4+dx][3]
-                for dy in range(4) for dx in range(4)
+                pixels[gy*2+dy][gx*2+dx][3]
+                for dy in range(2) for dx in range(2)
             )
             mask[gy][gx] = alpha >= 32
 
     components, seen = [], set()
-    for gy in range(16):
-        for gx in range(16):
+    for gy in range(32):
+        for gx in range(32):
             if not mask[gy][gx] or (gx,gy) in seen:
                 continue
             stack, component = [(gx,gy)], []
@@ -897,8 +895,8 @@ def model_elements(kind,seed,identity,pixels,palette):
             while stack:
                 px,py=stack.pop()
                 component.append((px,py))
-                for ny in range(max(0,py-1),min(16,py+2)):
-                    for nx in range(max(0,px-1),min(16,px+2)):
+                for ny in range(max(0,py-1),min(32,py+2)):
+                    for nx in range(max(0,px-1),min(32,px+2)):
                         if mask[ny][nx] and (nx,ny) not in seen:
                             seen.add((nx,ny))
                             stack.append((nx,ny))
@@ -907,25 +905,26 @@ def model_elements(kind,seed,identity,pixels,palette):
         raise ValueError(f"{identity} icon has no opaque silhouette pixels")
     largest = max(range(len(components)), key=lambda n:len(components[n]))
     kept = set(components[largest])
-    for n,component in enumerate(components):
-        if n != largest and len(component) >= 3:
+    for component in components:
+        if len(component) >= 3:
             kept.update(component)
-    for gy in range(16):
+
+    for gy in range(32):
         gx=0
         run_index=0
-        while gx<16:
+        while gx<32:
             if (gx,gy) not in kept:
                 gx+=1
                 continue
             start=gx
-            while gx<16 and (gx,gy) in kept:
+            while gx<32 and (gx,gy) in kept:
                 gx+=1
             end=gx
             samples=[
-                pixels[gy*4+dy][px*4+dx][:3]
+                pixels[gy*2+dy][px*2+dx][:3]
                 for px in range(start,end)
-                for dy in range(4) for dx in range(4)
-                if pixels[gy*4+dy][px*4+dx][3] >= 32
+                for dy in range(2) for dx in range(2)
+                if pixels[gy*2+dy][px*2+dx][3] >= 32
             ]
             avg=tuple(sum(c[k] for c in samples)//max(1,len(samples)) for k in range(3))
             material_colors={"edge":palette[3],"accent":palette[1],"metal":palette[0],"gem":palette[2]}
@@ -933,12 +932,16 @@ def model_elements(kind,seed,identity,pixels,palette):
                 material_colors,
                 key=lambda key:sum((avg[k]-material_colors[key][k])**2 for k in range(3))
             )
-            add(f"icon_voxel_{gy:02d}_{run_index:02d}",start,15-gy,10.0,end,16-gy,13.0,material)
+            x1,x2=start*0.5,end*0.5
+            y1,y2=16-(gy+1)*0.5,16-gy*0.5
+            add(f"icon_voxel_{gy:02d}_{run_index:02d}",x1,y1,3.8,x2,y2,5.0,material)
+            element=elements[-1]
+            uv=[round(start*0.5,3),round(gy*0.5,3),round(end*0.5,3),round((gy+1)*0.5,3)]
+            element["faces"]["north"]={"uv":uv,"texture":"#layer0"}
+            element["faces"]["south"]={"uv":uv,"texture":"#layer0"}
             run_index+=1
 
     if len(elements)<12:raise ValueError(f"{kind} generated too few parts: {len(elements)}")
-    # First component is a textured 3D body, not a flat full-weapon plane.
-    elements[0]["faces"]=bb.cube_faces("metal",sprite=True)
     return elements
 
 def save_png(path,width,height,pixels):
@@ -989,7 +992,7 @@ Open a `.bbmodel` file in Blockbench using File → Open Model. The model uses t
 Each ability ID has its own mythic anchor, weapon name, art-directed four-color palette, silhouette proportions, additional 3D geometry and separately composed 64×64 sigil. Do not replace these with shared rarity tiers or generic ornaments. The in-game weapon item uses CustomModelData 1–50; the ultimate mandala is a separate Nether Star item using CustomModelData 1001–1050.
 
 ## Grip and silhouette construction
-- The 64×64 weapon sprite is assigned to one shallow icon face. A second layer of row-run cuboids extrudes the opaque pixel silhouette, so transparent parts remain open and the weapon outline has actual thickness. The full image is never stretched across a narrow grip or a small decorative cube.
+- The 64×64 icon is reconstructed from 32×32 half-block row-run cuboids. Each visible run carries only its matching front/back UV slice, transparent cells are omitted, and colored material swatches form the 3D side faces. This creates a real segmented voxel silhouette instead of a full rectangular sprite plate. The icon is never stretched across a narrow grip or a small decorative cube.
 - Grips are rebuilt by weapon family: compact sword and dagger hilts, long polearm hafts, a two-handed scythe with separated grip zones, paired dagger hilts, a bow riser, and handholds for shields, gauntlets, fans and chain weapons.
 - Grip profiles use narrow cores, wrapped bands, metal ferrules and end caps so the handle reads as a deliberate part of the weapon instead of an oversized square stick. Blade, head, bow and ornament depth is compressed by weapon family: light weapons stay slim while hammers, axes and worn shields retain extra mass.
 - The visual direction takes broad inspiration from the readable, myth-themed and power-specific identity of Minecraft large-content weapons. It does not reproduce existing Mark Age weapon models or textures.
