@@ -146,6 +146,8 @@ def main():
     icon_ids = re.findall(r'"([a-z0-9_]+)":\[', icon_block)
     assert icon_ids == manifest_ids, "Myth-specific icon sigil IDs/order mismatch"
     assert len(set(icon_entries)) == 50, "All 50 myth-specific icon sigils must have unique geometry"
+    icon_stroke_counts = [len(re.findall(r'\(\[', line)) for line in icon_block.splitlines() if re.match(r'"[a-z0-9_]+":', line)]
+    assert len(icon_stroke_counts) == 50 and min(icon_stroke_counts) >= 2, "Every icon sigil must contain at least two strokes"
     assert "def draw_identity_sigil(canvas, identity, palette):" in generator
     assert "draw_identity_sigil(c,identity,pal)" in generator
     assert "pixels=icon(kind,seed,pal,wid)" in generator
