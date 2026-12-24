@@ -187,3 +187,5 @@ CI는 별도의 Offline Mode Paper 테스트 서버에 16개의 Minecraft 1.21.1
 
   
 > PR/CI 미리보기 패키지는 아직 공개 Release 파일이 없으므로 리소스팩 자동 다운로드를 요구하지 않습니다. 서버 폴더의 리소스팩 ZIP을 클라이언트 `.minecraft/resourcepacks`에 복사해 직접 선택해야 합니다. 정식 Release 패키지는 자동 전송/필수 적용이 활성화됩니다.
+
+> PR/CI 미리보기 서버 패키지는 공개 Release 주소를 강제하지 않습니다. 서버의 `RESOURCE-PACK-DELIVERY.txt`가 `manual-preview`이면 리소스팩 ZIP을 클라이언트 `.minecraft/resourcepacks`에 복사해 직접 선택해야 합니다. 정식 Release에서는 자동 전송이 활성화됩니다.

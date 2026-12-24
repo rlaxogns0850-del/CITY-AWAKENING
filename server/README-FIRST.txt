@@ -141,3 +141,9 @@ PR/CI 미리보기 서버 패키지의 리소스팩:
 - 공개 Release가 생성되기 전 미리보기 ZIP은 공개되지 않은 다운로드 주소를 강제하지 않습니다.
 - 미리보기에서는 `CITY-AWAKENING-ResourcePack-v0.11.0.zip`을 Minecraft 클라이언트의 `.minecraft/resourcepacks`에 복사한 후 게임 내 설정에서 직접 선택하세요.
 - `BUILD-INFO.txt`의 `Resource pack delivery: manual-preview`는 수동 설치 미리보기를 의미합니다. 정식 Release는 `automatic-release`로 표기되며 자동 전송이 활성화됩니다.
+
+
+PR/CI 미리보기 서버 패키지의 리소스팩:
+- 공개 Release가 생성되기 전 미리보기 ZIP은 공개되지 않은 다운로드 주소를 강제하지 않습니다.
+- 미리보기에서는 `CITY-AWAKENING-ResourcePack-v0.11.0.zip`을 Minecraft 클라이언트의 `.minecraft/resourcepacks`에 복사한 뒤 게임 내 설정에서 직접 선택하세요.
+- `RESOURCE-PACK-DELIVERY.txt`가 `manual-preview`이면 수동 설치 미리보기이며, `automatic-release`이면 정식 Release 자동 전송 모드입니다.
