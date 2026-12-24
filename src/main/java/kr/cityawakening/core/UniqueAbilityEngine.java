@@ -86,7 +86,7 @@ public final class UniqueAbilityEngine {
         Map.entry("cerberus", new TechniqueText("강력한 위더 충격파와 힘 증가를 얻습니다.", "더 큰 피해를 주는 위더 충격파를 펼칩니다.")),
         Map.entry("pegasus", new TechniqueText("비상의 창격으로 전방을 꿰뚫고 공중 기동과 속도를 얻습니다.", "천공 강하로 넓은 전방을 공격하고 강화된 비행 속도를 얻습니다.")),
         Map.entry("titan", new TechniqueText("거신의 발구름으로 주변 적에게 피해와 둔화를 주며 방어합니다.", "대지 분쇄 충격파로 광역 피해를 주고 초강화 방어를 얻습니다.")),
-        Map.entry("oracle", new TechniqueText("예지의 별빛 광탄을 발사해 적을 공격하고 위치를 탐지합니다.", "예언의 별 폭우로 적을 연속 타격하고 넓은 약화 표식을 남깁니다.")),
+        Map.entry("oracle", new TechniqueText("예지의 별빛 광탄을 발사해 적을 공격하고 위치를 탐지합니다.", "예언의 별 폭우로 적을 연속 타격하고 넓은 약화 표식을 남깁니다."))
     );
 
     static Set<String> descriptionIds() {
