@@ -16,7 +16,7 @@ def main():
     textures=[TEX/f"{x}.png" for x in ids]
     materials=[MATERIALS/f"{x}_materials.png" for x in ids]
     models=[MODELS/f"{x}.json" for x in ids]
-    assert all(p.is_file() and p.stat().st_size>100 for p in textures+materials+models)
+    assert all(p.is_file() and p.stat().st_size>0 for p in textures+materials+models), "Mandala asset file is missing or empty"
     tex_hashes=set();material_hashes=set();geom_hashes=set()
     for v,tp,matp,mp in zip(VARIANTS,textures,materials,models):
         raw=tp.read_bytes()

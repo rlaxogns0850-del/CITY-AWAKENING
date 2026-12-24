@@ -633,7 +633,7 @@ jobs:
             printf 'manual-preview\n' > dist/CITY-AWAKENING-Server/RESOURCE-PACK-DELIVERY.txt
           fi
           printf 'Source commit: %s\nPaper version: 1.21.1 build %s\nCITY plugin: 0.11.0\nCity map: 448x448 full rebuild, 38 landmark buildings, 18 architecture profiles, 7-block primary roads, mountain/spruce perimeter, no flowers or flower pots, 80-block scan volume\nResource pack SHA-1: %s\nWorldEdit: 7.3.8\nWorldGuard: 7.0.12\n' "$GITHUB_SHA" "$PAPER_BUILD" "$RESOURCE_PACK_SHA1" > dist/CITY-AWAKENING-Server/BUILD-INFO.txt
-          printf 'Resource pack delivery: %s\\n' "$(cat dist/CITY-AWAKENING-Server/RESOURCE-PACK-DELIVERY.txt)" >> dist/CITY-AWAKENING-Server/BUILD-INFO.txt
+          printf 'Resource pack delivery: %s\n' "$(cat dist/CITY-AWAKENING-Server/RESOURCE-PACK-DELIVERY.txt)" >> dist/CITY-AWAKENING-Server/BUILD-INFO.txt
           test -f dist/CITY-AWAKENING-Server/plugins/CITY-AWAKENING-0.11.0.jar
           test -f dist/CITY-AWAKENING-Server/city_build/CITY-AWAKENING-GENERATED
           grep -q 'complete-district-rebuild' dist/CITY-AWAKENING-Server/city_build/CITY-AWAKENING-GENERATED
