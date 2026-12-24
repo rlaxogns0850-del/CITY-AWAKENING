@@ -376,8 +376,34 @@ def model_elements(kind,seed,identity):
     def add(name,x1,y1,z1,x2,y2,z2,mat="metal",angle=0,origin=None,sprite=False):
         x1,y1,z1,x2,y2,z2=map(float,(x1,y1,z1,x2,y2,z2))
         if min(x1,y1,z1)<0 or max(x2,y2,z2)>16 or not(x1<x2 and y1<y2 and z1<z2):return
+        pivot=tuple(map(float,origin or ((x1+x2)/2,(y1+y2)/2,(z1+z2)/2)))
+        if angle:
+            rad=math.radians(float(angle))
+            def within_rotated_bounds(ax1,ay1,ax2,ay2):
+                for xx in (ax1,ax2):
+                    for yy in (ay1,ay2):
+                        dx,dy=xx-pivot[0],yy-pivot[1]
+                        rx=pivot[0]+dx*math.cos(rad)-dy*math.sin(rad)
+                        ry=pivot[1]+dx*math.sin(rad)+dy*math.cos(rad)
+                        if rx < -1e-3 or rx > 16.001 or ry < -1e-3 or ry > 16.001:
+                            return False
+                return True
+            if not within_rotated_bounds(x1,y1,x2,y2):
+                cx,cy=(x1+x2)/2,(y1+y2)/2
+                low,high=0.0,1.0
+                for _ in range(32):
+                    scale=(low+high)/2
+                    sx1,sy1=cx+(x1-cx)*scale,cy+(y1-cy)*scale
+                    sx2,sy2=cx+(x2-cx)*scale,cy+(y2-cy)*scale
+                    if within_rotated_bounds(sx1,sy1,sx2,sy2):low=scale
+                    else:high=scale
+                if low < 0.35:
+                    raise ValueError(f"{identity}/{name} cannot be fitted inside rotated model bounds")
+                x1,y1,x2,y2=cx+(x1-cx)*low,cy+(y1-cy)*low,cx+(x2-cx)*low,cy+(y2-cy)*low
+                if not within_rotated_bounds(x1,y1,x2,y2):
+                    raise ValueError(f"{identity}/{name} remains outside rotated model bounds")
         el={"name":name,"from":[round(x1,3),round(y1,3),round(z1,3)],"to":[round(x2,3),round(y2,3),round(z2,3)],"faces":bb.cube_faces(mat,sprite=sprite)}
-        if angle:el["rotation"]={"angle":angle,"axis":"z","origin":[round(x,3) for x in (origin or ((x1+x2)/2,(y1+y2)/2,(z1+z2)/2))],"rescale":True}
+        if angle:el["rotation"]={"angle":angle,"axis":"z","origin":[round(x,3) for x in pivot],"rescale":True}
         elements.append(el)
     # Category-specific structural silhouettes.
     if kind in ("shield","gauntlet"):

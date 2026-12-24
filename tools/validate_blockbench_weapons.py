@@ -12,6 +12,23 @@ def png_size(data):
     assert data[:8] == b"\x89PNG\r\n\x1a\n", "Embedded texture is not PNG"
     return struct.unpack(">II", data[16:24])
 
+def rotated_cube_within_bounds(element, rotation, epsilon=1e-3):
+    """Check every cuboid corner after applying its model-space rotation."""
+    import itertools, math
+    origin = rotation["origin"]
+    axis = rotation["axis"]
+    angle = math.radians(rotation["angle"])
+    ca, sa = math.cos(angle), math.sin(angle)
+    for x, y, z in itertools.product(*[(element["from"][i], element["to"][i]) for i in range(3)]):
+        dx, dy, dz = x-origin[0], y-origin[1], z-origin[2]
+        if axis == "x":
+            point = (x, origin[1] + dy*ca - dz*sa, origin[2] + dy*sa + dz*ca)
+        elif axis == "y":
+            point = (origin[0] + dx*ca + dz*sa, y, origin[2] - dx*sa + dz*ca)
+        else:
+            point = (origin[0] + dx*ca - dy*sa, origin[1] + dx*sa + dy*ca, z)
+        assert all(-epsilon <= value <= 16+epsilon for value in point), (element["name"], point, rotation)
+
 def main():
     models = sorted(MODEL_DIR.glob("weapon_[0-9][0-9].json"))
     sources = sorted(SOURCE_DIR.glob("weapon_[0-9][0-9].bbmodel"))
@@ -71,6 +88,7 @@ def main():
                 assert len(rotation["origin"]) == 3
                 expected_rotation[("x", "y", "z").index(rotation["axis"])] = rotation["angle"]
                 expected_origin = rotation["origin"]
+                rotated_cube_within_bounds(element, rotation)
             assert bb_element["from"] == element["from"] and bb_element["to"] == element["to"]
             assert bb_element["name"] == element["name"]
             assert bb_element["rotation"] == expected_rotation and bb_element["origin"] == expected_origin
