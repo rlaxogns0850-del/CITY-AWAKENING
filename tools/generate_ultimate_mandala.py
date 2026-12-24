@@ -68,40 +68,56 @@ class Canvas:
             pts.append((x+r*math.cos(t),y+r*math.sin(t)))
         self.poly(pts,c)
 
+def draw_outer_glyphs(canvas, identity, palette, digest, center_x, center_y):
+    """Repeat identity-specific sigil fragments around the outer mandala ring."""
+    strokes=ICON_SIGILS[identity]
+    primary,light,metal,dark=palette
+    count=4+digest[0]%5
+    radius=20.2+(digest[1]%3)*.65
+    rotation=(int.from_bytes(digest[2:4],"big")/65535)*math.pi/16
+    for sector in range(count):
+        angle=2*math.pi*sector/count+rotation
+        glyph_center_x=center_x+radius*math.cos(angle)
+        glyph_center_y=center_y+radius*math.sin(angle)
+        stroke_index=(sector+digest[4])%len(strokes)
+        points,color_index,width=strokes[stroke_index]
+        scale=.58+(sector%3)*.06
+        color=(primary,light,metal,dark)[color_index]
+        local=[]
+        ca,sa=math.cos(angle),math.sin(angle)
+        for px,py in points:
+            lx,ly=px*scale,py*scale
+            local.append((
+                glyph_center_x+lx*ca-ly*sa,
+                glyph_center_y+lx*sa+ly*ca
+            ))
+        for p0,p1 in zip(local,local[1:]):
+            canvas.line(*p0,*p1,color,max(1,width))
+        # The small node makes each repeated emblem legible at inventory size.
+        if sector%2==0:
+            canvas.diamond(glyph_center_x,glyph_center_y,1.7,2.7,metal,angle)
+        else:
+            canvas.star(glyph_center_x,glyph_center_y,2.2,1.1,4,light,angle)
+
+
 def texture(v,index):
     primary,light,metal,dark=palette(v,index)
     d=hashlib.sha256((v["id"]+"|"+v["radial_motif"]+"|"+v["center_emblem"]).encode()).digest()
     c=Canvas();cx=cy=31.5
 
-    # Two/three concentric bands frame the deity's own central emblem.
+    # The rings are a neutral mandala frame; the outer pattern is built from
+    # repeated fragments of each deity's own sigil, not generic radial spokes.
     ring_count=2+d[0]%2
     for j in range(ring_count):
-        r=14+j*7
+        r=13+j*7
         c.circle(cx,cy,r,light if j%2==0 else primary,2 if j==0 else 1)
         c.circle(cx,cy,r-1,metal,1)
         if j==1:
             c.circle(cx,cy,r+1,dark,1)
 
-    # A deity-specific number and arrangement of radial anchors.
-    rays=6+d[1]%8
-    rot=(int.from_bytes(d[2:4],"big")/65535)*math.pi/8
-    for k in range(rays):
-        a=2*math.pi*k/rays+rot
-        r0=15+d[4]%3
-        r1=28+d[5]%3
-        c.line(cx+r0*math.cos(a),cy+r0*math.sin(a),
-               cx+r1*math.cos(a),cy+r1*math.sin(a),light,1+d[6]%2)
-        x,y=cx+29*math.cos(a),cy+29*math.sin(a)
-        if d[7]%3==0:
-            c.diamond(x,y,2.2,3.5,metal,a)
-        elif d[7]%3==1:
-            c.star(x,y,3.2,1.5,4,metal,a)
-        else:
-            px,py=-math.sin(a),math.cos(a)
-            c.line(x,y,x+px*3.5,y+py*3.5,primary,2)
-            c.line(x,y,x-px*3.5,y-py*3.5,primary,2)
+    draw_outer_glyphs(c,v["id"],(primary,light,metal,dark),d,cx,cy)
 
-    # Render the authored identity sigil at readable scale in the center.
+    # Render the authored identity sigil as the center of the design.
     c.circle(cx,cy,10.5,dark,2)
     c.circle(cx,cy,9.2,metal,1)
     strokes=ICON_SIGILS[v["id"]]
@@ -110,13 +126,8 @@ def texture(v,index):
         c.poly(scaled,(primary,light,metal,dark)[color_index],max(1,width))
     c.circle(cx,cy,2.0,primary,1)
     c.circle(cx,cy,1.0,(255,255,255),1)
-
-    # Four quarter anchors vary in orientation and color but retain the same emblem.
-    for k in range(4):
-        a=math.pi/2*k+rot
-        x,y=cx+20.0*math.cos(a),cy+20.0*math.sin(a)
-        c.diamond(x,y,2.0,3.0,(metal,light,primary,dark)[k],a)
     return c.p
+
 
 
 def material_texture(v,index):
@@ -144,16 +155,16 @@ def cube(name, a, b, swatch=0, front_texture=False):
 
 def model(v,index):
     d=hashlib.sha256((v["id"]+"|"+v["radial_motif"]+"|"+v["center_emblem"]).encode()).digest()
-    rays=6+d[0]%8
+    strokes=ICON_SIGILS[v["id"]]
     elements=[
         cube("mandala_core",[5.4,5.4,6.2],[10.6,10.6,9.8],3,True),
         cube("raised_emblem_base",[6.4,6.4,5.7],[9.6,9.6,10.3],2)
     ]
 
-    # Two concentric raised square/ring courses, deliberately built from 3D pieces.
-    for ring, radius, count in ((0,3.0,12),(1,5.1,20)):
+    # The two raised orbital courses vary in segment count and orientation by ID.
+    for ring, radius, count in ((0,3.0,10+d[0]%5),(1,5.1,16+d[1]%7)):
         for k in range(count):
-            a=2*math.pi*k/count+(d[1]%31)*math.pi/496
+            a=2*math.pi*k/count+(d[2]%31)*math.pi/496
             x=8+radius*math.cos(a);y=8+radius*math.sin(a)
             half=.34 if ring==0 else .27
             elements.append(cube(
@@ -163,23 +174,7 @@ def model(v,index):
                 (ring+1)%4
             ))
 
-    # Radial spokes vary by identity while remaining physically raised cuboids.
-    for ray in range(rays):
-        a=2*math.pi*ray/rays+(d[2]%31)*math.pi/496
-        for step in range(3):
-            radius=2.5+step*1.55
-            x=8+radius*math.cos(a);y=8+radius*math.sin(a)
-            half=.26 if step<2 else .36
-            elements.append(cube(
-                f"radial_{ray:02d}_{step}",
-                [x-half,y-half,6.7],
-                [x+half,y+half,9.3],
-                (ray+step)%4
-            ))
-
-    # Build each authored sigil as a small raised mosaic of cuboids. Every deity
-    # therefore has a different 3D center emblem, not only a different color.
-    strokes=ICON_SIGILS[v["id"]]
+    # Build the authored deity sigil as a raised central cuboid mosaic.
     placed=set()
     for stroke_index,(points,color_index,width) in enumerate(strokes):
         for segment_index,(p0,p1) in enumerate(zip(points,points[1:])):
@@ -206,8 +201,55 @@ def model(v,index):
                     color_index
                 ))
 
+    # Repeat pieces of the same identity sigil around the outside as real 3D
+    # glyph fittings. This replaces the previous shared spokes with deity-specific
+    # orbital ornaments that remain visible from GUI and hand-held item views.
+    outer_count=4+d[3]%5
+    outer_rotation=(int.from_bytes(d[4:6],"big")/65535)*math.pi/16
+    outer_placed=set()
+    for orbital in range(outer_count):
+        angle=2*math.pi*orbital/outer_count+outer_rotation
+        glyph_x=8+5.65*math.cos(angle)
+        glyph_y=8+5.65*math.sin(angle)
+        stroke_index=(orbital+d[6])%len(strokes)
+        points,color_index,width=strokes[stroke_index]
+        scale=.19+(orbital%3)*.025
+        ca,sa=math.cos(angle),math.sin(angle)
+        local=[]
+        for px,py in points:
+            lx,ly=px*scale,py*scale
+            local.append((glyph_x+lx*ca-ly*sa,glyph_y+lx*sa+ly*ca))
+        half=.15+width*.035
+        for segment_index,(p0,p1) in enumerate(zip(local,local[1:])):
+            dx=p1[0]-p0[0];dy=p1[1]-p0[1]
+            samples=max(1,math.ceil(math.hypot(dx,dy)*.85))
+            for sample in range(samples+1):
+                t=sample/samples
+                x=p0[0]+dx*t;y=p0[1]+dy*t
+                key=(round(x*5),round(y*5),color_index)
+                if key in outer_placed:
+                    continue
+                outer_placed.add(key)
+                if not (half<=x<=16-half and half<=y<=16-half):
+                    continue
+                z0=6.15+color_index*.10
+                z1=9.65+color_index*.10
+                elements.append(cube(
+                    f"orbital_glyph_{orbital}_{stroke_index}_{segment_index}_{sample}",
+                    [x-half,y-half,z0],
+                    [x+half,y+half,z1],
+                    color_index
+                ))
+        node_half=.24
+        elements.append(cube(
+            f"orbital_glyph_node_{orbital}",
+            [glyph_x-node_half,glyph_y-node_half,6.8],
+            [glyph_x+node_half,glyph_y+node_half,9.2],
+            color_index
+        ))
+
     # A small top crest varies by the deity's signed center-emblem identity.
-    crest=d[6]%4
+    crest=d[7]%4
     if crest==0:
         elements.append(cube("crest_diamond",[7.0,12.2,5.7],[9.0,14.6,10.3],2))
     elif crest==1:

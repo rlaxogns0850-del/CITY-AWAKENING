@@ -59,6 +59,9 @@ class WeaponModelTextureCoverageTest {
         String validator = Files.readString(Path.of("tools/validate_ultimate_mandala.py"));
 
         assertTrue(generator.contains("from generate_mythic_weapon_models import ICON_SIGILS, WEAPON_PALETTES"));
+        assertTrue(generator.contains("def draw_outer_glyphs(canvas, identity, palette, digest, center_x, center_y):"));
+        assertTrue(generator.contains("orbital_glyph_"));
+        assertTrue(validator.contains("outer_glyph_elements"));
         assertTrue(generator.contains("def material_texture(v,index):"));
         assertTrue(generator.contains("strokes=ICON_SIGILS[v[\"id\"]]"));
         assertTrue(generator.contains("uv=[tile_x,0,tile_x+4,16]"));

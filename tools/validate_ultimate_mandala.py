@@ -32,7 +32,9 @@ def main():
         assert doc["textures"]["swatches"]==f"cityawakening:item/ultimate_mandala/{v['id']}_materials"
         els=doc["elements"];assert len(els)>=35,(mp,len(els))
         sigil_elements=[e for e in els if e["name"].startswith("sigil_")]
+        outer_glyph_elements=[e for e in els if e["name"].startswith("orbital_glyph_")]
         assert len(sigil_elements)>=6,(mp,len(sigil_elements))
+        assert len(outer_glyph_elements)>=8,(mp,len(outer_glyph_elements))
         for e in els:
             assert len(e["from"])==len(e["to"])==3
             assert all(0<=n<=16 for n in e["from"]+e["to"]),(mp,e["name"])
@@ -60,5 +62,5 @@ def main():
     assert "meta.setCustomModelData(1001 + abilities.indexOf(ability));" in java
     assert "playUltimateMandala(player, ability);" in java
     assert "Particle.SOUL_FIRE_FLAME" in java and "Particle.END_ROD" in java
-    print("Validated 50 unique mandala PNGs, 50 unique 16x16 material swatches, deity-specific raised 3D sigils, 50 item-model overrides and vertical pillar wiring.")
+    print("Validated 50 unique mandala PNGs, 50 unique 16x16 material swatches, deity-specific raised 3D center and orbital sigils, 50 item-model overrides and vertical pillar wiring.")
 if __name__=="__main__":main()
