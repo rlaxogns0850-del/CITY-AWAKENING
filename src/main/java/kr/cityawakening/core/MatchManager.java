@@ -26,6 +26,8 @@ import java.util.Map;
 import java.util.UUID;
 import java.nio.file.Files;
 import java.io.IOException;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 
 public final class MatchManager {
     private final CityAwakeningPlugin plugin;
@@ -389,6 +391,24 @@ public final class MatchManager {
         int score = lines.size();
         for (String line : lines) objective.getScore(line).setScore(score--);
         previousHudLines.put(id, lines);
+        updatePlayerActionBar(player);
+    }
+
+    private void updatePlayerActionBar(Player player) {
+        UUID id = player.getUniqueId();
+        String abilityName = plugin.getAbilityManager().selectedAbilityName(id);
+        long active = plugin.getAbilityManager().activeCooldownRemainingSeconds(id);
+        long ultimate = plugin.getAbilityManager().ultimateCooldownRemainingSeconds(id);
+
+        Component actionBar = Component.text("능력 ", NamedTextColor.LIGHT_PURPLE)
+            .append(Component.text(abilityName, NamedTextColor.WHITE))
+            .append(Component.text("  |  액티브 ", NamedTextColor.GREEN))
+            .append(Component.text(active == 0L ? "준비" : active + "초",
+                active == 0L ? NamedTextColor.GREEN : NamedTextColor.RED))
+            .append(Component.text("  |  궁극기 ", NamedTextColor.DARK_PURPLE))
+            .append(Component.text(ultimate == 0L ? "준비" : ultimate + "초",
+                ultimate == 0L ? NamedTextColor.GREEN : NamedTextColor.RED));
+        player.sendActionBar(actionBar);
     }
 
     private void clearMatchHud() {
