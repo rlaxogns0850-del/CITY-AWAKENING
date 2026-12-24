@@ -49,19 +49,36 @@ def main():
         assert model["textures"]["swatches"] == f"cityawakening:item/{name}_materials"
         assert set(model["display"]) == {"thirdperson_righthand", "thirdperson_lefthand", "firstperson_righthand", "firstperson_lefthand", "gui", "ground", "fixed"}
         elements, bb_elements = model["elements"], source["elements"]
-        assert elements[0]["name"] == "weapon_sprite_body", (model_path, elements[0]["name"])
-        sprite_elements = [
+        assert not any(element["name"] == "weapon_sprite_body" for element in elements), model_path
+        # The 2D icon must be reconstructed from many textured half-block runs,
+        # not stretched over one large rectangular plane.
+        voxel_parts = [element for element in elements if element["name"].startswith("icon_voxel_")]
+        assert 30 <= len(voxel_parts) <= 96, (model_path, f"unexpected silhouette run count: {len(voxel_parts)}")
+        layer_elements = [
             element for element in elements
             if any(face["texture"] == "#layer0" for face in element["faces"].values())
         ]
-        assert len(sprite_elements) == 1 and sprite_elements[0]["name"] == "weapon_sprite_body", (
-            model_path, [element["name"] for element in sprite_elements]
-        )
-        sprite_body = elements[0]
-        body_size = [sprite_body["to"][axis] - sprite_body["from"][axis] for axis in range(3)]
-        assert body_size[0] >= 11.0 and body_size[1] >= 12.5 and body_size[2] <= 1.2, (
-            model_path, body_size
-        )
+        assert len(layer_elements) == len(voxel_parts), (model_path, len(layer_elements), len(voxel_parts))
+        for element in voxel_parts:
+            faces = element["faces"]
+            assert faces["north"]["texture"] == "#layer0" and faces["south"]["texture"] == "#layer0", (
+                model_path, element["name"], "front and back must use the icon UV slice"
+            )
+            assert all(
+                faces[side]["texture"] == "#swatches"
+                for side in ("east","west","up","down")
+            ), (model_path, element["name"], "voxel side faces must use palette materials")
+            uv = faces["north"]["uv"]
+            width = element["to"][0] - element["from"][0]
+            height = element["to"][1] - element["from"][1]
+            assert abs((uv[2]-uv[0])-width) < 0.002, (model_path, element["name"], uv, width)
+            assert abs((uv[3]-uv[1])-height) < 0.002, (model_path, element["name"], uv, height)
+            assert all(abs(v*2-round(v*2)) < 0.002 for v in element["from"][:2]+element["to"][:2])
+            assert abs(element["from"][2]-3.8) < 0.002 and abs(element["to"][2]-5.0) < 0.002
+        assert all(
+            all(face["texture"] == "#swatches" for face in element["faces"].values())
+            for element in elements if not element["name"].startswith("icon_voxel_")
+        ), f"Only silhouette runs may carry the icon texture: {model_path}"
         # Handheld weapons use grips/hilts; worn and strapped forms use
         # palm, wrist, finger, cuff and strap assemblies instead.
         grip_elements = [
@@ -79,15 +96,6 @@ def main():
             all(face["texture"] == "#swatches" for face in element["faces"].values())
             for element in grip_elements
         ), f"Full weapon sprite must not be stretched over a handle: {model_path}"
-        voxel_parts = [element for element in elements if element["name"].startswith("icon_voxel_")]
-        assert len(voxel_parts) >= 12, (model_path, f"missing extruded silhouette: {len(voxel_parts)}")
-        assert min(element["from"][2] for element in voxel_parts) > sprite_body["to"][2], (
-            model_path, "extruded silhouette must sit behind the front sprite body"
-        )
-        assert all(
-            all(face["texture"] == "#swatches" for face in element["faces"].values())
-            for element in voxel_parts
-        ), f"Voxel silhouette side faces must use material swatches: {model_path}"
         assert len(elements) >= 12 and len(elements) == len(bb_elements)
         assert len(source["outliner"]) == len(bb_elements)
         element_ids = {e["uuid"] for e in bb_elements}
