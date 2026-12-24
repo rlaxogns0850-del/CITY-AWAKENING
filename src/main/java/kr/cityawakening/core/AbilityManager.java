@@ -60,7 +60,21 @@ public final class AbilityManager implements Listener {
 
     public int abilityCount() { return abilities.size(); }
     public int selectedCount() { return selected.size(); }
-    public List<AbilityUsageTracker.AbilityUsage> topUsage(int limit) { return usageTracker.top(limit); }
+    public List<AbilityUsageTracker.AbilityUsage> topUsage(int limit) {
+        Map<String, AbilityUsageTracker.AbilityUsage> recorded = new HashMap<>();
+        for (AbilityUsageTracker.AbilityUsage row : usageTracker.top(50)) recorded.put(row.id(), row);
+
+        List<AbilityUsageTracker.AbilityUsage> complete = new ArrayList<>(abilities.size());
+        for (Ability ability : abilities) {
+            complete.add(recorded.getOrDefault(ability.id,
+                new AbilityUsageTracker.AbilityUsage(ability.id, ability.name, 0L, 0L, 0L)));
+        }
+        complete.sort(Comparator.comparingLong(AbilityUsageTracker.AbilityUsage::totalUses).reversed()
+            .thenComparing(Comparator.comparingLong(AbilityUsageTracker.AbilityUsage::selections).reversed())
+            .thenComparing(AbilityUsageTracker.AbilityUsage::name));
+        int safeLimit = Math.max(0, Math.min(limit, complete.size()));
+        return List.copyOf(complete.subList(0, safeLimit));
+    }
 
 
     public String selectedAbilityName(UUID playerId) {

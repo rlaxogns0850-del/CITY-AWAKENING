@@ -26,6 +26,8 @@ class AbilityUsageTelemetryWiringTest {
         assertTrue(manager.contains("usageTracker.recordActiveUse(ability.id, ability.name)"));
         assertTrue(manager.contains("usageTracker.recordUltimateUse(ability.id, ability.name)"));
         assertTrue(manager.contains("usageTracker.flush()"));
+        assertTrue(manager.contains("new AbilityUsageTracker.AbilityUsage(ability.id, ability.name, 0L, 0L, 0L)"));
+        assertTrue(manager.contains("complete.sort(Comparator.comparingLong"));
     }
 
     @Test
@@ -40,6 +42,7 @@ class AbilityUsageTelemetryWiringTest {
         assertTrue(command.contains("row.selections()"));
         assertTrue(command.contains("row.activeUses()"));
         assertTrue(command.contains("row.ultimateUses()"));
+        assertTrue(command.contains("usage.stream().noneMatch"));
         assertTrue(command.contains("\"abilitystats\""));
         assertTrue(plugin.contains("abilitystats [top|all]"));
     }

@@ -109,7 +109,7 @@ public final class CityCommand implements CommandExecutor, TabCompleter {
                 int limit = args.length == 2 && args[1].equalsIgnoreCase("all") ? 50 : 10;
                 List<AbilityUsageTracker.AbilityUsage> usage = plugin.getAbilityManager().topUsage(limit);
                 sender.sendMessage(ChatColor.GOLD + "=== 능력 사용 통계 TOP " + limit + " ===");
-                if (usage.isEmpty()) {
+                if (usage.stream().noneMatch(row -> row.selections() > 0L || row.totalUses() > 0L)) {
                     sender.sendMessage(ChatColor.GRAY + "아직 능력 사용 기록이 없습니다. 실제 경기를 진행한 뒤 다시 확인하세요.");
                 } else {
                     int rank = 1;
