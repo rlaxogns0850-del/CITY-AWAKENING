@@ -11,9 +11,21 @@ class LobbySettingsMenuWiringTest {
         assertTrue(menu.contains("개인전"));
         assertTrue(menu.contains("팀전"));
         assertTrue(menu.contains("협동 원정 (1~4명)"));
-        assertTrue(menu.contains("match.arena.shrink-duration-seconds"));
+        assertTrue(menu.contains("match.duration-seconds"));
+        assertTrue(menu.contains("경기 제한 시간"));
         assertTrue(menu.contains("match.supply-interval-seconds"));
         assertTrue(menu.contains("startCountdown()"));
+    }
+
+    @Test
+    void pvpHasAnActualRoundTimerAndPveIsNotCutOffByIt() throws Exception {
+        String match = java.nio.file.Files.readString(java.nio.file.Path.of(
+            "src/main/java/kr/cityawakening/core/MatchManager.java"));
+        assertTrue(match.contains("startMatchDurationTimer()"));
+        assertTrue(match.contains("finishTimedMatch()"));
+        assertTrue(match.contains("mode == GameModeType.PVE"));
+        assertTrue(match.contains("match.duration-seconds"));
+        assertTrue(match.contains("matchDurationTask.cancel()"));
     }
 
     @Test
