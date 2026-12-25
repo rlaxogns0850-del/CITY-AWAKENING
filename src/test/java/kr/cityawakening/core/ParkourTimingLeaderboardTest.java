@@ -26,13 +26,14 @@ class ParkourTimingLeaderboardTest {
 
     @Test void lobbyContainsPhysicalTopFiveBoardAndSkillObstacles() throws IOException {
         String source=Files.readString(Path.of("src/main/java/kr/cityawakening/core/LobbyManager.java"));
+        String parkour=Files.readString(Path.of("src/main/java/kr/cityawakening/core/ParkourManager.java"));
         assertTrue(source.contains("updateParkourBoard(List<String> lines)"));
         assertTrue(source.contains("city_parkour_record_board"));
         assertTrue(source.contains("Material.IRON_BARS"));
         assertTrue(source.contains("Material.SLIME_BLOCK"));
         assertTrue(source.contains("Material.BLACKSTONE"));
-        assertTrue(source.contains("PadKind.DROP"));
-        assertTrue(source.contains("runTaskLater(plugin"));
+        assertTrue(parkour.contains("PadKind.DROP"));
+        assertTrue(parkour.contains("runTaskLater(plugin"));
         assertTrue(source.contains("lobby hub v0.13.2"));
     }
 }
