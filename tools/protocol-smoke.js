@@ -342,6 +342,14 @@ async function main() {
     marker('bots-stage-16.ready', '16');
     console.log('BOT_LOGIN_SUCCESS=16');
 
+    await waitForSignal('pve-only.signal', 120000);
+    for (const client of clients.slice(1)) {
+      try { client.end(); } catch {}
+    }
+    await delay(1500);
+    marker('bots-pve-only.ready', 'CityBot01');
+    console.log('BOT_PVE_SINGLE_PLAYER_READY=CityBot01');
+
     await waitForSignal('disconnect.signal', 120000);
     marker('bots-disconnect-signal.received', '16');
     console.log('BOT_DISCONNECT_SIGNAL_RECEIVED=16');
