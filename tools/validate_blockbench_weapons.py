@@ -39,7 +39,7 @@ def validate_armor_resources():
         ("recon", "leather", 2), ("medic", "golden", 3),
     ]
     pieces = ("helmet", "chestplate", "leggings", "boots")
-    item_root = OUT / "textures" / "item" / "armor"
+    item_root = RP / "assets" / "cityawakening" / "textures" / "item" / "armor"
     for role, material, role_index in roles:
         for piece_index, piece in enumerate(pieces):
             name = f"armor_{role}_{piece}"
