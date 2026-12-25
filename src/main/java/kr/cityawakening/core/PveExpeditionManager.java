@@ -99,7 +99,7 @@ public final class PveExpeditionManager implements Listener {
         }
         mob.getPersistentDataContainer().set(runKey, PersistentDataType.STRING, runId);
         mob.getPersistentDataContainer().set(rewardKey, PersistentDataType.STRING, rewardId);
-        mob.setRemoveWhenFarAway(false);
+        if (mob instanceof org.bukkit.entity.Mob hostile) hostile.setRemoveWhenFarAway(false);
         mob.setCustomName(elite ? ChatColor.DARK_RED + "정예 " + wave + "단계 적" : ChatColor.RED + "원정 적");
         mob.setCustomNameVisible(true);
         if (elite) {
