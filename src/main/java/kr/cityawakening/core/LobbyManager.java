@@ -64,7 +64,7 @@ public final class LobbyManager implements Listener {
             try { Files.writeString(marker,LOBBY_LAYOUT_VERSION+"\n"); }
             catch(IOException ex) { throw new IllegalStateException("Could not write lobby marker",ex); }
             if(!c.getBoolean("lobby.spawn-manual",false)) {
-                c.set("lobby.spawn.x",-5.5);
+                c.set("lobby.spawn.x",-7.5);
                 c.set("lobby.spawn.y",101.0);
                 c.set("lobby.spawn.z",24.5);
                 c.set("lobby.spawn.yaw",0.0);
@@ -72,7 +72,7 @@ public final class LobbyManager implements Listener {
                 plugin.saveConfig();
             }
         }
-        spawn=new Location(world,c.getDouble("lobby.spawn.x",-5.5),c.getDouble("lobby.spawn.y",101),
+        spawn=new Location(world,c.getDouble("lobby.spawn.x",-7.5),c.getDouble("lobby.spawn.y",101),
             c.getDouble("lobby.spawn.z",24.5),(float)c.getDouble("lobby.spawn.yaw",0),
             (float)c.getDouble("lobby.spawn.pitch",0));
         world.setSpawnLocation(spawn.getBlockX(),spawn.getBlockY(),spawn.getBlockZ());
@@ -273,9 +273,8 @@ public final class LobbyManager implements Listener {
     }
 
     private void buildMatchStartTerminal() {
-        set(MATCH_START_X,Y,MATCH_START_Z,Material.POLISHED_BLACKSTONE_BRICKS);
-        set(MATCH_START_X,Y+1,MATCH_START_Z,Material.GOLD_BLOCK);
-        set(MATCH_START_X,Y+2,MATCH_START_Z,Material.SMOOTH_QUARTZ);
+        set(MATCH_START_X,Y,MATCH_START_Z,Material.GOLD_BLOCK);
+        set(MATCH_START_X+1,Y,MATCH_START_Z,Material.POLISHED_BLACKSTONE_BRICKS);
         Block control=world.getBlockAt(MATCH_START_X,MATCH_START_Y,MATCH_START_Z);
         control.setType(Material.LEVER,false);
         Switch lever=(Switch)control.getBlockData();
@@ -291,7 +290,7 @@ public final class LobbyManager implements Listener {
             if(entity instanceof ArmorStand stand) stand.remove();
         }
         // The previous lobby was a generated void world; clear its full build volume before rebuilding.
-        for(int x=-130;x<=130;x++) for(int z=-130;z<=130;z++) for(int y=45;y<=125;y++) {
+        for(int x=-130;x<=130;x++) for(int z=-130;z<=130;z++) for(int y=45;y<=150;y++) {
             Block block=world.getBlockAt(x,y,z);
             if(block.getType()!=Material.AIR) block.setType(Material.AIR,false);
         }
@@ -383,7 +382,7 @@ public final class LobbyManager implements Listener {
             if((i&1)==0) {
                 int tx=(int)Math.round(Math.cos(a)*(99+r.nextInt(8)));
                 int tz=(int)Math.round(Math.sin(a)*(99+r.nextInt(8)));
-                tree(tx,base+2,tz,5+r.nextInt(3));
+                tree(tx,base+10,tz,5+r.nextInt(3));
             }
         }
     }
