@@ -15,10 +15,10 @@ public final class ParkourManager implements Listener {
     public record Pad(int x,int y,int z,Material core,PadKind kind,int radius) {}
     private static final List<Pad> COURSE=List.of(
         new Pad(55,100,-8,Material.EMERALD_BLOCK,PadKind.START,2),
-        new Pad(60,101,-8,Material.CYAN_CONCRETE,PadKind.NORMAL,1),
-        new Pad(65,102,-8,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
-        new Pad(70,103,-7,Material.SEA_LANTERN,PadKind.NORMAL,1),
-        new Pad(75,104,-6,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
+        new Pad(59,101,-8,Material.CYAN_CONCRETE,PadKind.NORMAL,1),
+        new Pad(63,102,-8,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
+        new Pad(67,103,-7,Material.SEA_LANTERN,PadKind.NORMAL,1),
+        new Pad(71,104,-6,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
         new Pad(79,105,-5,Material.CYAN_CONCRETE,PadKind.NORMAL,1),
         new Pad(82,106,-2,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
         new Pad(85,107,1,Material.SEA_LANTERN,PadKind.NORMAL,1),
