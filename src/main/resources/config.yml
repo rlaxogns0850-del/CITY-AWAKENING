@@ -41,6 +41,9 @@ pve:
   wave-five:
     base-enemies: 8
     extra-enemies-per-player: 1
+  night-vision:
+    enabled: true
+    refresh-interval-ticks: 300
 
 lobby:
   world-name: city_lobby
