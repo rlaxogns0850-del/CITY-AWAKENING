@@ -24,4 +24,18 @@ class LobbyFeatureWiringTest {
         assertTrue(source.contains("new CityVoidChunkGenerator()"));
         assertTrue(source.contains("border.setSize(280)"));
     }
+    @Test void lobbyHubRebuildsTheOldGlassBoxAndAddsAnInBuildingMatchStartControl() throws IOException {
+        String lobby=Files.readString(Path.of("src/main/java/kr/cityawakening/core/LobbyManager.java"));
+        String config=Files.readString(Path.of("src/main/resources/config.yml"));
+        assertTrue(lobby.contains("lobby hub v0.12.0"));
+        assertTrue(lobby.contains("clearPreviousLobbyLayout()"));
+        assertTrue(lobby.contains("buildSideWing("));
+        assertTrue(lobby.contains("buildMatchStartTerminal()"));
+        assertTrue(lobby.contains("PlayerInteractEvent"));
+        assertTrue(lobby.contains("startCountdown()"));
+        assertTrue(lobby.contains("MATCH_START_X=9, MATCH_START_Y=101, MATCH_START_Z=36"));
+        assertTrue(lobby.contains("spawn-manual"));
+        assertTrue(config.contains("x: -5.5"));
+        assertTrue(config.contains("z: 24.5"));
+    }
 }
