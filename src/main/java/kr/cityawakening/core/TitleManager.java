@@ -32,6 +32,8 @@ public final class TitleManager implements Listener {
         Map.entry("pve_solo_clear", new Title("고독한 개척자", ChatColor.DARK_AQUA, "혼자서 모든 원정의 시련을 이겨낸 자", "1인 PvE 원정 1회 클리어", Material.ENDER_EYE)),
         Map.entry("pve_duo_clear", new Title("전우의 맹세", ChatColor.BLUE, "단 한 명의 동료와 함께 원정을 완수한 자", "2인 파티 PvE 원정 1회 클리어", Material.SHIELD)),
         Map.entry("pve_trio_clear", new Title("삼인 결사대", ChatColor.GOLD, "세 명의 힘을 모아 원정을 완수한 자", "3인 파티 PvE 원정 1회 클리어", Material.TRIDENT)),
+        Map.entry("pve_quad_clear", new Title("사인 공략대", ChatColor.DARK_RED, "네 명의 결속으로 최종 재앙을 돌파한 자", "4인 파티 PvE 원정 1회 클리어", Material.NETHERITE_SWORD)),
+        Map.entry("pve_quad_clear", new Title("사인 공략대", ChatColor.DARK_RED, "네 명의 결속으로 최종 재앙을 돌파한 자", "4인 파티 PvE 원정 1회 클리어", Material.NETHERITE_SWORD)),
         Map.entry("pvp_first_win", new Title("첫 승리의 주인공", ChatColor.AQUA, "첫 전투에서 최후의 승자가 된 자", "개인전 또는 팀전 첫 승리", Material.GOLD_INGOT)),
         Map.entry("pvp_slayer", new Title("전장의 포식자", ChatColor.DARK_RED, "수많은 적을 쓰러뜨린 전투의 화신", "PvP 처치 10회", Material.DIAMOND_SWORD)),
         Map.entry("champion", new Title("불멸의 챔피언", ChatColor.LIGHT_PURPLE, "열 번의 승리를 쌓아 올린 최정상 플레이어", "PvP 또는 팀전 누적 승리 10회", Material.GOLDEN_HELMET))
@@ -39,7 +41,7 @@ public final class TitleManager implements Listener {
     private static final List<String> TITLE_ORDER = List.of(
         "pioneer", "cloudbreaker", "pve_first_clear", "pve_wave5", "pve_boss",
         "pve_veteran", "pve_legend", "pve_hunter", "pve_solo_clear", "pve_duo_clear",
-        "pve_trio_clear", "pvp_first_win", "pvp_slayer", "champion"
+        "pve_trio_clear", "pve_quad_clear", "pvp_first_win", "pvp_slayer", "champion"
     );
     private static final int[] TITLE_SLOTS = {10, 12, 14, 16, 19, 21, 23, 25, 28, 30, 32, 34, 37, 39};
 
@@ -110,6 +112,7 @@ public final class TitleManager implements Listener {
         if (partySize == 1) unlock(player, "pve_solo_clear");
         else if (partySize == 2) unlock(player, "pve_duo_clear");
         else if (partySize == 3) unlock(player, "pve_trio_clear");
+        else if (partySize == 4) unlock(player, "pve_quad_clear");
         if (wins >= 5) unlock(player, "pve_veteran");
         if (wins >= 10) unlock(player, "pve_legend");
     }
