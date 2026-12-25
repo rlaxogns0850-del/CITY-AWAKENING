@@ -168,12 +168,13 @@ CITY: AWAKENING — SERVER PACK v0.12.0
 - v0.12.0: 50개 무기 각성 성장, 1인 PvE 원정과 6단계 웨이브/보스, 처치 점수 HUD, 도시 38개 건물 계획 검증 및 서버 통합 검수
 
 
-CITY: AWAKENING v0.12.0 — NEW SOLO PvE MODE
+CITY: AWAKENING v0.12.0 — CO-OP PvE MODE
 1. Start the server with start.bat (Windows) or start.sh (Linux).
-2. Join the server as an operator.
+2. Join with one to four players; all online players join the same PvE expedition.
 3. In the lobby, run: /city mode pve
 4. Then run: /city start
-5. A single player can enter the expedition. Clear five enemy waves and defeat the final Warden boss. Each credited enemy kill adds awakening score to the selected weapon. Milestones are 3, 6 and 10 points.
-6. To return to the original modes, run /city mode solo or /city mode team.
+5. A party of 1–4 players can enter the expedition. Clear five enemy waves and defeat the final Warden boss. Enemy counts and health scale with party size; the first wave contains 5, 7, 9 or 11 enemies for parties of 1, 2, 3 or 4 players. Each credited enemy kill adds awakening score to the selected weapon. Milestones are 3, 6 and 10 points.
+6. The successful clear unlocks the matching party-size title: solo, duo, trio or four-player squad.
+7. To return to the original modes, run /city mode solo or /city mode team.
 
 The existing SOLO and TEAM PvP modes retain their two-player minimum. PvE is a separate one-player mode.
