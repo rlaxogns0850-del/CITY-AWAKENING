@@ -563,12 +563,15 @@ public final class AbilityManager implements Listener {
     private boolean isEnemyTarget(Player source, LivingEntity target) {
         if (target.equals(source)) return false;
         MatchManager match = plugin.getMatchManager();
+        if (match == null) return false;
         if (target instanceof Player player) {
-            if (match == null || !match.isParticipant(player.getUniqueId())) return false;
+            if (!match.isParticipant(player.getUniqueId())) return false;
             if (match.getMode() == GameModeType.TEAM
                 && plugin.getTeamManager().isSameTeam(source.getUniqueId(), player.getUniqueId())) return false;
+            return true;
         }
-        return true;
+        return match.getMode() == GameModeType.PVE
+            && plugin.getPveExpeditionManager().isOwnedMob(target);
     }
 
     private void damageNearby(Player source, double x, double y, double z, double damage) {
