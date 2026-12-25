@@ -61,8 +61,8 @@ public final class PveExpeditionManager implements Listener {
 
     public void start(List<Player> players) {
         stop();
-        if (players == null || players.isEmpty() || players.size() > 3) {
-            plugin.getLogger().warning("PvE expedition requires a party of 1-3 players.");
+        if (players == null || players.isEmpty() || players.size() > 4) {
+            plugin.getLogger().warning("PvE expedition requires a party of 1-4 players.");
             return;
         }
         partyIds.clear();
@@ -157,7 +157,7 @@ public final class PveExpeditionManager implements Listener {
 
         if (partySize > 1) {
             int boostAmplifier = type == EntityType.WARDEN
-                ? 12 * (partySize - 1) : partySize - 2;
+                ? partySize - 1 : partySize - 2;
             mob.addPotionEffect(new PotionEffect(PotionEffectType.HEALTH_BOOST,
                 20 * 60 * 20, boostAmplifier));
             mob.setHealth(mob.getMaxHealth());
