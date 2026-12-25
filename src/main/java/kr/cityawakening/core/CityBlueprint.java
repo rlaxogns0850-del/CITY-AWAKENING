@@ -608,8 +608,8 @@ final class CityBlueprint {
      */
     private void interiorFurniture(int x1, int z1, int x2, int z2,
                                    int y, Style style, int floor, int variant, Front front) {
-        int width = x2 - x1 - 2;
-        int depth = z2 - z1 - 2;
+        int width = (front == Front.NORTH || front == Front.SOUTH ? x2 - x1 : z2 - z1) - 2;
+        int depth = (front == Front.NORTH || front == Front.SOUTH ? z2 - z1 : x2 - x1) - 2;
         int mid = width / 2;
         Material wood = (style == Style.HOTEL || style == Style.MANSION || style == Style.RESTAURANT)
             ? Material.DARK_OAK_PLANKS : Material.SPRUCE_PLANKS;
@@ -719,7 +719,7 @@ final class CityBlueprint {
         }
     }
 
-    private void interiorFurniture(int x1, int z1, int x2, int z2,
+    private void interiorFurnitureLegacy(int x1, int z1, int x2, int z2,
                                    int y, Style style, int floor, int variant, Front front) {
         // Rooms are deliberately furnished from their usable interior dimensions,
         // not from the old oversized 30-block floor assumptions.
