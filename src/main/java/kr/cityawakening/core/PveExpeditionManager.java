@@ -47,6 +47,7 @@ public final class PveExpeditionManager implements Listener {
     public boolean isRunning() { return running; }
     public int wave() { return wave; }
     public int partySize() { return partySize; }
+    public Set<UUID> partyMemberIds() { return Set.copyOf(partyIds); }
 
     public boolean isOwnedMob(org.bukkit.entity.Entity entity) {
         if (entity == null || runId == null) return false;
