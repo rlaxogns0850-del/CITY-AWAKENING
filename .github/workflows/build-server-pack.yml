@@ -1,7 +1,7 @@
 name: Build CITY AWAKENING server pack
 on:
   push:
-    branches: [main]
+    branches: [main, release/city-awakening-v0.13.4-final]
     paths:
       - 'src/**'
       - 'build.gradle'
@@ -11,7 +11,8 @@ on:
       - 'resourcepack/**'
       - '.github/workflows/build-server-pack.yml'
   pull_request:
-    branches: [main, feat/mythic-weapon-redesign-v0.10.1]
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [main, feat/mythic-weapon-redesign-v0.10.1, feat/city-interior-human-scale-v0.13.1]
     paths:
       - 'src/**'
       - 'build.gradle'
@@ -48,31 +49,33 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -f build/libs/CITY-AWAKENING-0.13.2.jar
-          jar tf build/libs/CITY-AWAKENING-0.13.2.jar | grep -q 'plugin.yml'
-          unzip -p build/libs/CITY-AWAKENING-0.13.2.jar plugin.yml | grep -q "version: 0.13.2"
-          jar tf build/libs/CITY-AWAKENING-0.13.2.jar | grep -q 'AbilityManager.class'
-          jar tf build/libs/CITY-AWAKENING-0.13.2.jar | grep -q 'AbilityProgressionManager.class'
-          jar tf build/libs/CITY-AWAKENING-0.13.2.jar | grep -q 'PveExpeditionManager.class'
-          jar tf build/libs/CITY-AWAKENING-0.13.2.jar | grep -q 'PveBalancePolicy.class'
-          jar tf build/libs/CITY-AWAKENING-0.13.2.jar | grep -q 'UniqueAbilityEngine.class'
-          jar tf build/libs/CITY-AWAKENING-0.13.2.jar | grep -q 'MobilitySkillPolicy.class'
-          jar tf build/libs/CITY-AWAKENING-0.13.2.jar | grep -q 'MatchCombatPolicy.class'
-          jar tf build/libs/CITY-AWAKENING-0.13.2.jar | grep -q 'PlayerSnapshotStore.class'
-          jar tf build/libs/CITY-AWAKENING-0.13.2.jar | grep -q 'PlayerSnapshotPersistenceVerifier.class'
-          jar tf build/libs/CITY-AWAKENING-0.13.2.jar | grep -q 'DownedManager.class'
-          jar tf build/libs/CITY-AWAKENING-0.13.2.jar | grep -q 'SupplyDropManager.class'
-          jar tf build/libs/CITY-AWAKENING-0.13.2.jar | grep -q 'MatchStatsManager.class'
-          jar tf build/libs/CITY-AWAKENING-0.13.2.jar | grep -q 'MatchPlayerSnapshot.class'
-          jar tf build/libs/CITY-AWAKENING-0.13.2.jar | grep -q 'PlayerClassManager.class'
-          jar tf build/libs/CITY-AWAKENING-0.13.2.jar | grep -q 'CombatSupplyManager.class'
-          jar tf build/libs/CITY-AWAKENING-0.13.2.jar | grep -q 'PlayerSpawnAllocator.class'
-          jar tf build/libs/CITY-AWAKENING-0.13.2.jar | grep -q 'LobbyManager.class'
-          jar tf build/libs/CITY-AWAKENING-0.13.2.jar | grep -q 'ParkourManager.class'
-          jar tf build/libs/CITY-AWAKENING-0.13.2.jar | grep -q 'TitleManager.class'
+          test -f build/libs/CITY-AWAKENING-0.13.4.jar
+          jar tf build/libs/CITY-AWAKENING-0.13.4.jar | grep -q 'plugin.yml'
+          unzip -p build/libs/CITY-AWAKENING-0.13.4.jar plugin.yml | grep -q "version: 0.13.4"
+          jar tf build/libs/CITY-AWAKENING-0.13.4.jar | grep -q 'AbilityManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.13.4.jar | grep -q 'AbilityProgressionManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.13.4.jar | grep -q 'PveExpeditionManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.13.4.jar | grep -q 'PveBalancePolicy.class'
+          jar tf build/libs/CITY-AWAKENING-0.13.4.jar | grep -q 'UniqueAbilityEngine.class'
+          jar tf build/libs/CITY-AWAKENING-0.13.4.jar | grep -q 'MobilitySkillPolicy.class'
+          jar tf build/libs/CITY-AWAKENING-0.13.4.jar | grep -q 'MatchCombatPolicy.class'
+          jar tf build/libs/CITY-AWAKENING-0.13.4.jar | grep -q 'PlayerSnapshotStore.class'
+          jar tf build/libs/CITY-AWAKENING-0.13.4.jar | grep -q 'PlayerSnapshotPersistenceVerifier.class'
+          jar tf build/libs/CITY-AWAKENING-0.13.4.jar | grep -q 'DownedManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.13.4.jar | grep -q 'SupplyDropManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.13.4.jar | grep -q 'MatchStatsManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.13.4.jar | grep -q 'MatchPlayerSnapshot.class'
+          jar tf build/libs/CITY-AWAKENING-0.13.4.jar | grep -q 'PlayerClassManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.13.4.jar | grep -q 'CombatSupplyManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.13.4.jar | grep -q 'PlayerSpawnAllocator.class'
+          jar tf build/libs/CITY-AWAKENING-0.13.4.jar | grep -q 'LobbyManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.13.4.jar | grep -q 'ParkourManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.13.4.jar | grep -q 'TitleManager.class'
       # Fail fast on 50 mythic weapon assets before downloading Paper or starting the long protocol match.
       - name: Generate high-resolution weapons and 3D models
         run: python -m py_compile tools/generate_resourcepack.py tools/generate_blockbench_weapons.py tools/validate_blockbench_weapons.py tools/analyze_ability_balance.py && python tools/analyze_ability_balance.py --write && python tools/generate_resourcepack.py && python tools/generate_blockbench_weapons.py && python tools/validate_blockbench_weapons.py
+      - name: Verify generated resource-pack metadata
+        run: grep -Fq 'CITY: AWAKENING v0.13.4' resourcepack/pack.mcmeta
       - name: Verify server launch scripts
         shell: bash
         run: |
@@ -93,12 +96,12 @@ jobs:
           assert '0.10.1' not in text
           Path('server/start.sh').read_text().isascii()
           sh = Path('server/start.sh').read_text()
-          assert 'CITY-AWAKENING-0.13.2.jar' in sh and 'city_lobby/level.dat' in sh
+          assert 'CITY-AWAKENING-0.13.4.jar' in sh and 'city_lobby/level.dat' in sh
           PY
-          grep -Fq 'CITY-AWAKENING-0.13.2.jar' server/start.bat
-          grep -Fq 'CITY-AWAKENING-0.13.2.jar' server/start.sh
-          grep -Fq 'CITY-AWAKENING-ResourcePack-v0.13.2.zip' server/start.bat
-          grep -Fq 'CITY-AWAKENING-ResourcePack-v0.13.2.zip' server/start.sh
+          grep -Fq 'CITY-AWAKENING-0.13.4.jar' server/start.bat
+          grep -Fq 'CITY-AWAKENING-0.13.4.jar' server/start.sh
+          grep -Fq 'CITY-AWAKENING-ResourcePack-v0.13.4.zip' server/start.bat
+          grep -Fq 'CITY-AWAKENING-ResourcePack-v0.13.4.zip' server/start.sh
           grep -Fq 'city_lobby\CITY-LOBBY-GENERATED' server/start.bat
           grep -Fq 'city_lobby/CITY-LOBBY-GENERATED' server/start.sh
           ! grep -q 'lobby hub v0.13.1' server/start.bat server/start.sh
@@ -106,6 +109,12 @@ jobs:
           grep -Fq 'city_lobby\level.dat' server/start.bat
           grep -Fq 'city_lobby/level.dat' server/start.sh
           ! grep -q '0.10.1' server/start.bat server/start.sh
+          grep -Fq 'SERVER PACK v0.13.4' server/README-FIRST.txt
+          grep -Fq 'CITY-AWAKENING 플러그인 0.13.4' server/README-FIRST.txt
+          grep -Fq 'CITY-AWAKENING-ResourcePack-v0.13.4.zip' server/README-FIRST.txt
+          ! grep -Fq '0.13.2' server/README-FIRST.txt
+          grep -Fxq 'require-resource-pack=true' server/server.properties
+          grep -Fq '리소스팩을 필수로 사용' server/README-FIRST.txt
       - name: Validate resource pack
         shell: bash
         run: |
@@ -219,13 +228,13 @@ jobs:
         run: |
           set -euo pipefail
           API="https://fill.papermc.io/v3/projects/paper/versions/1.21.1/builds?channel=STABLE"
-          BUILDS="$(curl -fsSL -H 'User-Agent: CITY-AWAKENING/0.13.2 (https://github.com/rlaxogns0850-del/CITY-AWAKENING)' "$API")"
+          BUILDS="$(curl -fsSL -H 'User-Agent: CITY-AWAKENING/0.13.4 (https://github.com/rlaxogns0850-del/CITY-AWAKENING)' "$API")"
           BUILD_JSON="$(printf '%s' "$BUILDS" | jq -c 'first(.[] | select(.channel == "STABLE"))')"
           test "$BUILD_JSON" != "null"
           BUILD="$(printf '%s' "$BUILD_JSON" | jq -r '.id')"
           URL="$(printf '%s' "$BUILD_JSON" | jq -r '.downloads["server:default"].url')"
           SHA="$(printf '%s' "$BUILD_JSON" | jq -r '.downloads["server:default"].checksums.sha256')"
-          curl -fL -H 'User-Agent: CITY-AWAKENING/0.13.2 (https://github.com/rlaxogns0850-del/CITY-AWAKENING)' "$URL" -o paper-1.21.1.jar
+          curl -fL -H 'User-Agent: CITY-AWAKENING/0.13.4 (https://github.com/rlaxogns0850-del/CITY-AWAKENING)' "$URL" -o paper-1.21.1.jar
           echo "$SHA  paper-1.21.1.jar" | sha256sum -c -
           echo "build=$BUILD" >> "$GITHUB_OUTPUT"
       - name: Download compatible open-source tools
@@ -237,7 +246,7 @@ jobs:
             local version_id="$1"
             local output="$2"
             local metadata url sha
-            metadata="$(curl -fsSL -H 'User-Agent: CITY-AWAKENING/0.13.2 (https://github.com/rlaxogns0850-del/CITY-AWAKENING)' "https://api.modrinth.com/v2/version/$version_id")"
+            metadata="$(curl -fsSL -H 'User-Agent: CITY-AWAKENING/0.13.4 (https://github.com/rlaxogns0850-del/CITY-AWAKENING)' "https://api.modrinth.com/v2/version/$version_id")"
             url="$(printf '%s' "$metadata" | jq -r '.files[] | select(.primary == true) | .url' | head -n1)"
             sha="$(printf '%s' "$metadata" | jq -r '.files[] | select(.primary == true) | .hashes.sha512' | head -n1)"
             test -n "$url" && test "$url" != "null"
@@ -255,7 +264,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p smoke/plugins/CityAwakening smoke/city_lobby
-          # Seed the previous lobby marker so this smoke run exercises v0.11.0 -> v0.13.2 migration.
+          # Seed the previous lobby marker so this smoke run exercises v0.11.0 -> v0.13.4 migration.
           printf 'CITY: AWAKENING floating lobby v0.11.0\n' > smoke/city_lobby/CITY-LOBBY-GENERATED
           cp src/main/resources/config.yml smoke/plugins/CityAwakening/config.yml
           sed -i 's/countdown-seconds: 15/countdown-seconds: 5/; s/seconds-per-pick: 20/seconds-per-pick: 10/' smoke/plugins/CityAwakening/config.yml
@@ -277,7 +286,7 @@ jobs:
           enable-command-block=false
           PROPERTIES
           cp paper-1.21.1.jar smoke/paper.jar
-          cp build/libs/CITY-AWAKENING-0.13.2.jar downloaded-plugins/*.jar smoke/plugins/
+          cp build/libs/CITY-AWAKENING-0.13.4.jar downloaded-plugins/*.jar smoke/plugins/
           printf 'eula=true\n' > smoke/eula.txt
           mkfifo smoke/console
           (cd smoke && timeout 600s java -Dcity.snapshot.selftest=true -Dcity.ability.usage.selftest=true -Xms1G -Xmx3G -jar paper.jar --nogui < console > startup.log 2>&1) &
@@ -290,14 +299,14 @@ jobs:
           done
           if ! grep -q 'Done (' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
           if ! grep -q 'CITY: AWAKENING enabled' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
-          if ! grep -q 'Lobby hub prepared v0.13.2: spawn=-8,101,24; match-start=9,101,36; world=city_lobby' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
+          if ! grep -q 'Lobby hub prepared v0.13.4: spawn=-8,101,24; match-start=9,101,36; world=city_lobby' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
           if ! test -f smoke/city_lobby/CITY-LOBBY-GENERATED; then
             echo 'Floating lobby world was not generated.'
             find smoke/city_lobby -maxdepth 2 -type f -print 2>/dev/null || true
             cat smoke/startup.log
             exit 1
           fi
-          grep -q 'lobby hub v0.13.2' smoke/city_lobby/CITY-LOBBY-GENERATED
+          grep -q 'lobby hub v0.13.4' smoke/city_lobby/CITY-LOBBY-GENERATED
           grep -q 'match-start=9,101,36' smoke/startup.log
           if ! grep -q 'abilities=50' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
           if ! grep -q 'Player snapshot persistence self-test passed' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
@@ -469,7 +478,7 @@ jobs:
             cat smoke/protocol-bots.log
             exit 1
           fi
-          if ! grep -q 'BOT_MOBILITY_LEAP_SUCCESS=CityBot01' smoke/protocol-bots.log || ! grep -q 'BOT_MOBILITY_COOLDOWN_CONFIRMED=CityBot01' smoke/protocol-bots.log; then
+          if ! grep -q 'BOT_MOBILITY_DASH_SUCCESS=CityBot01' smoke/protocol-bots.log || ! grep -q 'BOT_MOBILITY_COOLDOWN_CONFIRMED=CityBot01' smoke/protocol-bots.log; then
             echo 'Mobility leap/cooldown feedback was not confirmed by the protocol client.'
             cat smoke/protocol-bots.log
             exit 1
@@ -734,7 +743,7 @@ jobs:
         if: steps.integration.outcome == 'failure'
         uses: actions/upload-artifact@v4
         with:
-          name: CITY-AWAKENING-smoke-diagnostics-v0.13.2
+          name: CITY-AWAKENING-smoke-diagnostics-v0.13.4
           path: |
             smoke/startup.log
             smoke/protocol-bots.log
@@ -771,70 +780,70 @@ jobs:
           set -euo pipefail
           mkdir -p dist/CITY-AWAKENING-Server/plugins dist/CITY-AWAKENING-Server/resourcepacks
           cp paper-1.21.1.jar dist/CITY-AWAKENING-Server/paper-1.21.1.jar
-          cp build/libs/CITY-AWAKENING-0.13.2.jar downloaded-plugins/*.jar dist/CITY-AWAKENING-Server/plugins/
+          cp build/libs/CITY-AWAKENING-0.13.4.jar downloaded-plugins/*.jar dist/CITY-AWAKENING-Server/plugins/
           cp server/start.bat server/start.sh server/eula.txt server/server.properties server/README-FIRST.txt server/OPEN-SOURCE-NOTICES.txt dist/CITY-AWAKENING-Server/
           cp -a smoke/city_build dist/CITY-AWAKENING-Server/city_build
           cp -a smoke/city_lobby dist/CITY-AWAKENING-Server/city_lobby
           (cd resourcepack && zip -qr ../dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip .)
-          cp dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip dist/CITY-AWAKENING-Server/CITY-AWAKENING-ResourcePack-v0.13.2.zip
-          cp dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip dist/CITY-AWAKENING-ResourcePack-v0.13.2.zip
+          cp dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip dist/CITY-AWAKENING-Server/CITY-AWAKENING-ResourcePack-v0.13.4.zip
+          cp dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip dist/CITY-AWAKENING-ResourcePack-v0.13.4.zip
           RESOURCE_PACK_SHA1="$(sha1sum dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip | awk '{print $1}')"
           test "${#RESOURCE_PACK_SHA1}" -eq 40
           # PR builds point at a matching public preview release; main builds point at the official release.
           # Both release assets are published after the server artifact is assembled.
           if [[ "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF" == "refs/heads/main" ]]; then
-            RESOURCE_PACK_URL="https://github.com/rlaxogns0850-del/CITY-AWAKENING/releases/download/v0.13.2/CITY-AWAKENING-ResourcePack-v0.13.2.zip"
-          elif [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
-            # Publish a matching public prerelease asset so review builds can auto-deliver the pack too.
-            RESOURCE_PACK_URL="https://github.com/rlaxogns0850-del/CITY-AWAKENING/releases/download/v0.13.2-preview/CITY-AWAKENING-ResourcePack-v0.13.2.zip"
+            RESOURCE_PACK_URL="https://github.com/rlaxogns0850-del/CITY-AWAKENING/releases/download/v0.13.4/CITY-AWAKENING-ResourcePack-v0.13.4.zip"
+          elif [[ "$GITHUB_EVENT_NAME" == "pull_request" || "$GITHUB_REF" == "refs/heads/release/city-awakening-v0.13.4-final" ]]; then
+            # Publish a matching public prerelease asset so review and release-candidate builds can auto-deliver the pack too.
+            RESOURCE_PACK_URL="https://github.com/rlaxogns0850-del/CITY-AWAKENING/releases/download/v0.13.4-preview/CITY-AWAKENING-ResourcePack-v0.13.4.zip"
           else
             RESOURCE_PACK_URL=""
           fi
           if [[ -n "$RESOURCE_PACK_URL" ]]; then
             sed -i "s|^resource-pack=$|resource-pack=$RESOURCE_PACK_URL|" dist/CITY-AWAKENING-Server/server.properties
             sed -i "s|^resource-pack-sha1=$|resource-pack-sha1=$RESOURCE_PACK_SHA1|" dist/CITY-AWAKENING-Server/server.properties
-            sed -i 's/^require-resource-pack=false$/require-resource-pack=false/' dist/CITY-AWAKENING-Server/server.properties
+            sed -i 's/^require-resource-pack=false$/require-resource-pack=true/' dist/CITY-AWAKENING-Server/server.properties
             grep -Fxq "resource-pack=$RESOURCE_PACK_URL" dist/CITY-AWAKENING-Server/server.properties
             grep -Fxq "resource-pack-sha1=$RESOURCE_PACK_SHA1" dist/CITY-AWAKENING-Server/server.properties
-            grep -Fxq 'require-resource-pack=false' dist/CITY-AWAKENING-Server/server.properties
+            grep -Fxq 'require-resource-pack=true' dist/CITY-AWAKENING-Server/server.properties
           else
             grep -Fxq 'resource-pack=' dist/CITY-AWAKENING-Server/server.properties
             grep -Fxq 'resource-pack-sha1=' dist/CITY-AWAKENING-Server/server.properties
-            grep -Fxq 'require-resource-pack=false' dist/CITY-AWAKENING-Server/server.properties
+            grep -Fxq 'require-resource-pack=true' dist/CITY-AWAKENING-Server/server.properties
           fi
-          test -f dist/CITY-AWAKENING-Server/plugins/CITY-AWAKENING-0.13.2.jar
+          test -f dist/CITY-AWAKENING-Server/plugins/CITY-AWAKENING-0.13.4.jar
           test -f dist/CITY-AWAKENING-Server/city_build/CITY-AWAKENING-GENERATED
           grep -q 'human-scale-parcel-plan-448x448' dist/CITY-AWAKENING-Server/city_build/CITY-AWAKENING-GENERATED
           test -f dist/CITY-AWAKENING-Server/city_lobby/CITY-LOBBY-GENERATED
-          grep -q 'lobby hub v0.13.2' dist/CITY-AWAKENING-Server/city_lobby/CITY-LOBBY-GENERATED
+          grep -q 'lobby hub v0.13.4' dist/CITY-AWAKENING-Server/city_lobby/CITY-LOBBY-GENERATED
           unzip -t dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip
-          printf 'Source commit: %s\nPaper version: 1.21.1 build %s\nCITY plugin: 0.13.2\nCity map: v0.13.0 human-scale parcel plan, 38 compact 18-21 block building masses on separate lots, 18 architecture profiles, front-oriented facades, compact interiors, setbacks and pocket gardens; 7-block main and 3-block district/local carriageways, stadium, park, plaza, 80-block scan volume\nResource pack SHA-1: %s\nWorldEdit: 7.3.8\nWorldGuard: 7.0.12\n' "$GITHUB_SHA" "$PAPER_BUILD" "$RESOURCE_PACK_SHA1" > dist/CITY-AWAKENING-Server/BUILD-INFO.txt
-          (cd dist && zip -qr CITY-AWAKENING-Server-Pack-v0.13.2.zip CITY-AWAKENING-Server)
-          unzip -t dist/CITY-AWAKENING-Server-Pack-v0.13.2.zip
+          printf 'Source commit: %s\nPaper version: 1.21.1 build %s\nCITY plugin: 0.13.4\nCity map: v0.13.0 human-scale parcel plan, 38 compact 18-21 block building masses on separate lots, 18 architecture profiles, front-oriented facades, compact interiors, setbacks and pocket gardens; 7-block main and 3-block district/local carriageways, stadium, park, plaza, 80-block scan volume\nResource pack SHA-1: %s\nWorldEdit: 7.3.8\nWorldGuard: 7.0.12\n' "$GITHUB_SHA" "$PAPER_BUILD" "$RESOURCE_PACK_SHA1" > dist/CITY-AWAKENING-Server/BUILD-INFO.txt
+          (cd dist && zip -qr CITY-AWAKENING-Server-Pack-v0.13.4.zip CITY-AWAKENING-Server)
+          unzip -t dist/CITY-AWAKENING-Server-Pack-v0.13.4.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: CITY-AWAKENING-Server-Pack-v0.13.2
-          path: dist/CITY-AWAKENING-Server-Pack-v0.13.2.zip
+          name: CITY-AWAKENING-Server-Pack-v0.13.4
+          path: dist/CITY-AWAKENING-Server-Pack-v0.13.4.zip
           if-no-files-found: error
           retention-days: 14
       - name: Publish pull-request resource pack preview
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository || github.ref == 'refs/heads/release/city-awakening-v0.13.4-final' }}
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.13.2-preview
-          name: "CITY: AWAKENING v0.13.2 preview"
+          tag_name: v0.13.4-preview
+          name: "CITY: AWAKENING v0.13.4 preview"
           body: |
             Public preview resource pack for the matching pull-request server artifact.
             The server pack contains the matching SHA-1 and automatically requests this pack from joining players.
           prerelease: true
           files: |
-            dist/CITY-AWAKENING-ResourcePack-v0.13.2.zip
+            dist/CITY-AWAKENING-ResourcePack-v0.13.4.zip
           overwrite_files: true
           fail_on_unmatched_files: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Verify published preview resource pack URL and SHA-1
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository || github.ref == 'refs/heads/release/city-awakening-v0.13.4-final' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -851,17 +860,17 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.13.2
-          name: "CITY: AWAKENING v0.13.2"
+          tag_name: v0.13.4
+          name: "CITY: AWAKENING v0.13.4"
           body: |
             Complete 448x448 city rebuild with 38 major buildings across 18 architectural profiles, including financial towers, school, library, transit exchange, hospital, research labs, hotel, fire station, cinema, market, police HQ, mansion, civic hall and restaurant.
             New civic plaza and fountain, tiered stadium, neighbourhood park with pond and pavilion, residential lane, street furniture, transit shelters, landscaped mountain ridge and visible spruce forest perimeter.
             Building fronts, signs, entrances, interiors, stairwells, lighting, balconies and rooftops are individually detailed by purpose. The transit hub now has ticket counters, terminals and waiting seats, and all active interior profiles use entrance-relative room coordinates.
             The lobby barrel terminal or /city menu opens a GUI for SOLO PvP, TEAM PvP and 1-4 player cooperative PvE, plus PvP match duration and supply intervals. PvE supports solo play, five waves, a final Warden boss, wave-clear medical resupply and wave/remaining-enemy HUD.
-            The main-branch server release is configured to deliver the required weapon and instant-heal item resource pack automatically on player join. PR artifacts keep the pack optional and include a manual-install ZIP until the public release exists.
+            The server package requires the matching weapon, class-armor and HUD resource pack on player join. Pull-request and release-candidate builds publish a public preview pack and embed its matching URL and SHA-1; the main release publishes the stable pack.
           files: |
-            dist/CITY-AWAKENING-ResourcePack-v0.13.2.zip
-            dist/CITY-AWAKENING-Server-Pack-v0.13.2.zip
+            dist/CITY-AWAKENING-ResourcePack-v0.13.4.zip
+            dist/CITY-AWAKENING-Server-Pack-v0.13.4.zip
           overwrite_files: true
           fail_on_unmatched_files: true
           make_latest: true
