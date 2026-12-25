@@ -82,6 +82,7 @@ public final class CityAwakeningPlugin extends JavaPlugin {
     public PlayerClassManager getPlayerClassManager(){return playerClassManager;}
     public CombatSupplyManager getCombatSupplyManager(){return combatSupplyManager;}
     public LobbyManager getLobbyManager(){return lobbyManager;}
+    public LobbySettingsMenu getLobbySettingsMenu(){return lobbySettingsMenu;}
     public ParkourManager getParkourManager(){return parkourManager;}
     public TitleManager getTitleManager(){return titleManager;}
     public void reloadSettings() {
