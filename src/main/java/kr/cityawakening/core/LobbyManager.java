@@ -390,6 +390,9 @@ public final class LobbyManager implements Listener {
 
     private void buildParkourBoard() {
         parkourBoardLines.clear();
+        Location boardCentre=new Location(world,49.5,106.0,-10.35);
+        for(var entity:world.getNearbyEntities(boardCentre,6.0,8.0,3.0))
+            if(entity.getScoreboardTags().contains("city_parkour_record_board")) entity.remove();
         for(int x=47;x<=52;x++) for(int y=101;y<=112;y++) {
             boolean frame=x==47||x==52||y==101||y==112;
             set(x,y,-11,frame?Material.QUARTZ_BLOCK:Material.BLACK_CONCRETE);
@@ -399,6 +402,7 @@ public final class LobbyManager implements Listener {
             line.setInvisible(true); line.setMarker(true); line.setGravity(false);
             line.setCustomNameVisible(true); line.setCustomName(ChatColor.GRAY+"기록 불러오는 중...");
             line.setInvulnerable(true); line.setSilent(true);
+            line.addScoreboardTag("city_parkour_record_board");
             parkourBoardLines.add(line);
         }
     }
