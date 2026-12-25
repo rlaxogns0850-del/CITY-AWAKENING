@@ -264,7 +264,7 @@ public final class MatchManager {
             }
         }
 
-        int minimumDistance = Math.max(24,
+        int minimumDistance = mode == GameModeType.PVE ? 6 : Math.max(24,
             plugin.getConfig().getInt("match.spawn.minimum-distance", 56));
         return PlayerSpawnAllocator.select(candidates, requested, minimumDistance,
             new java.util.Random());
