@@ -271,7 +271,7 @@ public final class UniqueAbilityEngine {
                     world.spawnParticle(trail, position, 5, 0.07, 0.07, 0.07, 0.012);
                     world.spawnParticle(Particle.END_ROD, position, 1, 0.025, 0.025, 0.025, 0.005);
                     for (LivingEntity target : candidates) {
-                        if (!target.isOnline() || target.isDead() || target.getWorld() != world) continue;
+                        if (!target.isValid() || target.isDead() || target.getWorld() != world) continue;
                         Location centre = target.getLocation().add(0, 0.9, 0);
                         if (centre.distanceSquared(position) > 1.35 * 1.35) continue;
                         target.damage(damage, source);
