@@ -47,6 +47,17 @@ class PveExpeditionFlowTest {
     }
 
     @Test
+    void expeditionNightVisionRefreshesForParticipantsAndRestoresPreviousEffects() throws Exception {
+        String source = source();
+        assertTrue(source.contains("previousNightVision"));
+        assertTrue(source.contains("applyNightVision(player)"));
+        assertTrue(source.contains("PotionEffectType.NIGHT_VISION"));
+        assertTrue(source.contains("refresh-interval-ticks"));
+        assertTrue(source.contains("player.removePotionEffect(PotionEffectType.NIGHT_VISION)"));
+        assertTrue(source.contains("player.addPotionEffect(previous, true)"));
+    }
+
+    @Test
     void stoppingAnExpeditionCancelsWaveTimerAndRemovesItsTaggedEnemies() throws Exception {
         String source = source();
         assertTrue(source.contains("if (nextWaveTask != null) nextWaveTask.cancel()"));
