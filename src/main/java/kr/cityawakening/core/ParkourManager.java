@@ -7,6 +7,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import java.util.*;
 
@@ -102,6 +103,9 @@ public final class ParkourManager implements Listener {
         return a.getBlockX()==b.getBlockX()&&a.getBlockY()==b.getBlockY()&&a.getBlockZ()==b.getBlockZ();
     }
     @EventHandler public void onQuit(PlayerQuitEvent event) { runs.remove(event.getPlayer().getUniqueId()); }
+    @EventHandler public void onWorldChange(PlayerChangedWorldEvent event) {
+        if(!lobby.isLobbyWorld(event.getPlayer().getWorld())) runs.remove(event.getPlayer().getUniqueId());
+    }
 
     private static final class Run {
         private Location checkpoint; private final long startedAt;
