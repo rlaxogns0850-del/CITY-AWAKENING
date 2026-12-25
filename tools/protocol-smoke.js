@@ -349,9 +349,10 @@ async function main() {
     await delay(1500);
     await connectBot(17);
     await connectBot(18);
+    await connectBot(19);
     await delay(1000);
-    marker('bots-pve-only.ready', 'CityBot01,CityBot17,CityBot18');
-    console.log('BOT_PVE_COOP_PARTY_READY=CityBot01,CityBot17,CityBot18');
+    marker('bots-pve-only.ready', 'CityBot01,CityBot17,CityBot18,CityBot19');
+    console.log('BOT_PVE_COOP_PARTY_READY=CityBot01,CityBot17,CityBot18,CityBot19');
 
     await waitForSignal('disconnect.signal', 120000);
     marker('bots-disconnect-signal.received', '16');
