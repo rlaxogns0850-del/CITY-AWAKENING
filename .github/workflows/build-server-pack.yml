@@ -614,7 +614,7 @@ jobs:
             if ! kill -0 "$SERVER_PID" 2>/dev/null; then cat smoke/startup.log; exit 1; fi
             sleep 1
           done
-          if ! grep -q 'CITY: AWAKENING 경기가 시작되었습니다! 방식: PVE / 참가자: 3명' smoke/startup.log; then
+          if ! grep -q 'CITY: AWAKENING 경기가 시작되었습니다! 방식: PVE / 참가자: 4명' smoke/startup.log; then
             echo 'Four-player cooperative PvE mode did not become active.'
             cat smoke/startup.log
             cat smoke/protocol-bots.log
