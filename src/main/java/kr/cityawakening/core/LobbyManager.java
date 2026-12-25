@@ -30,7 +30,7 @@ import java.util.List;
 public final class LobbyManager implements Listener {
     private static final int Y=100, R=64;
     private static final int MATCH_START_X=9, MATCH_START_Y=101, MATCH_START_Z=36;
-    private static final String LOBBY_LAYOUT_VERSION="CITY: AWAKENING lobby hub v0.13.2";
+    private static final String LOBBY_LAYOUT_VERSION="CITY: AWAKENING lobby hub v0.13.4 readable-board-safe-offset";
     private final CityAwakeningPlugin plugin;
     private final String worldName;
     private World world;
@@ -92,7 +92,7 @@ public final class LobbyManager implements Listener {
                 throw new IllegalStateException("Lobby match-start corridor is blocked at "+x+","+y+","+z);
         }
         world.save();
-        plugin.getLogger().info("Lobby hub prepared v0.13.2: spawn="+spawn.getBlockX()+","+spawn.getBlockY()+","+spawn.getBlockZ()
+        plugin.getLogger().info("Lobby hub prepared v0.13.4: spawn="+spawn.getBlockX()+","+spawn.getBlockY()+","+spawn.getBlockZ()
             +"; match-start="+MATCH_START_X+","+MATCH_START_Y+","+MATCH_START_Z+"; world="+worldName);
     }
     private boolean isLegacyDefaultSpawn(FileConfiguration c) {
@@ -369,43 +369,48 @@ public final class LobbyManager implements Listener {
         for(int x=54;x<=56;x++) for(int z=-13;z<=-11;z++)
             set(x,Y,z,(x==54||x==56||z==-13||z==-11)?Material.POLISHED_DEEPSLATE:Material.SMOOTH_QUARTZ);
         set(55,Y+1,-13,Material.SEA_LANTERN);
-        // Neo-style corner: a short wall forces a lateral wrap-around jump between narrow pads.
-        for(int y=103;y<=106;y++) for(int z=-3;z<=0;z++)
-            set(69,y,z,y==103?Material.POLISHED_DEEPSLATE:Material.BLACKSTONE);
-        set(70,103,0,Material.CHAIN);
-        // Climb segment: scaffolding is climbable, while iron bars narrow the approach.
-        set(71,104,13,Material.POLISHED_DEEPSLATE);
-        set(70,104,13,Material.POLISHED_DEEPSLATE);
-        for(int y=105;y<=108;y++) set(71,y,13,Material.SCAFFOLDING);
-        for(int y=105;y<=108;y++) set(70,y,13,Material.IRON_BARS);
-        set(71,109,13,Material.SMOOTH_QUARTZ);
-        set(71,110,13,Material.SEA_LANTERN);
-        // Slime rebound section: bounce from the marked low pad toward the raised route.
-        set(68,103,18,Material.SLIME_BLOCK);
-        set(67,104,18,Material.CHAIN);
-        set(69,104,18,Material.CHAIN);
-        // Narrow suspended bridge rails guide the final precision sequence.
-        for(int z=23;z<=27;z++) {
-            set(63,108,z,Material.IRON_BARS);
-            set(65,108,z,Material.IRON_BARS);
+        // Explicitly clear a player-sized passage ABOVE every jump segment.
+        // Old lobby worlds are not regenerated from scratch, so previous vortex rings,
+        // iron bars, walls and scaffolding can otherwise remain and physically block players.
+        for(int i=0;i<pads.size()-1;i++) {
+            ParkourManager.Pad a=pads.get(i), b=pads.get(i+1);
+            int steps=Math.max(Math.abs(b.x()-a.x()),Math.abs(b.z()-a.z()));
+            int lowY=Math.min(a.y(),b.y())+1;
+            int highY=Math.max(a.y(),b.y())+4;
+            for(int s=0;s<=steps;s++) {
+                double t=steps==0?0:s/(double)steps;
+                int cx=(int)Math.round(a.x()+(b.x()-a.x())*t);
+                int cz=(int)Math.round(a.z()+(b.z()-a.z())*t);
+                for(int dx=-1;dx<=1;dx++) for(int dz=-1;dz<=1;dz++)
+                    for(int y=lowY;y<=highY;y++)
+                        set(cx+dx,y,cz+dz,Material.AIR);
+            }
         }
+        // The route is kept physically open, including through any remnants of the old
+        // spiral/vortex obstacle. Decorative scenery must never occupy the jump corridor.
         buildParkourBoard();
     }
 
     private void buildParkourBoard() {
         parkourBoardLines.clear();
-        Location boardCentre=new Location(world,49.5,106.0,-10.35);
+        Location boardCentre=new Location(world,49.5,106.0,-15.35);
         world.getChunkAt(boardCentre).load();
-        for(var entity:world.getNearbyEntities(boardCentre,6.0,8.0,3.0))
+        for(var entity:world.getNearbyEntities(boardCentre,9.0,7.0,3.0))
             if(entity.getScoreboardTags().contains("city_parkour_record_board")) entity.remove();
-        for(int x=47;x<=52;x++) for(int y=101;y<=112;y++) {
-            boolean frame=x==47||x==52||y==101||y==112;
-            set(x,y,-11,frame?Material.QUARTZ_BLOCK:Material.BLACK_CONCRETE);
+        // Landscape-format high-contrast board: bright quartz frame, dark navy face.
+        for(int x=44;x<=55;x++) for(int y=100;y<=112;y++) {
+            boolean frame=x==44||x==55||y==100||y==112;
+            set(x,y,-16,frame?Material.QUARTZ_BLOCK:Material.BLACK_CONCRETE);
+        }
+        for(int x=45;x<=54;x++) {
+            set(x,109,-15,Material.SEA_LANTERN);
+            set(x,102,-15,Material.CYAN_TERRACOTTA);
         }
         for(int y=111;y>=102;y--) {
-            ArmorStand line=(ArmorStand)world.spawnEntity(new Location(world,49.5,y+0.15,-10.35),EntityType.ARMOR_STAND);
+            ArmorStand line=(ArmorStand)world.spawnEntity(new Location(world,49.5,y+0.15,-15.15),EntityType.ARMOR_STAND);
             line.setInvisible(true); line.setMarker(true); line.setGravity(false);
-            line.setCustomNameVisible(true); line.setCustomName(ChatColor.GRAY+"기록 불러오는 중...");
+            line.setCustomNameVisible(true); line.setCustomName(ChatColor.WHITE+"기록을 불러오는 중...");
+            line.setGlowing(true);
             line.setInvulnerable(true); line.setSilent(true);
             line.addScoreboardTag("city_parkour_record_board");
             parkourBoardLines.add(line);
@@ -419,6 +424,7 @@ public final class LobbyManager implements Listener {
             String value=i<lines.size()?lines.get(i):"";
             parkourBoardLines.get(i).setCustomName(value);
             parkourBoardLines.get(i).setCustomNameVisible(!value.isEmpty());
+            parkourBoardLines.get(i).setGlowing(true);
         }
     }
     private void buildTrees() {

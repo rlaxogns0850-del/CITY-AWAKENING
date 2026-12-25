@@ -235,7 +235,7 @@ public final class AbilityManager implements Listener {
         player.closeInventory();
         player.sendMessage(ChatColor.GREEN + "선택한 능력: " + ability.name + " / 무기: " + ability.weapon);
         player.sendMessage(ChatColor.LIGHT_PURPLE + "우클릭: 액티브 / 궁극기 아이템 우클릭: 궁극기");
-        player.sendMessage(ChatColor.AQUA + "기동 장치 우클릭: 질풍 도약 / 웅크리고 우클릭: 전술 질주 (공유 쿨다운 16초)");
+        player.sendMessage(ChatColor.AQUA + "기동 장치 우클릭: 전방 돌진 / 웅크리고 우클릭: 강력 전술 질주 (공유 쿨다운 16초)");
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.2f);
     }
 
@@ -341,10 +341,10 @@ public final class AbilityManager implements Listener {
     private ItemStack createMobilityItem() {
         ItemStack item = new ItemStack(Material.FEATHER);
         ItemMeta meta = item.getItemMeta();
-        meta.setDisplayName(ChatColor.AQUA + "기동 장치 — 질풍 도약");
+        meta.setDisplayName(ChatColor.AQUA + "기동 장치 — 전방 돌진");
         meta.setLore(List.of(
-            ChatColor.WHITE + "우클릭: 전방으로 높이 도약",
-            ChatColor.WHITE + "웅크리고 우클릭: 낮고 빠르게 전술 질주",
+            ChatColor.WHITE + "우클릭: 낮게 전방으로 빠르게 돌진",
+            ChatColor.WHITE + "웅크리고 우클릭: 더 강한 전술 질주",
             ChatColor.GRAY + "두 동작은 16초의 공유 재사용 대기시간을 사용합니다.",
             ChatColor.GRAY + "지면에 서 있을 때만 발동할 수 있습니다.",
             ChatColor.DARK_AQUA + "이동 전용 기술 — 피해를 주지 않습니다."));
@@ -484,7 +484,7 @@ public final class AbilityManager implements Listener {
             world.spawnParticle(Particle.CLOUD, location, 22, 0.45, 0.18, 0.45, 0.04);
             world.spawnParticle(Particle.END_ROD, location.clone().add(0, 0.7, 0), 16, 0.22, 0.45, 0.22, 0.035);
             world.playSound(location, Sound.ITEM_TRIDENT_RIPTIDE_1, 0.9f, 1.25f);
-            player.sendMessage(ChatColor.AQUA + "질풍 도약!");
+            player.sendMessage(ChatColor.AQUA + "전방 돌진!");
         }
         mobilityCooldowns.put(player.getUniqueId(), now + MOBILITY_COOLDOWN_MILLIS);
     }

@@ -23,6 +23,8 @@ import org.bukkit.scheduler.BukkitTask;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -43,6 +45,8 @@ public final class PveExpeditionManager implements Listener {
     private World expeditionWorld;
     private long previousWorldTime;
     private boolean previousDaylightCycle = true;
+    private final Map<UUID, PotionEffect> previousNightVision = new HashMap<>();
+    private BukkitTask nightVisionRefreshTask;
 
     public PveExpeditionManager(CityAwakeningPlugin plugin) {
         this.plugin = plugin;
@@ -99,13 +103,33 @@ public final class PveExpeditionManager implements Listener {
             plugin.getConfig().getLong("pve.expedition.start-time", 18000L), 24000L));
         if (plugin.getConfig().getBoolean("pve.expedition.lock-daylight-cycle", true))
             expeditionWorld.setGameRule(GameRule.DO_DAYLIGHT_CYCLE, false);
+        previousNightVision.clear();
         for (Player player : getActivePlayers()) {
+            if (plugin.getConfig().getBoolean("pve.night-vision.enabled", true)) {
+                PotionEffect previous = player.getPotionEffect(PotionEffectType.NIGHT_VISION);
+                if (previous != null) previousNightVision.put(player.getUniqueId(), previous);
+                applyNightVision(player);
+            }
             player.sendMessage(ChatColor.GOLD + "원정 시작! 파티 " + partySize
                 + "명과 함께 5개 웨이브와 최종 보스를 돌파하세요.");
             player.sendMessage(ChatColor.GRAY + "동료가 쓰러져도 남은 대원이 전투를 이어갈 수 있습니다.");
         }
+        if (nightVisionRefreshTask != null) nightVisionRefreshTask.cancel();
+        if (plugin.getConfig().getBoolean("pve.night-vision.enabled", true)) {
+            long refreshTicks = Math.max(100L, plugin.getConfig().getLong(
+                "pve.night-vision.refresh-interval-ticks", 300L));
+            nightVisionRefreshTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+                if (!running) return;
+                for (Player player : getActivePlayers()) applyNightVision(player);
+            }, refreshTicks, refreshTicks);
+        }
         plugin.getLogger().info("Co-op PvE expedition started party=" + partySize + " world-time=" + expeditionWorld.getTime() + " daylight-cycle=" + expeditionWorld.getGameRuleValue(GameRule.DO_DAYLIGHT_CYCLE) + " run=" + runId);
         spawnNextWave();
+    }
+
+    private void applyNightVision(Player player) {
+        player.addPotionEffect(new PotionEffect(PotionEffectType.NIGHT_VISION,
+            20 * 60 * 20, 0, true, false, false), true);
     }
 
     private List<Player> getActivePlayers() {
@@ -323,6 +347,16 @@ public final class PveExpeditionManager implements Listener {
 
     public void stop() {
         running = false;
+        if (nightVisionRefreshTask != null) nightVisionRefreshTask.cancel();
+        nightVisionRefreshTask = null;
+        for (UUID id : new HashSet<>(partyIds)) {
+            Player player = Bukkit.getPlayer(id);
+            if (player == null || !player.isOnline()) continue;
+            player.removePotionEffect(PotionEffectType.NIGHT_VISION);
+            PotionEffect previous = previousNightVision.get(id);
+            if (previous != null && previous.getDuration() > 0) player.addPotionEffect(previous, true);
+        }
+        previousNightVision.clear();
         if (expeditionWorld != null) {
             expeditionWorld.setTime(previousWorldTime);
             expeditionWorld.setGameRule(GameRule.DO_DAYLIGHT_CYCLE, previousDaylightCycle);

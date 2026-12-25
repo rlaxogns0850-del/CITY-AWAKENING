@@ -209,12 +209,12 @@ function connectBot(index) {
           }));
           console.log('BOT_ACTIVE_ABILITY_SUCCESS=' + username);
         }
-        if (client.citySmokeMobilityUseSent && serialized.includes('질풍 도약!')) {
+        if (client.citySmokeMobilityUseSent && serialized.includes('전방 돌진!')) {
           marker('bots-mobility-used.ready', JSON.stringify({
             username,
             feedback: packet.content
           }));
-          console.log('BOT_MOBILITY_LEAP_SUCCESS=' + username);
+          console.log('BOT_MOBILITY_DASH_SUCCESS=' + username);
         }
         if (client.citySmokeMobilityCooldownProbe && serialized.includes('기동 재사용 대기:')) {
           marker('bots-mobility-cooldown.ready', JSON.stringify({
@@ -301,7 +301,7 @@ async function main() {
       rotation: { x: 0, y: 0 }
     });
     marker('bots-mobility-use.sent', 'main-hand slot 2');
-    console.log('BOT_MOBILITY_LEAP_SENT=CityBot01');
+    console.log('BOT_MOBILITY_DASH_SENT=CityBot01');
     await waitForSignal('bots-mobility-used.ready', 10000);
 
     // A second immediate click must be rejected by the shared mobility cooldown,

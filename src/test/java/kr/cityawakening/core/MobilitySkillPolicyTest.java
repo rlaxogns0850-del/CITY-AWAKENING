@@ -6,15 +6,15 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class MobilitySkillPolicyTest {
     @Test
-    void leapHasStrongVerticalImpulseAndTemporaryFallProtection() {
+    void normalMobilityIsAForwardBurstWithAlmostNoVerticalLift() {
         MobilitySkillPolicy.Motion motion = MobilitySkillPolicy.calculate(
             0.0, 1.0, 0.0, MobilitySkillPolicy.Mode.LEAP);
 
         assertEquals(0.0, motion.velocityX(), 1.0E-9);
-        assertEquals(0.84, motion.velocityY(), 1.0E-9);
-        assertEquals(1.35, motion.velocityZ(), 1.0E-9);
-        assertEquals(36, motion.slowFallingTicks());
-        assertEquals(0, motion.speedDurationTicks());
+        assertEquals(0.10, motion.velocityY(), 1.0E-9);
+        assertEquals(2.15, motion.velocityZ(), 1.0E-9);
+        assertEquals(0, motion.slowFallingTicks());
+        assertEquals(8, motion.speedDurationTicks());
     }
 
     @Test
@@ -50,10 +50,10 @@ class MobilitySkillPolicyTest {
         MobilitySkillPolicy.Motion fallback = MobilitySkillPolicy.calculate(
             0.0, 0.0, 0.0, MobilitySkillPolicy.Mode.LEAP);
 
-        assertEquals(2.05, normalized.velocityX(), 1.0E-9);
+        assertEquals(2.55, normalized.velocityX(), 1.0E-9);
         assertEquals(0.0, normalized.velocityZ(), 1.0E-9);
         assertEquals(0.0, fallback.velocityX(), 1.0E-9);
-        assertEquals(1.35, fallback.velocityZ(), 1.0E-9);
+        assertEquals(2.15, fallback.velocityZ(), 1.0E-9);
         assertTrue(Double.isFinite(fallback.velocityY()));
     }
 

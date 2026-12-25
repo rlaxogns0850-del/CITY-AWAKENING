@@ -21,26 +21,27 @@ public final class ParkourManager implements Listener {
     public enum PadKind { START, CHECKPOINT, NORMAL, DROP, FINISH }
     public record Pad(int x,int y,int z,Material core,PadKind kind,int radius) {}
     private static final List<Pad> COURSE=List.of(
+        // 3x3 landing pads separated by exactly one air block; all jumps are cardinal,
+        // four blocks centre-to-centre, and height changes are at most one block.
         new Pad(55,100,-8,Material.EMERALD_BLOCK,PadKind.START,1),
-        new Pad(58,101,-8,Material.CYAN_CONCRETE,PadKind.NORMAL,0),
-        new Pad(61,101,-7,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
-        new Pad(64,102,-5,Material.SEA_LANTERN,PadKind.NORMAL,0),
-        new Pad(67,102,-4,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
-        new Pad(70,103,-2,Material.CYAN_CONCRETE,PadKind.NORMAL,0),
-        new Pad(72,103,1,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
-        new Pad(74,104,4,Material.SEA_LANTERN,PadKind.NORMAL,0),
-        new Pad(75,104,7,Material.ORANGE_CONCRETE,PadKind.DROP,0),
-        new Pad(74,104,10,Material.GOLD_BLOCK,PadKind.CHECKPOINT,1),
-        new Pad(72,105,13,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
-        new Pad(70,105,16,Material.SEA_LANTERN,PadKind.NORMAL,0),
-        new Pad(68,106,19,Material.CYAN_CONCRETE,PadKind.NORMAL,0),
-        new Pad(66,106,22,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
-        new Pad(64,107,24,Material.SEA_LANTERN,PadKind.NORMAL,0),
-        new Pad(62,107,26,Material.CRACKED_STONE_BRICKS,PadKind.DROP,0),
-        new Pad(60,108,28,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
-        new Pad(58,109,30,Material.DIAMOND_BLOCK,PadKind.FINISH,1)
-    );
-    private final CityAwakeningPlugin plugin;
+        new Pad(59,100,-8,Material.CYAN_CONCRETE,PadKind.NORMAL,1),
+        new Pad(63,100,-8,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,1),
+        new Pad(67,101,-8,Material.SEA_LANTERN,PadKind.NORMAL,1),
+        new Pad(71,101,-8,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,1),
+        new Pad(75,101,-8,Material.CYAN_CONCRETE,PadKind.NORMAL,1),
+        new Pad(75,101,-4,Material.GOLD_BLOCK,PadKind.CHECKPOINT,1),
+        new Pad(71,101,-4,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,1),
+        new Pad(67,102,-4,Material.SEA_LANTERN,PadKind.NORMAL,1),
+        new Pad(63,102,-4,Material.CYAN_CONCRETE,PadKind.NORMAL,1),
+        new Pad(59,102,-4,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,1),
+        new Pad(55,102,-4,Material.SEA_LANTERN,PadKind.NORMAL,1),
+        new Pad(51,102,-4,Material.CYAN_CONCRETE,PadKind.NORMAL,1),
+        new Pad(51,102,0,Material.GOLD_BLOCK,PadKind.CHECKPOINT,1),
+        new Pad(55,102,0,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,1),
+        new Pad(59,103,0,Material.SEA_LANTERN,PadKind.NORMAL,1),
+        new Pad(63,103,0,Material.CYAN_CONCRETE,PadKind.NORMAL,1),
+        new Pad(67,103,0,Material.DIAMOND_BLOCK,PadKind.FINISH,1)
+    );    private final CityAwakeningPlugin plugin;
     private final LobbyManager lobby;
     private final TitleManager titles;
     private final File recordFile;
@@ -217,21 +218,21 @@ public final class ParkourManager implements Listener {
     }
     private void refreshBoard() {
         List<String> lines=new ArrayList<>();
-        lines.add(ChatColor.AQUA+"PARKOUR RECORD");
-        lines.add(ChatColor.DARK_GRAY+"────────────");
+        lines.add(ChatColor.AQUA.toString()+ChatColor.BOLD+"PARKOUR RECORD");
+        lines.add(ChatColor.GRAY+"━━━━━━━━━━━━━━━━━━━━");
         List<Map.Entry<UUID,ParkourRecord>> top=leaderboard();
         if(top.isEmpty()) lines.add(ChatColor.GRAY+"아직 기록이 없습니다");
         else {
             String[] medals={ChatColor.GOLD+"1",ChatColor.WHITE+"2",ChatColor.RED+"3"};
             for(int i=0;i<top.size();i++) {
                 var row=top.get(i);
-                String medal=i<3?medals[i]:ChatColor.GRAY+String.valueOf(i+1);
-                lines.add(medal+ChatColor.WHITE+" "+shortName(row.getValue().name())+" "+ChatColor.YELLOW+formatTime(row.getValue().timeMillis()));
+                String medal=i<3?medals[i]:ChatColor.AQUA+String.valueOf(i+1);
+                lines.add(medal+ChatColor.BOLD+" "+ChatColor.WHITE+shortName(row.getValue().name())+" "+ChatColor.GOLD+formatTime(row.getValue().timeMillis()));
             }
         }
-        lines.add(ChatColor.DARK_GRAY+"────────────");
-        lines.add(ChatColor.GRAY+"완주 시 자동 저장");
-        lines.add(ChatColor.GRAY+"추락: 체크포인트 복귀");
+        lines.add(ChatColor.GRAY+"━━━━━━━━━━━━━━━━━━━━");
+        lines.add(ChatColor.AQUA+"완주 기록 자동 저장");
+        lines.add(ChatColor.YELLOW+"추락 시 체크포인트 복귀");
         lobby.updateParkourBoard(lines);
     }
     private String shortName(String name) {

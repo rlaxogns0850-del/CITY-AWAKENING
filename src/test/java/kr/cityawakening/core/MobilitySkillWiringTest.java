@@ -28,6 +28,8 @@ class MobilitySkillWiringTest {
         String ability = source("AbilityManager");
         assertTrue(ability.contains("MobilitySkillPolicy.Mode.SPRINT"));
         assertTrue(ability.contains("MobilitySkillPolicy.Mode.LEAP"));
+        assertTrue(ability.contains("전방 돌진!"));
+        assertFalse(ability.contains("질풍 도약!"),"Normal mobility must be presented as a forward dash, not a jump.");
         assertTrue(ability.contains("boolean sprint = player.isSneaking();"));
         assertTrue(ability.contains("if (!player.isOnGround())"));
         assertTrue(ability.indexOf("if (readyAt > now)") < ability.indexOf("if (!player.isOnGround())"),
