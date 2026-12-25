@@ -27,7 +27,7 @@ CITY: AWAKENING — SERVER PACK v0.13.4
 
 리소스팩 적용
 - 서버 ZIP 루트의 CITY-AWAKENING-ResourcePack-v0.13.4.zip 또는 resourcepacks/CITY-AWAKENING-ResourcePack.zip을 포함합니다.
-- PR/검수용 서버 ZIP은 공개 GitHub 프리릴리스의 리소스팩 URL과 SHA-1을 server.properties에 설정합니다. 접속하면 서버가 리소스팩을 자동 전송하고 수락 여부를 묻습니다. 수락하면 자동 적용되며, 거절해도 서버 접속은 가능합니다.
+- PR/검수용 서버 ZIP은 공개 GitHub 프리릴리스의 리소스팩 URL과 SHA-1을 server.properties에 설정합니다. 접속하면 서버가 리소스팩을 자동 전송하고 수락 여부를 묻습니다. 이 프로젝트는 3D 무기·직업 갑옷·HUD 렌더링을 위해 리소스팩을 필수로 사용하므로 거절하거나 다운로드에 실패하면 서버에 입장할 수 없습니다.
 - main 브랜치의 공식 배포본도 정식 Release URL과 SHA-1을 사용해 같은 방식으로 자동 전송합니다.
 
 로비에서 콘텐츠 선택 및 경기 설정
