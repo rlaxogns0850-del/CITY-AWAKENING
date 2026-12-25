@@ -78,6 +78,7 @@ public final class AbilityProgressionManager {
     public int score(UUID playerId) { return score.getOrDefault(playerId, 0); }
     public Rank rank(UUID playerId) { return ranks.getOrDefault(playerId, Rank.DORMANT); }
     public boolean supports(String abilityId) { return ROSTER.contains(abilityId); }
+    public static Set<String> rosterIds() { return ROSTER; }
 
     public Rank addScore(Player player, int points, String uniqueRewardId) {
         if (points <= 0 || player == null) return Rank.DORMANT;
