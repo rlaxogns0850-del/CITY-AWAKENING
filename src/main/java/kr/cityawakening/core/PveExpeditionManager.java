@@ -47,6 +47,9 @@ public final class PveExpeditionManager implements Listener {
     public boolean isRunning() { return running; }
     public int wave() { return wave; }
     public int partySize() { return partySize; }
+    /** Number of tagged enemies still alive in the current wave or boss stage. */
+    public int remainingEnemies() { return activeMobs.size(); }
+    public boolean isFinalBossStage() { return running && wave == 6; }
     public Set<UUID> partyMemberIds() { return Set.copyOf(partyIds); }
 
     public boolean isOwnedMob(org.bukkit.entity.Entity entity) {
