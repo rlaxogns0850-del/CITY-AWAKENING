@@ -68,6 +68,8 @@ public final class ParkourManager implements Listener {
         player.teleport(start);
         player.setFallDistance(0);
         player.sendTitle(ChatColor.GREEN+"점프맵 준비",ChatColor.GRAY+"에메랄드 발판을 밟으면 기록 측정이 시작됩니다.",10,55,10);
+        ParkourRecord best=records.get(player.getUniqueId());
+        player.sendMessage(ChatColor.AQUA+"개인 최고 기록: "+(best==null?ChatColor.GRAY+"미기록":ChatColor.YELLOW+formatTime(best.timeMillis())));
         player.playSound(start,Sound.BLOCK_NOTE_BLOCK_PLING,0.8f,1.5f);
         return true;
     }
