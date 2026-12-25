@@ -8,8 +8,12 @@ $configPath = Join-Path $configDir "claude_desktop_config.json"
 if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
     throw "Node.js is not installed or not on PATH. Install the current Node.js LTS, reopen PowerShell, then run this script again."
 }
+$nodeMajor = [int](& node -p "Number(process.versions.node.split('.')[0])")
+if ($nodeMajor -lt 24) {
+    throw "Node.js 24 or later is required by the current Filesystem MCP server. Installed major version: $nodeMajor. Install Node.js 24 LTS, reopen PowerShell, then run this script again."
+}
 if (-not (Get-Command npx -ErrorAction SilentlyContinue)) {
-    throw "npx is not available. Repair/reinstall Node.js LTS with npm, reopen PowerShell, then run this script again."
+    throw "npx is not available. Repair/reinstall Node.js 24 LTS with npm, reopen PowerShell, then run this script again."
 }
 
 New-Item -ItemType Directory -Force -Path $configDir | Out-Null
