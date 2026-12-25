@@ -50,7 +50,7 @@ jobs:
           set -euo pipefail
           test -f build/libs/CITY-AWAKENING-0.13.1.jar
           jar tf build/libs/CITY-AWAKENING-0.13.1.jar | grep -q 'plugin.yml'
-          unzip -p build/libs/CITY-AWAKENING-0.13.1.jar plugin.yml | grep -q "version: 0.12.0"
+          unzip -p build/libs/CITY-AWAKENING-0.13.1.jar plugin.yml | grep -q "version: 0.13.1"
           jar tf build/libs/CITY-AWAKENING-0.13.1.jar | grep -q 'AbilityManager.class'
           jar tf build/libs/CITY-AWAKENING-0.13.1.jar | grep -q 'AbilityProgressionManager.class'
           jar tf build/libs/CITY-AWAKENING-0.13.1.jar | grep -q 'PveExpeditionManager.class'
