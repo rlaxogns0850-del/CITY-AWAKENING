@@ -253,13 +253,15 @@ public final class UniqueAbilityEngine {
 
     private void projectile(Player source, double range, double damage, double speed,
                             Particle trail, Particle impact, PotionEffectType debuff, int debuffTicks) {
-        range *= castScale; damage *= castScale; speed *= Math.min(1.18, castScale);
-        debuffTicks = (int) Math.ceil(debuffTicks * castScale);
+        final double scaledRange = range * castScale;
+        final double scaledDamage = damage * castScale;
+        final double scaledSpeed = speed * Math.min(1.18, castScale);
+        final int scaledDebuffTicks = (int) Math.ceil(debuffTicks * castScale);
         if (!source.isOnline() || source.isDead()) return;
         org.bukkit.World world = source.getWorld();
         Vector direction = source.getEyeLocation().getDirection().normalize();
         Location position = source.getEyeLocation().clone().add(direction.clone().multiply(0.7));
-        List<LivingEntity> candidates = enemies(source, range + 1.5, Math.max(4.0, range));
+        List<LivingEntity> candidates = enemies(source, scaledRange + 1.5, Math.max(4.0, scaledRange));
         new BukkitRunnable() {
             private double travelled;
 
@@ -269,8 +271,8 @@ public final class UniqueAbilityEngine {
                     return;
                 }
                 for (int substep = 0; substep < 2; substep++) {
-                    position.add(direction.clone().multiply(speed / 2.0));
-                    travelled += speed / 2.0;
+                    position.add(direction.clone().multiply(scaledSpeed / 2.0));
+                    travelled += scaledSpeed / 2.0;
                     if (!position.getBlock().isPassable()) {
                         impactVisual(position, impact, trail);
                         cancel();
@@ -282,14 +284,14 @@ public final class UniqueAbilityEngine {
                         if (!target.isValid() || target.isDead() || target.getWorld() != world) continue;
                         Location centre = target.getLocation().add(0, 0.9, 0);
                         if (centre.distanceSquared(position) > 1.35 * 1.35) continue;
-                        target.damage(damage, source);
-                        if (debuff != null) target.addPotionEffect(effect(debuff, debuffTicks, 0));
+                        target.damage(scaledDamage, source);
+                        if (debuff != null) target.addPotionEffect(effect(debuff, scaledDebuffTicks, 0));
                         target.setVelocity(target.getVelocity().add(direction.clone().multiply(0.32).setY(0.12)));
                         impactVisual(position.clone(), impact, trail);
                         cancel();
                         return;
                     }
-                    if (travelled >= range) {
+                    if (travelled >= scaledRange) {
                         impactVisual(position.clone(), impact, trail);
                         cancel();
                         return;
