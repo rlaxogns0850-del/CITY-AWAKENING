@@ -82,6 +82,8 @@ public final class LobbyManager implements Listener {
             c.getDouble("lobby.spawn.z",24.5),(float)c.getDouble("lobby.spawn.yaw",0),
             (float)c.getDouble("lobby.spawn.pitch",0));
         world.setSpawnLocation(spawn.getBlockX(),spawn.getBlockY(),spawn.getBlockZ());
+        if(world.getBlockAt(MATCH_START_X,MATCH_START_Y,MATCH_START_Z).getType()!=Material.LEVER)
+            throw new IllegalStateException("Lobby match-start lever was not generated at the configured terminal.");
         world.save();
         plugin.getLogger().info("Lobby hub prepared v0.12.0: spawn="+spawn.getBlockX()+","+spawn.getBlockY()+","+spawn.getBlockZ()
             +"; match-start="+MATCH_START_X+","+MATCH_START_Y+","+MATCH_START_Z+"; world="+worldName);
@@ -247,8 +249,8 @@ public final class LobbyManager implements Listener {
             set(x,Y+4,43,Material.BLACK_CONCRETE);
             set(x,Y+5,43,Material.PURPLE_STAINED_GLASS);
         }
-        hologram(-21.5,Y+8,42.5,ChatColor.LIGHT_PURPLE+"칭호 보관함");
-        hologram(-21.5,Y+7,42.5,ChatColor.GRAY+"이름표 우클릭으로 열기");
+        hologram(-21.5,Y+6,42.5,ChatColor.LIGHT_PURPLE+"칭호 보관함");
+        hologram(-21.5,Y+5,42.5,ChatColor.GRAY+"이름표 우클릭으로 열기");
 
         buildMatchStartTerminal();
         hologram(-6.0,Y+16,18.5,ChatColor.AQUA+"CITY: AWAKENING");
@@ -292,8 +294,8 @@ public final class LobbyManager implements Listener {
         lever.setAttachedFace(FaceAttachable.AttachedFace.FLOOR);
         lever.setFacing(BlockFace.NORTH);
         control.setBlockData(lever,false);
-        hologram(MATCH_START_X+0.5,Y+8,MATCH_START_Z+0.5,ChatColor.GOLD+"경기 시작");
-        hologram(MATCH_START_X+0.5,Y+7,MATCH_START_Z+0.5,ChatColor.WHITE+"레버 우클릭 · 2~16명");
+        hologram(MATCH_START_X+0.5,Y+6,MATCH_START_Z+0.5,ChatColor.GOLD+"경기 시작");
+        hologram(MATCH_START_X+0.5,Y+5,MATCH_START_Z+0.5,ChatColor.WHITE+"레버 우클릭 · 2~16명");
     }
 
     private void clearPreviousLobbyLayout() {
