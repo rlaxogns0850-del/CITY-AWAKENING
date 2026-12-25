@@ -66,7 +66,7 @@ CITY: AWAKENING — SERVER PACK v0.12.0
 
 리소스팩 수동 설치
 - 아직 v0.12.0 GitHub Release가 공개되지 않았으므로 서버는 공개되지 않은 URL을 필수로 요청하지 않습니다.
-- 각 플레이어는 서버 폴더의 `CITY-AWAKENING-ResourcePack-v0.11.0.zip`을 `%appdata%\.minecraft\resourcepacks`에 복사한 뒤 Minecraft 설정 → 리소스 팩에서 활성화해야 합니다.
+- 각 플레이어는 서버 폴더의 `CITY-AWAKENING-ResourcePack-v0.12.0.zip`을 `%appdata%\.minecraft\resourcepacks`에 복사한 뒤 Minecraft 설정 → 리소스 팩에서 활성화해야 합니다.
 - 서버에는 `resourcepacks/CITY-AWAKENING-ResourcePack.zip`도 포함됩니다. 리소스팩을 설치하지 않아도 서버 접속은 가능하지만 무기 외형과 HUD 글리프가 보이지 않습니다.
 - 무기 50종마다 액티브/궁극기 설명이 아이템 설명창에 표시됩니다.
 
