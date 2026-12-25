@@ -159,3 +159,14 @@ CITY: AWAKENING — SERVER PACK v0.11.0
 - v0.9.18: 29개 주요 건물에 8종의 외관/옥상 건축 양식 적용
 - v0.9.19: 마인고 스타일 학교/병원/영화관/대저택/주택가 및 리소스팩 자동 적용
 - v0.9.21: 무기 50종을 10계열 디자인으로 전면 개편하고 5단계 등급 장식, 50종 전용 재질 스와치, 계열별 다중 Cuboid 3D 모델을 추가
+
+
+CITY: AWAKENING v0.12.0 — NEW SOLO PvE MODE
+1. Start the server with start.bat (Windows) or start.sh (Linux).
+2. Join the server as an operator.
+3. In the lobby, run: /city mode pve
+4. Then run: /city start
+5. A single player can enter the expedition. Clear five enemy waves and defeat the final Warden boss. Each credited enemy kill adds awakening score to the selected weapon. Milestones are 3, 6 and 10 points.
+6. To return to the original modes, run /city mode solo or /city mode team.
+
+The existing SOLO and TEAM PvP modes retain their two-player minimum. PvE is a separate one-player mode.
