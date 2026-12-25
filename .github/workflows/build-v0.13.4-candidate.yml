@@ -1,15 +1,6 @@
 name: Build CITY AWAKENING v0.13.4 release candidate
 on:
   push:
-    branches: [release/city-awakening-v0.13.4-final]
-    paths:
-      - 'src/**'
-      - 'build.gradle'
-      - 'settings.gradle'
-      - 'server/**'
-      - 'tools/**'
-      - 'resourcepack/**'
-      - '.github/workflows/**'
   workflow_dispatch:
 permissions:
   contents: write
@@ -18,6 +9,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
+    if: ${{ github.ref == 'refs/heads/release/city-awakening-v0.13.4-final' }}
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
