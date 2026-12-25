@@ -74,11 +74,29 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          raw = Path('server/start.bat').read_bytes()
+          assert raw and b'\r\n' in raw, 'start.bat must use Windows CRLF line endings'
+          assert raw.count(b'\n') == raw.count(b'\r\n'), 'start.bat contains bare LF line endings'
+          text = raw.decode('ascii')
+          labels = set(re.findall(r'^:([A-Za-z0-9_]+)\\s*$', text, re.M))
+          targets = set(re.findall(r'(?im)^\\s*if .*?goto\\s+:([A-Za-z0-9_]+)|^\\s*goto\\s+:([A-Za-z0-9_]+)', text))
+          targets = {x for pair in targets for x in pair if x}
+          assert targets <= labels, f'Undefined batch labels: {targets - labels}'
+          assert 'goto :resourcepack_missing' in text
+          assert 'goto :lobby_world_missing' in text
+          assert '0.10.1' not in text
+          Path('server/start.sh').read_text().isascii()
+          sh = Path('server/start.sh').read_text()
+          assert 'CITY-AWAKENING-0.11.0.jar' in sh and 'city_lobby/level.dat' in sh
+          PY
           grep -Fq 'CITY-AWAKENING-0.11.0.jar' server/start.bat
           grep -Fq 'CITY-AWAKENING-0.11.0.jar' server/start.sh
           grep -Fq 'CITY-AWAKENING-ResourcePack-v0.11.0.zip' server/start.bat
           grep -Fq 'CITY-AWAKENING-ResourcePack-v0.11.0.zip' server/start.sh
-          grep -Fq 'city_lobby\level.dat' server/start.bat
+          grep -Fq 'city_lobby\\level.dat' server/start.bat
           grep -Fq 'city_lobby/level.dat' server/start.sh
           ! grep -q '0.10.1' server/start.bat server/start.sh
       - name: Validate resource pack
