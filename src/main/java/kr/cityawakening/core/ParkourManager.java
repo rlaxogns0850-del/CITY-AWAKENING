@@ -123,11 +123,9 @@ public final class ParkourManager implements Listener {
             records.put(id,new ParkourRecord(player.getName(),elapsed,System.currentTimeMillis()));
             saveRecords();
         }
-        int rank=leaderboard().indexOf(new Map.Entry<UUID,ParkourRecord>() {
-            @Override public UUID getKey(){return id;}
-            @Override public ParkourRecord getValue(){return records.get(id);}
-            @Override public ParkourRecord setValue(ParkourRecord value){throw new UnsupportedOperationException();}
-        })+1;
+        int rank=0;
+        List<Map.Entry<UUID,ParkourRecord>> top=leaderboard();
+        for(int i=0;i<top.size();i++) if(top.get(i).getKey().equals(id)) { rank=i+1; break; }
         boolean newTitle=titles.unlock(player,"cloudbreaker");
         String time=formatTime(elapsed);
         player.sendTitle(ChatColor.GOLD+"점프맵 완주!",ChatColor.LIGHT_PURPLE+"구름을 가른 자 · "+time,10,90,20);
