@@ -43,17 +43,27 @@ class PlayerSpawnAllocatorTest {
         assertTrue(PlayerSpawnAllocator.select(candidates, 3, 56, new Random(1)).isEmpty());
     }
     @Test
-    void cooperativePartyCanSpawnWithinTheSameCombatArea() {
+    void cooperativePartySpawnsAsACompactGroupInsteadOfBeingSpreadAcrossTheCity() {
         List<PlayerSpawnAllocator.Point> candidates = List.of(
             new PlayerSpawnAllocator.Point(0, 100, 0),
             new PlayerSpawnAllocator.Point(8, 100, 0),
-            new PlayerSpawnAllocator.Point(0, 100, 8)
+            new PlayerSpawnAllocator.Point(0, 100, 8),
+            new PlayerSpawnAllocator.Point(8, 100, 8),
+            new PlayerSpawnAllocator.Point(120, 100, 120),
+            new PlayerSpawnAllocator.Point(-120, 100, -120)
         );
 
         List<PlayerSpawnAllocator.Point> selected =
-            PlayerSpawnAllocator.select(candidates, 3, 6, new Random(3));
+            PlayerSpawnAllocator.selectClustered(candidates, 4, 32, new Random(3));
 
-        assertEquals(3, selected.size());
+        assertEquals(4, selected.size());
+        PlayerSpawnAllocator.Point anchor = selected.get(0);
+        for (PlayerSpawnAllocator.Point point : selected) {
+            long dx = (long) point.x() - anchor.x();
+            long dz = (long) point.z() - anchor.z();
+            assertTrue(dx * dx + dz * dz <= 32L * 32L,
+                "All expedition members must begin inside the same 32-block combat area");
+        }
         for (int i = 0; i < selected.size(); i++) {
             for (int j = i + 1; j < selected.size(); j++) {
                 long dx = (long) selected.get(i).x() - selected.get(j).x();
