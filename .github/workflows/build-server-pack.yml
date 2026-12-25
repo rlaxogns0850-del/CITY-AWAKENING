@@ -784,6 +784,13 @@ jobs:
           # The main-branch artifact is built immediately before its matching release is published.
           if [[ "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF" == "refs/heads/main" ]]; then
             RESOURCE_PACK_URL="https://github.com/rlaxogns0850-del/CITY-AWAKENING/releases/download/v0.13.2/CITY-AWAKENING-ResourcePack-v0.13.2.zip"
+          elif [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            # Publish a matching public prerelease asset so review builds can auto-deliver the pack too.
+            RESOURCE_PACK_URL="https://github.com/rlaxogns0850-del/CITY-AWAKENING/releases/download/v0.13.2-preview/CITY-AWAKENING-ResourcePack-v0.13.2.zip"
+          else
+            RESOURCE_PACK_URL=""
+          fi
+          if [[ -n "$RESOURCE_PACK_URL" ]]; then
             sed -i "s|^resource-pack=$|resource-pack=$RESOURCE_PACK_URL|" dist/CITY-AWAKENING-Server/server.properties
             sed -i "s|^resource-pack-sha1=$|resource-pack-sha1=$RESOURCE_PACK_SHA1|" dist/CITY-AWAKENING-Server/server.properties
             sed -i 's/^require-resource-pack=false$/require-resource-pack=true/' dist/CITY-AWAKENING-Server/server.properties
@@ -810,6 +817,22 @@ jobs:
           path: dist/CITY-AWAKENING-Server-Pack-v0.13.2.zip
           if-no-files-found: error
           retention-days: 14
+      - name: Publish pull-request resource pack preview
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.13.2-preview
+          name: "CITY: AWAKENING v0.13.2 preview"
+          body: |
+            Public preview resource pack for the matching pull-request server artifact.
+            The server pack contains the matching SHA-1 and automatically requests this pack from joining players.
+          prerelease: true
+          files: |
+            dist/CITY-AWAKENING-ResourcePack-v0.13.2.zip
+          overwrite_files: true
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Publish resource pack and server release
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
