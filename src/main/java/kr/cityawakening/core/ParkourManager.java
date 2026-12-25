@@ -230,9 +230,9 @@ public final class ParkourManager implements Listener {
                 lines.add(medal+ChatColor.BOLD+" "+ChatColor.WHITE+shortName(row.getValue().name())+" "+ChatColor.GOLD+formatTime(row.getValue().timeMillis()));
             }
         }
-        lines.add(ChatColor.DARK_GRAY+"────────────");
-        lines.add(ChatColor.GRAY+"완주 시 자동 저장");
-        lines.add(ChatColor.GRAY+"추락: 체크포인트 복귀");
+        lines.add(ChatColor.GRAY+"━━━━━━━━━━━━━━━━━━━━");
+        lines.add(ChatColor.AQUA+"완주 기록 자동 저장");
+        lines.add(ChatColor.YELLOW+"추락 시 체크포인트 복귀");
         lobby.updateParkourBoard(lines);
     }
     private String shortName(String name) {
