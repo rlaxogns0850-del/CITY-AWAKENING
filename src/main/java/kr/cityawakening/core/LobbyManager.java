@@ -369,9 +369,25 @@ public final class LobbyManager implements Listener {
         for(int x=54;x<=56;x++) for(int z=-13;z<=-11;z++)
             set(x,Y,z,(x==54||x==56||z==-13||z==-11)?Material.POLISHED_DEEPSLATE:Material.SMOOTH_QUARTZ);
         set(55,Y+1,-13,Material.SEA_LANTERN);
-        // Keep the course route completely clear: decorative walls, bars and scaffolding
-        // previously intersected the intended jump path and made several landings unreachable.
-        // The challenge now comes from controlled jumps between broad, clearly visible platforms.
+        // Explicitly clear a player-sized passage ABOVE every jump segment.
+        // Old lobby worlds are not regenerated from scratch, so previous vortex rings,
+        // iron bars, walls and scaffolding can otherwise remain and physically block players.
+        for(int i=0;i<pads.size()-1;i++) {
+            ParkourManager.Pad a=pads.get(i), b=pads.get(i+1);
+            int steps=Math.max(Math.abs(b.x()-a.x()),Math.abs(b.z()-a.z()));
+            int lowY=Math.min(a.y(),b.y())+1;
+            int highY=Math.max(a.y(),b.y())+4;
+            for(int s=0;s<=steps;s++) {
+                double t=steps==0?0:s/(double)steps;
+                int cx=(int)Math.round(a.x()+(b.x()-a.x())*t);
+                int cz=(int)Math.round(a.z()+(b.z()-a.z())*t);
+                for(int dx=-1;dx<=1;dx++) for(int dz=-1;dz<=1;dz++)
+                    for(int y=lowY;y<=highY;y++)
+                        set(cx+dx,y,cz+dz,Material.AIR);
+            }
+        }
+        // The route is kept physically open, including through any remnants of the old
+        // spiral/vortex obstacle. Decorative scenery must never occupy the jump corridor.
         buildParkourBoard();
     }
 
