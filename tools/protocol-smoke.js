@@ -347,8 +347,11 @@ async function main() {
       try { client.end(); } catch {}
     }
     await delay(1500);
-    marker('bots-pve-only.ready', 'CityBot01');
-    console.log('BOT_PVE_SINGLE_PLAYER_READY=CityBot01');
+    await connectBot(17);
+    await connectBot(18);
+    await delay(1000);
+    marker('bots-pve-only.ready', 'CityBot01,CityBot17,CityBot18');
+    console.log('BOT_PVE_COOP_PARTY_READY=CityBot01,CityBot17,CityBot18');
 
     await waitForSignal('disconnect.signal', 120000);
     marker('bots-disconnect-signal.received', '16');
