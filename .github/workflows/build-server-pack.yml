@@ -81,8 +81,8 @@ jobs:
           assert raw and b'\r\n' in raw, 'start.bat must use Windows CRLF line endings'
           assert raw.count(b'\n') == raw.count(b'\r\n'), 'start.bat contains bare LF line endings'
           text = raw.decode('ascii')
-          labels = set(re.findall(r'^:([A-Za-z0-9_]+)\\s*$', text, re.M))
-          targets = set(re.findall(r'(?im)^\\s*if .*?goto\\s+:([A-Za-z0-9_]+)|^\\s*goto\\s+:([A-Za-z0-9_]+)', text))
+          labels = set(re.findall(r'^:([A-Za-z0-9_]+)\s*$', text, re.M))
+          targets = set(re.findall(r'(?im)^\s*if .*?goto\s+:([A-Za-z0-9_]+)|^\s*goto\s+:([A-Za-z0-9_]+)', text))
           targets = {x for pair in targets for x in pair if x}
           assert targets <= labels, f'Undefined batch labels: {targets - labels}'
           assert 'goto :resourcepack_missing' in text
