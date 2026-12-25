@@ -25,7 +25,7 @@ match:
     injectors: 1
   spawn:
     minimum-distance: 56
-    scan-step: 8
+    scan-step: 4
   arena:
     border-start-size: 448
     border-final-size: 24
