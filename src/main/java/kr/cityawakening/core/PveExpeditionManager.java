@@ -143,6 +143,27 @@ public final class PveExpeditionManager implements Listener {
         }
     }
 
+
+    /** Gives surviving expedition members one deterministic medical resupply after each cleared wave. */
+    private void grantWaveSupply() {
+        String type = switch (wave) {
+            case 1, 2 -> "bandage";
+            case 3, 4 -> "medkit";
+            default -> "injector";
+        };
+        String label = switch (type) {
+            case "bandage" -> "응급 붕대";
+            case "medkit" -> "전술 구급 키트";
+            default -> "아드레날린 주사기";
+        };
+        var reward = plugin.getCombatSupplyManager().createLootSupply(type, 1);
+        for (Player player : getActivePlayers()) {
+            for (var leftover : player.getInventory().addItem(reward.clone()).values())
+                player.getWorld().dropItemNaturally(player.getLocation(), leftover);
+            player.sendMessage(ChatColor.GOLD + "원정 보급 획득: " + label + " 1개");
+        }
+    }
+
     private void spawnTagged(World world, Location centre, EntityType type, String rewardId,
                              int score, boolean elite) {
         Location at = findStreetSpawn(world, centre);
@@ -224,6 +245,7 @@ public final class PveExpeditionManager implements Listener {
                 }
                 plugin.getMatchManager().finishPve(true);
             } else {
+                grantWaveSupply();
                 for (UUID id : partyIds) {
                     Player player = Bukkit.getPlayer(id);
                     if (player != null && player.isOnline() && wave == 5)
