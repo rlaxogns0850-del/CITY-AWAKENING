@@ -28,7 +28,7 @@ CITY: AWAKENING — SERVER PACK v0.13.2
 리소스팩 적용
 - 서버 ZIP 루트의 CITY-AWAKENING-ResourcePack-v0.13.2.zip 또는 resourcepacks/CITY-AWAKENING-ResourcePack.zip을 포함합니다.
 - PR/검수용 서버 ZIP은 공개 Release가 만들어지기 전이므로 server.properties의 자동 다운로드가 비활성화되어 있습니다. 이 패키지로 테스트할 때는 리소스팩 ZIP을 %appdata%\.minecraft\resourcepacks 에 복사하고 Minecraft 설정 → 리소스 팩에서 활성화하세요.
-- v0.13.2이 main 브랜치에 반영되어 공식 GitHub Release가 생성되면, 공식 배포용 서버 ZIP에는 해당 Release URL과 SHA-1이 설정되어 접속 시 리소스팩 적용을 요청합니다. 공식 배포본은 리소스팩이 필수입니다.
+- main 브랜치의 공식 배포본도 정식 Release URL과 SHA-1을 사용해 같은 방식으로 자동 전송합니다.
 
 로비에서 콘텐츠 선택 및 경기 설정
 1. 접속하면 city_lobby 대기실 스폰으로 이동합니다.
