@@ -383,7 +383,6 @@ public final class MatchManager {
         lines.add(ChatColor.DARK_AQUA + "방식: " + ChatColor.WHITE + mode.name());
         lines.add(ChatColor.GOLD + "직업: " + ChatColor.WHITE + plugin.getPlayerClassManager().getRoleName(id));
         lines.add(ChatColor.LIGHT_PURPLE + "각성: " + ChatColor.WHITE + plugin.getProgressionManager().hudText(id));
-        if (mode == GameModeType.PVE) lines.add(ChatColor.RED + "원정 웨이브: " + ChatColor.WHITE + plugin.getPveExpeditionManager().wave() + "/6");
         lines.add(ChatColor.GREEN + "생존: " + ChatColor.WHITE + participants.size() + "/" +
             (participants.size() + eliminated.size()));
         if (mode == GameModeType.TEAM) {
