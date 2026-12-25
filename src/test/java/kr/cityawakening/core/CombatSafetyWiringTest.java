@@ -27,6 +27,35 @@ class CombatSafetyWiringTest {
     }
 
     @Test
+    void cooperativePartyMembersAreAlliesForMeleeAndAbilityDamage() throws IOException {
+        String listener = Files.readString(Path.of(
+            "src/main/java/kr/cityawakening/core/MatchListener.java"));
+        String ability = Files.readString(Path.of(
+            "src/main/java/kr/cityawakening/core/AbilityManager.java"));
+        String unique = Files.readString(Path.of(
+            "src/main/java/kr/cityawakening/core/UniqueAbilityEngine.java"));
+
+        assertTrue(listener.contains("match.getMode() == GameModeType.PVE"),
+            "PvE party members must be protected from player damage");
+        assertTrue(listener.contains("priority = EventPriority.HIGHEST, ignoreCancelled = false"),
+            "Friendly-fire protection must still run when a protection plugin cancelled the interaction");
+        assertTrue(ability.contains("if (match.getMode() == GameModeType.PVE) return false;"),
+            "Base abilities must not treat PvE party members as enemy targets");
+        assertTrue(unique.contains("plugin.getMatchManager().getMode() == GameModeType.PVE"),
+            "Unique abilities must distinguish PvE allies from PvP enemies");
+    }
+
+    @Test
+    void healingSuppliesHandleCancelledInteractionsAndEitherHand() throws IOException {
+        String supply = Files.readString(Path.of(
+            "src/main/java/kr/cityawakening/core/CombatSupplyManager.java"));
+        assertTrue(supply.contains("priority = EventPriority.HIGHEST, ignoreCancelled = false"));
+        assertTrue(supply.contains("EquipmentSlot.OFF_HAND"));
+        assertTrue(supply.contains("event.setUseItemInHand(Event.Result.DENY)"));
+        assertTrue(supply.contains("consumeOne(player, hand, held)"));
+    }
+
+    @Test
     void downedPlayersCannotUseAbilitiesOrAttack() throws IOException {
         String ability = Files.readString(Path.of(
             "src/main/java/kr/cityawakening/core/AbilityManager.java"));
