@@ -30,7 +30,7 @@ import java.util.List;
 public final class LobbyManager implements Listener {
     private static final int Y=100, R=64;
     private static final int MATCH_START_X=9, MATCH_START_Y=101, MATCH_START_Z=36;
-    private static final String LOBBY_LAYOUT_VERSION="CITY: AWAKENING lobby hub v0.13.2";
+    private static final String LOBBY_LAYOUT_VERSION="CITY: AWAKENING lobby hub v0.13.3 parkour-safe";
     private final CityAwakeningPlugin plugin;
     private final String worldName;
     private World world;
@@ -369,26 +369,9 @@ public final class LobbyManager implements Listener {
         for(int x=54;x<=56;x++) for(int z=-13;z<=-11;z++)
             set(x,Y,z,(x==54||x==56||z==-13||z==-11)?Material.POLISHED_DEEPSLATE:Material.SMOOTH_QUARTZ);
         set(55,Y+1,-13,Material.SEA_LANTERN);
-        // Neo-style corner: a short wall forces a lateral wrap-around jump between narrow pads.
-        for(int y=103;y<=106;y++) for(int z=-3;z<=0;z++)
-            set(69,y,z,y==103?Material.POLISHED_DEEPSLATE:Material.BLACKSTONE);
-        set(70,103,0,Material.CHAIN);
-        // Climb segment: scaffolding is climbable, while iron bars narrow the approach.
-        set(71,104,13,Material.POLISHED_DEEPSLATE);
-        set(70,104,13,Material.POLISHED_DEEPSLATE);
-        for(int y=105;y<=108;y++) set(71,y,13,Material.SCAFFOLDING);
-        for(int y=105;y<=108;y++) set(70,y,13,Material.IRON_BARS);
-        set(71,109,13,Material.SMOOTH_QUARTZ);
-        set(71,110,13,Material.SEA_LANTERN);
-        // Slime rebound section: bounce from the marked low pad toward the raised route.
-        set(68,103,18,Material.SLIME_BLOCK);
-        set(67,104,18,Material.CHAIN);
-        set(69,104,18,Material.CHAIN);
-        // Narrow suspended bridge rails guide the final precision sequence.
-        for(int z=23;z<=27;z++) {
-            set(63,108,z,Material.IRON_BARS);
-            set(65,108,z,Material.IRON_BARS);
-        }
+        // Keep the course route completely clear: decorative walls, bars and scaffolding
+        // previously intersected the intended jump path and made several landings unreachable.
+        // The challenge now comes from controlled jumps between broad, clearly visible platforms.
         buildParkourBoard();
     }
 
