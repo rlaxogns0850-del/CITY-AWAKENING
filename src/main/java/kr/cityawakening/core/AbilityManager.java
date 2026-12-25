@@ -583,7 +583,8 @@ public final class AbilityManager implements Listener {
     }
 
     private void revealEnemies(Player scanner, double radius, long durationTicks) {
-        uniqueAbilityEngine.reveal(scanner, radius, durationTicks);
+        uniqueAbilityEngine.reveal(scanner, radius, durationTicks,
+            plugin.getProgressionManager().effectMultiplier(scanner.getUniqueId()));
     }
 
     private void activate(Player player, Ability ability) {
