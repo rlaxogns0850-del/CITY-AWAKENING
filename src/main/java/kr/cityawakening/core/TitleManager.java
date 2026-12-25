@@ -29,9 +29,9 @@ public final class TitleManager implements Listener {
         Map.entry("pve_veteran", new Title("원정 베테랑", ChatColor.BLUE, "수차례 원정을 성공으로 이끈 노련한 전사", "PvE 원정 5회 클리어", Material.DIAMOND)),
         Map.entry("pve_legend", new Title("도시의 구원자", ChatColor.YELLOW, "열 번의 원정에서 도시를 지켜낸 전설", "PvE 원정 10회 클리어", Material.NETHER_STAR)),
         Map.entry("pve_hunter", new Title("균열 청소부", ChatColor.RED, "수많은 원정 적을 처치한 추적자", "PvE 적 50마리 처치", Material.IRON_SWORD)),
-        Map.entry("pvp_first_win", new Title("첫 승리의 주인공", ChatColor.AQUA, "첫 전투에서 최후의 승자가 된 자", "개인전 또는 팀전 첫 승리", Material.GOLD_MEDAL)),
+        Map.entry("pvp_first_win", new Title("첫 승리의 주인공", ChatColor.AQUA, "첫 전투에서 최후의 승자가 된 자", "개인전 또는 팀전 첫 승리", Material.GOLD_INGOT)),
         Map.entry("pvp_slayer", new Title("전장의 포식자", ChatColor.DARK_RED, "수많은 적을 쓰러뜨린 전투의 화신", "PvP 처치 10회", Material.DIAMOND_SWORD)),
-        Map.entry("champion", new Title("불멸의 챔피언", ChatColor.LIGHT_PURPLE, "열 번의 승리를 쌓아 올린 최정상 플레이어", "PvP 또는 팀전 누적 승리 10회", Material.CROWN))
+        Map.entry("champion", new Title("불멸의 챔피언", ChatColor.LIGHT_PURPLE, "열 번의 승리를 쌓아 올린 최정상 플레이어", "PvP 또는 팀전 누적 승리 10회", Material.GOLDEN_HELMET))
     );
     private static final List<String> TITLE_ORDER = List.of(
         "pioneer", "cloudbreaker", "pve_first_clear", "pve_wave5", "pve_boss",
