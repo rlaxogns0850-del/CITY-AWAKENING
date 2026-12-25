@@ -552,7 +552,8 @@ public final class AbilityManager implements Listener {
             }
             case SCAN -> revealEnemies(player, ability.radius + 18.0, 160L + ability.cooldown * 3L);
         }
-        uniqueAbilityEngine.cast(player, ability.id, true);
+        uniqueAbilityEngine.cast(player, ability.id, true,
+            plugin.getProgressionManager().effectMultiplier(player.getUniqueId()));
         applySignatureEffects(player, ability, true);
         world.spawnParticle(Particle.TOTEM_OF_UNDYING, player.getLocation().add(0, 1, 0), 50, 1, 1, 1, 0.1);
         world.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 0.7f);
@@ -616,7 +617,8 @@ public final class AbilityManager implements Listener {
             }
             case LEAP -> player.setVelocity(player.getLocation().getDirection().multiply(0.9 + ability.power * 0.4).setY(0.9 + ability.power * 0.25));
         }
-        uniqueAbilityEngine.cast(player, ability.id, false);
+        uniqueAbilityEngine.cast(player, ability.id, false,
+            plugin.getProgressionManager().effectMultiplier(player.getUniqueId()));
         applySignatureEffects(player, ability, false);
         player.getWorld().spawnParticle(Particle.END_ROD, player.getLocation().add(0, 1, 0), 24, 0.5, 0.5, 0.5, 0.04);
         player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.8f, 1.5f);
