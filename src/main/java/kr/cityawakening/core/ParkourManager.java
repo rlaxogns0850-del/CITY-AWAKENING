@@ -218,8 +218,8 @@ public final class ParkourManager implements Listener {
     }
     private void refreshBoard() {
         List<String> lines=new ArrayList<>();
-        lines.add(ChatColor.AQUA+"PARKOUR RECORD");
-        lines.add(ChatColor.DARK_GRAY+"────────────");
+        lines.add(ChatColor.AQUA.toString()+ChatColor.BOLD+"PARKOUR RECORD");
+        lines.add(ChatColor.GRAY+"━━━━━━━━━━━━━━━━━━━━");
         List<Map.Entry<UUID,ParkourRecord>> top=leaderboard();
         if(top.isEmpty()) lines.add(ChatColor.GRAY+"아직 기록이 없습니다");
         else {
