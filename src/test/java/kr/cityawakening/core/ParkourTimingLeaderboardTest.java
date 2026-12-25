@@ -34,6 +34,7 @@ class ParkourTimingLeaderboardTest {
         assertTrue(source.contains("lobby hub v0.13.4 readable-board"));
         assertTrue(source.contains("Landscape-format high-contrast board"));
         assertTrue(source.contains("new Location(world,49.5,106.0,-15.35)"),"Leaderboard must not overlap the parkour launch deck.");
+        assertTrue(source.contains("p.z()-2.5"),"The parkour teleport must land on the approach deck, not inside the leaderboard.");
         assertTrue(source.contains("set(x,y,-16,frame?Material.QUARTZ_BLOCK:Material.BLACK_CONCRETE)"),"Leaderboard face must be moved behind the launch deck.");
         assertTrue(source.contains("for(int y=111;y>=102;y--)"),"Board must provide ten text rows.");
     }
