@@ -2,7 +2,10 @@ package kr.cityawakening.core;
 
 import org.bukkit.*;
 import org.bukkit.block.data.BlockData;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.type.Leaves;
+import org.bukkit.block.data.type.Switch;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.EntityType;
@@ -11,8 +14,11 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.FoodLevelChangeEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -20,6 +26,8 @@ import java.util.Random;
 
 public final class LobbyManager implements Listener {
     private static final int Y=100, R=64;
+    private static final int MATCH_START_X=9, MATCH_START_Y=101, MATCH_START_Z=36;
+    private static final String LOBBY_LAYOUT_VERSION="CITY: AWAKENING lobby hub v0.12.0";
     private final CityAwakeningPlugin plugin;
     private final String worldName;
     private World world;
@@ -44,18 +52,33 @@ public final class LobbyManager implements Listener {
         WorldBorder border=world.getWorldBorder();
         border.setCenter(0,0); border.setSize(280); border.setDamageAmount(0); border.setDamageBuffer(0);
         Path marker=world.getWorldFolder().toPath().resolve("CITY-LOBBY-GENERATED");
-        if(!Files.exists(marker)) {
-            build();
-            try { Files.writeString(marker,"CITY: AWAKENING floating lobby v0.11.0\n"); }
-            catch(IOException ex) { throw new IllegalStateException("Could not write lobby marker",ex); }
-        }
         FileConfiguration c=plugin.getConfig();
-        spawn=new Location(world,c.getDouble("lobby.spawn.x",0.5),c.getDouble("lobby.spawn.y",101),
-            c.getDouble("lobby.spawn.z",0.5),(float)c.getDouble("lobby.spawn.yaw",180),
+        boolean rebuild=!Files.exists(marker);
+        if(Files.exists(marker)) {
+            try { rebuild=!Files.readString(marker).contains(LOBBY_LAYOUT_VERSION); }
+            catch(IOException ex) { throw new IllegalStateException("Could not read lobby marker",ex); }
+        }
+        if(rebuild) {
+            if(Files.exists(marker)) clearPreviousLobbyLayout();
+            build();
+            try { Files.writeString(marker,LOBBY_LAYOUT_VERSION+"\n"); }
+            catch(IOException ex) { throw new IllegalStateException("Could not write lobby marker",ex); }
+            if(!c.getBoolean("lobby.spawn-manual",false)) {
+                c.set("lobby.spawn.x",-5.5);
+                c.set("lobby.spawn.y",101.0);
+                c.set("lobby.spawn.z",24.5);
+                c.set("lobby.spawn.yaw",0.0);
+                c.set("lobby.spawn.pitch",0.0);
+                plugin.saveConfig();
+            }
+        }
+        spawn=new Location(world,c.getDouble("lobby.spawn.x",-5.5),c.getDouble("lobby.spawn.y",101),
+            c.getDouble("lobby.spawn.z",24.5),(float)c.getDouble("lobby.spawn.yaw",0),
             (float)c.getDouble("lobby.spawn.pitch",0));
         world.setSpawnLocation(spawn.getBlockX(),spawn.getBlockY(),spawn.getBlockZ());
         world.save();
-        plugin.getLogger().info("Lobby world prepared: "+worldName);
+        plugin.getLogger().info("Lobby hub prepared v0.12.0: spawn="+spawn.getBlockX()+","+spawn.getBlockY()+","+spawn.getBlockZ()
+            +"; match-start="+MATCH_START_X+","+MATCH_START_Y+","+MATCH_START_Z+"; world="+worldName);
     }
     private void build() {
         // Rounded 129-block floating island with a tapered rocky underside.
@@ -76,19 +99,18 @@ public final class LobbyManager implements Listener {
             if(d<=13*13) set(x,Y,z,d>=11*11?Material.QUARTZ_BLOCK:
                 d>=9*9?Material.CYAN_TERRACOTTA:d>=7*7?Material.LIGHT_BLUE_CONCRETE:Material.POLISHED_ANDESITE);
         }
+        // Low integrated plaza lights replace the disconnected oversized columns.
         for(int[] p:new int[][]{{0,-17},{17,0},{0,17},{-17,0}}) {
-            set(p[0],Y+1,p[1],Material.SEA_LANTERN);
-            set(p[0],Y+2,p[1],Material.LIGHT_BLUE_STAINED_GLASS);
+            set(p[0],Y+1,p[1],Material.POLISHED_DEEPSLATE);
+            set(p[0],Y+2,p[1],Material.QUARTZ_PILLAR);
+            set(p[0],Y+3,p[1],Material.SEA_LANTERN);
+            set(p[0],Y+4,p[1],Material.LIGHT_BLUE_STAINED_GLASS);
         }
         // Arrival arch.
         for(int h=1;h<=12;h++) for(int x:new int[]{-9,-8,8,9}) {
             set(x,Y+h,-27,Material.QUARTZ_PILLAR); set(x,Y+h,-28,Material.CYAN_STAINED_GLASS);
         }
         for(int x=-9;x<=9;x++) set(x,Y+12,-27,Material.SMOOTH_QUARTZ);
-        for(int x:new int[]{-19,19}) for(int z:new int[]{-19,19}) {
-            for(int h=1;h<=13;h++) set(x,Y+h,z,Material.QUARTZ_PILLAR);
-            set(x,Y+14,z,Material.SEA_LANTERN);
-        }
         buildWaitingHall();
         buildTitlePavilion();
         buildCourse();
@@ -113,72 +135,167 @@ public final class LobbyManager implements Listener {
         return Material.GRASS_BLOCK;
     }
     private void buildWaitingHall() {
-        int minX=-23,maxX=11,minZ=19,maxZ=43;
-        for(int x=minX;x<=maxX;x++) for(int z=minZ;z<=maxZ;z++) {
-            boolean edge=x==minX||x==maxX||z==minZ||z==maxZ;
-            set(x,Y,z,edge?Material.SMOOTH_QUARTZ:Material.POLISHED_ANDESITE);
-            if(edge&&((x+z)&3)==0) set(x,Y+1,z,Material.SEA_LANTERN);
+        int minX=-27,maxX=15,minZ=16,maxZ=48;
+        // Arrival forecourt and a continuous, dry entrance route.
+        for(int x=minX-2;x<=maxX+2;x++) for(int z=11;z<=maxZ+2;z++) {
+            boolean edge=x==minX-2||x==maxX+2||z==11||z==maxZ+2;
+            Material floor=edge?Material.QUARTZ_BLOCK:
+                ((x+z)%7==0?Material.LIGHT_GRAY_CONCRETE:Material.POLISHED_ANDESITE);
+            set(x,Y,z,floor);
         }
-        // Glass walls, white structural ribs, and an open north-facing entry.
-        for(int y=Y+1;y<=Y+10;y++) {
-            for(int x=minX;x<=maxX;x++) {
-                boolean entry=(x>=-10&&x<=-2&&y<=Y+5);
-                if(!entry) {
-                    Material frontBack=(y>=Y+3&&y<=Y+8)?Material.LIGHT_BLUE_STAINED_GLASS:Material.LIGHT_GRAY_CONCRETE;
-                    set(x,y,minZ,(x%6==0)?Material.QUARTZ_PILLAR:frontBack);
-                    set(x,y,maxZ,(x%6==0)?Material.QUARTZ_PILLAR:frontBack);
-                }
+        // Main building foundation: clear footprint, dark plinth, and two lower side wings.
+        for(int x=minX;x<=maxX;x++) for(int z=19;z<=46;z++)
+            set(x,Y,z,(x==minX||x==maxX||z==19||z==46)?Material.POLISHED_DEEPSLATE:Material.SMOOTH_STONE);
+        buildSideWing(-25,-16,20,45);
+        buildSideWing(4,13,20,45);
+
+        // Double-height glass atrium: fewer structural fins, deeper reveals, and a clear front entrance.
+        for(int z=21;z<=45;z++) {
+            for(int y=Y+1;y<=Y+12;y++) {
+                boolean low=y<=Y+2;
+                boolean fin=(z==21||z==29||z==37||z==45);
+                Material wall=low?Material.LIGHT_GRAY_CONCRETE:
+                    fin?Material.QUARTZ_PILLAR:Material.LIGHT_BLUE_STAINED_GLASS;
+                set(-15,y,z,wall);
+                set(3,y,z,wall);
             }
-            for(int z=minZ;z<=maxZ;z++) {
-                Material side=(y>=Y+3&&y<=Y+8)?Material.CYAN_STAINED_GLASS:Material.LIGHT_GRAY_CONCRETE;
-                set(minX,y,z,(z%6==0)?Material.QUARTZ_PILLAR:side);
-                set(maxX,y,z,(z%6==0)?Material.QUARTZ_PILLAR:side);
+        }
+        for(int x=-15;x<=3;x++) {
+            for(int y=Y+1;y<=Y+11;y++) {
+                if(x==-15||x==3) continue;
+                Material wall=y<=Y+2?Material.POLISHED_DEEPSLATE:
+                    (x==-12||x==-3||x==0?Material.QUARTZ_PILLAR:Material.LIGHT_BLUE_STAINED_GLASS);
+                // South-facing facade is open only at the wide central doorway.
+                if(!(x>=-10&&x<=-4&&y<=Y+6)) set(x,y,20,wall);
+                set(x,y,46,y<=Y+2?Material.POLISHED_DEEPSLATE:
+                    ((x+15)%6==0?Material.QUARTZ_PILLAR:Material.LIGHT_BLUE_STAINED_GLASS));
             }
         }
-        // Roof ring and recessed skylight.
-        for(int x=minX-1;x<=maxX+1;x++) for(int z=minZ-1;z<=maxZ+1;z++) {
-            boolean border=x<=minX+1||x>=maxX-1||z<=minZ+1||z>=maxZ-1;
-            if(border) set(x,Y+11,z,Material.SMOOTH_QUARTZ);
-            else if(x>=-14&&x<=2&&z>=25&&z<=37) set(x,Y+11,z,Material.LIGHT_BLUE_STAINED_GLASS);
-            else set(x,Y+11,z,Material.GRAY_CONCRETE);
+        // Heavy entrance frame and a shallow cantilever canopy.
+        for(int x:new int[]{-12,-11,-3,-2}) {
+            for(int y=Y+1;y<=Y+7;y++) set(x,y,20,Material.QUARTZ_PILLAR);
         }
-        // Bright ceiling panels under the roof.
-        for(int x=-18;x<=6;x+=6) for(int z=23;z<=41;z+=6) {
-            set(x,Y+10,z,Material.SEA_LANTERN);
-            set(x+1,Y+10,z,Material.SEA_LANTERN);
+        for(int x=-14;x<=0;x++) for(int z=16;z<=21;z++) {
+            if(z<=18||x==-14||x==0) set(x,Y+8,z,Material.SMOOTH_QUARTZ);
         }
-        // Reception desk and a back-wall information display.
-        for(int x=-10;x<=-2;x++) {
-            set(x,Y+1,25,Material.BLACK_CONCRETE);
-            set(x,Y+2,25,Material.SMOOTH_QUARTZ_SLAB);
-            set(x,Y+3,25,Material.LIGHT_BLUE_STAINED_GLASS);
+        for(int x:new int[]{-13,-2}) for(int y=Y+1;y<=Y+7;y++)
+            set(x,y,17,Material.POLISHED_BASALT);
+        // Side fins break up the glass, but deliberately do not repeat at every window bay.
+        for(int x:new int[]{-15,-7,3}) {
+            for(int y=Y+1;y<=Y+12;y++) set(x,y,21,Material.QUARTZ_PILLAR);
         }
-        for(int x=-5;x<=1;x++) {
-            set(x,Y+4,41,Material.BLACK_CONCRETE);
-            set(x,Y+5,41,Material.CYAN_STAINED_GLASS);
+
+        // Raised central roof with a framed skylight; the wings remain visibly lower.
+        for(int x=-17;x<=5;x++) for(int z=19;z<=47;z++) {
+            boolean rim=x==-17||x==5||z==19||z==47;
+            boolean skylight=x>=-12&&x<=0&&z>=27&&z<=39;
+            set(x,Y+13,z,rim?Material.SMOOTH_QUARTZ:
+                skylight?Material.LIGHT_BLUE_STAINED_GLASS:Material.GRAY_CONCRETE);
+            if(rim&&((x+z)&3)==0) set(x,Y+14,z,Material.QUARTZ_BLOCK);
         }
-        set(-2,Y+2,25,Material.SEA_LANTERN);
-        // Waiting seats on both sides of the central aisle.
-        for(int z:new int[]{30,35,39}) {
-            for(int x:new int[]{-18,-14,2,6}) {
-                set(x,Y+1,z,Material.BLACKSTONE_STAIRS);
-                set(x,Y+1,z+1,Material.BLACKSTONE_STAIRS);
+        for(int x=-17;x<=5;x++) {
+            set(x,Y+12,19,Material.CUT_COPPER);
+            set(x,Y+12,47,Material.CUT_COPPER);
+        }
+        // Interior floor and an uncluttered central sightline from the front doors to reception.
+        for(int x=-15;x<=3;x++) for(int z=21;z<=45;z++) {
+            if((x+z)%9==0) set(x,Y,z,Material.POLISHED_ANDESITE);
+        }
+        for(int x=-11;x<=-4;x++) for(int z=20;z<=26;z++)
+            set(x,Y,z,Material.SMOOTH_QUARTZ);
+        for(int x=-11;x<=-4;x++) for(int z=14;z<=19;z++)
+            set(x,Y,z,Material.QUARTZ_BLOCK);
+
+        // Reception desk and illuminated information wall at the rear of the atrium.
+        for(int x=-12;x<=-5;x++) {
+            set(x,Y+1,38,Material.BLACKSTONE);
+            set(x,Y+2,38,Material.SMOOTH_QUARTZ_SLAB);
+            set(x,Y+3,38,Material.LIGHT_BLUE_STAINED_GLASS);
+        }
+        for(int x=-4;x<=2;x++) {
+            set(x,Y+6,45,Material.POLISHED_DEEPSLATE);
+            set(x,Y+7,45,Material.CYAN_STAINED_GLASS);
+            set(x,Y+8,45,Material.SEA_LANTERN);
+        }
+        // Compact benches form two waiting bays while keeping the middle aisle free.
+        for(int z:new int[]{28,33}) {
+            for(int x:new int[]{-23,-20,7,10}) {
+                set(x,Y+1,z,Material.SPRUCE_STAIRS);
+                set(x,Y+1,z+1,Material.SPRUCE_STAIRS);
                 set(x,Y+2,z,Material.GRAY_CARPET);
                 set(x,Y+2,z+1,Material.GRAY_CARPET);
             }
-            for(int x:new int[]{-17,-13,3,7}) set(x,Y+1,z+2,Material.SMOOTH_QUARTZ_SLAB);
         }
-        // A clear aisle links the entry to the service desk and title/parkour plaza.
-        for(int x=-10;x<=-2;x++) for(int z=19;z<=29;z++) set(x,Y,z,Material.POLISHED_ANDESITE);
-        for(int x=-7;x<=-5;x++) set(x,Y+1,22,Material.SEA_LANTERN);
-        for(int x:new int[]{minX,maxX}) for(int z:new int[]{minZ,maxZ}) {
-            for(int y=Y+1;y<=Y+12;y++) set(x,y,z,Material.QUARTZ_PILLAR);
-            set(x,Y+12,z,Material.SEA_LANTERN);
+        // Soft ceiling lights are integrated into beams rather than floating in the glass volume.
+        for(int x:new int[]{-13,-7,-1}) for(int z:new int[]{25,34,43}) {
+            set(x,Y+11,z,Material.SEA_LANTERN);
+            set(x,Y+10,z,Material.LIGHT_GRAY_STAINED_GLASS);
         }
-        hologram(-5.5,Y+7.0,24.5,ChatColor.AQUA+"안내 데스크");
-        hologram(-5.5,Y+6.0,24.5,ChatColor.GRAY+"대기 / 경기 준비");
+        // Title information panel in the left wing.
+        for(int x=-24;x<=-18;x++) {
+            set(x,Y+4,43,Material.BLACK_CONCRETE);
+            set(x,Y+5,43,Material.PURPLE_STAINED_GLASS);
+        }
+        hologram(-21.5,Y+8,42.5,ChatColor.LIGHT_PURPLE+"칭호 보관함");
+        hologram(-21.5,Y+7,42.5,ChatColor.GRAY+"이름표 우클릭으로 열기");
+
+        buildMatchStartTerminal();
+        hologram(-6.0,Y+16,18.5,ChatColor.AQUA+"CITY: AWAKENING");
+        hologram(-6.0,Y+15,18.5,ChatColor.WHITE+"전투 대기실");
     }
 
+    private void buildSideWing(int minX,int maxX,int minZ,int maxZ) {
+        for(int y=Y+1;y<=Y+8;y++) {
+            for(int x=minX;x<=maxX;x++) {
+                boolean glass=y>=Y+3&&y<=Y+7&&x>minX&&x<maxX&&((x-minX-1)%5<3);
+                Material wall=y<=Y+2||y==Y+8?Material.LIGHT_GRAY_CONCRETE:
+                    glass?Material.LIGHT_BLUE_STAINED_GLASS:Material.SMOOTH_QUARTZ;
+                set(x,y,minZ,wall);
+                set(x,y,maxZ,wall);
+            }
+            for(int z=minZ;z<=maxZ;z++) {
+                boolean glass=y>=Y+3&&y<=Y+7&&z>minZ&&z<maxZ&&((z-minZ-1)%7<4);
+                Material wall=y<=Y+2||y==Y+8?Material.LIGHT_GRAY_CONCRETE:
+                    glass?Material.LIGHT_BLUE_STAINED_GLASS:Material.SMOOTH_QUARTZ;
+                set(minX,y,z,wall);
+                set(maxX,y,z,wall);
+            }
+        }
+        for(int x=minX-1;x<=maxX+1;x++) for(int z=minZ-1;z<=maxZ+1;z++) {
+            boolean rim=x<=minX+1||x>=maxX-1||z<=minZ+1||z>=maxZ-1;
+            set(x,Y+9,z,rim?Material.SMOOTH_QUARTZ:Material.DEEPSLATE_TILES);
+        }
+        // Small copper bands and corner piers make each wing read as a separate volume.
+        for(int x:new int[]{minX,minX+1,maxX-1,maxX}) {
+            for(int y=Y+1;y<=Y+8;y++) set(x,y,minZ,Material.QUARTZ_PILLAR);
+            set(x,Y+9,minZ,Material.CUT_COPPER);
+        }
+    }
+
+    private void buildMatchStartTerminal() {
+        set(MATCH_START_X,Y,MATCH_START_Z,Material.POLISHED_BLACKSTONE_BRICKS);
+        set(MATCH_START_X,Y+1,MATCH_START_Z,Material.GOLD_BLOCK);
+        set(MATCH_START_X,Y+2,MATCH_START_Z,Material.SMOOTH_QUARTZ);
+        Block control=world.getBlockAt(MATCH_START_X,MATCH_START_Y,MATCH_START_Z);
+        control.setType(Material.LEVER,false);
+        Switch lever=(Switch)control.getBlockData();
+        lever.setFace(BlockFace.FLOOR);
+        lever.setFacing(BlockFace.NORTH);
+        control.setBlockData(lever,false);
+        hologram(MATCH_START_X+0.5,Y+8,MATCH_START_Z+0.5,ChatColor.GOLD+"경기 시작");
+        hologram(MATCH_START_X+0.5,Y+7,MATCH_START_Z+0.5,ChatColor.WHITE+"레버 우클릭 · 2~16명");
+    }
+
+    private void clearPreviousLobbyLayout() {
+        for(var entity:world.getEntities()) {
+            if(entity instanceof ArmorStand stand) stand.remove();
+        }
+        // The previous lobby was a generated void world; clear its full build volume before rebuilding.
+        for(int x=-130;x<=130;x++) for(int z=-130;z<=130;z++) for(int y=45;y<=125;y++) {
+            Block block=world.getBlockAt(x,y,z);
+            if(block.getType()!=Material.AIR) block.setType(Material.AIR,false);
+        }
+    }
     private void buildTitlePavilion() {
         int cx=-31,cz=1;
         for(int x=cx-6;x<=cx+6;x++) for(int z=cz-6;z<=cz+6;z++) set(x,Y,z,Material.SMOOTH_QUARTZ);
@@ -246,17 +363,28 @@ public final class LobbyManager implements Listener {
     }
     private void buildHorizon() {
         Random r=new Random(0x4D4F554E5441494EL);
-        for(int i=0;i<28;i++) {
-            double a=2*Math.PI*i/28.0; int cx=(int)(Math.cos(a)*(106+r.nextInt(7)));
-            int cz=(int)(Math.sin(a)*(106+r.nextInt(7)));
-            int base=86+r.nextInt(9), height=28+r.nextInt(18), br=10+r.nextInt(5);
+        // Overlapping broad ridges create a continuous mountain-and-forest horizon instead of isolated spikes.
+        for(int i=0;i<52;i++) {
+            double a=2*Math.PI*i/52.0;
+            int radius=107+r.nextInt(5);
+            int cx=(int)Math.round(Math.cos(a)*radius);
+            int cz=(int)Math.round(Math.sin(a)*radius);
+            int base=84+r.nextInt(6), height=29+r.nextInt(18), br=16+r.nextInt(4);
             for(int dy=0;dy<=height;dy++) {
-                int radius=Math.max(1,(int)(br*(1-dy/(double)(height+4))));
-                Material m=dy<7?Material.DEEPSLATE:dy<height*0.6?Material.TUFF:Material.STONE;
-                for(int x=-radius;x<=radius;x++) for(int z=-radius;z<=radius;z++)
-                    if(x*x+z*z<=radius*radius) set(cx+x,base+dy,cz+z,m);
+                double taper=Math.sqrt(Math.max(0.03,1-dy/(double)(height+5)));
+                int rx=Math.max(2,(int)(br*taper));
+                int rz=Math.max(2,(int)((br+3)*taper));
+                Material m=dy<6?Material.DEEPSLATE_TILES:dy<height*0.55?Material.TUFF:Material.STONE;
+                for(int dx=-rx;dx<=rx;dx++) for(int dz=-rz;dz<=rz;dz++) {
+                    double shape=dx*dx/(double)(rx*rx)+dz*dz/(double)(rz*rz);
+                    if(shape<=1) set(cx+dx,base+dy,cz+dz,m);
+                }
             }
-            tree(cx,base+height,cz,4);
+            if((i&1)==0) {
+                int tx=(int)Math.round(Math.cos(a)*(99+r.nextInt(8)));
+                int tz=(int)Math.round(Math.sin(a)*(99+r.nextInt(8)));
+                tree(tx,base+2,tz,5+r.nextInt(3));
+            }
         }
     }
     private void hologram(double x,double y,double z,String text) {
@@ -286,6 +414,7 @@ public final class LobbyManager implements Listener {
         var c=plugin.getConfig();
         c.set("lobby.spawn.x",spawn.getX()); c.set("lobby.spawn.y",spawn.getY()); c.set("lobby.spawn.z",spawn.getZ());
         c.set("lobby.spawn.yaw",spawn.getYaw()); c.set("lobby.spawn.pitch",spawn.getPitch());
+        c.set("lobby.spawn-manual",true);
         plugin.saveConfig(); world.setSpawnLocation(spawn.getBlockX(),spawn.getBlockY(),spawn.getBlockZ());
         return true;
     }
@@ -293,6 +422,30 @@ public final class LobbyManager implements Listener {
         if(player==null||!player.isOnline()) return;
         player.setGameMode(GameMode.ADVENTURE); player.setFallDistance(0); player.setFoodLevel(20); player.setSaturation(20);
         plugin.getTitleManager().giveMenuItem(player); plugin.getTitleManager().apply(player);
+    }
+    @EventHandler(ignoreCancelled=true)
+    public void onMatchStartControl(PlayerInteractEvent event) {
+        if(event.getHand()!=EquipmentSlot.HAND||event.getAction()!=Action.RIGHT_CLICK_BLOCK) return;
+        Block clicked=event.getClickedBlock();
+        if(clicked==null||!isMatchStartControl(clicked)) return;
+        event.setCancelled(true);
+        Player player=event.getPlayer();
+        if(plugin.getMatchManager().startCountdown()) {
+            player.sendMessage(ChatColor.GREEN+"경기 카운트다운을 시작했습니다.");
+            player.playSound(player.getLocation(),Sound.BLOCK_BEACON_ACTIVATE,0.8f,1.2f);
+            return;
+        }
+        MatchState state=plugin.getMatchManager().getState();
+        if(state==MatchState.COUNTDOWN) player.sendMessage(ChatColor.YELLOW+"이미 경기 카운트다운이 진행 중입니다.");
+        else if(state!=MatchState.LOBBY) player.sendMessage(ChatColor.RED+"현재 경기가 진행 중이어서 시작할 수 없습니다.");
+        else {
+            int minimum=plugin.getConfig().getInt("match.minimum-players",2);
+            player.sendMessage(ChatColor.RED+"경기 시작에는 최소 "+minimum+"명이 필요합니다. 플레이어가 모이면 다시 눌러 주세요.");
+        }
+    }
+    private boolean isMatchStartControl(Block block) {
+        return isLobbyWorld(block.getWorld())&&block.getType()==Material.LEVER
+            &&block.getX()==MATCH_START_X&&block.getY()==MATCH_START_Y&&block.getZ()==MATCH_START_Z;
     }
     @EventHandler(ignoreCancelled=true)
     public void onDamage(EntityDamageEvent e) {
