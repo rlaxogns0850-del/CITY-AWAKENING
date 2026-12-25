@@ -43,6 +43,18 @@ class LobbySettingsMenuWiringTest {
     }
 
     @Test
+    void pveHudShowsCurrentWaveAndRemainingEnemiesIncludingFinalBoss() throws Exception {
+        String match = java.nio.file.Files.readString(java.nio.file.Path.of(
+            "src/main/java/kr/cityawakening/core/MatchManager.java"));
+        String expedition = java.nio.file.Files.readString(java.nio.file.Path.of(
+            "src/main/java/kr/cityawakening/core/PveExpeditionManager.java"));
+        assertTrue(match.contains("expedition.remainingEnemies()"));
+        assertTrue(match.contains("expedition.isFinalBossStage()"));
+        assertTrue(expedition.contains("public int remainingEnemies()"));
+        assertTrue(expedition.contains("public boolean isFinalBossStage()"));
+    }
+
+    @Test
     void supplyFrequencyUsesSavedConfigInsteadOfHardCodedInterval() throws Exception {
         String supply = java.nio.file.Files.readString(java.nio.file.Path.of(
             "src/main/java/kr/cityawakening/core/SupplyDropManager.java"));
