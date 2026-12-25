@@ -7,6 +7,7 @@ public final class CityAwakeningPlugin extends JavaPlugin {
     private CityMapBuilder cityMapBuilder;
     private AbilityManager abilityManager;
     private AbilityProgressionManager progressionManager;
+    private PveExpeditionManager pveExpeditionManager;
     private DownedManager downedManager;
     private SupplyDropManager supplyDropManager;
     private MatchStatsManager matchStatsManager;
@@ -21,6 +22,7 @@ public final class CityAwakeningPlugin extends JavaPlugin {
         GameModeType initialMode=parseMode(getConfig().getString("match.default-mode","SOLO"));
         teamManager=new TeamManager();
         progressionManager=new AbilityProgressionManager(this);
+        pveExpeditionManager=new PveExpeditionManager(this);
         cityMapBuilder=new CityMapBuilder(this);
         abilityManager=new AbilityManager(this);
         downedManager=new DownedManager(this);
@@ -40,6 +42,7 @@ public final class CityAwakeningPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(lobbyManager,this);
         getServer().getPluginManager().registerEvents(parkourManager,this);
         getServer().getPluginManager().registerEvents(titleManager,this);
+        getServer().getPluginManager().registerEvents(pveExpeditionManager,this);
         matchManager=new MatchManager(this,initialMode,teamManager);
         getServer().getPluginManager().registerEvents(new MatchListener(this),this);
         if(Boolean.getBoolean("city.snapshot.selftest")) PlayerSnapshotPersistenceVerifier.verify(this);
@@ -58,6 +61,7 @@ public final class CityAwakeningPlugin extends JavaPlugin {
         if(matchManager!=null) matchManager.shutdown();
         if(abilityManager!=null) abilityManager.clearAll();
         if(progressionManager!=null) progressionManager.resetAll();
+        if(pveExpeditionManager!=null) pveExpeditionManager.stop();
         if(playerClassManager!=null) playerClassManager.clearAll();
         if(downedManager!=null) downedManager.clearAll();
         if(supplyDropManager!=null) supplyDropManager.stop();
@@ -68,6 +72,7 @@ public final class CityAwakeningPlugin extends JavaPlugin {
     public CityMapBuilder getCityMapBuilder(){return cityMapBuilder;}
     public AbilityManager getAbilityManager(){return abilityManager;}
     public AbilityProgressionManager getProgressionManager(){return progressionManager;}
+    public PveExpeditionManager getPveExpeditionManager(){return pveExpeditionManager;}
     public DownedManager getDownedManager(){return downedManager;}
     public SupplyDropManager getSupplyDropManager(){return supplyDropManager;}
     public MatchStatsManager getMatchStatsManager(){return matchStatsManager;}
