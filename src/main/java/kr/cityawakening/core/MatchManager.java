@@ -339,7 +339,8 @@ public final class MatchManager {
             long blue = participants.stream().filter(id -> teamManager.getTeam(id) == MatchTeam.BLUE).count();
             title = ChatColor.RED + "R " + redKills + " (" + red + ")" + ChatColor.GRAY + " : "
                 + ChatColor.BLUE + "B " + blueKills + " (" + blue + ")" + ChatColor.WHITE
-                + " | 생존 " + alive + " | " + Math.round(borderSize) + "m";
+                + " | 생존 " + alive + " | 자기장 " + Math.round(borderSize) + "m"
+                + " | 남은 시간 " + formatMatchTime(matchSecondsRemaining);
         } else {
             title = ChatColor.LIGHT_PURPLE + "CITY: AWAKENING" + ChatColor.WHITE
                 + "  | 생존 " + alive + "/" + total + "  | 자기장 " + Math.round(borderSize) + "m"
@@ -405,6 +406,7 @@ public final class MatchManager {
         if (mode == GameModeType.TEAM) {
             lines.add(ChatColor.RED + "RED 킬: " + ChatColor.WHITE + redKills);
             lines.add(ChatColor.AQUA + "BLUE 킬: " + ChatColor.WHITE + blueKills);
+            lines.add(ChatColor.GOLD + "남은 시간: " + ChatColor.WHITE + formatMatchTime(matchSecondsRemaining));
         } else {
             if (mode == GameModeType.PVE) {
                 PveExpeditionManager expedition = plugin.getPveExpeditionManager();
