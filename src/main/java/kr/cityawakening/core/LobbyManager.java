@@ -64,11 +64,16 @@ public final class LobbyManager implements Listener {
             try { Files.writeString(marker,LOBBY_LAYOUT_VERSION+"\n"); }
             catch(IOException ex) { throw new IllegalStateException("Could not write lobby marker",ex); }
             if(!c.getBoolean("lobby.spawn-manual",false)) {
-                c.set("lobby.spawn.x",-7.5);
-                c.set("lobby.spawn.y",101.0);
-                c.set("lobby.spawn.z",24.5);
-                c.set("lobby.spawn.yaw",0.0);
-                c.set("lobby.spawn.pitch",0.0);
+                if(isLegacyDefaultSpawn(c)) {
+                    c.set("lobby.spawn.x",-7.5);
+                    c.set("lobby.spawn.y",101.0);
+                    c.set("lobby.spawn.z",24.5);
+                    c.set("lobby.spawn.yaw",0.0);
+                    c.set("lobby.spawn.pitch",0.0);
+                } else {
+                    // Older versions did not persist a manual flag; preserve a non-default spawn.
+                    c.set("lobby.spawn-manual",true);
+                }
                 plugin.saveConfig();
             }
         }
@@ -79,6 +84,11 @@ public final class LobbyManager implements Listener {
         world.save();
         plugin.getLogger().info("Lobby hub prepared v0.12.0: spawn="+spawn.getBlockX()+","+spawn.getBlockY()+","+spawn.getBlockZ()
             +"; match-start="+MATCH_START_X+","+MATCH_START_Y+","+MATCH_START_Z+"; world="+worldName);
+    }
+    private boolean isLegacyDefaultSpawn(FileConfiguration c) {
+        return Double.compare(c.getDouble("lobby.spawn.x",0.5),0.5)==0
+            &&Double.compare(c.getDouble("lobby.spawn.y",101.0),101.0)==0
+            &&Double.compare(c.getDouble("lobby.spawn.z",0.5),0.5)==0;
     }
     private void build() {
         // Rounded 129-block floating island with a tapered rocky underside.
