@@ -105,18 +105,24 @@ public final class PveExpeditionManager implements Listener {
             expeditionWorld.setGameRule(GameRule.DO_DAYLIGHT_CYCLE, false);
         previousNightVision.clear();
         for (Player player : getActivePlayers()) {
-            PotionEffect previous = player.getPotionEffect(PotionEffectType.NIGHT_VISION);
-            if (previous != null) previousNightVision.put(player.getUniqueId(), previous);
-            applyNightVision(player);
+            if (plugin.getConfig().getBoolean("pve.night-vision.enabled", true)) {
+                PotionEffect previous = player.getPotionEffect(PotionEffectType.NIGHT_VISION);
+                if (previous != null) previousNightVision.put(player.getUniqueId(), previous);
+                applyNightVision(player);
+            }
             player.sendMessage(ChatColor.GOLD + "원정 시작! 파티 " + partySize
                 + "명과 함께 5개 웨이브와 최종 보스를 돌파하세요.");
             player.sendMessage(ChatColor.GRAY + "동료가 쓰러져도 남은 대원이 전투를 이어갈 수 있습니다.");
         }
         if (nightVisionRefreshTask != null) nightVisionRefreshTask.cancel();
-        nightVisionRefreshTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
-            if (!running) return;
-            for (Player player : getActivePlayers()) applyNightVision(player);
-        }, 300L, 300L);
+        if (plugin.getConfig().getBoolean("pve.night-vision.enabled", true)) {
+            long refreshTicks = Math.max(100L, plugin.getConfig().getLong(
+                "pve.night-vision.refresh-interval-ticks", 300L));
+            nightVisionRefreshTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+                if (!running) return;
+                for (Player player : getActivePlayers()) applyNightVision(player);
+            }, refreshTicks, refreshTicks);
+        }
         plugin.getLogger().info("Co-op PvE expedition started party=" + partySize + " world-time=" + expeditionWorld.getTime() + " daylight-cycle=" + expeditionWorld.getGameRuleValue(GameRule.DO_DAYLIGHT_CYCLE) + " run=" + runId);
         spawnNextWave();
     }
