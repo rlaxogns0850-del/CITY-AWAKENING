@@ -6,7 +6,7 @@ match:
   lobby-world: city_lobby
   lobby-spawn-set: false
   lobby-spawn:
-    x: -5.5
+    x: -7.5
     y: 101.0
     z: 24.5
     yaw: 0.0
@@ -32,7 +32,7 @@ match:
 lobby:
   world-name: city_lobby
   spawn:
-    x: -5.5
+    x: -7.5
     y: 101.0
     z: 24.5
     yaw: 0.0
