@@ -20,18 +20,18 @@ public final class ParkourManager implements Listener {
         new Pad(67,103,-7,Material.SEA_LANTERN,PadKind.NORMAL,1),
         new Pad(71,104,-6,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
         new Pad(75,105,-5,Material.CYAN_CONCRETE,PadKind.NORMAL,1),
-        new Pad(82,106,-2,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
-        new Pad(85,107,1,Material.SEA_LANTERN,PadKind.NORMAL,1),
-        new Pad(87,108,5,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
-        new Pad(88,108,9,Material.GOLD_BLOCK,PadKind.CHECKPOINT,2),
-        new Pad(87,109,13,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,1),
-        new Pad(84,110,16,Material.SEA_LANTERN,PadKind.NORMAL,0),
-        new Pad(80,111,18,Material.CYAN_CONCRETE,PadKind.NORMAL,1),
-        new Pad(76,112,20,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
-        new Pad(72,113,22,Material.SEA_LANTERN,PadKind.NORMAL,1),
-        new Pad(68,114,24,Material.CYAN_CONCRETE,PadKind.NORMAL,0),
-        new Pad(64,115,26,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,1),
-        new Pad(61,116,29,Material.DIAMOND_BLOCK,PadKind.FINISH,2)
+        new Pad(78,106,-2),Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
+        new Pad(81,107,1),Material.SEA_LANTERN,PadKind.NORMAL,1),
+        new Pad(83,108,5),Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
+        new Pad(84,108,9),Material.GOLD_BLOCK,PadKind.CHECKPOINT,2),
+        new Pad(83,109,13),Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,1),
+        new Pad(80,110,16),Material.SEA_LANTERN,PadKind.NORMAL,0),
+        new Pad(76,111,18),Material.CYAN_CONCRETE,PadKind.NORMAL,1),
+        new Pad(72,112,20),Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
+        new Pad(68,113,22),Material.SEA_LANTERN,PadKind.NORMAL,1),
+        new Pad(64,114,24),Material.CYAN_CONCRETE,PadKind.NORMAL,0),
+        new Pad(60,115,26),Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,1),
+        new Pad(57,116,29),Material.DIAMOND_BLOCK,PadKind.FINISH,2)
     );
     private final LobbyManager lobby;
     private final TitleManager titles;
