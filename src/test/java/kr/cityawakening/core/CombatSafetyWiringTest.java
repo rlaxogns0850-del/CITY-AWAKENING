@@ -39,6 +39,10 @@ class CombatSafetyWiringTest {
             "PvE party members must be protected from player damage");
         assertTrue(listener.contains("priority = EventPriority.HIGHEST, ignoreCancelled = false"),
             "Friendly-fire protection must still run when a protection plugin cancelled the interaction");
+        String downed = Files.readString(Path.of(
+            "src/main/java/kr/cityawakening/core/DownedManager.java"));
+        assertTrue(downed.contains("plugin.getTeamManager().isSameTeam(attacker.getUniqueId(), player.getUniqueId())"),
+            "A teammate hit must not trigger the downed state before the global damage guard runs");
         assertTrue(ability.contains("if (match.getMode() == GameModeType.PVE) return false;"),
             "Base abilities must not treat PvE party members as enemy targets");
         assertTrue(unique.contains("plugin.getMatchManager().getMode() == GameModeType.PVE"),
