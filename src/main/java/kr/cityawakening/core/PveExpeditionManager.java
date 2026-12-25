@@ -27,6 +27,7 @@ public final class PveExpeditionManager implements Listener {
     private final CityAwakeningPlugin plugin;
     private final NamespacedKey runKey;
     private final NamespacedKey rewardKey;
+    private final NamespacedKey eliteKey;
     private final Set<UUID> activeMobs = new HashSet<>();
     private UUID playerId;
     private String runId;
@@ -38,6 +39,7 @@ public final class PveExpeditionManager implements Listener {
         this.plugin = plugin;
         this.runKey = new NamespacedKey(plugin, "pve_run");
         this.rewardKey = new NamespacedKey(plugin, "pve_reward");
+        this.eliteKey = new NamespacedKey(plugin, "pve_elite");
     }
 
     public boolean isRunning() { return running; }
@@ -104,6 +106,7 @@ public final class PveExpeditionManager implements Listener {
         }
         mob.getPersistentDataContainer().set(runKey, PersistentDataType.STRING, runId);
         mob.getPersistentDataContainer().set(rewardKey, PersistentDataType.STRING, rewardId);
+        mob.getPersistentDataContainer().set(eliteKey, PersistentDataType.BYTE, elite ? (byte) 1 : (byte) 0);
         if (mob instanceof org.bukkit.entity.Mob hostile) hostile.setRemoveWhenFarAway(false);
         mob.setCustomName(elite ? ChatColor.DARK_RED + "정예 " + wave + "단계 적" : ChatColor.RED + "원정 적");
         mob.setCustomNameVisible(true);
@@ -123,8 +126,8 @@ public final class PveExpeditionManager implements Listener {
         if (!activeMobs.remove(mob.getUniqueId())) return;
         Player killer = mob.getKiller();
         if (killer != null && playerId != null && playerId.equals(killer.getUniqueId())) {
-            int points = "final-boss".equals(reward) ? 5
-                : reward != null && reward.endsWith("-0") ? 2 : 1;
+            boolean elite = mob.getPersistentDataContainer().getOrDefault(eliteKey, PersistentDataType.BYTE, (byte) 0) == (byte) 1;
+            int points = "final-boss".equals(reward) ? 5 : elite ? 2 : 1;
             plugin.getProgressionManager().addScore(killer, points, "pve:" + runId + ":" + reward);
         }
         if (activeMobs.isEmpty()) {
