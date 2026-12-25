@@ -571,6 +571,154 @@ final class CityBlueprint {
         box(sx + 1, 1, sz - 1, sx + 1, floors * 6 - 1, sz + 1, Material.IRON_BARS);
     }
 
+    /**
+     * Places furniture in a local room coordinate system where v=1 is always
+     * the street-facing entrance wall. This prevents rotated parcels from
+     * receiving desks, screens and beds on the wrong side of the room.
+     */
+    private void roomBox(int x1, int z1, int x2, int z2, Front front,
+                         int u1, int v1, int u2, int v2, int y1, int y2, Material material) {
+        int[][] points = {
+            roomPoint(x1, z1, x2, z2, front, u1, v1),
+            roomPoint(x1, z1, x2, z2, front, u2, v1),
+            roomPoint(x1, z1, x2, z2, front, u1, v2),
+            roomPoint(x1, z1, x2, z2, front, u2, v2)
+        };
+        int minX = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE;
+        int maxX = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
+        for (int[] point : points) {
+            minX = Math.min(minX, point[0]); maxX = Math.max(maxX, point[0]);
+            minZ = Math.min(minZ, point[1]); maxZ = Math.max(maxZ, point[1]);
+        }
+        box(minX, y1, minZ, maxX, y2, maxZ, material);
+    }
+
+    private int[] roomPoint(int x1, int z1, int x2, int z2, Front front, int u, int v) {
+        return switch (front) {
+            case NORTH -> new int[]{x1 + u, z1 + v};
+            case SOUTH -> new int[]{x2 - u, z2 - v};
+            case WEST -> new int[]{x1 + v, z2 - u};
+            case EAST -> new int[]{x2 - v, z1 + u};
+        };
+    }
+
+    /**
+     * Rebuilds the room dressing around a consistent entrance-to-back axis.
+     * Furniture stays against room edges and preserves a clear central route.
+     */
+    private void interiorFurniture(int x1, int z1, int x2, int z2,
+                                   int y, Style style, int floor, int variant, Front front) {
+        int width = x2 - x1 - 2;
+        int depth = z2 - z1 - 2;
+        int mid = width / 2;
+        Material wood = (style == Style.HOTEL || style == Style.MANSION || style == Style.RESTAURANT)
+            ? Material.DARK_OAK_PLANKS : Material.SPRUCE_PLANKS;
+
+        // First-floor public rooms receive a visible threshold, reception point and seating.
+        if (floor == 0 && (style == Style.TRANSIT || style == Style.HOSPITAL || style == Style.CIVIC
+                || style == Style.MUSEUM || style == Style.POLICE)) {
+            roomBox(x1,z1,x2,z2,front, mid-4,3, mid+4,4, y+1,y+1, Material.DARK_OAK_PLANKS);
+            roomBox(x1,z1,x2,z2,front, mid-3,3, mid+3,3, y+2,y+3, Material.SMOOTH_QUARTZ);
+            roomBox(x1,z1,x2,z2,front, 2,depth-5, 5,depth-4, y+1,y+1, wood);
+            roomBox(x1,z1,x2,z2,front, width-5,depth-5, width-2,depth-4, y+1,y+1, wood);
+            roomBox(x1,z1,x2,z2,front, 2,depth-6, 5,depth-6, y+2,y+2, Material.GRAY_CARPET);
+            roomBox(x1,z1,x2,z2,front, width-5,depth-6, width-2,depth-6, y+2,y+2, Material.GRAY_CARPET);
+        }
+
+        switch (style) {
+            case SCHOOL -> {
+                // Two desk banks face a board at the rear; a broad centre aisle remains open.
+                for (int row=0; row<2; row++) {
+                    int v=7+row*5;
+                    roomBox(x1,z1,x2,z2,front,2,v,5,v+1,y+1,y+1,Material.OAK_PLANKS);
+                    roomBox(x1,z1,x2,z2,front,width-5,v,width-2,v+1,y+1,y+1,Material.OAK_PLANKS);
+                    roomBox(x1,z1,x2,z2,front,3,v,4,v,y+2,y+2,Material.BOOKSHELF);
+                    roomBox(x1,z1,x2,z2,front,width-4,v,width-3,v,y+2,y+2,Material.BOOKSHELF);
+                }
+                roomBox(x1,z1,x2,z2,front,mid-4,depth-5,mid+4,depth-5,y+1,y+3,Material.BLACK_CONCRETE);
+                roomBox(x1,z1,x2,z2,front,mid-2,3,mid+2,4,y+1,y+1,wood);
+            }
+            case LIBRARY -> {
+                roomBox(x1,z1,x2,z2,front,2,6,3,depth-5,y+1,y+3,Material.BOOKSHELF);
+                roomBox(x1,z1,x2,z2,front,width-3,6,width-2,depth-5,y+1,y+3,Material.BOOKSHELF);
+                roomBox(x1,z1,x2,z2,front,mid-3,mid-1,mid+3,mid+1,y+1,y+1,wood);
+                roomBox(x1,z1,x2,z2,front,mid-1,mid,mid+1,mid,y+2,y+2,Material.LANTERN);
+            }
+            case HOSPITAL -> {
+                roomBox(x1,z1,x2,z2,front,mid-4,3,mid+4,4,y+1,y+2,Material.WHITE_CONCRETE);
+                for (int side : new int[]{2,width-5}) {
+                    roomBox(x1,z1,x2,z2,front,side,depth-8,side+3,depth-5,y+1,y+1,Material.WHITE_WOOL);
+                    roomBox(x1,z1,x2,z2,front,side,depth-8,side+3,depth-8,y+2,y+2,Material.LIGHT_BLUE_WOOL);
+                    roomBox(x1,z1,x2,z2,front,side+1,depth-4,side+2,depth-4,y+1,y+2,Material.IRON_BLOCK);
+                }
+            }
+            case CINEMA -> {
+                roomBox(x1,z1,x2,z2,front,3,depth-4,width-3,depth-4,y+2,y+4,Material.WHITE_CONCRETE);
+                for(int row=0;row<3;row++) {
+                    int v=7+row*3;
+                    roomBox(x1,z1,x2,z2,front,mid-5,v,mid-3,v+1,y+1,y+2,Material.RED_WOOL);
+                    roomBox(x1,z1,x2,z2,front,mid+3,v,mid+5,v+1,y+1,y+2,Material.RED_WOOL);
+                }
+            }
+            case MARKET, RESTAURANT -> {
+                roomBox(x1,z1,x2,z2,front,3,4,width-3,5,y+1,y+2,Material.DARK_OAK_PLANKS);
+                roomBox(x1,z1,x2,z2,front,4,5,width-4,5,y+3,y+3,Material.ORANGE_STAINED_GLASS);
+                for(int u : new int[]{4,width-4}) {
+                    roomBox(x1,z1,x2,z2,front,u,depth-7,u+2,depth-5,y+1,y+1,wood);
+                    roomBox(x1,z1,x2,z2,front,u,depth-8,u,depth-8,y+2,y+2,Material.LANTERN);
+                }
+            }
+            case ARCADE -> {
+                for(int v : new int[]{6,depth-8}) {
+                    roomBox(x1,z1,x2,z2,front,2,v,3,v+1,y+1,y+3,Material.BLACK_CONCRETE);
+                    roomBox(x1,z1,x2,z2,front,2,v,2,v,y+2,y+2,Material.MAGENTA_CONCRETE);
+                    roomBox(x1,z1,x2,z2,front,width-3,v,width-2,v+1,y+1,y+3,Material.BLACK_CONCRETE);
+                    roomBox(x1,z1,x2,z2,front,width-2,v,width-2,v,y+2,y+2,Material.CYAN_CONCRETE);
+                }
+                roomBox(x1,z1,x2,z2,front,mid-3,mid-1,mid+3,mid+1,y+1,y+1,Material.PURPLE_CARPET);
+            }
+            case POLICE -> {
+                roomBox(x1,z1,x2,z2,front,3,4,width-3,5,y+1,y+2,Material.POLISHED_DEEPSLATE);
+                roomBox(x1,z1,x2,z2,front,3,depth-7,5,depth-7,y+1,y+3,Material.BOOKSHELF);
+                roomBox(x1,z1,x2,z2,front,width-6,depth-8,width-3,depth-8,y+1,y+2,Material.IRON_BARS);
+                roomBox(x1,z1,x2,z2,front,width-6,depth-8,width-6,depth-5,y+1,y+2,Material.IRON_BARS);
+            }
+            case FIRE_STATION -> {
+                roomBox(x1,z1,x2,z2,front,mid-3,4,mid+3,7,y+1,y+2,Material.RED_CONCRETE);
+                for(int i=0;i<3;i++) roomBox(x1,z1,x2,z2,front,2+i*2,depth-7,3+i*2,depth-7,y+1,y+3,Material.IRON_BLOCK);
+            }
+            case LAB -> {
+                roomBox(x1,z1,x2,z2,front,3,6,width-3,7,y+1,y+1,Material.IRON_BLOCK);
+                roomBox(x1,z1,x2,z2,front,mid-2,6,mid+2,7,y+2,y+3,Material.COPPER_BLOCK);
+                roomBox(x1,z1,x2,z2,front,3,depth-8,width-3,depth-7,y+1,y+1,Material.IRON_BLOCK);
+                roomBox(x1,z1,x2,z2,front,width-5,depth-8,width-3,depth-7,y+2,y+3,Material.LIGHT_BLUE_STAINED_GLASS);
+            }
+            case MUSEUM, CIVIC -> {
+                roomBox(x1,z1,x2,z2,front,3,mid-1,5,mid+1,y+1,y+2,Material.GOLD_BLOCK);
+                roomBox(x1,z1,x2,z2,front,mid-1,mid-1,mid+1,mid+1,y+1,y+2,Material.AMETHYST_BLOCK);
+                roomBox(x1,z1,x2,z2,front,width-5,mid-1,width-3,mid+1,y+1,y+2,Material.QUARTZ_PILLAR);
+                roomBox(x1,z1,x2,z2,front,mid-3,3,mid+3,4,y+1,y+1,wood);
+            }
+            case HOTEL, MANSION -> {
+                for(int side : new int[]{3,width-6}) {
+                    roomBox(x1,z1,x2,z2,front,side,depth-8,side+3,depth-5,y+1,y+1,Material.WHITE_WOOL);
+                    roomBox(x1,z1,x2,z2,front,side,depth-8,side+3,depth-8,y+2,y+2,Material.RED_CARPET);
+                    roomBox(x1,z1,x2,z2,front,side+1,depth-4,side+2,depth-4,y+1,y+2,Material.SPRUCE_PLANKS);
+                }
+                roomBox(x1,z1,x2,z2,front,mid-2,mid-1,mid+2,mid+1,y+1,y+1,wood);
+            }
+            case OFFICE, PARKING -> {
+                roomBox(x1,z1,x2,z2,front,3,6,6,8,y+1,y+1,Material.DARK_OAK_PLANKS);
+                roomBox(x1,z1,x2,z2,front,width-6,6,width-3,8,y+1,y+1,Material.DARK_OAK_PLANKS);
+                roomBox(x1,z1,x2,z2,front,4,7,5,7,y+2,y+2,Material.BLACK_CONCRETE);
+                roomBox(x1,z1,x2,z2,front,width-5,7,width-4,7,y+2,y+2,Material.BLACK_CONCRETE);
+                if(style==Style.PARKING) roomBox(x1,z1,x2,z2,front,mid,4,mid,depth-4,y+1,y+1,Material.YELLOW_CONCRETE);
+            }
+            case TRANSIT -> roomBox(x1,z1,x2,z2,front,mid-2,depth-6,mid+2,depth-5,y+1,y+1,Material.CYAN_CONCRETE);
+            default -> { }
+        }
+    }
+
     private void interiorFurniture(int x1, int z1, int x2, int z2,
                                    int y, Style style, int floor, int variant, Front front) {
         // Rooms are deliberately furnished from their usable interior dimensions,
