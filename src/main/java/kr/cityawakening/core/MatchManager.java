@@ -393,8 +393,12 @@ public final class MatchManager {
             lines.add(ChatColor.RED + "RED 킬: " + ChatColor.WHITE + redKills);
             lines.add(ChatColor.AQUA + "BLUE 킬: " + ChatColor.WHITE + blueKills);
         } else {
-            if (mode == GameModeType.PVE) lines.add(ChatColor.RED + "웨이브: " + ChatColor.WHITE + plugin.getPveExpeditionManager().wave() + "/6");
-            else lines.add(ChatColor.GOLD + "탈락: " + ChatColor.WHITE + eliminated.size());
+            if (mode == GameModeType.PVE) {
+                PveExpeditionManager expedition = plugin.getPveExpeditionManager();
+                lines.add(ChatColor.RED + "웨이브: " + ChatColor.WHITE + expedition.wave() + "/6");
+                lines.add((expedition.isFinalBossStage() ? ChatColor.DARK_RED + "최종 보스: " : ChatColor.YELLOW + "남은 적: ")
+                    + ChatColor.WHITE + expedition.remainingEnemies());
+            } else lines.add(ChatColor.GOLD + "탈락: " + ChatColor.WHITE + eliminated.size());
         }
         lines.add(ChatColor.YELLOW + "자기장: " + ChatColor.WHITE + Math.round(borderSize) + "m");
         String abilityName = plugin.getAbilityManager().selectedAbilityName(id);
