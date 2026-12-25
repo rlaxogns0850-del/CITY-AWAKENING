@@ -24,16 +24,36 @@ class ParkourTimingLeaderboardTest {
         assertTrue(source.contains("추락했습니다. 체크포인트에서 다시 시작합니다. 기록 측정은 계속됩니다."));
     }
 
-    @Test void lobbyContainsPhysicalTopFiveBoardAndSkillObstacles() throws IOException {
+    @Test void lobbyContainsPhysicalTopFiveBoardAndClearBeginnerFriendlyCourse() throws IOException {
         String source=Files.readString(Path.of("src/main/java/kr/cityawakening/core/LobbyManager.java"));
         String parkour=Files.readString(Path.of("src/main/java/kr/cityawakening/core/ParkourManager.java"));
         assertTrue(source.contains("updateParkourBoard(List<String> lines)"));
         assertTrue(source.contains("city_parkour_record_board"));
-        assertTrue(source.contains("Material.IRON_BARS"));
-        assertTrue(source.contains("Material.SLIME_BLOCK"));
-        assertTrue(source.contains("Material.BLACKSTONE"));
         assertTrue(parkour.contains("PadKind.DROP"));
         assertTrue(parkour.contains("runTaskLater(plugin"));
-        assertTrue(source.contains("lobby hub v0.13.2"));
+        assertTrue(source.contains("lobby hub v0.13.3 parkour-safe"));
+        assertTrue(source.contains("The challenge now comes from controlled jumps between broad, clearly visible platforms."));
     }
+    @Test void everyParkourLandingPadIsBroadAndReachableWithoutExtremeGaps() throws IOException {
+        String source=Files.readString(Path.of("src/main/java/kr/cityawakening/core/ParkourManager.java"));
+        java.util.regex.Matcher matcher=java.util.regex.Pattern.compile(
+            "new Pad\\\\((-?\\\\d+),\\\\s*(-?\\\\d+),\\\\s*(-?\\\\d+),[^,]+,PadKind\\\\.(START|NORMAL|CHECKPOINT|FINISH),\\\\s*(\\\\d+)\\\\)")
+            .matcher(source);
+        java.util.List<int[]> pads=new java.util.ArrayList<>();
+        while(matcher.find()) pads.add(new int[] {
+            Integer.parseInt(matcher.group(1)), Integer.parseInt(matcher.group(2)),
+            Integer.parseInt(matcher.group(3)), Integer.parseInt(matcher.group(5))
+        });
+        assertEquals(18,pads.size(),"The full route must have 18 ordered landing platforms.");
+        for(int[] pad:pads) assertEquals(1,pad[3],"Every platform must be 3x3 for reliable landings.");
+        for(int i=1;i<pads.size();i++) {
+            int dx=Math.abs(pads.get(i)[0]-pads.get(i-1)[0]);
+            int dz=Math.abs(pads.get(i)[2]-pads.get(i-1)[2]);
+            int dy=Math.abs(pads.get(i)[1]-pads.get(i-1)[1]);
+            assertTrue(Math.max(dx,dz)<=4,"Horizontal jump exceeds four blocks at pad "+i);
+            assertTrue(dy<=1,"Vertical rise/drop exceeds one block at pad "+i);
+        }
+        assertFalse(source.contains("PadKind.DROP"),"No disappearing platforms in the beginner route.");
+    }
+
 }
