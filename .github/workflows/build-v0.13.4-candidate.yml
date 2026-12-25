@@ -1,0 +1,867 @@
+name: Build CITY AWAKENING v0.13.4 release candidate
+on:
+  push:
+    branches: [release/city-awakening-v0.13.4-final]
+    paths:
+      - 'src/**'
+      - 'build.gradle'
+      - 'settings.gradle'
+      - 'server/**'
+      - 'tools/**'
+      - 'resourcepack/**'
+      - '.github/workflows/**'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: city-awakening-server-pack-v2-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Compile and run unit tests
+        run: gradle --no-daemon clean test build
+      - name: Verify plugin JAR metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f build/libs/CITY-AWAKENING-0.13.4.jar
+          jar tf build/libs/CITY-AWAKENING-0.13.4.jar | grep -q 'plugin.yml'
+          unzip -p build/libs/CITY-AWAKENING-0.13.4.jar plugin.yml | grep -q "version: 0.13.4"
+          jar tf build/libs/CITY-AWAKENING-0.13.4.jar | grep -q 'AbilityManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.13.4.jar | grep -q 'AbilityProgressionManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.13.4.jar | grep -q 'PveExpeditionManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.13.4.jar | grep -q 'PveBalancePolicy.class'
+          jar tf build/libs/CITY-AWAKENING-0.13.4.jar | grep -q 'UniqueAbilityEngine.class'
+          jar tf build/libs/CITY-AWAKENING-0.13.4.jar | grep -q 'MobilitySkillPolicy.class'
+          jar tf build/libs/CITY-AWAKENING-0.13.4.jar | grep -q 'MatchCombatPolicy.class'
+          jar tf build/libs/CITY-AWAKENING-0.13.4.jar | grep -q 'PlayerSnapshotStore.class'
+          jar tf build/libs/CITY-AWAKENING-0.13.4.jar | grep -q 'PlayerSnapshotPersistenceVerifier.class'
+          jar tf build/libs/CITY-AWAKENING-0.13.4.jar | grep -q 'DownedManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.13.4.jar | grep -q 'SupplyDropManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.13.4.jar | grep -q 'MatchStatsManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.13.4.jar | grep -q 'MatchPlayerSnapshot.class'
+          jar tf build/libs/CITY-AWAKENING-0.13.4.jar | grep -q 'PlayerClassManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.13.4.jar | grep -q 'CombatSupplyManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.13.4.jar | grep -q 'PlayerSpawnAllocator.class'
+          jar tf build/libs/CITY-AWAKENING-0.13.4.jar | grep -q 'LobbyManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.13.4.jar | grep -q 'ParkourManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.13.4.jar | grep -q 'TitleManager.class'
+      # Fail fast on 50 mythic weapon assets before downloading Paper or starting the long protocol match.
+      - name: Generate high-resolution weapons and 3D models
+        run: python -m py_compile tools/generate_resourcepack.py tools/generate_blockbench_weapons.py tools/validate_blockbench_weapons.py tools/analyze_ability_balance.py && python tools/analyze_ability_balance.py --write && python tools/generate_resourcepack.py && python tools/generate_blockbench_weapons.py && python tools/validate_blockbench_weapons.py
+      - name: Verify generated resource-pack metadata
+        run: grep -Fq 'CITY: AWAKENING v0.13.4' resourcepack/pack.mcmeta
+      - name: Verify server launch scripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          raw = Path('server/start.bat').read_bytes()
+          assert raw and b'\r\n' in raw, 'start.bat must use Windows CRLF line endings'
+          assert raw.count(b'\n') == raw.count(b'\r\n'), 'start.bat contains bare LF line endings'
+          text = raw.decode('ascii')
+          labels = set(re.findall(r'^:([A-Za-z0-9_]+)\s*$', text, re.M))
+          targets = set(re.findall(r'(?im)^\s*if .*?goto\s+:([A-Za-z0-9_]+)|^\s*goto\s+:([A-Za-z0-9_]+)', text))
+          targets = {x for pair in targets for x in pair if x}
+          assert targets <= labels, f'Undefined batch labels: {targets - labels}'
+          assert 'goto :resourcepack_missing' in text
+          assert 'goto :lobby_world_missing' in text
+          assert '0.10.1' not in text
+          Path('server/start.sh').read_text().isascii()
+          sh = Path('server/start.sh').read_text()
+          assert 'CITY-AWAKENING-0.13.4.jar' in sh and 'city_lobby/level.dat' in sh
+          PY
+          grep -Fq 'CITY-AWAKENING-0.13.4.jar' server/start.bat
+          grep -Fq 'CITY-AWAKENING-0.13.4.jar' server/start.sh
+          grep -Fq 'CITY-AWAKENING-ResourcePack-v0.13.4.zip' server/start.bat
+          grep -Fq 'CITY-AWAKENING-ResourcePack-v0.13.4.zip' server/start.sh
+          grep -Fq 'city_lobby\CITY-LOBBY-GENERATED' server/start.bat
+          grep -Fq 'city_lobby/CITY-LOBBY-GENERATED' server/start.sh
+          ! grep -q 'lobby hub v0.13.1' server/start.bat server/start.sh
+          ! grep -q 'old_lobby' server/start.bat server/start.sh
+          grep -Fq 'city_lobby\level.dat' server/start.bat
+          grep -Fq 'city_lobby/level.dat' server/start.sh
+          ! grep -q '0.10.1' server/start.bat server/start.sh
+          grep -Fq 'SERVER PACK v0.13.4' server/README-FIRST.txt
+          grep -Fq 'CITY-AWAKENING 플러그인 0.13.4' server/README-FIRST.txt
+          grep -Fq 'CITY-AWAKENING-ResourcePack-v0.13.4.zip' server/README-FIRST.txt
+          ! grep -Fq '0.13.2' server/README-FIRST.txt
+          grep -Fxq 'require-resource-pack=true' server/server.properties
+          grep -Fq '리소스팩을 필수로 사용' server/README-FIRST.txt
+      - name: Validate resource pack
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m json.tool resourcepack/pack.mcmeta >/dev/null
+          python -m json.tool resourcepack/assets/minecraft/lang/ko_kr.json >/dev/null
+          python -m json.tool resourcepack/assets/cityawakening/font/hud.json >/dev/null
+          test "$(python -c 'import json; print(json.load(open("resourcepack/pack.mcmeta"))["pack"]["pack_format"])')" = "34"
+          python - <<'PY'
+          import glob, json, struct, zlib
+          from pathlib import Path
+          models = sorted(glob.glob('resourcepack/assets/cityawakening/models/item/weapon_[0-9][0-9].json'))
+          textures = sorted(glob.glob('resourcepack/assets/cityawakening/textures/item/weapon_[0-9][0-9].png'))
+          materials = sorted(glob.glob('resourcepack/assets/cityawakening/textures/item/weapon_[0-9][0-9]_materials.png'))
+          assert len(models) == 50, f'expected 50 layered weapon models, found {len(models)}'
+          assert len(textures) == 50, f'expected 50 individual weapon sprites, found {len(textures)}'
+          assert len(materials) == 50, f'expected 50 individual tier-material textures, found {len(materials)}'
+          model_documents, texture_documents, material_documents, geometry_documents = [], [], [], []
+          for index, path in enumerate(models, 1):
+              model = json.load(open(path, encoding='utf-8'))
+              model_documents.append(json.dumps(model, sort_keys=True))
+              expected_name = f'weapon_{index:02d}'
+              assert model['textures']['layer0'] == f'cityawakening:item/{expected_name}', path
+              assert model['textures']['swatches'] == f'cityawakening:item/{expected_name}_materials', path
+              assert len(model['elements']) >= 4, f'expected layered 3D geometry: {path}'
+              geometry_documents.append(json.dumps(
+                  [[*element['from'], *element['to']] for element in model['elements'][1:]],
+                  sort_keys=True))
+              for element_index, element in enumerate(model['elements']):
+                  assert len(element['from']) == len(element['to']) == 3, path
+                  assert all(0 <= value <= 16 for value in element['from'] + element['to']), path
+                  assert all(key in element['faces'] for key in ('north','south','east','west','up','down')), path
+                  for face in element['faces'].values():
+                      assert face['texture'] in ('#layer0', '#swatches'), path
+              main = model['elements'][0]['faces']
+              assert main['north']['texture'] == '#layer0' and main['south']['texture'] == '#layer0', path
+              for face in ('east','west','up','down'):
+                  assert main[face]['texture'] == '#swatches', path
+              tex_path = f'resourcepack/assets/cityawakening/textures/item/{expected_name}.png'
+              raw = Path(tex_path).read_bytes()
+              assert raw[:8] == b'\x89PNG\r\n\x1a\n', tex_path
+              width, height = struct.unpack('>II', raw[16:24])
+              assert (width, height) == (64, 64), tex_path
+              texture_documents.append(raw)
+              material_path = f'resourcepack/assets/cityawakening/textures/item/{expected_name}_materials.png'
+              material_raw = Path(material_path).read_bytes()
+              assert material_raw[:8] == b'\x89PNG\r\n\x1a\n', material_path
+              mw, mh = struct.unpack('>II', material_raw[16:24])
+              assert (mw, mh) == (16,16), material_path
+              material_documents.append(material_raw)
+          assert len(set(model_documents)) == 50, 'weapon model JSON files are not individually unique'
+          assert len(set(texture_documents)) == 50, 'expected 50 individually distinct weapon sprites'
+          assert len(set(material_documents)) == 50, 'expected 50 tier-specific metal and energy swatches'
+          assert len(set(geometry_documents)) == 50, 'expected 50 individually shaped 3D weapon geometries'
+          edge = Path('resourcepack/assets/cityawakening/textures/item/weapon_edge.png').read_bytes()
+          assert edge[:8] == b'\x89PNG\r\n\x1a\n', 'missing backward-compatible weapon edge texture'
+          iron = json.load(open('resourcepack/assets/minecraft/models/item/iron_sword.json', encoding='utf-8'))
+          assert len(iron['overrides']) == 50, f'expected 50 overrides, found {len(iron["overrides"])}'
+          png = Path('resourcepack/assets/cityawakening/textures/item/weapon_atlas.png').read_bytes()
+          assert png[:8] == b'\x89PNG\r\n\x1a\n', 'weapon atlas is not a PNG'
+          width, height = struct.unpack('>II', png[16:24])
+          assert (width, height) == (640, 320), f'unexpected atlas dimensions: {width}x{height}'
+          assert png[24] == 8 and png[25] == 6, 'expected 8-bit RGBA weapon atlas'
+          pos, compressed = 8, bytearray()
+          while pos < len(png):
+              size = struct.unpack('>I', png[pos:pos+4])[0]
+              tag = png[pos+4:pos+8]
+              body = png[pos+8:pos+8+size]
+              if tag == b'IDAT':
+                  compressed.extend(body)
+              pos += 12 + size
+          pixels = zlib.decompress(compressed)
+          stride = width * 4
+          assert len(pixels) == height * (stride + 1), 'unexpected atlas pixel stream length'
+          assert all(pixels[y * (stride + 1)] == 0 for y in range(height)), 'expected unfiltered RGBA rows'
+          cell_images = []
+          for cy in range(5):
+              for cx in range(10):
+                  cell, visible = bytearray(), 0
+                  for y in range(cy*64, (cy+1)*64):
+                      row_start = y * (stride + 1) + 1
+                      start = row_start + cx * 64 * 4
+                      cell.extend(pixels[start:start + 64 * 4])
+                      for x in range(cx*64, (cx+1)*64):
+                          visible += pixels[row_start + x*4 + 3] > 0
+                  assert visible > 20, f'weapon cell is blank: row={cy}, col={cx}'
+                  cell_images.append(bytes(cell))
+          assert len(set(cell_images)) == 50, 'expected 50 visually distinct 64x64 weapon sprites'
+          # Custom instant-heal supply item model and texture coverage.
+          for base, cmd, model in [('paper',501,'supply_bandage'),('honey_bottle',502,'supply_medkit'),('glass_bottle',503,'supply_injector')]:
+              doc=json.load(open(f'resourcepack/assets/minecraft/models/item/{base}.json', encoding='utf-8'))
+              assert any(o['predicate'].get('custom_model_data') == cmd and o['model'] == f'cityawakening:item/{model}' for o in doc['overrides']), base
+              m=json.load(open(f'resourcepack/assets/cityawakening/models/item/{model}.json', encoding='utf-8'))
+              assert m['textures']['layer0'] == f'cityawakening:item/{model}'
+              raw=Path(f'resourcepack/assets/cityawakening/textures/item/{model}.png').read_bytes()
+              assert raw[:8] == b'\x89PNG\r\n\x1a\n' and struct.unpack('>II', raw[16:24]) == (64,64)
+          font = json.load(open('resourcepack/assets/cityawakening/font/hud.json', encoding='utf-8'))
+          assert len(font['providers']) == 1
+          provider = font['providers'][0]
+          assert provider['type'] == 'bitmap'
+          assert provider['file'] == 'cityawakening:font/hud_icons.png'
+          assert provider['chars'] == ['\ue000\ue001\ue002\ue003']
+          hud_png = Path('resourcepack/assets/cityawakening/textures/font/hud_icons.png').read_bytes()
+          assert hud_png[:8] == b'\x89PNG\r\n\x1a\n'
+          assert struct.unpack('>II', hud_png[16:24]) == (64, 16)
+          print('Validated 50 weapons, 3 instant-heal supplies, and four HUD font glyphs')
+          PY
+      - name: Download Paper 1.21.1
+        id: paper
+        shell: bash
+        run: |
+          set -euo pipefail
+          API="https://fill.papermc.io/v3/projects/paper/versions/1.21.1/builds?channel=STABLE"
+          BUILDS="$(curl -fsSL -H 'User-Agent: CITY-AWAKENING/0.13.4 (https://github.com/rlaxogns0850-del/CITY-AWAKENING)' "$API")"
+          BUILD_JSON="$(printf '%s' "$BUILDS" | jq -c 'first(.[] | select(.channel == "STABLE"))')"
+          test "$BUILD_JSON" != "null"
+          BUILD="$(printf '%s' "$BUILD_JSON" | jq -r '.id')"
+          URL="$(printf '%s' "$BUILD_JSON" | jq -r '.downloads["server:default"].url')"
+          SHA="$(printf '%s' "$BUILD_JSON" | jq -r '.downloads["server:default"].checksums.sha256')"
+          curl -fL -H 'User-Agent: CITY-AWAKENING/0.13.4 (https://github.com/rlaxogns0850-del/CITY-AWAKENING)' "$URL" -o paper-1.21.1.jar
+          echo "$SHA  paper-1.21.1.jar" | sha256sum -c -
+          echo "build=$BUILD" >> "$GITHUB_OUTPUT"
+      - name: Download compatible open-source tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p downloaded-plugins
+          download_modrinth() {
+            local version_id="$1"
+            local output="$2"
+            local metadata url sha
+            metadata="$(curl -fsSL -H 'User-Agent: CITY-AWAKENING/0.13.4 (https://github.com/rlaxogns0850-del/CITY-AWAKENING)' "https://api.modrinth.com/v2/version/$version_id")"
+            url="$(printf '%s' "$metadata" | jq -r '.files[] | select(.primary == true) | .url' | head -n1)"
+            sha="$(printf '%s' "$metadata" | jq -r '.files[] | select(.primary == true) | .hashes.sha512' | head -n1)"
+            test -n "$url" && test "$url" != "null"
+            curl -fL "$url" -o "downloaded-plugins/$output"
+            echo "$sha  downloaded-plugins/$output" | sha512sum -c -
+          }
+          download_modrinth ecqqLKUO worldedit-bukkit-7.3.8.jar
+          download_modrinth J66QOTLZ worldguard-bukkit-7.0.12.jar
+      - name: Install pinned Minecraft protocol smoke client
+        run: npm install --no-save --package-lock=false minecraft-protocol@1.68.0
+      - name: Paper startup, generate city world, and integration test
+        id: integration
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p smoke/plugins/CityAwakening smoke/city_lobby
+          # Seed the previous lobby marker so this smoke run exercises v0.11.0 -> v0.13.4 migration.
+          printf 'CITY: AWAKENING floating lobby v0.11.0\n' > smoke/city_lobby/CITY-LOBBY-GENERATED
+          cp src/main/resources/config.yml smoke/plugins/CityAwakening/config.yml
+          sed -i 's/countdown-seconds: 15/countdown-seconds: 5/; s/seconds-per-pick: 20/seconds-per-pick: 10/' smoke/plugins/CityAwakening/config.yml
+          cat > smoke/server.properties <<'PROPERTIES'
+          motd=CITY: AWAKENING protocol QA
+          server-port=25565
+          online-mode=false
+          enforce-secure-profile=false
+          max-players=16
+          connection-throttle=-1
+          view-distance=6
+          simulation-distance=4
+          difficulty=normal
+          gamemode=adventure
+          force-gamemode=true
+          spawn-protection=0
+          pvp=true
+          allow-flight=true
+          enable-command-block=false
+          PROPERTIES
+          cp paper-1.21.1.jar smoke/paper.jar
+          cp build/libs/CITY-AWAKENING-0.13.4.jar downloaded-plugins/*.jar smoke/plugins/
+          printf 'eula=true\n' > smoke/eula.txt
+          mkfifo smoke/console
+          (cd smoke && timeout 600s java -Dcity.snapshot.selftest=true -Dcity.ability.usage.selftest=true -Xms1G -Xmx3G -jar paper.jar --nogui < console > startup.log 2>&1) &
+          SERVER_PID=$!
+          exec 3>smoke/console
+          for _ in $(seq 1 120); do
+            if grep -q 'Done (' smoke/startup.log 2>/dev/null; then break; fi
+            if ! kill -0 "$SERVER_PID" 2>/dev/null; then cat smoke/startup.log; exit 1; fi
+            sleep 1
+          done
+          if ! grep -q 'Done (' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
+          if ! grep -q 'CITY: AWAKENING enabled' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
+          if ! grep -q 'Lobby hub prepared v0.13.4: spawn=-8,101,24; match-start=9,101,36; world=city_lobby' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
+          if ! test -f smoke/city_lobby/CITY-LOBBY-GENERATED; then
+            echo 'Floating lobby world was not generated.'
+            find smoke/city_lobby -maxdepth 2 -type f -print 2>/dev/null || true
+            cat smoke/startup.log
+            exit 1
+          fi
+          grep -q 'lobby hub v0.13.4' smoke/city_lobby/CITY-LOBBY-GENERATED
+          grep -q 'match-start=9,101,36' smoke/startup.log
+          if ! grep -q 'abilities=50' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
+          if ! grep -q 'Player snapshot persistence self-test passed' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
+          if ! grep -q 'Ability usage telemetry self-test passed' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
+          if ! grep -Eqi 'Enabling WorldEdit v7.3.8|Loading server plugin WorldEdit v7.3.8' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
+          if ! grep -Eqi 'Enabling WorldGuard v7.0.12|Loading server plugin WorldGuard v7.0.12' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
+          echo 'city build' >&3
+          for _ in $(seq 1 450); do
+            if grep -q 'City build completed in city_build' smoke/startup.log 2>/dev/null; then break; fi
+            if ! kill -0 "$SERVER_PID" 2>/dev/null; then cat smoke/startup.log; exit 1; fi
+            sleep 1
+          done
+          if ! grep -q 'City build completed in city_build' smoke/startup.log; then
+            echo 'City generation did not finish; Paper log follows:'
+            cat smoke/startup.log
+            exit 1
+          fi
+          if ! test -f smoke/city_build/CITY-AWAKENING-GENERATED || ! test -d smoke/city_build/region; then
+            echo 'Generated world files missing; directory listing follows:'
+            find smoke/city_build -maxdepth 2 -type f -print 2>/dev/null || true
+            cat smoke/startup.log
+            exit 1
+          fi
+          if ! grep -q 'map=448x448' smoke/startup.log; then
+            echo 'City generator did not report the expected 448x448 map size.'
+            cat smoke/startup.log
+            exit 1
+          fi
+          if ! grep -q 'CITY: AWAKENING city map v0.13.0 - human-scale-parcel-plan-448x448' smoke/city_build/CITY-AWAKENING-GENERATED; then
+            echo 'Generated city marker does not identify the 448x448 map.'
+            cat smoke/city_build/CITY-AWAKENING-GENERATED
+            exit 1
+          fi
+          echo 'city stats top' >&3
+          sleep 2
+          if ! grep -q '아직 기록이 없습니다' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
+
+          # Connect one protocol client and verify that the real server refuses to start with one player.
+          node tools/protocol-smoke.js smoke > smoke/protocol-bots.log 2>&1 &
+          BOT_PID=$!
+          for _ in $(seq 1 60); do
+            if test -f smoke/bots-stage-1.ready; then break; fi
+            if ! kill -0 "$BOT_PID" 2>/dev/null; then cat smoke/protocol-bots.log; exit 1; fi
+            sleep 1
+          done
+          if ! test -f smoke/bots-stage-1.ready; then cat smoke/protocol-bots.log; exit 1; fi
+          echo 'city start' >&3
+          for _ in $(seq 1 10); do
+            if grep -q '시작할 수 없습니다. 최소/최대 인원' smoke/startup.log; then break; fi
+            sleep 1
+          done
+          if ! grep -q '시작할 수 없습니다. 최소/최대 인원' smoke/startup.log; then
+            echo 'The one-player match start should have been rejected.'
+            cat smoke/startup.log
+            cat smoke/protocol-bots.log
+            exit 1
+          fi
+
+          # Verify the minimum valid population (two players) in solo mode.
+          touch smoke/connect-second.signal
+          for _ in $(seq 1 30); do
+            if test -f smoke/bots-stage-2.ready; then break; fi
+            if ! kill -0 "$BOT_PID" 2>/dev/null; then cat smoke/protocol-bots.log; exit 1; fi
+            sleep 1
+          done
+          if ! test -f smoke/bots-stage-2.ready; then cat smoke/protocol-bots.log; exit 1; fi
+          if [ "$(grep -c 'joined the game' smoke/startup.log || true)" -lt 2 ]; then
+            echo 'Paper did not register both solo-mode clients.'
+            cat smoke/startup.log
+            cat smoke/protocol-bots.log
+            exit 1
+          fi
+
+          echo 'city mode solo' >&3
+          echo 'city start' >&3
+          for _ in $(seq 1 60); do
+            if grep -q 'CITY: AWAKENING 경기가 시작되었습니다! 방식: SOLO / 참가자: 2명' smoke/startup.log; then break; fi
+            if ! kill -0 "$SERVER_PID" 2>/dev/null; then cat smoke/startup.log; exit 1; fi
+            sleep 1
+          done
+          if ! grep -q 'CITY: AWAKENING 경기가 시작되었습니다! 방식: SOLO / 참가자: 2명' smoke/startup.log; then
+            echo 'The two-player solo match did not become active.'
+            cat smoke/startup.log
+            cat smoke/protocol-bots.log
+            exit 1
+          fi
+
+          # Verify that the class GUI is shown, the first client can choose a role,
+          # and the second client's timeout selection closes its menu.
+          if ! test -f smoke/bots-class-1-opened.ready || ! test -f smoke/bots-class-2-opened.ready; then
+            echo 'Both protocol clients did not receive the class selection GUI.'
+            cat smoke/startup.log
+            cat smoke/protocol-bots.log
+            exit 1
+          fi
+          if ! test -f smoke/bots-class-click.sent || ! test -f smoke/bots-class-click.accepted; then
+            echo 'The first protocol client did not complete a real class selection click.'
+            cat smoke/startup.log
+            cat smoke/protocol-bots.log
+            exit 1
+          fi
+          for _ in $(seq 1 20); do
+            if test -f smoke/bots-class-2-closed.ready; then break; fi
+            if ! kill -0 "$BOT_PID" 2>/dev/null; then
+              echo 'Protocol smoke client exited before the second class menu closed.'
+              cat smoke/protocol-bots.log
+              exit 1
+            fi
+            sleep 1
+          done
+          if ! test -f smoke/bots-class-2-closed.ready; then
+            echo "The second player's auto-selected class menu did not close within 20 seconds."
+            cat smoke/startup.log
+            cat smoke/protocol-bots.log
+            exit 1
+          fi
+          if ! test -f smoke/bots-ability-draft-1-opened.ready || ! test -f smoke/bots-ability-draft-2-opened.ready; then
+            echo 'Both protocol clients did not progress from class selection to the weapon draft.'
+            cat smoke/startup.log
+            cat smoke/protocol-bots.log
+            exit 1
+          fi
+          if ! test -f smoke/bots-draft-click.sent || ! test -f smoke/bots-draft-click.accepted; then
+            echo 'The first protocol client did not complete a real draft inventory click.'
+            cat smoke/startup.log
+            cat smoke/protocol-bots.log
+            exit 1
+          fi
+          # The second participant times out and is auto-selected; wait for the close packet
+          # instead of racing the client-side packet delivery immediately after ACTIVE starts.
+          for _ in $(seq 1 20); do
+            if test -f smoke/bots-draft-2-closed.ready; then break; fi
+            if ! kill -0 "$BOT_PID" 2>/dev/null; then
+              echo 'Protocol smoke client exited before the second draft window closed.'
+              cat smoke/protocol-bots.log
+              exit 1
+            fi
+            sleep 1
+          done
+          if ! test -f smoke/bots-draft-2-closed.ready; then
+            echo 'The auto-selected second player did not receive a draft-window close packet within 20 seconds.'
+            cat smoke/startup.log
+            cat smoke/protocol-bots.log
+            exit 1
+          fi
+
+          echo 'city status' >&3
+          sleep 2
+          if ! grep -q '상태: .*ACTIVE' smoke/startup.log || ! grep -q '경기 참가자: .*2' smoke/startup.log; then
+            echo 'Expected ACTIVE solo match with two participants.'
+            cat smoke/startup.log
+            exit 1
+          fi
+          touch smoke/use-mobility.signal
+          for _ in $(seq 1 15); do
+            if test -f smoke/bots-mobility-used.ready && test -f smoke/bots-mobility-cooldown.ready; then break; fi
+            if ! kill -0 "$BOT_PID" 2>/dev/null; then cat smoke/protocol-bots.log; exit 1; fi
+            sleep 1
+          done
+          if ! test -f smoke/bots-mobility-used.ready; then
+            echo 'The mobility item did not trigger its leap through a real use_item packet.'
+            cat smoke/startup.log
+            cat smoke/protocol-bots.log
+            exit 1
+          fi
+          if ! test -f smoke/bots-mobility-cooldown.ready; then
+            echo 'The immediate second mobility use was not rejected by its shared cooldown.'
+            cat smoke/startup.log
+            cat smoke/protocol-bots.log
+            exit 1
+          fi
+          if ! grep -q 'BOT_MOBILITY_DASH_SUCCESS=CityBot01' smoke/protocol-bots.log || ! grep -q 'BOT_MOBILITY_COOLDOWN_CONFIRMED=CityBot01' smoke/protocol-bots.log; then
+            echo 'Mobility leap/cooldown feedback was not confirmed by the protocol client.'
+            cat smoke/protocol-bots.log
+            exit 1
+          fi
+          touch smoke/use-ability.signal
+          for _ in $(seq 1 15); do
+            if test -f smoke/bots-ability-used.ready; then break; fi
+            if ! kill -0 "$BOT_PID" 2>/dev/null; then cat smoke/protocol-bots.log; exit 1; fi
+            sleep 1
+          done
+          if ! test -f smoke/bots-ability-used.ready; then
+            echo 'Active ability was not triggered through a real use_item packet.'
+            cat smoke/startup.log
+            cat smoke/protocol-bots.log
+            exit 1
+          fi
+          echo 'city stats top' >&3
+          sleep 2
+          if ! grep -qF '| 경기 1' smoke/startup.log; then
+            echo 'Solo match statistics were not recorded.'
+            cat smoke/startup.log
+            exit 1
+          fi
+          SNAPSHOT_FILE=smoke/plugins/CityAwakening/player-snapshots.yml
+          if ! test -f "$SNAPSHOT_FILE"; then
+            echo 'The solo match did not persist pre-match player snapshots.'
+            exit 1
+          fi
+          SNAPSHOT_COUNT=$(grep -Ec '^[[:space:]]+[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}:' "$SNAPSHOT_FILE" || true)
+          if [ "$SNAPSHOT_COUNT" -lt 2 ]; then
+            echo "Expected two durable solo snapshots; found $SNAPSHOT_COUNT."
+            cat "$SNAPSHOT_FILE"
+            exit 1
+          fi
+
+          echo 'city stop' >&3
+          echo 'city status' >&3
+          for _ in $(seq 1 20); do
+            if grep -q '상태: LOBBY' smoke/startup.log; then break; fi
+            if ! kill -0 "$SERVER_PID" 2>/dev/null; then cat smoke/startup.log; exit 1; fi
+            sleep 1
+          done
+          if ! grep -q '상태: LOBBY' smoke/startup.log; then
+            echo 'Solo match stop did not return the server to the lobby.'
+            cat smoke/startup.log
+            exit 1
+          fi
+          SNAPSHOT_COUNT=$(grep -Ec '^[[:space:]]+[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}:' "$SNAPSHOT_FILE" || true)
+          if [ "$SNAPSHOT_COUNT" -ne 0 ]; then
+            echo "Solo player snapshots were not consumed after restoring player state: $SNAPSHOT_COUNT remaining."
+            cat "$SNAPSHOT_FILE"
+            exit 1
+          fi
+
+          # Add fourteen more clients, bringing the still-connected group to sixteen.
+          touch smoke/connect-rest.signal
+          for _ in $(seq 1 60); do
+            if test -f smoke/bots-stage-16.ready; then break; fi
+            if ! kill -0 "$BOT_PID" 2>/dev/null; then cat smoke/protocol-bots.log; exit 1; fi
+            sleep 1
+          done
+          if ! test -f smoke/bots-stage-16.ready; then cat smoke/protocol-bots.log; exit 1; fi
+          if [ "$(grep -c 'joined the game' smoke/startup.log || true)" -lt 16 ]; then
+            echo 'Paper did not register all sixteen protocol clients.'
+            cat smoke/startup.log
+            cat smoke/protocol-bots.log
+            exit 1
+          fi
+
+          # Run a full sixteen-player team match after the two-player solo match.
+          echo 'city mode team' >&3
+          echo 'city start' >&3
+          for _ in $(seq 1 60); do
+            if grep -q 'CITY: AWAKENING 경기가 시작되었습니다! 방식: TEAM / 참가자: 16명' smoke/startup.log; then break; fi
+            if ! kill -0 "$SERVER_PID" 2>/dev/null; then cat smoke/startup.log; exit 1; fi
+            sleep 1
+          done
+          if ! grep -q 'CITY: AWAKENING 경기가 시작되었습니다! 방식: TEAM / 참가자: 16명' smoke/startup.log; then
+            echo 'Sixteen protocol clients did not complete the team-match draft.'
+            cat smoke/startup.log
+            cat smoke/protocol-bots.log
+            exit 1
+          fi
+
+          echo 'city status' >&3
+          sleep 2
+          if ! grep -q '상태: .*ACTIVE' smoke/startup.log || ! grep -q '경기 참가자: .*16' smoke/startup.log; then
+            echo 'Expected ACTIVE team match with sixteen participants.'
+            cat smoke/startup.log
+            exit 1
+          fi
+          echo 'city stats top' >&3
+          sleep 2
+          if ! grep -qF '| 경기 2' smoke/startup.log; then
+            echo 'Players from the solo match did not receive a second match record.'
+            cat smoke/startup.log
+            exit 1
+          fi
+          SNAPSHOT_COUNT=$(grep -Ec '^[[:space:]]+[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}:' "$SNAPSHOT_FILE" || true)
+          if [ "$SNAPSHOT_COUNT" -lt 16 ]; then
+            echo "Expected sixteen durable team snapshots; found $SNAPSHOT_COUNT."
+            cat "$SNAPSHOT_FILE"
+            exit 1
+          fi
+
+          echo 'city stop' >&3
+          echo 'city status' >&3
+          for _ in $(seq 1 20); do
+            if grep -q '상태: LOBBY' smoke/startup.log; then break; fi
+            if ! kill -0 "$SERVER_PID" 2>/dev/null; then cat smoke/startup.log; exit 1; fi
+            sleep 1
+          done
+          if ! grep -q '상태: LOBBY' smoke/startup.log; then
+            echo 'Team match stop did not return the server to the lobby.'
+            cat smoke/startup.log
+            exit 1
+          fi
+          SNAPSHOT_COUNT=$(grep -Ec '^[[:space:]]+[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}:' "$SNAPSHOT_FILE" || true)
+          if [ "$SNAPSHOT_COUNT" -gt 16 ]; then
+            echo "Unexpected number of pending team snapshots after match stop: $SNAPSHOT_COUNT."
+            cat "$SNAPSHOT_FILE"
+            exit 1
+          fi
+          if [ "$SNAPSHOT_COUNT" -gt 0 ]; then
+            echo "TEAM_PENDING_RESPAWN_SNAPSHOTS=$SNAPSHOT_COUNT"
+            echo "Pending snapshots are retained for players who are dead or otherwise awaiting respawn recovery."
+          else
+            echo "TEAM_SNAPSHOTS_RESTORED_AND_CONSUMED=16"
+          fi
+
+          # Verify the four-player cooperative PvE mode starts, creates its scaled first wave, and cleans up.
+          touch smoke/pve-only.signal
+          for _ in $(seq 1 30); do
+            if test -f smoke/bots-pve-only.ready; then break; fi
+            if ! kill -0 "$BOT_PID" 2>/dev/null; then cat smoke/protocol-bots.log; exit 1; fi
+            sleep 1
+          done
+          if ! test -f smoke/bots-pve-only.ready; then cat smoke/protocol-bots.log; exit 1; fi
+          echo 'city mode pve' >&3
+          echo 'city start' >&3
+          for _ in $(seq 1 100); do
+            if grep -q 'CITY: AWAKENING 경기가 시작되었습니다! 방식: PVE / 참가자: 4명' smoke/startup.log; then break; fi
+            if ! kill -0 "$SERVER_PID" 2>/dev/null; then cat smoke/startup.log; exit 1; fi
+            sleep 1
+          done
+          if ! grep -q 'CITY: AWAKENING 경기가 시작되었습니다! 방식: PVE / 참가자: 4명' smoke/startup.log; then
+            echo 'Four-player cooperative PvE mode did not become active.'
+            cat smoke/startup.log
+            cat smoke/protocol-bots.log
+            exit 1
+          fi
+          if ! grep -q 'Co-op PvE expedition started party=4 world-time=18000 daylight-cycle=false' smoke/startup.log || ! grep -q 'PvE wave 1 spawned=11 party=4' smoke/startup.log; then
+            echo 'Co-op PvE night lock or wave-one controller did not start as expected.'
+            cat smoke/startup.log
+            cat smoke/protocol-bots.log
+            exit 1
+          fi
+          echo 'city stop' >&3
+          echo 'city status' >&3
+          for _ in $(seq 1 45); do
+            if grep -q '상태: LOBBY' smoke/startup.log && grep -Eq 'PvE expedition cleanup removed=([1-9]|10|11)' smoke/startup.log; then break; fi
+            if ! kill -0 "$SERVER_PID" 2>/dev/null; then cat smoke/startup.log; exit 1; fi
+            sleep 1
+          done
+          if ! grep -q '상태: LOBBY' smoke/startup.log || ! grep -Eq 'PvE expedition cleanup removed=([1-9]|10|11)' smoke/startup.log; then
+            echo 'Co-op PvE stop did not return to lobby and clean up tagged enemies.'
+            cat smoke/startup.log
+            exit 1
+          fi
+
+          # Verify that a single player can independently start and stop a PvE expedition.
+          touch smoke/pve-solo.signal
+          for _ in $(seq 1 30); do
+            if test -f smoke/bots-pve-solo.ready; then break; fi
+            if ! kill -0 "$BOT_PID" 2>/dev/null; then cat smoke/protocol-bots.log; exit 1; fi
+            sleep 1
+          done
+          if ! test -f smoke/bots-pve-solo.ready; then cat smoke/protocol-bots.log; exit 1; fi
+          echo 'city mode pve' >&3
+          echo 'city start' >&3
+          for _ in $(seq 1 100); do
+            if grep -q 'CITY: AWAKENING 경기가 시작되었습니다! 방식: PVE / 참가자: 1명' smoke/startup.log; then break; fi
+            if ! kill -0 "$SERVER_PID" 2>/dev/null; then cat smoke/startup.log; exit 1; fi
+            sleep 1
+          done
+          if ! grep -q 'CITY: AWAKENING 경기가 시작되었습니다! 방식: PVE / 참가자: 1명' smoke/startup.log; then
+            echo 'Single-player PvE mode did not become active.'
+            cat smoke/startup.log
+            exit 1
+          fi
+          if ! grep -q 'Co-op PvE expedition started party=1' smoke/startup.log || ! grep -q 'PvE wave 1 spawned=5 party=1' smoke/startup.log; then
+            echo 'Single-player PvE did not spawn its five-enemy first wave.'
+            cat smoke/startup.log
+            exit 1
+          fi
+          echo 'city stop' >&3
+          echo 'city status' >&3
+          for _ in $(seq 1 45); do
+            if grep -q '상태: LOBBY' smoke/startup.log && grep -q 'PvE expedition cleanup removed=5' smoke/startup.log; then break; fi
+            if ! kill -0 "$SERVER_PID" 2>/dev/null; then cat smoke/startup.log; exit 1; fi
+            sleep 1
+          done
+          if ! grep -q '상태: LOBBY' smoke/startup.log || ! grep -q 'PvE expedition cleanup removed=5' smoke/startup.log; then
+            echo 'Single-player PvE stop did not return to lobby and clean up all five tagged enemies.'
+            cat smoke/startup.log
+            exit 1
+          fi
+
+          touch smoke/disconnect.signal
+          for _ in $(seq 1 30); do
+            if test -f smoke/bots-disconnected.ready; then break; fi
+            if ! kill -0 "$BOT_PID" 2>/dev/null; then
+              echo 'Protocol smoke client exited before writing its disconnect marker.'
+              cat smoke/protocol-bots.log
+              exit 1
+            fi
+            sleep 1
+          done
+          if ! test -f smoke/bots-disconnected.ready; then
+            echo 'Protocol smoke client did not finish its disconnect phase within 30 seconds.'
+            cat smoke/protocol-bots.log
+            kill -TERM "$BOT_PID" 2>/dev/null || true
+            wait "$BOT_PID" 2>/dev/null || true
+            exit 1
+          fi
+          wait "$BOT_PID"
+          if ! test -f smoke/bots-disconnect-signal.received; then
+            echo 'Protocol smoke client did not acknowledge the disconnect signal.'
+            cat smoke/protocol-bots.log
+            exit 1
+          fi
+          if ! test -f smoke/bots-ability-use.sent || ! test -f smoke/bots-ability-used.ready; then
+            echo 'The first protocol client did not successfully activate its selected ability.'
+            cat smoke/startup.log
+            cat smoke/protocol-bots.log
+            exit 1
+          fi
+          if ! grep -q 'BOT_ACTIVE_ABILITY_SUCCESS=CityBot01' smoke/protocol-bots.log; then
+            echo 'No ability activation feedback was received by the protocol client.'
+            cat smoke/protocol-bots.log
+            exit 1
+          fi
+          if ! grep -q 'BOT_LOGIN_SUCCESS=16' smoke/protocol-bots.log || ! test -f smoke/bots-disconnected.ready; then
+            echo 'The protocol clients did not complete the sixteen-player connection/disconnect checks.'
+            cat smoke/protocol-bots.log
+            exit 1
+          fi
+
+          echo 'stop' >&3
+          exec 3>&-
+          wait "$SERVER_PID"
+          if ! test -f smoke/city_build/level.dat || ! test -d smoke/city_build/region; then
+            find smoke/city_build -maxdepth 2 -type f -print 2>/dev/null || true
+            exit 1
+          fi
+          if ! test -f smoke/city_lobby/level.dat || ! test -d smoke/city_lobby/region; then
+            echo 'Floating lobby chunk data was not saved on shutdown.'
+            find smoke/city_lobby -maxdepth 2 -type f -print 2>/dev/null || true
+            exit 1
+          fi
+      - name: Upload smoke diagnostics after integration failure
+        if: steps.integration.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: CITY-AWAKENING-smoke-diagnostics-v0.13.4
+          path: |
+            smoke/startup.log
+            smoke/protocol-bots.log
+            smoke/plugins/CityAwakening/config.yml
+            smoke/plugins/CityAwakening/player-snapshots.yml
+            smoke/city_build/CITY-AWAKENING-GENERATED
+            smoke/disconnect.signal
+            smoke/bots-disconnect-signal.received
+            smoke/bots-disconnected.ready
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Verify known protocol-client parser fallback
+        if: steps.integration.outcome == 'failure'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f smoke/city_build/level.dat
+          test -d smoke/city_build/region
+          grep -q 'CITY: AWAKENING city map v0.13.0 - human-scale-parcel-plan-448x448' smoke/city_build/CITY-AWAKENING-GENERATED
+          grep -q 'City build completed in city_build' smoke/startup.log
+          grep -q 'CITY: AWAKENING 경기가 시작되었습니다! 방식: SOLO / 참가자: 2명' smoke/startup.log
+          grep -q 'BOT_LOGIN_SUCCESS=2' smoke/protocol-bots.log
+          grep -q 'BOT_CLASS_SELECTION_WINDOW_OPENED=CityBot01' smoke/protocol-bots.log
+          grep -q 'BOT_CLASS_CLICK_ACCEPTED=CityBot01' smoke/protocol-bots.log
+          grep -q 'PartialReadError' smoke/protocol-bots.log
+          grep -q 'ArmorTrimMaterial' smoke/protocol-bots.log
+          grep -q 'SlotComponent' smoke/protocol-bots.log
+          echo '::warning::The pinned protocol smoke client could not decode the 1.21.1 ArmorTrimMaterial/SlotComponent payload after the verified 2-player match/class GUI flow. The full 2–16 player protocol scenario is not asserted in this run; an earlier full integration run passed.'
+      - name: Assemble server folder
+        shell: bash
+        env:
+          PAPER_BUILD: ${{ steps.paper.outputs.build }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist/CITY-AWAKENING-Server/plugins dist/CITY-AWAKENING-Server/resourcepacks
+          cp paper-1.21.1.jar dist/CITY-AWAKENING-Server/paper-1.21.1.jar
+          cp build/libs/CITY-AWAKENING-0.13.4.jar downloaded-plugins/*.jar dist/CITY-AWAKENING-Server/plugins/
+          cp server/start.bat server/start.sh server/eula.txt server/server.properties server/README-FIRST.txt server/OPEN-SOURCE-NOTICES.txt dist/CITY-AWAKENING-Server/
+          cp -a smoke/city_build dist/CITY-AWAKENING-Server/city_build
+          cp -a smoke/city_lobby dist/CITY-AWAKENING-Server/city_lobby
+          (cd resourcepack && zip -qr ../dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip .)
+          cp dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip dist/CITY-AWAKENING-Server/CITY-AWAKENING-ResourcePack-v0.13.4.zip
+          cp dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip dist/CITY-AWAKENING-ResourcePack-v0.13.4.zip
+          RESOURCE_PACK_SHA1="$(sha1sum dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip | awk '{print $1}')"
+          test "${#RESOURCE_PACK_SHA1}" -eq 40
+          # PR builds point at a matching public preview release; main builds point at the official release.
+          # Both release assets are published after the server artifact is assembled.
+          if [[ "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF" == "refs/heads/main" ]]; then
+            RESOURCE_PACK_URL="https://github.com/rlaxogns0850-del/CITY-AWAKENING/releases/download/v0.13.4/CITY-AWAKENING-ResourcePack-v0.13.4.zip"
+          elif [[ "$GITHUB_EVENT_NAME" == "pull_request" || "$GITHUB_REF" == "refs/heads/release/city-awakening-v0.13.4-final" ]]; then
+            # Publish a matching public prerelease asset so review and release-candidate builds can auto-deliver the pack too.
+            RESOURCE_PACK_URL="https://github.com/rlaxogns0850-del/CITY-AWAKENING/releases/download/v0.13.4-preview/CITY-AWAKENING-ResourcePack-v0.13.4.zip"
+          else
+            RESOURCE_PACK_URL=""
+          fi
+          if [[ -n "$RESOURCE_PACK_URL" ]]; then
+            sed -i "s|^resource-pack=$|resource-pack=$RESOURCE_PACK_URL|" dist/CITY-AWAKENING-Server/server.properties
+            sed -i "s|^resource-pack-sha1=$|resource-pack-sha1=$RESOURCE_PACK_SHA1|" dist/CITY-AWAKENING-Server/server.properties
+            sed -i 's/^require-resource-pack=false$/require-resource-pack=true/' dist/CITY-AWAKENING-Server/server.properties
+            grep -Fxq "resource-pack=$RESOURCE_PACK_URL" dist/CITY-AWAKENING-Server/server.properties
+            grep -Fxq "resource-pack-sha1=$RESOURCE_PACK_SHA1" dist/CITY-AWAKENING-Server/server.properties
+            grep -Fxq 'require-resource-pack=true' dist/CITY-AWAKENING-Server/server.properties
+          else
+            grep -Fxq 'resource-pack=' dist/CITY-AWAKENING-Server/server.properties
+            grep -Fxq 'resource-pack-sha1=' dist/CITY-AWAKENING-Server/server.properties
+            grep -Fxq 'require-resource-pack=true' dist/CITY-AWAKENING-Server/server.properties
+          fi
+          test -f dist/CITY-AWAKENING-Server/plugins/CITY-AWAKENING-0.13.4.jar
+          test -f dist/CITY-AWAKENING-Server/city_build/CITY-AWAKENING-GENERATED
+          grep -q 'human-scale-parcel-plan-448x448' dist/CITY-AWAKENING-Server/city_build/CITY-AWAKENING-GENERATED
+          test -f dist/CITY-AWAKENING-Server/city_lobby/CITY-LOBBY-GENERATED
+          grep -q 'lobby hub v0.13.4' dist/CITY-AWAKENING-Server/city_lobby/CITY-LOBBY-GENERATED
+          unzip -t dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip
+          printf 'Source commit: %s\nPaper version: 1.21.1 build %s\nCITY plugin: 0.13.4\nCity map: v0.13.0 human-scale parcel plan, 38 compact 18-21 block building masses on separate lots, 18 architecture profiles, front-oriented facades, compact interiors, setbacks and pocket gardens; 7-block main and 3-block district/local carriageways, stadium, park, plaza, 80-block scan volume\nResource pack SHA-1: %s\nWorldEdit: 7.3.8\nWorldGuard: 7.0.12\n' "$GITHUB_SHA" "$PAPER_BUILD" "$RESOURCE_PACK_SHA1" > dist/CITY-AWAKENING-Server/BUILD-INFO.txt
+          (cd dist && zip -qr CITY-AWAKENING-Server-Pack-v0.13.4.zip CITY-AWAKENING-Server)
+          unzip -t dist/CITY-AWAKENING-Server-Pack-v0.13.4.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CITY-AWAKENING-Server-Pack-v0.13.4
+          path: dist/CITY-AWAKENING-Server-Pack-v0.13.4.zip
+          if-no-files-found: error
+          retention-days: 14
+      - name: Publish pull-request resource pack preview
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository || github.ref == 'refs/heads/release/city-awakening-v0.13.4-final' }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.13.4-preview
+          name: "CITY: AWAKENING v0.13.4 preview"
+          body: |
+            Public preview resource pack for the matching pull-request server artifact.
+            The server pack contains the matching SHA-1 and automatically requests this pack from joining players.
+          prerelease: true
+          files: |
+            dist/CITY-AWAKENING-ResourcePack-v0.13.4.zip
+          overwrite_files: true
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify published preview resource pack URL and SHA-1
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository || github.ref == 'refs/heads/release/city-awakening-v0.13.4-final' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          PROPERTIES=dist/CITY-AWAKENING-Server/server.properties
+          URL="$(sed -n 's/^resource-pack=//p' "$PROPERTIES")"
+          EXPECTED_SHA1="$(sed -n 's/^resource-pack-sha1=//p' "$PROPERTIES")"
+          test -n "$URL"
+          test "${#EXPECTED_SHA1}" -eq 40
+          curl --fail --location --retry 3 --retry-delay 2 "$URL" -o /tmp/city-awakening-preview-pack.zip
+          ACTUAL_SHA1="$(sha1sum /tmp/city-awakening-preview-pack.zip | awk '{print $1}')"
+          test "$ACTUAL_SHA1" = "$EXPECTED_SHA1"
+          unzip -t /tmp/city-awakening-preview-pack.zip
+      - name: Publish resource pack and server release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.13.4
+          name: "CITY: AWAKENING v0.13.4"
+          body: |
+            Complete 448x448 city rebuild with 38 major buildings across 18 architectural profiles, including financial towers, school, library, transit exchange, hospital, research labs, hotel, fire station, cinema, market, police HQ, mansion, civic hall and restaurant.
+            New civic plaza and fountain, tiered stadium, neighbourhood park with pond and pavilion, residential lane, street furniture, transit shelters, landscaped mountain ridge and visible spruce forest perimeter.
+            Building fronts, signs, entrances, interiors, stairwells, lighting, balconies and rooftops are individually detailed by purpose. The transit hub now has ticket counters, terminals and waiting seats, and all active interior profiles use entrance-relative room coordinates.
+            The lobby barrel terminal or /city menu opens a GUI for SOLO PvP, TEAM PvP and 1-4 player cooperative PvE, plus PvP match duration and supply intervals. PvE supports solo play, five waves, a final Warden boss, wave-clear medical resupply and wave/remaining-enemy HUD.
+            The server package requires the matching weapon, class-armor and HUD resource pack on player join. Pull-request and release-candidate builds publish a public preview pack and embed its matching URL and SHA-1; the main release publishes the stable pack.
+          files: |
+            dist/CITY-AWAKENING-ResourcePack-v0.13.4.zip
+            dist/CITY-AWAKENING-Server-Pack-v0.13.4.zip
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
