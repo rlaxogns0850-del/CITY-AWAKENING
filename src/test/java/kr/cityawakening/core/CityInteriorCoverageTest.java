@@ -71,7 +71,7 @@ class CityInteriorCoverageTest {
         String active = activeInteriorMethod();
         assertTrue(active.contains("case FIRE_STATION -> {"));
         assertTrue(active.contains("for(int i=0;i<3;i++) roomBox"));
-        assertTrue(active.contains("2,depth-8+locker,3,depth-8+locker"));
+        assertTrue(active.contains("2+i*2,depth-7,3+i*2,depth-7"));
     }
 
     @Test
