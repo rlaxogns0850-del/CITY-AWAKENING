@@ -140,7 +140,7 @@ public final class PveExpeditionManager implements Listener {
         wave++;
         if (wave <= 5) {
             int count = wave == 5
-                ? PveBalancePolicy.waveFiveEnemyCount(partySize,
+                ? PveBalancePolicy.waveFiveEnemyCount(players.size(),
                     plugin.getConfig().getInt("pve.wave-five.base-enemies", 8),
                     plugin.getConfig().getInt("pve.wave-five.extra-enemies-per-player", 1))
                 : 3 + wave * 2 + (partySize - 1) * 2;
@@ -211,9 +211,10 @@ public final class PveExpeditionManager implements Listener {
         mob.setCustomName(elite ? ChatColor.DARK_RED + "정예 " + wave + "단계 적" : ChatColor.RED + "원정 적");
         mob.setCustomNameVisible(true);
 
-        if (partySize > 1) {
+        int activePartySize = Math.max(1, getActivePlayers().size());
+        if (activePartySize > 1) {
             int boostAmplifier = type == EntityType.WARDEN
-                ? partySize - 1 : partySize - 2;
+                ? activePartySize - 1 : activePartySize - 2;
             mob.addPotionEffect(new PotionEffect(PotionEffectType.HEALTH_BOOST,
                 20 * 60 * 20, boostAmplifier));
             mob.setHealth(mob.getMaxHealth());
