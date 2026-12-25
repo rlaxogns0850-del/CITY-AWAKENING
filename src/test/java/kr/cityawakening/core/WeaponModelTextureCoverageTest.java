@@ -10,34 +10,65 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class WeaponModelTextureCoverageTest {
     @Test
-    void fiftyWeaponDesignsUseTenDistinctArchetypesAndFiveVisualTiers() throws IOException {
-        String generator = Files.readString(Path.of("tools/generate_resourcepack.py"));
-        for (String archetype : new String[] {"ARC BLADE", "EMBER CLEAVER", "VOID TRIDENT",
-            "ASTRAL STAFF", "TEMPEST BOW", "BLOODFANG", "TITAN HAMMER",
-            "GLACIAL REAPER", "RIFT CRESCENTS", "VENOM FLAIL"}) {
-            assertTrue(generator.contains("# " + archetype), "Missing weapon archetype: " + archetype);
+    void fiftyMythicWeaponsHaveIndividualNamesAndMythSpecificForms() throws IOException {
+        String generator = Files.readString(Path.of("tools/generate_blockbench_weapons.py"));
+        for (String identity : new String[] {
+            "성운의 창", "천축 건틀릿", "태양광 검", "월광 활", "현자의 방패",
+            "현자의 창", "세계뱀의 사슬", "월영의 부채", "바즈라", "예지의 수정"
+        }) {
+            assertTrue(generator.contains(identity), "Missing mythic weapon identity: " + identity);
         }
-        assertTrue(generator.contains("shape, tier = index % 10, index // 10"));
-        assertTrue(generator.contains("TIER_NAMES = [\"STANDARD\", \"REFINED\", \"ARCANE\", \"LEGENDARY\", \"MYTHIC\"]"));
-        assertTrue(generator.contains("draw_tier_aura("));
+        assertTrue(generator.contains("WEAPONS = ["));
+        assertTrue(generator.contains("assert len(WEAPONS) == 50"));
+        assertTrue(generator.contains("len({row[2] for row in WEAPONS}) == 50"));
+        assertFalse(generator.contains("shape, tier = index % 10, index // 10"),
+            "The old ten-archetype/five-tier repetition must not return.");
     }
 
     @Test
-    void everyWeaponHasIndividualArtMaterialSwatchesAndLayeredGeometry() throws IOException {
+    void modelsUseIndependentCuboidsAndARealNarrowGripInsteadOfASpriteBillboard() throws IOException {
+        String generator = Files.readString(Path.of("tools/generate_blockbench_weapons.py"));
+        assertTrue(generator.contains("def build_elements(index: int):"));
+        assertTrue(generator.contains("add(\"Grip core\""));
+        assertTrue(generator.contains("def material_tile_atlas(spec):"));
+        assertTrue(generator.contains("def bbmodel_json("));
+        assertFalse(generator.contains("Weapon silhouette inlay"),
+            "A full-size flat sprite behind the 3D geometry is not allowed.");
+    }
+
+
+    @Test
+    void weaponGeometryValidatorAllowsThinBowStringsButRejectsBillboardSlabs() throws IOException {
+        String validator = Files.readString(Path.of("tools/validate_blockbench_weapons.py"));
+        assertTrue(validator.contains("ordered_spans[2] > 12.1"));
+        assertTrue(validator.contains("ordered_spans[1] <= 2.5"));
+        assertTrue(validator.contains("long element is not slender"));
+    }
+
+    @Test
+    void everyRegisteredGeometryFamilyHasARealPrimaryCuboidDispatch() throws IOException {
+        String generator = Files.readString(Path.of("tools/generate_blockbench_weapons.py"));
+        assertTrue(generator.contains("def validate_geometry_shape_coverage()"));
+        assertTrue(generator.contains("covered_shapes = validate_geometry_shape_coverage()"));
+        assertTrue(generator.contains("Missing primary 3D geometry branches for weapon shapes:"));
+        assertTrue(generator.contains("elif kind == \"staff\":"));
+        assertTrue(generator.contains("add(\"Staff crown socket\""));
+        assertTrue(generator.contains("used_element_names = set()"));
+        assertTrue(generator.contains("while name in used_element_names"));
+    }
+
+    @Test
+    void roleArmorHasWornTexturesAndSixteenCustomInventoryModels() throws IOException {
         String generator = Files.readString(Path.of("tools/generate_resourcepack.py"));
-        assertTrue(generator.contains("TEXTURE_DIR / f\"{name}.png\""),
-            "Each weapon must keep its own 64x64 sprite.");
-        assertTrue(generator.contains("TEXTURE_DIR / f\"{name}_materials.png\""),
-            "Every weapon must get its own tier-colored material swatches.");
-        assertTrue(generator.contains("def extra_geometry(shape, tier):"),
-            "Every weapon archetype must have bespoke 3D parts.");
-        assertTrue(generator.contains("elements.extend(extra_geometry(shape,tier))"),
-            "The model must use its archetype and tier geometry.");
-        assertTrue(generator.contains("\"swatches\": f\"cityawakening:item/{name}_materials\""));
-        assertTrue(generator.contains("main[\"faces\"][\"north\"] = face(\"#layer0\""));
-        assertTrue(generator.contains("main[\"faces\"][\"south\"] = face(\"#layer0\""));
-        assertTrue(generator.contains("part(6.8,8,6,9.2,9.7,10,\"gem\")"));
-        assertTrue(generator.contains("CELL*COLS, CELL*ROWS, atlas"));
+        String validator = Files.readString(Path.of("tools/validate_blockbench_weapons.py"));
+        String classes = Files.readString(Path.of(
+            "src/main/java/kr/cityawakening/core/PlayerClassManager.java"));
+        assertTrue(generator.contains("def write_armor_resources()"));
+        assertTrue(generator.contains("armor_layer_texture"));
+        assertTrue(generator.contains("leather_layer_{layer}_overlay.png"));
+        assertTrue(validator.contains("validate_armor_resources()"));
+        assertTrue(classes.contains("meta.setCustomModelData(armorModelData(role, partName))"));
+        assertTrue(classes.contains("return 601 + role.ordinal() * 4 + piece"));
     }
 
     @Test

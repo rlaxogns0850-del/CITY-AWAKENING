@@ -3,12 +3,14 @@ match:
   minimum-players: 2
   maximum-players: 16
   countdown-seconds: 15
-  lobby-world: world
+  supply-interval-seconds: 120
+  duration-seconds: 900
+  lobby-world: city_lobby
   lobby-spawn-set: false
   lobby-spawn:
-    x: 0.5
-    y: 80.0
-    z: 0.5
+    x: -7.5
+    y: 101.0
+    z: 24.5
     yaw: 0.0
     pitch: 0.0
   arena-world: city_build
@@ -23,8 +25,33 @@ match:
     injectors: 1
   spawn:
     minimum-distance: 56
-    scan-step: 8
+    scan-step: 4
   arena:
     border-start-size: 448
     border-final-size: 24
     shrink-duration-seconds: 600
+
+pve:
+  expedition:
+    start-time: 18000
+    lock-daylight-cycle: true
+  combat:
+    player-damage-multiplier: 1.30
+    player-damage-taken-multiplier: 0.75
+  wave-five:
+    base-enemies: 8
+    extra-enemies-per-player: 1
+  night-vision:
+    enabled: true
+    refresh-interval-ticks: 300
+
+lobby:
+  world-name: city_lobby
+  spawn:
+    x: -7.5
+    y: 101.0
+    z: 24.5
+    yaw: 0.0
+    pitch: 0.0
+  spawn-manual: false
+  fall-reset-y: 84

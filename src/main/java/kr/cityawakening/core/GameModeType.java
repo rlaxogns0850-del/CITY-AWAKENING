@@ -1,5 +1,5 @@
 package kr.cityawakening.core;
 
 public enum GameModeType {
-    SOLO, TEAM
+    SOLO, TEAM, PVE
 }

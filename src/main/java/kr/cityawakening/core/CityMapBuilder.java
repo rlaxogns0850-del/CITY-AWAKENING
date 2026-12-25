@@ -187,7 +187,7 @@ public final class CityMapBuilder implements Listener {
                     }
                     world.setSpawnLocation(0, 101, 0);
                     try {
-                        Files.writeString(world.getWorldFolder().toPath().resolve("CITY-AWAKENING-GENERATED"), "CITY: AWAKENING city map v0.11.0 - complete-district-rebuild-448x448");
+                        Files.writeString(world.getWorldFolder().toPath().resolve("CITY-AWAKENING-GENERATED"), "CITY: AWAKENING city map v0.13.0 - human-scale-parcel-plan-448x448");
                     } catch (IOException ex) {
                         plugin.getLogger().warning("Could not write city generation marker: " + ex.getMessage());
                     }
@@ -243,7 +243,7 @@ public final class CityMapBuilder implements Listener {
         jobs.add(new Cuboid(x1, y1, z1, x2, y2, z2, m));
     }
 
-    /** Creates every structure from the independent v0.11.0 city blueprint. */
+    /** Creates every structure from the independent v0.13.0 human-scale parcel-plan city blueprint. */
     private void buildPlan() {
         jobs.addAll(CityBlueprint.create());
     }

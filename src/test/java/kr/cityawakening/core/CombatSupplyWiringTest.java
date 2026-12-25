@@ -51,7 +51,8 @@ class CombatSupplyWiringTest {
         assertTrue(source.contains("Particle.HAPPY_VILLAGER"));
         assertTrue(source.contains("ENTITY_PLAYER_LEVELUP"));
         assertTrue(source.contains("if (missing < 0.1)"));
-        assertTrue(source.contains("consumeOne(player, held)"));
+        assertTrue(source.contains("consumeOne(player, hand, held)"));
+        assertTrue(source.contains("held.setAmount(remaining)"));
         assertTrue(source.contains("plugin.getDownedManager().isDowned"));
     }
 

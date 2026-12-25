@@ -25,7 +25,8 @@ public final class SupplyDropManager {
 
     public void start(World world, Location center) {
         stop();
-        task = Bukkit.getScheduler().runTaskTimer(plugin, () -> createDrop(world, center), 1200L, 2400L);
+        long interval = Math.max(20L, plugin.getConfig().getLong("match.supply-interval-seconds", 120L) * 20L);
+        task = Bukkit.getScheduler().runTaskTimer(plugin, () -> createDrop(world, center), interval, interval);
     }
 
     private void createDrop(World world, Location center) {
@@ -63,7 +64,6 @@ public final class SupplyDropManager {
             inventory.addItem(new ItemStack(Material.ENDER_PEARL, 3));
             inventory.addItem(plugin.getCombatSupplyManager().createLootSupply("medkit", 2));
             inventory.addItem(plugin.getCombatSupplyManager().createLootSupply("injector", 2));
-            inventory.addItem(new ItemStack(Material.DIAMOND, 2));
         }
         Location location = target.getLocation();
         activeDrops.add(location);

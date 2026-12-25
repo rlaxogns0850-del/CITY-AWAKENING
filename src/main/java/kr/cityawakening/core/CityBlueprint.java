@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Complete coordinate blueprint for the v0.11.0 city rebuild.
+ * Coordinate construction layer driven by the separately validated v0.13.0 human-scale site plan.
  * The plan is intentionally independent from the old block layout: roads,
  * parcels, landmark masses, interiors, street furniture and perimeter are
  * all emitted as fresh deterministic cuboids.
@@ -27,6 +27,7 @@ final class CityBlueprint {
                            Material accent, Material floor, Material sign) { }
 
     static List<CityMapBuilder.Cuboid> create() {
+        CitySitePlan.validate(); // Stage 1: validate parcel map, street reservations and building masses.
         CityBlueprint city = new CityBlueprint();
         city.foundationAndRoadGrid();
         city.centralCivicSquare();
@@ -49,27 +50,27 @@ final class CityBlueprint {
     private void foundationAndRoadGrid() {
         box(-224, 0, -224, 223, 0, 223, Material.STONE);
 
-        // Primary avenues are 11 blocks wide, with a dark asphalt carriageway,
-        // curbs and separated pedestrian edges.
-        box(-5, 0, -224, 5, 0, 223, Material.BLACK_CONCRETE);
-        box(-224, 0, -5, 223, 0, 5, Material.BLACK_CONCRETE);
-        box(-7, 0, -224, -6, 0, 223, Material.SMOOTH_STONE);
-        box(6, 0, -224, 7, 0, 223, Material.SMOOTH_STONE);
-        box(-224, 0, -7, 223, 0, -6, Material.SMOOTH_STONE);
-        box(-224, 0, 6, 223, 0, 7, Material.SMOOTH_STONE);
-        box(-9, 0, -224, -8, 0, 223, Material.LIGHT_GRAY_CONCRETE);
-        box(8, 0, -224, 9, 0, 223, Material.LIGHT_GRAY_CONCRETE);
-        box(-224, 0, -9, 223, 0, -8, Material.LIGHT_GRAY_CONCRETE);
-        box(-224, 0, 8, 223, 0, 9, Material.LIGHT_GRAY_CONCRETE);
+        // Primary avenues use a 7-block two-lane carriageway sized for player-scale combat,
+        // with compact one-block curbs and one-block pedestrian edges on each side.
+        box(-3, 0, -224, 3, 0, 223, Material.BLACK_CONCRETE);
+        box(-224, 0, -3, 223, 0, 3, Material.BLACK_CONCRETE);
+        box(-4, 0, -224, -4, 0, 223, Material.SMOOTH_STONE);
+        box(4, 0, -224, 4, 0, 223, Material.SMOOTH_STONE);
+        box(-224, 0, -4, 223, 0, -4, Material.SMOOTH_STONE);
+        box(-224, 0, 4, 223, 0, 4, Material.SMOOTH_STONE);
+        box(-5, 0, -224, -5, 0, 223, Material.LIGHT_GRAY_CONCRETE);
+        box(5, 0, -224, 5, 0, 223, Material.LIGHT_GRAY_CONCRETE);
+        box(-224, 0, -5, 223, 0, -5, Material.LIGHT_GRAY_CONCRETE);
+        box(-224, 0, 5, 223, 0, 5, Material.LIGHT_GRAY_CONCRETE);
 
-        // District avenues separate the four quadrants without swallowing the lots.
+        // District avenues are narrowed to three carriageway blocks with compact two-block sidewalks.
         for (int axis : new int[]{-98, 98}) {
-            box(axis - 2, 0, -190, axis + 2, 0, 189, Material.GRAY_CONCRETE);
-            box(-190, 0, axis - 2, 189, 0, axis + 2, Material.GRAY_CONCRETE);
-            box(axis - 4, 0, -190, axis - 3, 0, 189, Material.SMOOTH_STONE);
-            box(axis + 3, 0, -190, axis + 4, 0, 189, Material.SMOOTH_STONE);
-            box(-190, 0, axis - 4, 189, 0, axis - 3, Material.SMOOTH_STONE);
-            box(-190, 0, axis + 3, 189, 0, axis + 4, Material.SMOOTH_STONE);
+            box(axis - 1, 0, -190, axis + 1, 0, 189, Material.GRAY_CONCRETE);
+            box(-190, 0, axis - 1, 189, 0, axis + 1, Material.GRAY_CONCRETE);
+            box(axis - 3, 0, -190, axis - 2, 0, 189, Material.SMOOTH_STONE);
+            box(axis + 2, 0, -190, axis + 3, 0, 189, Material.SMOOTH_STONE);
+            box(-190, 0, axis - 3, 189, 0, axis - 2, Material.SMOOTH_STONE);
+            box(-190, 0, axis + 2, 189, 0, axis + 3, Material.SMOOTH_STONE);
         }
 
         // Three-block local streets form a finer street mesh within each district.
@@ -180,59 +181,21 @@ final class CityBlueprint {
     }
 
     private void constructDistricts() {
-        // FINANCIAL / HERITAGE NORTH-WEST: sharply different towers, museum and street shops.
-        building("nw_finance_spire", -178, -178, -150, -150, 9, Style.OFFICE, Front.SOUTH, 0);
-        building("nw_city_museum", -144, -178, -112, -150, 3, Style.MUSEUM, Front.EAST, 2);
-        building("nw_roof_garden_flats", -178, -144, -150, -112, 5, Style.RESIDENTIAL, Front.NORTH, 1);
-        building("nw_arcade_market", -144, -144, -112, -112, 2, Style.MARKET, Front.WEST, 3);
+        // Stage 2: construct each facade/interior from the validated parcel dimensions.
+        for (CitySitePlan.Parcel parcel : CitySitePlan.parcels()) {
+            building(parcel);
+        }
+    }
 
-        // UNIVERSITY AND TRANSIT NORTH-CENTRE.
-        building("north_university", -88, -178, -54, -148, 4, Style.SCHOOL, Front.SOUTH, 2);
-        building("north_library", -50, -178, -16, -148, 5, Style.LIBRARY, Front.EAST, 1);
-        building("north_transit_exchange", 16, -178, 50, -148, 3, Style.TRANSIT, Front.WEST, 0);
-        building("north_research_lab", 54, -178, 88, -148, 4, Style.LAB, Front.SOUTH, 3);
-
-        // HEALTH AND BUSINESS NORTH-EAST.
-        building("ne_medical_tower", 110, -178, 144, -148, 7, Style.HOSPITAL, Front.WEST, 2);
-        building("ne_hotel_tower", 148, -178, 180, -148, 9, Style.HOTEL, Front.SOUTH, 1);
-        building("ne_fire_station", 110, -144, 144, -112, 3, Style.FIRE_STATION, Front.EAST, 0);
-        building("ne_residential", 148, -144, 180, -112, 6, Style.RESIDENTIAL, Front.WEST, 3);
-
-        // WEST MIDTOWN: cinema, food market, parking and police control.
-        building("west_cinema", -178, -88, -150, -56, 4, Style.CINEMA, Front.SOUTH, 3);
-        building("west_food_hall", -144, -88, -112, -56, 2, Style.MARKET, Front.EAST, 1);
-        building("west_parking_deck", -178, -50, -150, -16, 3, Style.PARKING, Front.NORTH, 2);
-        building("west_apartment", -144, -50, -112, -16, 5, Style.RESIDENTIAL, Front.WEST, 0);
-
-        // EAST MIDTOWN: glass offices, civic security and a layered shopping block.
-        building("east_office_tower", 110, -88, 144, -56, 8, Style.OFFICE, Front.WEST, 1);
-        building("east_hotel", 148, -88, 180, -56, 6, Style.HOTEL, Front.SOUTH, 0);
-        building("east_market_gallery", 110, -50, 144, -16, 3, Style.MARKET, Front.EAST, 2);
-        building("east_police_hq", 148, -50, 180, -16, 4, Style.POLICE, Front.NORTH, 3);
-
-        // SOUTH-WEST RESIDENTIAL QUARTER: a mansion, family flats and an arts venue.
-        building("sw_mansion", -178, 16, -150, 50, 3, Style.MANSION, Front.SOUTH, 0);
-        building("sw_residential_court", -144, 16, -112, 50, 4, Style.RESIDENTIAL, Front.EAST, 2);
-        building("sw_arts_house", -178, 54, -150, 88, 3, Style.CIVIC, Front.NORTH, 1);
-        building("sw_townhouse", -144, 54, -112, 88, 3, Style.RESIDENTIAL, Front.WEST, 3);
-
-        // SOUTH-CENTRE CULTURAL AND COMMERCIAL QUARTER.
-        building("south_civic_hall", -88, 16, -54, 50, 5, Style.CIVIC, Front.SOUTH, 1);
-        building("south_convention_hotel", -50, 16, -16, 50, 6, Style.HOTEL, Front.EAST, 2);
-        building("south_shopping_arcade", 16, 16, 50, 50, 3, Style.ARCADE, Front.WEST, 0);
-        building("south_residence", 54, 16, 88, 50, 6, Style.RESIDENTIAL, Front.NORTH, 3);
-        building("south_fire_station", -88, 54, -54, 88, 3, Style.FIRE_STATION, Front.EAST, 2);
-        building("south_restaurant", -50, 54, -16, 88, 2, Style.RESTAURANT, Front.SOUTH, 0);
-        building("south_tech_office", 16, 54, 50, 88, 7, Style.OFFICE, Front.WEST, 1);
-        building("south_apartment", 54, 54, 88, 88, 5, Style.RESIDENTIAL, Front.NORTH, 2);
-
-        // SOUTHERN EDGE DISTRICTS: varied lower-rise blocks facing the park/stadium.
-        building("southwest_clinic", -178, 110, -150, 144, 4, Style.HOSPITAL, Front.EAST, 1);
-        building("southwest_shops", -144, 110, -112, 144, 2, Style.MARKET, Front.SOUTH, 2);
-        building("south_campus_annex", -88, 110, -54, 144, 4, Style.SCHOOL, Front.NORTH, 0);
-        building("south_library_annex", -50, 110, -16, 144, 4, Style.LIBRARY, Front.WEST, 3);
-        building("southeast_research", 16, 110, 50, 144, 5, Style.LAB, Front.EAST, 2);
-        building("southeast_hotel", 54, 110, 88, 144, 6, Style.HOTEL, Front.SOUTH, 0);
+    private void building(CitySitePlan.Parcel parcel) {
+        int x1 = parcel.massX1();
+        int z1 = parcel.massZ1();
+        int x2 = parcel.massX2();
+        int z2 = parcel.massZ2();
+        Style style = Style.valueOf(parcel.style());
+        Front front = Front.valueOf(parcel.front());
+        building(parcel.id(), x1, z1, x2, z2, parcel.floors(), style, front, parcel.variant());
+        parcelLandscape(parcel, x1, z1, x2, z2, front, parcel.variant());
     }
 
     private void constructSpecialLandmarks() {
@@ -314,10 +277,21 @@ final class CityBlueprint {
                     box(lx, fy + 5, lz, lx + 1, fy + 5, lz + 1, Material.SEA_LANTERN);
             }
 
-            interiorFurniture(x1, z1, x2, z2, fy, style, floor, variant);
+            interiorFurniture(x1, z1, x2, z2, fy, style, floor, variant, front);
             if (style == Style.RESIDENTIAL && floor > 0 && floor % 2 == 1) {
-                balcony(x1 + 3, fy + 1, z1 - 1, x1 + 8, p.trim());
-                balcony(x2 - 9, fy + 1, z1 - 1, x2 - 4, p.trim());
+                boolean horizontal = front == Front.NORTH || front == Front.SOUTH;
+                int startA = horizontal ? x1 + 3 : z1 + 3;
+                int endA = horizontal ? x1 + 7 : z1 + 7;
+                int startB = horizontal ? x2 - 7 : z2 - 7;
+                int endB = horizontal ? x2 - 3 : z2 - 3;
+                int wall = switch (front) {
+                    case NORTH -> z1;
+                    case SOUTH -> z2;
+                    case WEST -> x1;
+                    case EAST -> x2;
+                };
+                balcony(startA, fy + 1, wall, endA, front, p.trim());
+                balcony(startB, fy + 1, wall, endB, front, p.trim());
             }
         }
 
@@ -351,10 +325,13 @@ final class CityBlueprint {
                     (x1 + x2) / 2 + 2, roof + 4, (z1 + z2) / 2 + 2, Material.SEA_LANTERN);
             }
             case 3 -> {
-                box(x1 + 5, roof + 1, z1 + 5, x1 + 11, roof + 3, z1 + 10, Material.IRON_BLOCK);
-                box(x2 - 11, roof + 1, z2 - 10, x2 - 5, roof + 3, z2 - 5, Material.IRON_BLOCK);
-                box(x1 + 6, roof + 4, z1 + 6, x1 + 10, roof + 4, z1 + 9, Material.COPPER_BLOCK);
-                box(x2 - 10, roof + 4, z2 - 9, x2 - 6, roof + 4, z2 - 6, Material.COPPER_BLOCK);
+                int midX = (x1 + x2) / 2;
+                int midZ = (z1 + z2) / 2;
+                // Two compact rooftop service units with a visible maintenance lane between them.
+                box(midX - 6, roof + 1, midZ - 3, midX - 3, roof + 3, midZ + 3, Material.IRON_BLOCK);
+                box(midX + 3, roof + 1, midZ - 3, midX + 6, roof + 3, midZ + 3, Material.IRON_BLOCK);
+                box(midX - 5, roof + 4, midZ - 2, midX - 4, roof + 4, midZ + 2, Material.COPPER_BLOCK);
+                box(midX + 4, roof + 4, midZ - 2, midX + 5, roof + 4, midZ + 2, Material.COPPER_BLOCK);
             }
             default -> {
                 box(x1 + 4, roof + 1, z1 + 4, x2 - 4, roof + 1, z2 - 4, Material.POLISHED_DEEPSLATE);
@@ -381,20 +358,59 @@ final class CityBlueprint {
                 box(mid, roof + 8, (z1 + z2) / 2, mid, roof + 8, (z1 + z2) / 2, Material.GOLD_BLOCK);
             }
             case FIRE_STATION -> {
-                for (int bay = 0; bay < 2; bay++) {
-                    int bx = x1 + 5 + bay * 12;
-                    box(bx, 1, z1, bx + 8, 4, z1, Material.TINTED_GLASS);
-                    box(bx + 1, 5, z1, bx + 7, 5, z1, Material.RED_CONCRETE);
+                // One human-scale apparatus bay follows the parcel's actual street-facing side.
+                int midX = (x1 + x2) / 2;
+                int midZ = (z1 + z2) / 2;
+                switch (front) {
+                    case NORTH -> {
+                        box(midX - 4, 1, z1, midX + 4, 4, z1, Material.TINTED_GLASS);
+                        box(midX - 4, 5, z1, midX + 4, 5, z1, Material.RED_CONCRETE);
+                    }
+                    case SOUTH -> {
+                        box(midX - 4, 1, z2, midX + 4, 4, z2, Material.TINTED_GLASS);
+                        box(midX - 4, 5, z2, midX + 4, 5, z2, Material.RED_CONCRETE);
+                    }
+                    case WEST -> {
+                        box(x1, 1, midZ - 4, x1, 4, midZ + 4, Material.TINTED_GLASS);
+                        box(x1, 5, midZ - 4, x1, 5, midZ + 4, Material.RED_CONCRETE);
+                    }
+                    case EAST -> {
+                        box(x2, 1, midZ - 4, x2, 4, midZ + 4, Material.TINTED_GLASS);
+                        box(x2, 5, midZ - 4, x2, 5, midZ + 4, Material.RED_CONCRETE);
+                    }
                 }
-                box((x1 + x2) / 2 - 2, roof + 2, (z1 + z2) / 2 - 2,
-                    (x1 + x2) / 2 + 2, roof + 5, (z1 + z2) / 2 + 2, Material.RED_CONCRETE);
+                box(midX - 2, roof + 2, midZ - 2, midX + 2, roof + 5, midZ + 2, Material.RED_CONCRETE);
             }
             case CINEMA, ARCADE -> {
-                int mid = (x1 + x2) / 2;
-                box(mid - 8, 3, z1, mid + 8, 5, z1, Material.BLACK_CONCRETE);
-                box(mid - 7, 4, z1, mid + 7, 4, z1, p.sign());
-                for (int bulb = -6; bulb <= 6; bulb += 3)
-                    box(mid + bulb, 6, z1, mid + bulb, 6, z1, Material.SEA_LANTERN);
+                int midX = (x1 + x2) / 2;
+                int midZ = (z1 + z2) / 2;
+                // Large marquee is mounted on the actual street-facing elevation.
+                switch (front) {
+                    case NORTH -> {
+                        box(midX - 8, 3, z1, midX + 8, 5, z1, Material.BLACK_CONCRETE);
+                        box(midX - 7, 4, z1, midX + 7, 4, z1, p.sign());
+                        for (int bulb = -6; bulb <= 6; bulb += 3)
+                            box(midX + bulb, 6, z1, midX + bulb, 6, z1, Material.SEA_LANTERN);
+                    }
+                    case SOUTH -> {
+                        box(midX - 8, 3, z2, midX + 8, 5, z2, Material.BLACK_CONCRETE);
+                        box(midX - 7, 4, z2, midX + 7, 4, z2, p.sign());
+                        for (int bulb = -6; bulb <= 6; bulb += 3)
+                            box(midX + bulb, 6, z2, midX + bulb, 6, z2, Material.SEA_LANTERN);
+                    }
+                    case WEST -> {
+                        box(x1, 3, midZ - 8, x1, 5, midZ + 8, Material.BLACK_CONCRETE);
+                        box(x1, 4, midZ - 7, x1, 4, midZ + 7, p.sign());
+                        for (int bulb = -6; bulb <= 6; bulb += 3)
+                            box(x1, 6, midZ + bulb, x1, 6, midZ + bulb, Material.SEA_LANTERN);
+                    }
+                    case EAST -> {
+                        box(x2, 3, midZ - 8, x2, 5, midZ + 8, Material.BLACK_CONCRETE);
+                        box(x2, 4, midZ - 7, x2, 4, midZ + 7, p.sign());
+                        for (int bulb = -6; bulb <= 6; bulb += 3)
+                            box(x2, 6, midZ + bulb, x2, 6, midZ + bulb, Material.SEA_LANTERN);
+                    }
+                }
             }
             case TRANSIT -> {
                 box(x1 + 4, roof + 1, z1 + 4, x2 - 4, roof + 4, z2 - 4, Material.LIGHT_BLUE_STAINED_GLASS);
@@ -419,6 +435,30 @@ final class CityBlueprint {
         entrance(x1, z1, x2, z2, front, p, style);
         stairwell(x1, z1, x2, z2, floors);
         facadeSign(x1, z1, x2, z2, front, p.sign(), variant);
+    }
+
+    private void parcelLandscape(CitySitePlan.Parcel parcel,
+                                 int x1, int z1, int x2, int z2, Front front, int variant) {
+        // Stage 3: give each compact building a readable entrance court and planted side margins.
+        int midX = (x1 + x2) / 2;
+        int midZ = (z1 + z2) / 2;
+        switch (front) {
+            case NORTH -> box(midX - 1, 0, parcel.lotZ1() + 1, midX + 1, 0, z1 - 1, Material.POLISHED_ANDESITE);
+            case SOUTH -> box(midX - 1, 0, z2 + 1, midX + 1, 0, parcel.lotZ2() - 1, Material.POLISHED_ANDESITE);
+            case WEST -> box(parcel.lotX1() + 1, 0, midZ - 1, x1 - 1, 0, midZ + 1, Material.POLISHED_ANDESITE);
+            case EAST -> box(x2 + 1, 0, midZ - 1, parcel.lotX2() - 1, 0, midZ + 1, Material.POLISHED_ANDESITE);
+        }
+        gardenPocket(parcel.lotX1() + 1, parcel.lotZ1() + 1, variant);
+        gardenPocket(parcel.lotX2() - 3, parcel.lotZ1() + 1, variant + 1);
+        gardenPocket(parcel.lotX1() + 1, parcel.lotZ2() - 3, variant + 2);
+        gardenPocket(parcel.lotX2() - 3, parcel.lotZ2() - 3, variant + 3);
+    }
+
+    private void gardenPocket(int x, int z, int variant) {
+        box(x, 0, z, x + 2, 0, z + 2, Material.MOSS_BLOCK);
+        box(x + 1, 1, z + 1, x + 1, 2, z + 1, variant % 2 == 0
+            ? Material.AZALEA_LEAVES : Material.FLOWERING_AZALEA_LEAVES);
+        box(x, 1, z + 1, x, 1, z + 1, Material.SEA_LANTERN);
     }
 
     private Palette palette(Style style) {
@@ -470,8 +510,25 @@ final class CityBlueprint {
             }
         }
         if (style == Style.MARKET || style == Style.RESTAURANT || style == Style.ARCADE) {
-            box(midX - 6, 5, z1, midX + 6, 5, z1, Material.BLACK_CONCRETE);
-            box(midX - 5, 6, z1, midX + 5, 6, z1, p.sign());
+            // Storefront canopy and sign use the same compass side as the main entrance.
+            switch (front) {
+                case NORTH -> {
+                    box(midX - 6, 5, z1, midX + 6, 5, z1 + 1, Material.BLACK_CONCRETE);
+                    box(midX - 5, 6, z1, midX + 5, 6, z1, p.sign());
+                }
+                case SOUTH -> {
+                    box(midX - 6, 5, z2 - 1, midX + 6, 5, z2, Material.BLACK_CONCRETE);
+                    box(midX - 5, 6, z2, midX + 5, 6, z2, p.sign());
+                }
+                case WEST -> {
+                    box(x1, 5, midZ - 6, x1 + 1, 5, midZ + 6, Material.BLACK_CONCRETE);
+                    box(x1, 6, midZ - 5, x1, 6, midZ + 5, p.sign());
+                }
+                case EAST -> {
+                    box(x2 - 1, 5, midZ - 6, x2, 5, midZ + 6, Material.BLACK_CONCRETE);
+                    box(x2, 6, midZ - 5, x2, 6, midZ + 5, p.sign());
+                }
+            }
         }
     }
 
@@ -514,172 +571,249 @@ final class CityBlueprint {
         box(sx + 1, 1, sz - 1, sx + 1, floors * 6 - 1, sz + 1, Material.IRON_BARS);
     }
 
-    private void interiorFurniture(int x1, int z1, int x2, int z2, int y, Style style, int floor, int variant) {
-        int midX = (x1 + x2) / 2;
-        int midZ = (z1 + z2) / 2;
-        Material table = (style == Style.MANSION || style == Style.HOTEL || style == Style.RESTAURANT)
-            ? Material.DARK_OAK_PLANKS : Material.SMOOTH_STONE;
+    /**
+     * Places furniture in a local room coordinate system where v=1 is always
+     * the street-facing entrance wall. This prevents rotated parcels from
+     * receiving desks, screens and beds on the wrong side of the room.
+     */
+    private void roomBox(int x1, int z1, int x2, int z2, Front front,
+                         int u1, int v1, int u2, int v2, int y1, int y2, Material material) {
+        int[][] points = {
+            roomPoint(x1, z1, x2, z2, front, u1, v1),
+            roomPoint(x1, z1, x2, z2, front, u2, v1),
+            roomPoint(x1, z1, x2, z2, front, u1, v2),
+            roomPoint(x1, z1, x2, z2, front, u2, v2)
+        };
+        int minX = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE;
+        int maxX = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
+        for (int[] point : points) {
+            minX = Math.min(minX, point[0]); maxX = Math.max(maxX, point[0]);
+            minZ = Math.min(minZ, point[1]); maxZ = Math.max(maxZ, point[1]);
+        }
+        box(minX, y1, minZ, maxX, y2, maxZ, material);
+    }
 
-        if (floor == 0 && style == Style.TRANSIT) {
-            // A proper station ticket counter, ticket terminals and separate waiting benches.
-            box(x1 + 5, y + 1, z1 + 7, x2 - 5, y + 1, z1 + 8, Material.DARK_OAK_PLANKS);
-            box(x1 + 5, y + 2, z1 + 7, x2 - 5, y + 2, z1 + 8, Material.SMOOTH_QUARTZ);
-            for (int terminal = x1 + 8; terminal < x2 - 5; terminal += 8) {
-                box(terminal, y + 3, z1 + 7, terminal + 1, y + 3, z1 + 7, Material.BLACK_CONCRETE);
-                box(terminal, y + 3, z1 + 8, terminal + 1, y + 3, z1 + 8, Material.CYAN_STAINED_GLASS);
-            }
-            box(x1 + 5, y + 1, z2 - 8, x1 + 12, y + 1, z2 - 7, Material.SPRUCE_PLANKS);
-            box(x2 - 12, y + 1, z2 - 8, x2 - 5, y + 1, z2 - 7, Material.SPRUCE_PLANKS);
-            box(x1 + 5, y + 2, z2 - 8, x1 + 12, y + 2, z2 - 8, Material.GRAY_CARPET);
-            box(x2 - 12, y + 2, z2 - 8, x2 - 5, y + 2, z2 - 8, Material.GRAY_CARPET);
-            return;
+    private int[] roomPoint(int x1, int z1, int x2, int z2, Front front, int u, int v) {
+        return switch (front) {
+            case NORTH -> new int[]{x1 + u, z1 + v};
+            case SOUTH -> new int[]{x2 - u, z2 - v};
+            case WEST -> new int[]{x1 + v, z2 - u};
+            case EAST -> new int[]{x2 - v, z1 + u};
+        };
+    }
+
+    /**
+     * Rebuilds the room dressing around a consistent entrance-to-back axis.
+     * Furniture stays against room edges and preserves a clear central route.
+     */
+    private void interiorFurniture(int x1, int z1, int x2, int z2,
+                                   int y, Style style, int floor, int variant, Front front) {
+        int width = (front == Front.NORTH || front == Front.SOUTH ? x2 - x1 : z2 - z1) - 2;
+        int depth = (front == Front.NORTH || front == Front.SOUTH ? z2 - z1 : x2 - x1) - 2;
+        int mid = width / 2;
+        Material wood = (style == Style.HOTEL || style == Style.MANSION || style == Style.RESTAURANT)
+            ? Material.DARK_OAK_PLANKS : Material.SPRUCE_PLANKS;
+
+        // First-floor public rooms receive a visible threshold, reception point and seating.
+        if (floor == 0 && (style == Style.TRANSIT || style == Style.HOSPITAL || style == Style.CIVIC
+                || style == Style.MUSEUM || style == Style.POLICE)) {
+            roomBox(x1,z1,x2,z2,front, mid-4,3, mid+4,4, y+1,y+1, Material.DARK_OAK_PLANKS);
+            roomBox(x1,z1,x2,z2,front, mid-3,3, mid+3,3, y+2,y+3, Material.SMOOTH_QUARTZ);
+            roomBox(x1,z1,x2,z2,front, 2,depth-5, 5,depth-4, y+1,y+1, wood);
+            roomBox(x1,z1,x2,z2,front, width-5,depth-5, width-2,depth-4, y+1,y+1, wood);
+            roomBox(x1,z1,x2,z2,front, 2,depth-6, 5,depth-6, y+2,y+2, Material.GRAY_CARPET);
+            roomBox(x1,z1,x2,z2,front, width-5,depth-6, width-2,depth-6, y+2,y+2, Material.GRAY_CARPET);
         }
 
         switch (style) {
             case SCHOOL -> {
-                // Classroom rows, teacher's desk and a full-width chalkboard.
-                for (int row = 0; row < 3; row++) {
-                    int rz = z1 + 8 + row * 5;
-                    box(x1 + 9, y + 1, rz, x1 + 13, y + 1, rz + 1, Material.OAK_PLANKS);
-                    box(x1 + 10, y + 2, rz, x1 + 12, y + 2, rz, Material.BOOKSHELF);
-                    box(x1 + 17, y + 1, rz, x1 + 21, y + 1, rz + 1, Material.OAK_PLANKS);
-                    box(x1 + 18, y + 2, rz, x1 + 20, y + 2, rz, Material.BOOKSHELF);
+                // Two desk banks face a board at the rear; a broad centre aisle remains open.
+                for (int row=0; row<2; row++) {
+                    int v=7+row*5;
+                    roomBox(x1,z1,x2,z2,front,2,v,5,v+1,y+1,y+1,Material.OAK_PLANKS);
+                    roomBox(x1,z1,x2,z2,front,width-5,v,width-2,v+1,y+1,y+1,Material.OAK_PLANKS);
+                    roomBox(x1,z1,x2,z2,front,3,v,4,v,y+2,y+2,Material.BOOKSHELF);
+                    roomBox(x1,z1,x2,z2,front,width-4,v,width-3,v,y+2,y+2,Material.BOOKSHELF);
                 }
-                box(x1 + 9, y + 1, z2 - 4, x2 - 4, y + 1, z2 - 3, Material.SPRUCE_PLANKS);
-                box(x1 + 9, y + 2, z2 - 3, x2 - 4, y + 3, z2 - 3, Material.BLACK_CONCRETE);
-                box(midX - 2, y + 1, z1 + 4, midX + 2, y + 1, z1 + 6, Material.DARK_OAK_PLANKS);
+                roomBox(x1,z1,x2,z2,front,mid-4,depth-5,mid+4,depth-5,y+1,y+3,Material.BLACK_CONCRETE);
+                roomBox(x1,z1,x2,z2,front,mid-2,3,mid+2,4,y+1,y+1,wood);
             }
             case LIBRARY -> {
-                // Tall book stacks leave a clear central reading aisle.
-                box(x1 + 8, y + 1, z1 + 7, x1 + 10, y + 3, z2 - 9, Material.BOOKSHELF);
-                box(x2 - 10, y + 1, z1 + 7, x2 - 8, y + 3, z2 - 9, Material.BOOKSHELF);
-                for (int z = z1 + 10; z < z2 - 10; z += 8) {
-                    box(x1 + 13, y + 1, z, x1 + 19, y + 1, z + 1, Material.DARK_OAK_PLANKS);
-                    box(x1 + 15, y + 2, z, x1 + 17, y + 2, z, Material.SEA_LANTERN);
-                }
-                box(midX - 3, y + 1, z1 + 4, midX + 3, y + 1, z1 + 5, Material.SPRUCE_PLANKS);
+                roomBox(x1,z1,x2,z2,front,2,6,3,depth-5,y+1,y+3,Material.BOOKSHELF);
+                roomBox(x1,z1,x2,z2,front,width-3,6,width-2,depth-5,y+1,y+3,Material.BOOKSHELF);
+                roomBox(x1,z1,x2,z2,front,mid-3,mid-1,mid+3,mid+1,y+1,y+1,wood);
+                roomBox(x1,z1,x2,z2,front,mid-1,mid,mid+1,mid,y+2,y+2,Material.LANTERN);
             }
             case HOSPITAL -> {
-                // Nurse station and separated patient beds.
-                box(x1 + 9, y + 1, z1 + 6, x2 - 4, y + 1, z1 + 8, Material.SMOOTH_QUARTZ);
-                box(x1 + 12, y + 2, z1 + 6, x1 + 14, y + 3, z1 + 6, Material.CYAN_STAINED_GLASS);
-                for (int bay = 0; bay < 2; bay++) {
-                    int bx = x1 + 10 + bay * 10;
-                    box(bx, y + 1, z2 - 10, bx + 4, y + 1, z2 - 7, Material.WHITE_WOOL);
-                    box(bx, y + 2, z2 - 10, bx + 4, y + 2, z2 - 10, Material.LIGHT_BLUE_WOOL);
-                    box(bx + 1, y + 3, z2 - 9, bx + 3, y + 3, z2 - 8, Material.WHITE_CARPET);
+                roomBox(x1,z1,x2,z2,front,mid-4,3,mid+4,4,y+1,y+2,Material.WHITE_CONCRETE);
+                for (int side : new int[]{2,width-5}) {
+                    roomBox(x1,z1,x2,z2,front,side,depth-8,side+3,depth-5,y+1,y+1,Material.WHITE_WOOL);
+                    roomBox(x1,z1,x2,z2,front,side,depth-8,side+3,depth-8,y+2,y+2,Material.LIGHT_BLUE_WOOL);
+                    roomBox(x1,z1,x2,z2,front,side+1,depth-4,side+2,depth-4,y+1,y+2,Material.IRON_BLOCK);
                 }
             }
             case CINEMA -> {
-                // Projection screen and multiple rows of red theatre seats.
-                box(x1 + 9, y + 2, z2 - 3, x2 - 4, y + 4, z2 - 3, Material.WHITE_CONCRETE);
-                for (int row = 0; row < 3; row++) {
-                    int rz = z1 + 8 + row * 5;
-                    for (int seat = x1 + 10; seat < x2 - 5; seat += 5) {
-                        box(seat, y + 1, rz, seat + 2, y + 1, rz + 1, Material.RED_WOOL);
-                        box(seat, y + 2, rz, seat + 2, y + 2, rz, Material.RED_CONCRETE);
-                    }
+                roomBox(x1,z1,x2,z2,front,3,depth-4,width-3,depth-4,y+2,y+4,Material.WHITE_CONCRETE);
+                for(int row=0;row<3;row++) {
+                    int v=7+row*3;
+                    roomBox(x1,z1,x2,z2,front,mid-5,v,mid-3,v+1,y+1,y+2,Material.RED_WOOL);
+                    roomBox(x1,z1,x2,z2,front,mid+3,v,mid+5,v+1,y+1,y+2,Material.RED_WOOL);
                 }
-                box(midX - 2, y + 1, z1 + 4, midX + 2, y + 1, z1 + 5, Material.POLISHED_BASALT);
             }
-            case RESTAURANT, MARKET -> {
-                // Counter, food display cases and small dining tables.
-                box(x1 + 9, y + 1, z1 + 6, x2 - 4, y + 1, z1 + 8, Material.DARK_OAK_PLANKS);
-                box(x1 + 9, y + 2, z1 + 6, x2 - 4, y + 2, z1 + 8, Material.SMOOTH_QUARTZ);
-                box(x1 + 11, y + 3, z1 + 6, x2 - 6, y + 3, z1 + 6, Material.ORANGE_STAINED_GLASS);
-                for (int row = 0; row < 2; row++) {
-                    int rz = z1 + 13 + row * 7;
-                    for (int tx = x1 + 10; tx < x2 - 7; tx += 9) {
-                        box(tx, y + 1, rz, tx + 4, y + 1, rz + 2, table);
-                        box(tx + 1, y + 2, rz + 1, tx + 3, y + 2, rz + 1, Material.SEA_LANTERN);
-                    }
+            case MARKET -> {
+                roomBox(x1,z1,x2,z2,front,mid-5,4,mid+5,5,y+1,y+2,Material.DARK_OAK_PLANKS);
+                roomBox(x1,z1,x2,z2,front,mid-4,5,mid+4,5,y+3,y+3,Material.ORANGE_STAINED_GLASS);
+                for (int shelf : new int[]{2,width-4})
+                    roomBox(x1,z1,x2,z2,front,shelf,8,shelf+1,depth-6,y+1,y+3,Material.BOOKSHELF);
+                roomBox(x1,z1,x2,z2,front,mid-1,4,mid+1,4,y+3,y+3,Material.GOLD_BLOCK);
+            }
+            case RESTAURANT -> {
+                roomBox(x1,z1,x2,z2,front,mid-5,4,mid+5,5,y+1,y+2,Material.DARK_OAK_PLANKS);
+                roomBox(x1,z1,x2,z2,front,mid-4,5,mid+4,5,y+3,y+3,Material.ORANGE_STAINED_GLASS);
+                for (int table : new int[]{4,width-7}) {
+                    roomBox(x1,z1,x2,z2,front,table,depth-8,table+3,depth-6,y+1,y+1,Material.SPRUCE_PLANKS);
+                    roomBox(x1,z1,x2,z2,front,table+1,depth-7,table+2,depth-7,y+2,y+2,Material.SEA_LANTERN);
                 }
             }
             case ARCADE -> {
-                // Arcade cabinets with alternating bright screens.
-                for (int cabinet = 0; cabinet < 3; cabinet++) {
-                    int cx = x1 + 9 + cabinet * 7;
-                    box(cx, y + 1, z1 + 7, cx + 3, y + 3, z1 + 9, Material.BLACK_CONCRETE);
-                    box(cx + 1, y + 2, z1 + 7, cx + 2, y + 2, z1 + 7,
-                        cabinet % 2 == 0 ? Material.MAGENTA_CONCRETE : Material.CYAN_CONCRETE);
-                    box(cx + 1, y + 1, z1 + 10, cx + 2, y + 1, z1 + 10, Material.YELLOW_CONCRETE);
+                for(int v : new int[]{6,depth-8}) {
+                    roomBox(x1,z1,x2,z2,front,2,v,3,v+1,y+1,y+3,Material.BLACK_CONCRETE);
+                    roomBox(x1,z1,x2,z2,front,2,v,2,v,y+2,y+2,Material.MAGENTA_CONCRETE);
+                    roomBox(x1,z1,x2,z2,front,width-3,v,width-2,v+1,y+1,y+3,Material.BLACK_CONCRETE);
+                    roomBox(x1,z1,x2,z2,front,width-2,v,width-2,v,y+2,y+2,Material.CYAN_CONCRETE);
                 }
-                box(x1 + 10, y + 1, z2 - 9, x2 - 5, y + 1, z2 - 7, Material.PURPLE_CARPET);
+                roomBox(x1,z1,x2,z2,front,mid-3,mid-1,mid+3,mid+1,y+1,y+1,Material.PURPLE_CARPET);
             }
             case POLICE -> {
-                // Dispatch desk, evidence shelves and a guarded holding bay.
-                box(x1 + 9, y + 1, z1 + 7, x2 - 5, y + 1, z1 + 8, Material.POLISHED_DEEPSLATE);
-                box(x1 + 9, y + 2, z1 + 7, x2 - 5, y + 2, z1 + 8, Material.SMOOTH_QUARTZ);
-                box(x1 + 10, y + 1, z2 - 10, x1 + 16, y + 2, z2 - 10, Material.IRON_BARS);
-                box(x1 + 16, y + 1, z2 - 10, x1 + 16, y + 2, z2 - 6, Material.IRON_BARS);
-                box(x1 + 10, y + 1, z2 - 6, x1 + 16, y + 2, z2 - 6, Material.IRON_BARS);
-                box(x2 - 9, y + 1, z2 - 10, x2 - 5, y + 3, z2 - 9, Material.BOOKSHELF);
+                roomBox(x1,z1,x2,z2,front,3,4,width-3,5,y+1,y+2,Material.POLISHED_DEEPSLATE);
+                roomBox(x1,z1,x2,z2,front,3,depth-7,5,depth-7,y+1,y+3,Material.BOOKSHELF);
+                roomBox(x1,z1,x2,z2,front,width-6,depth-8,width-3,depth-8,y+1,y+2,Material.IRON_BARS);
+                roomBox(x1,z1,x2,z2,front,width-6,depth-8,width-6,depth-5,y+1,y+2,Material.IRON_BARS);
             }
             case FIRE_STATION -> {
-                // Equipment lockers and a wide apparatus bay.
-                box(x1 + 9, y + 1, z1 + 6, x2 - 4, y + 1, z1 + 10, Material.RED_CONCRETE);
-                box(x1 + 9, y + 2, z1 + 6, x2 - 4, y + 2, z1 + 10, Material.TINTED_GLASS);
-                for (int locker = x1 + 10; locker < x2 - 6; locker += 5)
-                    box(locker, y + 1, z2 - 9, locker + 2, y + 3, z2 - 8, Material.IRON_BLOCK);
+                roomBox(x1,z1,x2,z2,front,mid-3,4,mid+3,7,y+1,y+2,Material.RED_CONCRETE);
+                for(int i=0;i<3;i++) roomBox(x1,z1,x2,z2,front,2+i*2,depth-7,3+i*2,depth-7,y+1,y+3,Material.IRON_BLOCK);
             }
             case LAB -> {
-                // Lab benches with copper equipment and glass sample cabinets.
-                for (int bench = 0; bench < 3; bench++) {
-                    int bz = z1 + 8 + bench * 6;
-                    box(x1 + 9, y + 1, bz, x2 - 5, y + 1, bz + 2, Material.IRON_BLOCK);
-                    box(x1 + 12, y + 2, bz, x1 + 15, y + 2, bz + 2, Material.COPPER_BLOCK);
-                    box(x2 - 10, y + 2, bz, x2 - 7, y + 3, bz + 2, Material.LIGHT_BLUE_STAINED_GLASS);
-                }
+                roomBox(x1,z1,x2,z2,front,3,6,width-3,7,y+1,y+1,Material.IRON_BLOCK);
+                roomBox(x1,z1,x2,z2,front,mid-2,6,mid+2,7,y+2,y+3,Material.COPPER_BLOCK);
+                roomBox(x1,z1,x2,z2,front,3,depth-8,width-3,depth-7,y+1,y+1,Material.IRON_BLOCK);
+                roomBox(x1,z1,x2,z2,front,width-5,depth-8,width-3,depth-7,y+2,y+3,Material.LIGHT_BLUE_STAINED_GLASS);
             }
-            case MUSEUM, CIVIC -> {
-                // Display pedestals, sculpture plinths and a central information desk.
-                for (int display = 0; display < 3; display++) {
-                    int dx = x1 + 10 + display * 7;
-                    box(dx, y + 1, z1 + 9, dx + 3, y + 1, z1 + 12, Material.POLISHED_ANDESITE);
-                    box(dx + 1, y + 2, z1 + 10, dx + 2, y + 3, z1 + 11,
-                        display % 2 == 0 ? Material.AMETHYST_BLOCK : Material.GOLD_BLOCK);
-                }
-                box(midX - 5, y + 1, z2 - 8, midX + 5, y + 1, z2 - 6, Material.SPRUCE_PLANKS);
+            case MUSEUM -> {
+                roomBox(x1,z1,x2,z2,front,3,mid-1,5,mid+1,y+1,y+2,Material.GOLD_BLOCK);
+                roomBox(x1,z1,x2,z2,front,mid-1,mid-1,mid+1,mid+1,y+1,y+2,Material.AMETHYST_BLOCK);
+                roomBox(x1,z1,x2,z2,front,width-5,mid-1,width-3,mid+1,y+1,y+2,Material.QUARTZ_PILLAR);
+                roomBox(x1,z1,x2,z2,front,mid-3,3,mid+3,4,y+1,y+1,Material.DARK_OAK_PLANKS);
             }
-            case HOTEL, MANSION -> {
-                // Guest suites and lounge seating.
-                for (int suite = 0; suite < 2; suite++) {
-                    int sx = x1 + 10 + suite * 9;
-                    box(sx, y + 1, z1 + 8, sx + 5, y + 1, z1 + 12, Material.DARK_OAK_PLANKS);
-                    box(sx + 1, y + 2, z1 + 9, sx + 4, y + 2, z1 + 11, Material.WHITE_WOOL);
-                    box(sx + 1, y + 3, z1 + 9, sx + 4, y + 3, z1 + 9, Material.LIGHT_BLUE_WOOL);
+            case CIVIC -> {
+                roomBox(x1,z1,x2,z2,front,mid-5,4,mid+5,5,y+1,y+2,Material.POLISHED_DEEPSLATE);
+                roomBox(x1,z1,x2,z2,front,mid-3,4,mid+3,4,y+3,y+3,Material.GOLD_BLOCK);
+                for (int row=0;row<2;row++) {
+                    int v=depth-9+row*3;
+                    roomBox(x1,z1,x2,z2,front,3,v,6,v+1,y+1,y+1,Material.SPRUCE_PLANKS);
+                    roomBox(x1,z1,x2,z2,front,width-7,v,width-4,v+1,y+1,y+1,Material.SPRUCE_PLANKS);
                 }
-                box(midX - 5, y + 1, z2 - 8, midX + 5, y + 1, z2 - 7, Material.DARK_OAK_PLANKS);
-                box(midX - 4, y + 2, z2 - 8, midX + 4, y + 2, z2 - 8, Material.RED_WOOL);
+                roomBox(x1,z1,x2,z2,front,mid-1,depth-5,mid+1,depth-4,y+1,y+2,Material.QUARTZ_PILLAR);
             }
-            default -> {
-                // Office and residential floors use desks, bookcases and lounge areas.
-                if (floor == 0) {
-                    box(midX - 5, y + 1, midZ - 5, midX + 5, y + 1, midZ - 4, table);
-                    box(midX - 4, y + 2, midZ - 5, midX + 4, y + 2, midZ - 5, Material.SEA_LANTERN);
-                    box(midX - 8, y + 1, midZ + 5, midX + 8, y + 1, midZ + 6, Material.SPRUCE_PLANKS);
-                } else if (floor % 2 == 1) {
-                    for (int lane = x1 + 10; lane < x2 - 7; lane += 9) {
-                        box(lane, y + 1, z1 + 7, lane + 3, y + 1, z1 + 9, table);
-                        box(lane + 1, y + 2, z1 + 7, lane + 2, y + 2, z1 + 8, Material.BOOKSHELF);
+            case HOTEL -> {
+                for(int side : new int[]{3,width-6}) {
+                    roomBox(x1,z1,x2,z2,front,side,depth-8,side+3,depth-5,y+1,y+1,Material.WHITE_WOOL);
+                    roomBox(x1,z1,x2,z2,front,side,depth-8,side+3,depth-8,y+2,y+2,Material.RED_CARPET);
+                    roomBox(x1,z1,x2,z2,front,side+1,depth-4,side+2,depth-4,y+1,y+2,Material.SPRUCE_PLANKS);
+                }
+                roomBox(x1,z1,x2,z2,front,mid-3,5,mid+3,6,y+1,y+1,Material.DARK_OAK_PLANKS);
+                roomBox(x1,z1,x2,z2,front,mid-2,5,mid+2,5,y+2,y+2,Material.SMOOTH_QUARTZ);
+            }
+            case MANSION -> {
+                roomBox(x1,z1,x2,z2,front,mid-6,mid-1,mid+6,mid+1,y+1,y+1,Material.DARK_OAK_PLANKS);
+                for (int chair : new int[]{mid-5,mid-2,mid+2,mid+5}) {
+                    roomBox(x1,z1,x2,z2,front,chair,mid-3,chair,mid-3,y+1,y+1,Material.SPRUCE_PLANKS);
+                    roomBox(x1,z1,x2,z2,front,chair,mid+3,chair,mid+3,y+1,y+1,Material.SPRUCE_PLANKS);
+                }
+                roomBox(x1,z1,x2,z2,front,mid-3,depth-5,mid+3,depth-5,y+1,y+3,Material.BRICKS);
+                roomBox(x1,z1,x2,z2,front,mid-1,depth-6,mid+1,depth-6,y+2,y+2,Material.MAGMA_BLOCK);
+                roomBox(x1,z1,x2,z2,front,3,4,6,6,y+1,y+1,Material.RED_CARPET);
+                roomBox(x1,z1,x2,z2,front,width-7,4,width-4,6,y+1,y+1,Material.RED_CARPET);
+            }
+            case OFFICE -> {
+                for (int row=0;row<2;row++) {
+                    int v=7+row*5;
+                    roomBox(x1,z1,x2,z2,front,2,v,6,v+1,y+1,y+1,Material.DARK_OAK_PLANKS);
+                    roomBox(x1,z1,x2,z2,front,width-7,v,width-3,v+1,y+1,y+1,Material.DARK_OAK_PLANKS);
+                    roomBox(x1,z1,x2,z2,front,3,v,5,v,y+2,y+2,Material.BLACK_CONCRETE);
+                    roomBox(x1,z1,x2,z2,front,width-6,v,width-4,v,y+2,y+2,Material.BLACK_CONCRETE);
+                }
+                roomBox(x1,z1,x2,z2,front,mid-3,depth-5,mid+3,depth-4,y+1,y+1,Material.SPRUCE_PLANKS);
+            }
+            case PARKING -> {
+                roomBox(x1,z1,x2,z2,front,mid-1,4,mid+1,depth-4,y+1,y+1,Material.YELLOW_CONCRETE);
+                for (int bay : new int[]{2,width-6}) {
+                    for (int v=5;v<depth-5;v+=5) {
+                        roomBox(x1,z1,x2,z2,front,bay,v,bay+3,v+3,y+1,y+1,Material.LIGHT_GRAY_CONCRETE);
+                        roomBox(x1,z1,x2,z2,front,bay,v,bay,v+3,y+2,y+3,Material.IRON_BLOCK);
                     }
-                } else {
-                    box(x1 + 8, y + 1, z2 - 10, x1 + 13, y + 1, z2 - 8, Material.DARK_OAK_PLANKS);
-                    box(x2 - 13, y + 1, z1 + 8, x2 - 8, y + 1, z1 + 10, Material.SMOOTH_STONE_SLAB);
-                    box(midX - 1, y + 1, midZ - 1, midX + 1, y + 1, midZ + 1,
-                        variant % 2 == 0 ? Material.CYAN_CONCRETE : Material.LIME_CONCRETE);
                 }
             }
+            case RESIDENTIAL -> {
+                roomBox(x1,z1,x2,z2,front,2,4,6,5,y+1,y+1,Material.DARK_OAK_PLANKS);
+                roomBox(x1,z1,x2,z2,front,3,4,5,4,y+2,y+2,Material.SMOOTH_QUARTZ);
+                roomBox(x1,z1,x2,z2,front,2,depth-7,4,depth-5,y+1,y+1,Material.WHITE_WOOL);
+                roomBox(x1,z1,x2,z2,front,2,depth-7,4,depth-7,y+2,y+2,Material.LIGHT_BLUE_WOOL);
+                roomBox(x1,z1,x2,z2,front,width-5,depth-7,width-3,depth-5,y+1,y+1,Material.WHITE_WOOL);
+                roomBox(x1,z1,x2,z2,front,width-5,depth-7,width-3,depth-7,y+2,y+2,Material.LIGHT_BLUE_WOOL);
+                roomBox(x1,z1,x2,z2,front,mid-2,depth/2-1,mid+2,depth/2,y+1,y+1,Material.SPRUCE_PLANKS);
+                roomBox(x1,z1,x2,z2,front,mid-1,depth/2-1,mid+1,depth/2-1,y+2,y+2,Material.SEA_LANTERN);
+            }
+            case TRANSIT -> {
+                // A ticket counter, three terminals and two separated waiting benches.
+                roomBox(x1,z1,x2,z2,front,mid-6,5,mid+6,6,y+1,y+1,Material.DARK_OAK_PLANKS);
+                roomBox(x1,z1,x2,z2,front,mid-6,5,mid+6,5,y+2,y+2,Material.SMOOTH_QUARTZ);
+                for (int terminal : new int[]{mid-4,mid,mid+4})
+                    roomBox(x1,z1,x2,z2,front,terminal,5,terminal+1,5,y+3,y+3,Material.BLACK_CONCRETE);
+                roomBox(x1,z1,x2,z2,front,3,depth-9,7,depth-8,y+1,y+1,Material.SPRUCE_PLANKS);
+                roomBox(x1,z1,x2,z2,front,width-8,depth-9,width-4,depth-8,y+1,y+1,Material.SPRUCE_PLANKS);
+                roomBox(x1,z1,x2,z2,front,3,depth-9,7,depth-9,y+2,y+2,Material.GRAY_CARPET);
+                roomBox(x1,z1,x2,z2,front,width-8,depth-9,width-4,depth-9,y+2,y+2,Material.GRAY_CARPET);
+                roomBox(x1,z1,x2,z2,front,mid-2,depth-6,mid+2,depth-5,y+1,y+1,Material.CYAN_CONCRETE);
+            }
+            default -> { }
         }
     }
 
-    private void balcony(int x1, int y, int z, int x2, Material trim) {
-        box(x1, y, z, x2, y, z + 2, Material.SMOOTH_STONE_SLAB);
-        box(x1, y + 1, z, x2, y + 1, z, Material.IRON_BARS);
-        box(x1, y + 1, z + 2, x1, y + 1, z + 2, Material.IRON_BARS);
-        box(x2, y + 1, z + 2, x2, y + 1, z + 2, Material.IRON_BARS);
-        box(x1, y + 2, z, x1, y + 2, z, trim);
-        box(x2, y + 2, z, x2, y + 2, z, trim);
+    private void balcony(int start, int y, int wall, int end, Front front, Material trim) {
+        switch (front) {
+            case NORTH -> {
+                box(start, y, wall - 2, end, y, wall - 1, Material.SMOOTH_STONE_SLAB);
+                box(start, y + 1, wall - 2, end, y + 1, wall - 2, Material.IRON_BARS);
+                box(start, y + 1, wall - 1, start, y + 1, wall - 1, Material.IRON_BARS);
+                box(end, y + 1, wall - 1, end, y + 1, wall - 1, Material.IRON_BARS);
+            }
+            case SOUTH -> {
+                box(start, y, wall + 1, end, y, wall + 2, Material.SMOOTH_STONE_SLAB);
+                box(start, y + 1, wall + 2, end, y + 1, wall + 2, Material.IRON_BARS);
+                box(start, y + 1, wall + 1, start, y + 1, wall + 1, Material.IRON_BARS);
+                box(end, y + 1, wall + 1, end, y + 1, wall + 1, Material.IRON_BARS);
+            }
+            case WEST -> {
+                box(wall - 2, y, start, wall - 1, y, end, Material.SMOOTH_STONE_SLAB);
+                box(wall - 2, y + 1, start, wall - 2, y + 1, end, Material.IRON_BARS);
+                box(wall - 1, y + 1, start, wall - 1, y + 1, start, Material.IRON_BARS);
+                box(wall - 1, y + 1, end, wall - 1, y + 1, end, Material.IRON_BARS);
+            }
+            case EAST -> {
+                box(wall + 1, y, start, wall + 2, y, end, Material.SMOOTH_STONE_SLAB);
+                box(wall + 2, y + 1, start, wall + 2, y + 1, end, Material.IRON_BARS);
+                box(wall + 1, y + 1, start, wall + 1, y + 1, start, Material.IRON_BARS);
+                box(wall + 1, y + 1, end, wall + 1, y + 1, end, Material.IRON_BARS);
+            }
+        }
+        int trimX = front == Front.NORTH || front == Front.SOUTH ? start : (front == Front.WEST ? wall - 2 : wall + 1);
+        int trimZ = front == Front.NORTH ? wall - 2 : front == Front.SOUTH ? wall + 1 : start;
+        box(trimX, y + 2, trimZ, trimX, y + 2, trimZ, trim);
+        trimX = front == Front.NORTH || front == Front.SOUTH ? end : (front == Front.WEST ? wall - 2 : wall + 1);
+        trimZ = front == Front.NORTH ? wall - 2 : front == Front.SOUTH ? wall + 1 : end;
+        box(trimX, y + 2, trimZ, trimX, y + 2, trimZ, trim);
     }
 
     private void rooftopPlanters(int x1, int z1, int x2, int z2, int y) {
@@ -764,10 +898,10 @@ final class CityBlueprint {
 
     private void addPublicRealm() {
         // Bus shelters and taxi pull-ins along the main avenues.
-        busStop(-105, -34);
-        busStop(105, -34);
-        busStop(-34, 105);
-        busStop(34, -105);
+        busStop(-160, -105);
+        busStop(160, -105);
+        busStop(-90, 105);
+        busStop(90, 105);
 
         // Pocket plazas with covered kiosks create smaller meeting and loot hotspots.
         kiosk(-126, -106, Material.YELLOW_CONCRETE);
@@ -902,13 +1036,14 @@ final class CityBlueprint {
     }
 
     private void kiosk(int x, int z, Material accent) {
-        box(x - 5, 0, z - 4, x + 5, 0, z + 4, Material.DEEPSLATE_TILES);
-        box(x - 5, 1, z - 4, x + 5, 4, z - 4, Material.GRAY_CONCRETE);
-        box(x - 5, 1, z + 4, x + 5, 4, z + 4, Material.GRAY_CONCRETE);
-        box(x - 5, 1, z - 4, x - 5, 4, z + 4, Material.GRAY_CONCRETE);
-        box(x + 5, 1, z - 4, x + 5, 4, z + 4, Material.GRAY_CONCRETE);
-        box(x - 4, 2, z - 4, x + 4, 3, z - 4, Material.CYAN_STAINED_GLASS);
-        box(x - 6, 5, z - 5, x + 6, 5, z + 5, accent);
+        // A shallow 13x7 footprint fits the pocket between the district sidewalk and nearby lots.
+        box(x - 5, 0, z - 3, x + 5, 0, z + 3, Material.DEEPSLATE_TILES);
+        box(x - 5, 1, z - 3, x + 5, 4, z - 3, Material.GRAY_CONCRETE);
+        box(x - 5, 1, z + 3, x + 5, 4, z + 3, Material.GRAY_CONCRETE);
+        box(x - 5, 1, z - 3, x - 5, 4, z + 3, Material.GRAY_CONCRETE);
+        box(x + 5, 1, z - 3, x + 5, 4, z + 3, Material.GRAY_CONCRETE);
+        box(x - 4, 2, z - 3, x + 4, 3, z - 3, Material.CYAN_STAINED_GLASS);
+        box(x - 6, 5, z - 3, x + 6, 5, z + 3, accent);
         box(x - 2, 1, z - 1, x + 2, 1, z + 1, Material.SPRUCE_PLANKS);
         box(x - 1, 2, z - 1, x + 1, 3, z - 1, Material.SEA_LANTERN);
     }

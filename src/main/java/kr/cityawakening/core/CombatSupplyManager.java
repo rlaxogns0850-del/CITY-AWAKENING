@@ -4,7 +4,9 @@ import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -91,20 +93,25 @@ public final class CombatSupplyManager implements Listener {
         return item;
     }
 
-    @EventHandler(ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = false)
     public void onHealingSupplyUse(PlayerInteractEvent event) {
-        if (event.getHand() != EquipmentSlot.HAND) return;
         Action action = event.getAction();
         if (action != Action.RIGHT_CLICK_AIR && action != Action.RIGHT_CLICK_BLOCK) return;
-        ItemStack held = event.getItem();
+        Player player = event.getPlayer();
+        EquipmentSlot hand = event.getHand() == EquipmentSlot.OFF_HAND
+            ? EquipmentSlot.OFF_HAND : EquipmentSlot.HAND;
+        ItemStack held = hand == EquipmentSlot.OFF_HAND
+            ? player.getInventory().getItemInOffHand()
+            : player.getInventory().getItemInMainHand();
         if (held == null || !held.hasItemMeta()) return;
 
         String type = held.getItemMeta().getPersistentDataContainer()
             .get(supplyKey, PersistentDataType.STRING);
         if (type == null) return;
+        // Handle tagged supplies even if WorldGuard/another listener cancelled the generic interaction.
         event.setCancelled(true);
-
-        Player player = event.getPlayer();
+        event.setUseInteractedBlock(Event.Result.DENY);
+        event.setUseItemInHand(Event.Result.DENY);
         if (plugin.getMatchManager() == null
             || plugin.getMatchManager().getState() != MatchState.ACTIVE
             || !plugin.getMatchManager().isParticipant(player.getUniqueId())) {
@@ -149,7 +156,7 @@ public final class CombatSupplyManager implements Listener {
         } else if (INJECTOR.equals(type)) {
             player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 50, 0, false, true, true));
         }
-        consumeOne(player, held);
+        consumeOne(player, hand, held);
         player.setCooldown(held.getType(), cooldownTicks);
         org.bukkit.Location effect = player.getLocation().add(0.0, 1.0, 0.0);
         player.getWorld().spawnParticle(org.bukkit.Particle.HEART, effect, 8, 0.35, 0.45, 0.35, 0.02);
@@ -160,9 +167,17 @@ public final class CombatSupplyManager implements Listener {
             + Math.round(restored * 2.0) / 2.0 + " 회복");
     }
 
-    private void consumeOne(Player player, ItemStack held) {
+    private void consumeOne(Player player, EquipmentSlot hand, ItemStack held) {
         int remaining = held.getAmount() - 1;
-        player.getInventory().setItemInMainHand(remaining <= 0 ? null : held);
+        ItemStack updated;
+        if (remaining <= 0) {
+            updated = null;
+        } else {
+            held.setAmount(remaining);
+            updated = held;
+        }
+        if (hand == EquipmentSlot.OFF_HAND) player.getInventory().setItemInOffHand(updated);
+        else player.getInventory().setItemInMainHand(updated);
         player.updateInventory();
     }
 

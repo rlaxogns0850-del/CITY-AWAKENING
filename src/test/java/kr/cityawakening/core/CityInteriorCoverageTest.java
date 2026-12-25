@@ -13,16 +13,23 @@ class CityInteriorCoverageTest {
         return Files.readString(Path.of("src/main/java/kr/cityawakening/core/CityBlueprint.java"));
     }
 
+    private String activeInteriorMethod() throws IOException {
+        String source = blueprint();
+        int start = source.indexOf("    private void interiorFurniture(");
+        int end = source.indexOf("    private void balcony(", start);
+        assertTrue(start >= 0 && end > start, "Active interior method boundaries must exist.");
+        return source.substring(start, end);
+    }
+
     @Test
     void everyBuildingFloorUsesContinuousCeilingsAndFlushRecessedLighting() throws IOException {
         String source = blueprint();
         assertTrue(source.contains(
             "box(x1 + 1, fy + 5, z1 + 1, x2 - 1, fy + 5, z2 - 1, Material.SMOOTH_QUARTZ)"),
-            "Every room floor needs a continuous ceiling panel.");
+            "Every room needs a continuous ceiling panel.");
         assertTrue(source.contains(
             "box(lx, fy + 5, lz, lx + 1, fy + 5, lz + 1, Material.SEA_LANTERN)"),
             "Ceiling lights must be flush with the ceiling plane.");
-        assertTrue(source.contains("Bright interior ceiling and recessed light strips"));
     }
 
     @Test
@@ -31,63 +38,79 @@ class CityInteriorCoverageTest {
         assertTrue(source.contains("int sx = x1 + 5;"));
         assertTrue(source.contains("int sz = z2 - 5;"));
         assertTrue(source.contains(
-            "box(sx - 1, 1, sz - 1, sx + 1, floors * 6 - 1, sz + 1, Material.AIR)"),
-            "Stair opening must be at the rear side, not in the centre of the room.");
+            "box(sx - 1, 1, sz - 1, sx + 1, floors * 6 - 1, sz + 1, Material.AIR)"));
         assertTrue(source.contains("Material.STONE_BRICK_STAIRS"));
-        assertTrue(source.contains("box(sx + 1, 1, sz - 1, sx + 1, floors * 6 - 1, sz + 1, Material.IRON_BARS);"));
-        assertFalse(source.contains("box(sx, 1, sz, sx, floors * 6 - 1, sz, Material.IRON_BARS);"),
-            "The stair centre line must stay open for movement.");
+        assertFalse(source.contains("box(sx, 1, sz, sx, floors * 6 - 1, sz, Material.IRON_BARS);"));
     }
 
     @Test
-    void officeAndControlInteriorsKeepFurnitureAwayFromTheRearStairwell() throws IOException {
-        String source = blueprint();
-        assertTrue(source.contains("private void interiorFurniture("));
-        assertTrue(source.contains("int midX = (x1 + x2) / 2;"));
-        assertTrue(source.contains("int midZ = (z1 + z2) / 2;"));
-        assertTrue(source.contains("box(x1 + 8, y + 1, z2 - 10, x1 + 13, y + 1, z2 - 8, Material.DARK_OAK_PLANKS);"));
-        assertTrue(source.contains("int sx = x1 + 5;"));
-        assertFalse(source.contains("int stairX = x1 + 5;"),
-            "The legacy map stairwell code must not remain in the new blueprint.");
+    void activeInteriorProfilesUseCompactEntranceRelativeFurnitureForEveryBuildingType() throws IOException {
+        String active = activeInteriorMethod();
+        for (String profile : new String[] {
+            "case SCHOOL ->", "case LIBRARY ->", "case HOSPITAL ->", "case CINEMA ->",
+            "case MARKET ->", "case RESTAURANT ->", "case ARCADE ->", "case POLICE ->",
+            "case FIRE_STATION ->", "case LAB ->", "case MUSEUM ->", "case CIVIC ->",
+            "case HOTEL ->", "case MANSION ->", "case OFFICE ->", "case PARKING ->",
+            "case RESIDENTIAL ->", "case TRANSIT ->"
+        }) assertTrue(active.contains(profile), "Missing active room profile: " + profile);
+        assertTrue(active.contains("roomBox(x1,z1,x2,z2,front"));
+        assertFalse(active.contains("interiorFurnitureLegacy"), "Obsolete unrotated interiors must not remain.");
+        assertFalse(active.contains("box("), "All active room furnishings must use the entrance-relative transform.");
     }
 
     @Test
-    void transitHubUsesTicketCounterTerminalsAndWaitingSeats() throws IOException {
-        String source = blueprint();
-        assertTrue(source.contains("if (floor == 0 && style == Style.TRANSIT)"));
-        assertTrue(source.contains("proper station ticket counter"));
-        assertTrue(source.contains("Material.CYAN_STAINED_GLASS"));
-        assertTrue(source.contains("Material.GRAY_CARPET"));
-        assertTrue(source.contains("box(x1 + 5, y + 1, z1 + 7, x2 - 5, y + 1, z1 + 8, Material.DARK_OAK_PLANKS);"));
+    void transitHubHasTicketCounterTerminalsAndWaitingSeatsInActiveMethod() throws IOException {
+        String active = activeInteriorMethod();
+        assertTrue(active.contains("case TRANSIT -> {"));
+        assertTrue(active.contains("A ticket counter, three terminals and two separated waiting benches."));
+        assertTrue(active.contains("for (int terminal : new int[]{mid-4,mid,mid+4})"));
+        assertTrue(active.contains("Material.CYAN_CONCRETE"));
+        assertTrue(active.contains("Material.GRAY_CARPET"));
     }
 
     @Test
-    void landmarkInteriorsAreFurnishedForTheirActualPurpose() throws IOException {
-        String source = blueprint();
-        for (String feature : new String[] {
-            "case SCHOOL ->", "Classroom rows, teacher's desk and a full-width chalkboard",
-            "case LIBRARY ->", "Tall book stacks leave a clear central reading aisle",
-            "case HOSPITAL ->", "Nurse station and separated patient beds",
-            "case CINEMA ->", "Projection screen and multiple rows of red theatre seats",
-            "case RESTAURANT, MARKET ->", "Counter, food display cases and small dining tables",
-            "case ARCADE ->", "Arcade cabinets with alternating bright screens",
-            "case POLICE ->", "Dispatch desk, evidence shelves and a guarded holding bay",
-            "case FIRE_STATION ->", "Equipment lockers and a wide apparatus bay",
-            "case LAB ->", "Lab benches with copper equipment and glass sample cabinets",
-            "case MUSEUM, CIVIC ->", "Display pedestals, sculpture plinths and a central information desk",
-            "case HOTEL, MANSION ->", "Guest suites and lounge seating"
-        }) {
-            assertTrue(source.contains(feature), "Missing purpose-built interior: " + feature);
-        }
+    void rotatedFireStationEquipmentUsesTheSameEntranceRelativeTransform() throws IOException {
+        String active = activeInteriorMethod();
+        assertTrue(active.contains("case FIRE_STATION -> {"));
+        assertTrue(active.contains("for(int i=0;i<3;i++) roomBox"));
+        assertTrue(active.contains("2+i*2,depth-7,3+i*2,depth-7"));
+    }
+
+
+    @Test
+    void residentialAndCommercialBuildingsHaveDistinctFurnishedRoomProfiles() throws IOException {
+        String active = activeInteriorMethod();
+        assertTrue(active.contains("case RESIDENTIAL ->"));
+        assertTrue(active.contains("case MARKET ->"));
+        assertTrue(active.contains("case RESTAURANT ->"));
+        assertTrue(active.contains("case MANSION ->"));
+        assertTrue(active.contains("Material.WHITE_WOOL"));
+        assertTrue(active.contains("Material.BOOKSHELF"));
+        assertTrue(active.contains("Material.ORANGE_STAINED_GLASS"));
+        assertTrue(active.contains("Material.MAGMA_BLOCK"));
     }
 
     @Test
-    void eachBuildingReceivesAnEntranceSignAndIndividualInteriorProfile() throws IOException {
+    void eachBuildingReceivesEntranceSignInteriorProfileAndLandscapedSetback() throws IOException {
         String source = blueprint();
         assertTrue(source.contains("entrance(x1, z1, x2, z2, front, p, style);"));
         assertTrue(source.contains("facadeSign(x1, z1, x2, z2, front, p.sign(), variant);"));
-        assertTrue(source.contains("interiorFurniture(x1, z1, x2, z2, fy, style, floor, variant);"));
-        assertTrue(source.contains("balcony("));
-        assertTrue(source.contains("rooftopPlanters("));
+        assertTrue(source.contains("interiorFurniture(x1, z1, x2, z2, fy, style, floor, variant, front);"));
+        assertTrue(source.contains("parcelLandscape(parcel"));
+        assertTrue(source.contains("gardenPocket("));
+    }
+
+    @Test
+    void rotatedBuildingInteriorsUseEntranceRelativeCoordinates() throws IOException {
+        String source = blueprint();
+        assertTrue(source.contains("private void roomBox("));
+        assertTrue(source.contains("private int[] roomPoint("));
+        assertTrue(source.contains("case NORTH -> new int[]{x1 + u, z1 + v};"));
+        assertTrue(source.contains("case SOUTH -> new int[]{x2 - u, z2 - v};"));
+        assertTrue(source.contains("case WEST -> new int[]{x1 + v, z2 - u};"));
+        assertTrue(source.contains("case EAST -> new int[]{x2 - v, z1 + u};"));
+        assertTrue(source.contains("int width = (front == Front.NORTH || front == Front.SOUTH ? x2 - x1 : z2 - z1) - 2;"));
+        assertTrue(source.contains("roomBox(x1,z1,x2,z2,front"));
+        assertTrue(source.contains("Rebuilds the room dressing around a consistent entrance-to-back axis"));
     }
 }

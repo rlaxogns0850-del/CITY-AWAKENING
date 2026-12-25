@@ -53,15 +53,17 @@ public final class MatchListener implements Listener {
 
         MatchManager match = plugin.getMatchManager();
         if (match == null || match.getState() != MatchState.ACTIVE
+            || match.getMode() == GameModeType.PVE
             || !match.isParticipant(victim.getUniqueId())
             || !match.isParticipant(attacker.getUniqueId())) return;
-        if (plugin.getTeamManager().isSameTeam(attacker.getUniqueId(), victim.getUniqueId())) return;
+        if (match.getMode() == GameModeType.TEAM
+            && plugin.getTeamManager().isSameTeam(attacker.getUniqueId(), victim.getUniqueId())) return;
 
         plugin.getMatchStatsManager().recordDamage(attacker.getUniqueId(), victim.getUniqueId(),
             event.getFinalDamage(), System.currentTimeMillis());
     }
 
-    @EventHandler(ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = false)
     public void onFriendlyFire(EntityDamageByEntityEvent event) {
         if (!(event.getEntity() instanceof Player victim)) return;
         Player attacker = null;
@@ -74,8 +76,13 @@ public final class MatchListener implements Listener {
         boolean activeMatch = match != null && match.getState() == MatchState.ACTIVE;
         boolean attackerParticipant = activeMatch && match.isParticipant(attacker.getUniqueId());
         boolean victimParticipant = activeMatch && match.isParticipant(victim.getUniqueId());
-        boolean friendlyFire = activeMatch && match.getMode() == GameModeType.TEAM
-            && plugin.getTeamManager().isSameTeam(attacker.getUniqueId(), victim.getUniqueId());
+        boolean bothParticipants = activeMatch
+            && match.isParticipant(attacker.getUniqueId())
+            && match.isParticipant(victim.getUniqueId());
+        // In PvE every participant is a party ally; in team PvP only same-team players are allies.
+        boolean friendlyFire = bothParticipants && (match.getMode() == GameModeType.PVE
+            || (match.getMode() == GameModeType.TEAM
+                && plugin.getTeamManager().isSameTeam(attacker.getUniqueId(), victim.getUniqueId())));
         boolean attackerDowned = plugin.getDownedManager().isDowned(attacker.getUniqueId());
         boolean victimDowned = plugin.getDownedManager().isDowned(victim.getUniqueId());
         boolean selfDamage = attacker.getUniqueId().equals(victim.getUniqueId());

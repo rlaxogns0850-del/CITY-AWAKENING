@@ -12,6 +12,19 @@ public final class MatchPopulationPolicy {
         return Math.max(minimumPlayers(configuredMinimum), configuredMaximum);
     }
 
+    public static int minimumPlayers(GameModeType mode, int configuredMinimum) {
+        return mode == GameModeType.PVE ? 1 : minimumPlayers(configuredMinimum);
+    }
+
+    public static int maximumPlayers(GameModeType mode, int configuredMinimum, int configuredMaximum) {
+        return mode == GameModeType.PVE ? 4 : maximumPlayers(configuredMinimum, configuredMaximum);
+    }
+
+    public static boolean allows(GameModeType mode, int onlinePlayers, int configuredMinimum, int configuredMaximum) {
+        if (mode == GameModeType.PVE) return onlinePlayers >= 1 && onlinePlayers <= 4;
+        return allows(onlinePlayers, configuredMinimum, configuredMaximum);
+    }
+
     public static boolean allows(int onlinePlayers, int configuredMinimum, int configuredMaximum) {
         int minimum = minimumPlayers(configuredMinimum);
         int maximum = maximumPlayers(configuredMinimum, configuredMaximum);

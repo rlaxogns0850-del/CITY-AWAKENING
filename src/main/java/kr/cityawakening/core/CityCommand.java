@@ -69,6 +69,49 @@ public final class CityCommand implements CommandExecutor, TabCompleter {
                 sender.sendMessage(ChatColor.GREEN + "도시 월드로 이동했습니다.");
             return true;
         }
+        if (args.length > 0 && args[0].equalsIgnoreCase("menu")) {
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage("게임 안에서 플레이어가 직접 실행해야 합니다.");
+                return true;
+            }
+            if (plugin.getMatchManager().getState() != MatchState.LOBBY) {
+                player.sendMessage(ChatColor.RED + "경기 중에는 설정 메뉴를 열 수 없습니다.");
+                return true;
+            }
+            plugin.getLobbySettingsMenu().open(player);
+            return true;
+        }
+        if (args.length > 0 && (args[0].equalsIgnoreCase("titles")
+            || args[0].equalsIgnoreCase("parkour") || args[0].equalsIgnoreCase("lobby"))) {
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage("게임 안에서 플레이어가 직접 실행해야 합니다.");
+                return true;
+            }
+            MatchState current = plugin.getMatchManager().getState();
+            if (current == MatchState.ACTIVE || current == MatchState.DRAFT || current == MatchState.ENDING) {
+                player.sendMessage(ChatColor.RED + "경기 중에는 대기실 기능을 사용할 수 없습니다.");
+                return true;
+            }
+            switch (args[0].toLowerCase(Locale.ROOT)) {
+                case "titles" -> plugin.getTitleManager().openMenu(player);
+                case "parkour" -> {
+                    if (plugin.getParkourManager().start(player))
+                        player.sendMessage(ChatColor.GREEN + "점프맵 시작 지점으로 이동했습니다.");
+                    else player.sendMessage(ChatColor.RED + "점프맵을 불러오지 못했습니다.");
+                }
+                case "lobby" -> {
+                    plugin.getParkourManager().stop(player);
+                    var lobby = plugin.getLobbyManager().getSpawn();
+                    if (lobby == null) player.sendMessage(ChatColor.RED + "대기실 월드를 찾지 못했습니다.");
+                    else {
+                        player.teleport(lobby);
+                        plugin.getLobbyManager().preparePlayer(player);
+                        player.sendMessage(ChatColor.GREEN + "대기실로 돌아왔습니다.");
+                    }
+                }
+            }
+            return true;
+        }
         if (!sender.hasPermission("cityawakening.admin")) {
             sender.sendMessage(ChatColor.RED + "권한이 없습니다.");
             return true;
@@ -100,11 +143,34 @@ public final class CityCommand implements CommandExecutor, TabCompleter {
                 }
                 plugin.getAbilityManager().giveAllWeaponsForTesting(player);
             }
+            case "abilitystats" -> {
+                if (args.length > 2 || (args.length == 2
+                    && !args[1].equalsIgnoreCase("top") && !args[1].equalsIgnoreCase("all"))) {
+                    sender.sendMessage(ChatColor.YELLOW + "사용법: /city abilitystats [top|all]");
+                    return true;
+                }
+                int limit = args.length == 2 && args[1].equalsIgnoreCase("all") ? 50 : 10;
+                List<AbilityUsageTracker.AbilityUsage> usage = plugin.getAbilityManager().topUsage(limit);
+                sender.sendMessage(ChatColor.GOLD + "=== 능력 사용 통계 TOP " + limit + " ===");
+                if (usage.stream().noneMatch(row -> row.selections() > 0L || row.totalUses() > 0L)) {
+                    sender.sendMessage(ChatColor.GRAY + "아직 능력 사용 기록이 없습니다. 실제 경기를 진행한 뒤 다시 확인하세요.");
+                } else {
+                    int rank = 1;
+                    for (AbilityUsageTracker.AbilityUsage row : usage) {
+                        sender.sendMessage(ChatColor.YELLOW + "" + rank++ + ". " + row.name()
+                            + ChatColor.GRAY + " | 선택 " + row.selections()
+                            + " | 액티브 " + row.activeUses()
+                            + " | 궁극기 " + row.ultimateUses()
+                            + " | 총 발동 " + row.totalUses());
+                    }
+                }
+                sender.sendMessage(ChatColor.DARK_GRAY + "원본 데이터: plugins/CityAwakening/ability-usage.yml");
+            }
             case "mode" -> {
-                if (args.length != 2) { sender.sendMessage(ChatColor.YELLOW + "사용법: /city mode <solo|team>"); return true; }
+                if (args.length != 2) { sender.sendMessage(ChatColor.YELLOW + "사용법: /city mode <solo|team|pve>"); return true; }
                 GameModeType mode;
                 try { mode = GameModeType.valueOf(args[1].toUpperCase(Locale.ROOT)); }
-                catch (IllegalArgumentException ex) { sender.sendMessage(ChatColor.RED + "모드는 solo 또는 team입니다."); return true; }
+                catch (IllegalArgumentException ex) { sender.sendMessage(ChatColor.RED + "모드는 solo, team 또는 pve입니다."); return true; }
                 if (!manager.setMode(mode)) sender.sendMessage(ChatColor.RED + "경기 진행 중에는 방식을 변경할 수 없습니다.");
                 else sender.sendMessage(ChatColor.GREEN + "경기 방식이 " + mode + "로 설정되었습니다.");
             }
@@ -122,16 +188,11 @@ public final class CityCommand implements CommandExecutor, TabCompleter {
             }
             case "setlobby" -> {
                 if (!(sender instanceof Player player)) { sender.sendMessage("게임 내에서만 사용할 수 있습니다."); return true; }
-                var loc = player.getLocation();
-                plugin.getConfig().set("match.lobby-world", loc.getWorld().getName());
-                plugin.getConfig().set("match.lobby-spawn-set", true);
-                plugin.getConfig().set("match.lobby-spawn.x", loc.getX());
-                plugin.getConfig().set("match.lobby-spawn.y", loc.getY());
-                plugin.getConfig().set("match.lobby-spawn.z", loc.getZ());
-                plugin.getConfig().set("match.lobby-spawn.yaw", loc.getYaw());
-                plugin.getConfig().set("match.lobby-spawn.pitch", loc.getPitch());
-                plugin.saveConfig();
-                sender.sendMessage(ChatColor.GREEN + "현재 위치를 대기실 스폰으로 저장했습니다.");
+                if (!plugin.getLobbyManager().setSpawn(player.getLocation())) {
+                    sender.sendMessage(ChatColor.RED + "전용 대기실 월드 안에서만 스폰을 지정할 수 있습니다.");
+                    return true;
+                }
+                sender.sendMessage(ChatColor.GREEN + "현재 위치를 전용 대기실 스폰으로 저장했습니다.");
             }
             case "build" -> {
                 boolean started = sender instanceof Player player
@@ -146,17 +207,19 @@ public final class CityCommand implements CommandExecutor, TabCompleter {
                 else { plugin.getCityMapBuilder().cancelBuild("관리자가 도시 건축을 취소했습니다."); sender.sendMessage(ChatColor.YELLOW + "도시 건축을 취소했습니다."); }
             }
             case "reload" -> { plugin.reloadSettings(); sender.sendMessage(ChatColor.GREEN + "설정을 다시 불러왔습니다."); }
-            default -> sender.sendMessage(ChatColor.YELLOW + "사용법: /city <status|stats|weapons all|mode <solo|team>|start|cancel|stop|setlobby|build|buildcancel|visit|reload>");
+            default -> sender.sendMessage(ChatColor.YELLOW + "사용법: /city <status|lobby|parkour|titles|stats|abilitystats [top|all]|weapons all|mode <solo|team|pve>|start|cancel|stop|setlobby|build|buildcancel|visit|reload>");
         }
         return true;
     }
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command,
                                                 @NotNull String alias, @NotNull String[] args) {
-        if (args.length == 1) return List.of("status", "stats", "weapons", "mode", "start", "cancel", "stop", "setlobby", "build", "buildcancel", "visit", "reload")
+        if (args.length == 1) return List.of("status", "menu", "lobby", "parkour", "titles", "stats", "abilitystats", "weapons", "mode", "start", "cancel", "stop", "setlobby", "build", "buildcancel", "visit", "reload")
             .stream().filter(s -> s.startsWith(args[0].toLowerCase(Locale.ROOT))).toList();
+        if (args.length == 2 && args[0].equalsIgnoreCase("abilitystats"))
+            return List.of("top", "all").stream().filter(s -> s.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
         if (args.length == 2 && args[0].equalsIgnoreCase("mode"))
-            return List.of("solo", "team").stream().filter(s -> s.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
+            return List.of("solo", "team", "pve").stream().filter(s -> s.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
         if (args.length == 2 && args[0].equalsIgnoreCase("weapons"))
             return List.of("all").stream().filter(s -> s.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
         return List.of();
