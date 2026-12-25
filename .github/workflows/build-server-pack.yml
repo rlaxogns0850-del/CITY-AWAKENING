@@ -297,7 +297,7 @@ jobs:
             cat smoke/startup.log
             exit 1
           fi
-          grep -q 'lobby hub v0.13.1' smoke/city_lobby/CITY-LOBBY-GENERATED
+          grep -q 'lobby hub v0.13.2' smoke/city_lobby/CITY-LOBBY-GENERATED
           grep -q 'match-start=9,101,36' smoke/startup.log
           if ! grep -q 'abilities=50' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
           if ! grep -q 'Player snapshot persistence self-test passed' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
