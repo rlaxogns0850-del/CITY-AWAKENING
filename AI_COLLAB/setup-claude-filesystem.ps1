@@ -18,7 +18,12 @@ $config = [ordered]@{}
 if (Test-Path $configPath) {
     $raw = Get-Content -Raw -Path $configPath
     if (-not [string]::IsNullOrWhiteSpace($raw)) {
-        try { $config = $raw | ConvertFrom-Json -AsHashtable }
+        try {
+            $parsed = $raw | ConvertFrom-Json
+            foreach ($property in $parsed.PSObject.Properties) {
+                $config[$property.Name] = $property.Value
+            }
+        }
         catch { throw "Existing Claude config is not valid JSON. No changes made. Fix it first: $configPath" }
     }
     $backup = "$configPath.backup-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
@@ -28,6 +33,13 @@ if (Test-Path $configPath) {
 
 if (-not $config.Contains("mcpServers") -or $null -eq $config["mcpServers"]) {
     $config["mcpServers"] = [ordered]@{}
+}
+elseif ($config["mcpServers"] -isnot [System.Collections.IDictionary]) {
+    $servers = [ordered]@{}
+    foreach ($property in $config["mcpServers"].PSObject.Properties) {
+        $servers[$property.Name] = $property.Value
+    }
+    $config["mcpServers"] = $servers
 }
 
 $config["mcpServers"]["city-awakening-workspace"] = [ordered]@{
