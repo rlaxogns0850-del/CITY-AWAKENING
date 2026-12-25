@@ -261,6 +261,12 @@ public final class MatchManager {
             for (int z = -limit + 4; z <= limit - 4; z += step) {
                 int groundY = cityWorld ? 100 : arena.getHighestBlockYAt(x, z);
                 if (groundY < arena.getMinHeight() || groundY + 2 >= arena.getMaxHeight()) continue;
+                if (mode == GameModeType.PVE && cityWorld) {
+                    Material surface = arena.getBlockAt(x, groundY, z).getType();
+                    if (surface != Material.BLACK_CONCRETE && surface != Material.GRAY_CONCRETE
+                        && surface != Material.SMOOTH_STONE && surface != Material.LIGHT_GRAY_CONCRETE
+                        && surface != Material.WHITE_CONCRETE) continue;
+                }
                 if (hasSafeThreeByThreeLanding(arena, x, groundY, z)) {
                     candidates.add(new PlayerSpawnAllocator.Point(x, groundY, z));
                 }
