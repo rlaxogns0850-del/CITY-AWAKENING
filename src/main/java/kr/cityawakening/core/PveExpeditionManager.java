@@ -265,7 +265,7 @@ public final class PveExpeditionManager implements Listener {
         }
         if (attacker == null || !partyIds.contains(attacker.getUniqueId())
             || !plugin.getMatchManager().isParticipant(attacker.getUniqueId())) return;
-        double multiplier = Math.max(1.0, plugin.getConfig().getDouble(
+        double multiplier = PveBalancePolicy.playerDamageMultiplier(plugin.getConfig().getDouble(
             "pve.combat.player-damage-multiplier", 1.30));
         event.setDamage(event.getDamage() * multiplier);
     }
@@ -276,8 +276,8 @@ public final class PveExpeditionManager implements Listener {
         if (!running || !(event.getEntity() instanceof Player player)
             || !partyIds.contains(player.getUniqueId())
             || !plugin.getMatchManager().isParticipant(player.getUniqueId())) return;
-        double multiplier = Math.min(1.0, Math.max(0.1, plugin.getConfig().getDouble(
-            "pve.combat.player-damage-taken-multiplier", 0.75)));
+        double multiplier = PveBalancePolicy.playerDamageTakenMultiplier(plugin.getConfig().getDouble(
+            "pve.combat.player-damage-taken-multiplier", 0.75));
         event.setDamage(event.getDamage() * multiplier);
     }
 
