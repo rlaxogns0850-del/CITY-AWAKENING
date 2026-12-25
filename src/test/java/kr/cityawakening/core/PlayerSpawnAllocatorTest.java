@@ -74,4 +74,16 @@ class PlayerSpawnAllocatorTest {
         }
     }
 
+    @Test
+    void pveMatchUsesClusteredStreetSpawnsInTheGeneratedCity() throws Exception {
+        String match = java.nio.file.Files.readString(java.nio.file.Path.of(
+            "src/main/java/kr/cityawakening/core/MatchManager.java"));
+        assertTrue(match.contains("PlayerSpawnAllocator.selectClustered(candidates, requested, 32, random)"));
+        assertTrue(match.contains("mode == GameModeType.PVE && cityWorld"));
+        assertTrue(match.contains("surface != Material.BLACK_CONCRETE"));
+        assertTrue(match.contains("surface != Material.GRAY_CONCRETE"));
+        assertTrue(match.contains("surface != Material.SMOOTH_STONE"));
+        assertTrue(match.contains("surface != Material.LIGHT_GRAY_CONCRETE"));
+    }
+
 }
