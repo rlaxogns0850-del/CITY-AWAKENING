@@ -84,7 +84,14 @@ public final class PveExpeditionManager implements Listener {
         runId = UUID.randomUUID().toString();
         wave = 0;
         running = true;
-        expeditionWorld = getActivePlayers().get(0).getWorld();
+        List<Player> activePlayers = getActivePlayers();
+        if (activePlayers.isEmpty()) {
+            running = false;
+            partyIds.clear();
+            runId = null;
+            return;
+        }
+        expeditionWorld = activePlayers.get(0).getWorld();
         previousWorldTime = expeditionWorld.getTime();
         Boolean daylightCycle = expeditionWorld.getGameRuleValue(GameRule.DO_DAYLIGHT_CYCLE);
         previousDaylightCycle = daylightCycle == null || daylightCycle;
@@ -97,7 +104,7 @@ public final class PveExpeditionManager implements Listener {
                 + "명과 함께 5개 웨이브와 최종 보스를 돌파하세요.");
             player.sendMessage(ChatColor.GRAY + "동료가 쓰러져도 남은 대원이 전투를 이어갈 수 있습니다.");
         }
-        plugin.getLogger().info("Co-op PvE expedition started party=" + partySize + " run=" + runId);
+        plugin.getLogger().info("Co-op PvE expedition started party=" + partySize + " world-time=" + expeditionWorld.getTime() + " daylight-cycle=" + expeditionWorld.getGameRuleValue(GameRule.DO_DAYLIGHT_CYCLE) + " run=" + runId);
         spawnNextWave();
     }
 
@@ -133,9 +140,9 @@ public final class PveExpeditionManager implements Listener {
         wave++;
         if (wave <= 5) {
             int count = wave == 5
-                ? Math.max(1, plugin.getConfig().getInt("pve.wave-five.base-enemies", 8))
-                    + Math.max(0, partySize - 1) * Math.max(0,
-                        plugin.getConfig().getInt("pve.wave-five.extra-enemies-per-player", 1))
+                ? PveBalancePolicy.waveFiveEnemyCount(partySize,
+                    plugin.getConfig().getInt("pve.wave-five.base-enemies", 8),
+                    plugin.getConfig().getInt("pve.wave-five.extra-enemies-per-player", 1))
                 : 3 + wave * 2 + (partySize - 1) * 2;
             List<EntityType> types = switch (wave) {
                 case 1 -> List.of(EntityType.ZOMBIE, EntityType.SPIDER);
