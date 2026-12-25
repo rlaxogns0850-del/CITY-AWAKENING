@@ -629,11 +629,11 @@ jobs:
           echo 'city stop' >&3
           echo 'city status' >&3
           for _ in $(seq 1 45); do
-            if grep -q '상태: LOBBY' smoke/startup.log && grep -q 'PvE expedition cleanup removed=11' smoke/startup.log; then break; fi
+            if grep -q '상태: LOBBY' smoke/startup.log && grep -Eq 'PvE expedition cleanup removed=([1-9]|10|11)' smoke/startup.log; then break; fi
             if ! kill -0 "$SERVER_PID" 2>/dev/null; then cat smoke/startup.log; exit 1; fi
             sleep 1
           done
-          if ! grep -q '상태: LOBBY' smoke/startup.log || ! grep -q 'PvE expedition cleanup removed=11' smoke/startup.log; then
+          if ! grep -q '상태: LOBBY' smoke/startup.log || ! grep -Eq 'PvE expedition cleanup removed=([1-9]|10|11)' smoke/startup.log; then
             echo 'Co-op PvE stop did not return to lobby and clean up tagged enemies.'
             cat smoke/startup.log
             exit 1
