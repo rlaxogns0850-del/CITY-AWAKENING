@@ -84,6 +84,10 @@ public final class LobbyManager implements Listener {
         world.setSpawnLocation(spawn.getBlockX(),spawn.getBlockY(),spawn.getBlockZ());
         if(world.getBlockAt(MATCH_START_X,MATCH_START_Y,MATCH_START_Z).getType()!=Material.LEVER)
             throw new IllegalStateException("Lobby match-start lever was not generated at the configured terminal.");
+        for(int x:new int[]{3,4}) for(int y=Y+1;y<=Y+5;y++) for(int z=32;z<=36;z++) {
+            if(!world.getBlockAt(x,y,z).isPassable())
+                throw new IllegalStateException("Lobby match-start corridor is blocked at "+x+","+y+","+z);
+        }
         world.save();
         plugin.getLogger().info("Lobby hub prepared v0.12.0: spawn="+spawn.getBlockX()+","+spawn.getBlockY()+","+spawn.getBlockZ()
             +"; match-start="+MATCH_START_X+","+MATCH_START_Y+","+MATCH_START_Z+"; world="+worldName);
@@ -252,6 +256,7 @@ public final class LobbyManager implements Listener {
         hologram(-21.5,Y+6,42.5,ChatColor.LIGHT_PURPLE+"칭호 보관함");
         hologram(-21.5,Y+5,42.5,ChatColor.GRAY+"이름표 우클릭으로 열기");
 
+        openSideWingConnections();
         buildMatchStartTerminal();
         hologram(-6.0,Y+16,18.5,ChatColor.AQUA+"CITY: AWAKENING");
         hologram(-6.0,Y+15,18.5,ChatColor.WHITE+"전투 대기실");
@@ -283,6 +288,20 @@ public final class LobbyManager implements Listener {
             for(int y=Y+1;y<=Y+8;y++) set(x,y,minZ,Material.QUARTZ_PILLAR);
             set(x,Y+9,minZ,Material.CUT_COPPER);
         }
+    }
+
+    private void openSideWingConnections() {
+        // Join the atrium to both side wings; the match-start terminal sits in the right wing.
+        for(int x:new int[]{-16,-15,3,4}) {
+            for(int y=Y+1;y<=Y+5;y++)
+                for(int z=32;z<=36;z++) set(x,y,z,Material.AIR);
+        }
+        for(int z:new int[]{31,37}) {
+            for(int x:new int[]{-16,-15,3,4})
+                for(int y=Y+1;y<=Y+5;y++) set(x,y,z,Material.QUARTZ_PILLAR);
+        }
+        for(int z=32;z<=36;z++) for(int x:new int[]{-16,-15,3,4})
+            set(x,Y+6,z,Material.CUT_COPPER);
     }
 
     private void buildMatchStartTerminal() {
