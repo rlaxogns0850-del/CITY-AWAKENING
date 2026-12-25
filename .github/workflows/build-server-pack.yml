@@ -599,7 +599,7 @@ jobs:
             echo "TEAM_SNAPSHOTS_RESTORED_AND_CONSUMED=16"
           fi
 
-          # Verify the dedicated one-player PvE mode starts, creates its first wave, and cleans up.
+          # Verify the three-player cooperative PvE mode starts, creates its scaled first wave, and cleans up.
           touch smoke/pve-only.signal
           for _ in $(seq 1 30); do
             if test -f smoke/bots-pve-only.ready; then break; fi
@@ -610,18 +610,18 @@ jobs:
           echo 'city mode pve' >&3
           echo 'city start' >&3
           for _ in $(seq 1 100); do
-            if grep -q 'CITY: AWAKENING 경기가 시작되었습니다! 방식: PVE / 참가자: 1명' smoke/startup.log; then break; fi
+            if grep -q 'CITY: AWAKENING 경기가 시작되었습니다! 방식: PVE / 참가자: 3명' smoke/startup.log; then break; fi
             if ! kill -0 "$SERVER_PID" 2>/dev/null; then cat smoke/startup.log; exit 1; fi
             sleep 1
           done
-          if ! grep -q 'CITY: AWAKENING 경기가 시작되었습니다! 방식: PVE / 참가자: 1명' smoke/startup.log; then
-            echo 'One-player PvE mode did not become active.'
+          if ! grep -q 'CITY: AWAKENING 경기가 시작되었습니다! 방식: PVE / 참가자: 3명' smoke/startup.log; then
+            echo 'Three-player cooperative PvE mode did not become active.'
             cat smoke/startup.log
             cat smoke/protocol-bots.log
             exit 1
           fi
-          if ! grep -q 'PvE expedition started for CityBot01' smoke/startup.log || ! grep -q 'PvE wave 1 spawned=5' smoke/startup.log; then
-            echo 'PvE wave controller did not spawn its first five tagged enemies.'
+          if ! grep -q 'Co-op PvE expedition started party=3' smoke/startup.log || ! grep -q 'PvE wave 1 spawned=9 party=3' smoke/startup.log; then
+            echo 'Co-op PvE wave controller did not spawn its scaled nine tagged enemies.'
             cat smoke/startup.log
             cat smoke/protocol-bots.log
             exit 1
@@ -633,8 +633,8 @@ jobs:
             if ! kill -0 "$SERVER_PID" 2>/dev/null; then cat smoke/startup.log; exit 1; fi
             sleep 1
           done
-          if ! grep -q '상태: LOBBY' smoke/startup.log || ! grep -q 'PvE expedition cleanup removed=5' smoke/startup.log; then
-            echo 'PvE stop did not return to lobby and clean up tagged enemies.'
+          if ! grep -q '상태: LOBBY' smoke/startup.log || ! grep -q 'PvE expedition cleanup removed=9' smoke/startup.log; then
+            echo 'Co-op PvE stop did not return to lobby and clean up tagged enemies.'
             cat smoke/startup.log
             exit 1
           fi
