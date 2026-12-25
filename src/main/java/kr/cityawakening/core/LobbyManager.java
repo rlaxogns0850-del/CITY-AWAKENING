@@ -28,7 +28,7 @@ import java.util.Random;
 public final class LobbyManager implements Listener {
     private static final int Y=100, R=64;
     private static final int MATCH_START_X=9, MATCH_START_Y=101, MATCH_START_Z=36;
-    private static final String LOBBY_LAYOUT_VERSION="CITY: AWAKENING lobby hub v0.12.0";
+    private static final String LOBBY_LAYOUT_VERSION="CITY: AWAKENING lobby hub v0.13.1";
     private final CityAwakeningPlugin plugin;
     private final String worldName;
     private World world;
