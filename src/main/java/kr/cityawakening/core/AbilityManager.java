@@ -160,6 +160,8 @@ public final class AbilityManager implements Listener {
             {"oracle","오라클","예지의 수정","AMETHYST_SHARD","SCAN","18"}
         };
         for (String[] row : rows) {
+            if (!plugin.getProgressionManager().supports(row[0]))
+                throw new IllegalStateException("Missing awakening profile for " + row[0]);
             if (!UniqueAbilityEngine.supportedIds().contains(row[0]))
                 throw new IllegalStateException("Missing unique active/ultimate implementation for " + row[0]);
             Material icon = Material.matchMaterial(row[3]);
@@ -351,6 +353,15 @@ public final class AbilityManager implements Listener {
         return item;
     }
 
+    private Ability progressedAbility(Player player, Ability base) {
+        AbilityProgressionManager progression = plugin.getProgressionManager();
+        double multiplier = progression.effectMultiplier(player.getUniqueId());
+        double cooldownMultiplier = progression.cooldownMultiplier(player.getUniqueId());
+        return new Ability(base.id, base.name, base.weapon, base.icon, base.skill, base.signature,
+            base.power * multiplier, base.radius * multiplier, base.weaponDamageBonus,
+            Math.max(1, (int) Math.ceil(base.cooldown * cooldownMultiplier)));
+    }
+
     @EventHandler(ignoreCancelled = true)
     public void onWeaponHit(EntityDamageByEntityEvent event) {
         if (!(event.getDamager() instanceof Player player)) return;
@@ -361,7 +372,8 @@ public final class AbilityManager implements Listener {
         String id = held.getItemMeta().getPersistentDataContainer().get(abilityKey, PersistentDataType.STRING);
         Ability ability = selected.get(player.getUniqueId());
         if (id != null && ability != null && ability.id.equals(id))
-            event.setDamage(event.getDamage() + ability.weaponDamageBonus);
+            event.setDamage((event.getDamage() + ability.weaponDamageBonus)
+                * plugin.getProgressionManager().weaponMultiplier(player.getUniqueId()));
     }
 
     @EventHandler
@@ -401,9 +413,10 @@ public final class AbilityManager implements Listener {
                 player.sendMessage(ChatColor.RED + "궁극기 재사용 대기: " + Math.max(1, (ready - now + 999) / 1000) + "초");
                 return;
             }
-            activateUltimate(player, ability);
+            activateUltimate(player, progressedAbility(player, ability));
             usageTracker.recordUltimateUse(ability.id, ability.name);
-            ultimateCooldowns.put(player.getUniqueId(), now + 90_000L);
+            long ultimateCooldown = (long) Math.ceil(90_000L * plugin.getProgressionManager().ultimateCooldownMultiplier(player.getUniqueId()));
+            ultimateCooldowns.put(player.getUniqueId(), now + ultimateCooldown);
             return;
         }
         long ready = cooldowns.getOrDefault(player.getUniqueId(), Map.of()).getOrDefault(id, 0L);
@@ -411,10 +424,12 @@ public final class AbilityManager implements Listener {
             player.sendMessage(ChatColor.RED + "재사용 대기: " + Math.max(1, (ready - now + 999) / 1000) + "초");
             return;
         }
-        activate(player, ability);
+        activate(player, progressedAbility(player, ability));
         usageTracker.recordActiveUse(ability.id, ability.name);
         player.sendMessage(ChatColor.GREEN + "능력 발동: " + ability.name);
-        cooldowns.computeIfAbsent(player.getUniqueId(), k -> new HashMap<>()).put(id, now + ability.cooldown * 1000L);
+        long adjustedCooldown = (long) Math.ceil(ability.cooldown * 1000L
+            * plugin.getProgressionManager().cooldownMultiplier(player.getUniqueId()));
+        cooldowns.computeIfAbsent(player.getUniqueId(), k -> new HashMap<>()).put(id, now + adjustedCooldown);
     }
 
     private void useMobility(Player player) {
@@ -539,7 +554,8 @@ public final class AbilityManager implements Listener {
             }
             case SCAN -> revealEnemies(player, ability.radius + 18.0, 160L + ability.cooldown * 3L);
         }
-        uniqueAbilityEngine.cast(player, ability.id, true);
+        uniqueAbilityEngine.cast(player, ability.id, true,
+            plugin.getProgressionManager().effectMultiplier(player.getUniqueId()));
         applySignatureEffects(player, ability, true);
         world.spawnParticle(Particle.TOTEM_OF_UNDYING, player.getLocation().add(0, 1, 0), 50, 1, 1, 1, 0.1);
         world.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 0.7f);
@@ -549,12 +565,15 @@ public final class AbilityManager implements Listener {
     private boolean isEnemyTarget(Player source, LivingEntity target) {
         if (target.equals(source)) return false;
         MatchManager match = plugin.getMatchManager();
+        if (match == null) return false;
         if (target instanceof Player player) {
-            if (match == null || !match.isParticipant(player.getUniqueId())) return false;
+            if (!match.isParticipant(player.getUniqueId())) return false;
             if (match.getMode() == GameModeType.TEAM
                 && plugin.getTeamManager().isSameTeam(source.getUniqueId(), player.getUniqueId())) return false;
+            return true;
         }
-        return true;
+        return match.getMode() == GameModeType.PVE
+            && plugin.getPveExpeditionManager().isOwnedMob(target);
     }
 
     private void damageNearby(Player source, double x, double y, double z, double damage) {
@@ -564,7 +583,8 @@ public final class AbilityManager implements Listener {
     }
 
     private void revealEnemies(Player scanner, double radius, long durationTicks) {
-        uniqueAbilityEngine.reveal(scanner, radius, durationTicks);
+        uniqueAbilityEngine.reveal(scanner, radius, durationTicks,
+            plugin.getProgressionManager().effectMultiplier(scanner.getUniqueId()));
     }
 
     private void activate(Player player, Ability ability) {
@@ -603,7 +623,8 @@ public final class AbilityManager implements Listener {
             }
             case LEAP -> player.setVelocity(player.getLocation().getDirection().multiply(0.9 + ability.power * 0.4).setY(0.9 + ability.power * 0.25));
         }
-        uniqueAbilityEngine.cast(player, ability.id, false);
+        uniqueAbilityEngine.cast(player, ability.id, false,
+            plugin.getProgressionManager().effectMultiplier(player.getUniqueId()));
         applySignatureEffects(player, ability, false);
         player.getWorld().spawnParticle(Particle.END_ROD, player.getLocation().add(0, 1, 0), 24, 0.5, 0.5, 0.5, 0.04);
         player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.8f, 1.5f);
@@ -700,7 +721,8 @@ public final class AbilityManager implements Listener {
             Player player = Bukkit.getPlayer(entry.getKey());
             if (player == null || !player.isOnline()
                 || plugin.getDownedManager().isDowned(player.getUniqueId())) continue;
-            uniqueAbilityEngine.tickPassive(player, entry.getValue().id);
+            uniqueAbilityEngine.tickPassive(player, entry.getValue().id,
+                plugin.getProgressionManager().effectMultiplier(player.getUniqueId()));
         }
     }
 

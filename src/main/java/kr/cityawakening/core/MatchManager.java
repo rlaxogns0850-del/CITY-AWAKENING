@@ -79,16 +79,16 @@ public final class MatchManager {
         if (state != MatchState.LOBBY) return false;
         int configuredMinimum = plugin.getConfig().getInt("match.minimum-players", 2);
         int configuredMaximum = plugin.getConfig().getInt("match.maximum-players", 16);
-        int minimum = MatchPopulationPolicy.minimumPlayers(configuredMinimum);
-        int maximum = MatchPopulationPolicy.maximumPlayers(configuredMinimum, configuredMaximum);
+        int minimum = MatchPopulationPolicy.minimumPlayers(mode, configuredMinimum);
+        int maximum = MatchPopulationPolicy.maximumPlayers(mode, configuredMinimum, configuredMaximum);
         int online = Bukkit.getOnlinePlayers().size();
-        if (!MatchPopulationPolicy.allows(online, configuredMinimum, configuredMaximum)) return false;
+        if (!allowsPopulation(online, minimum, maximum)) return false;
         state = MatchState.COUNTDOWN;
         secondsRemaining = Math.max(5, plugin.getConfig().getInt("match.countdown-seconds", 15));
         broadcast(ChatColor.GREEN + "경기 시작 준비! 방식: " + mode + " / " + secondsRemaining + "초 후 시작합니다.");
         countdownTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
             int currentOnline = Bukkit.getOnlinePlayers().size();
-            if (!MatchPopulationPolicy.allows(currentOnline, minimum, maximum)) {
+            if (!allowsPopulation(currentOnline, minimum, maximum)) {
                 cancelCountdown();
                 broadcast(ChatColor.RED + "참가 인원이 허용 범위를 벗어나 카운트다운이 취소되었습니다.");
                 return;
@@ -123,6 +123,7 @@ public final class MatchManager {
         Collections.shuffle(players);
         redKills = 0;
         blueKills = 0;
+        plugin.getProgressionManager().resetAll();
         participants.clear();
         eliminated.clear();
         for (Player player : players) participants.add(player.getUniqueId());
@@ -234,9 +235,13 @@ public final class MatchManager {
             player.sendMessage(ChatColor.AQUA + "시작 위치가 분산 배정되었습니다. 주변을 살피고 전투를 준비하세요.");
         }
         // Keep the shrinking arena aligned with the city origin and its mountain/forest rim.
-        beginWorldBorder(arena, new Location(arena, 0.0, spawn.getY(), 0.0));
-        plugin.getSupplyDropManager().start(arena, spawn);
+        if (mode != GameModeType.PVE) {
+            beginWorldBorder(arena, new Location(arena, 0.0, spawn.getY(), 0.0));
+            plugin.getSupplyDropManager().start(arena, spawn);
+        }
         startMatchHud();
+        if (mode == GameModeType.PVE)
+            plugin.getPveExpeditionManager().start(players);
         broadcast(ChatColor.GOLD + "CITY: AWAKENING 경기가 시작되었습니다! 방식: " + mode
             + " / 참가자: " + participants.size() + "명");
     }
@@ -259,7 +264,7 @@ public final class MatchManager {
             }
         }
 
-        int minimumDistance = Math.max(24,
+        int minimumDistance = mode == GameModeType.PVE ? 6 : Math.max(24,
             plugin.getConfig().getInt("match.spawn.minimum-distance", 56));
         return PlayerSpawnAllocator.select(candidates, requested, minimumDistance,
             new java.util.Random());
@@ -284,6 +289,7 @@ public final class MatchManager {
         eliminated.clear();
         teamManager.clearAssignments();
         plugin.getAbilityManager().clearAll();
+        plugin.getProgressionManager().resetAll();
         plugin.getPlayerClassManager().clearAll();
         state = MatchState.LOBBY;
     }
@@ -309,7 +315,10 @@ public final class MatchManager {
         double startSize = Math.max(1.0, plugin.getConfig().getDouble("match.arena.border-start-size", 448.0));
         matchBossBar.setProgress(Math.max(0.0, Math.min(1.0, borderSize / startSize)));
         String title;
-        if (mode == GameModeType.TEAM) {
+        if (mode == GameModeType.PVE) {
+            title = ChatColor.GOLD + "원정 WAVE " + plugin.getPveExpeditionManager().wave()
+                + ChatColor.WHITE + " | 각성 점수를 쌓아 최종 보스를 처치하세요";
+        } else if (mode == GameModeType.TEAM) {
             long red = participants.stream().filter(id -> teamManager.getTeam(id) == MatchTeam.RED).count();
             long blue = participants.stream().filter(id -> teamManager.getTeam(id) == MatchTeam.BLUE).count();
             title = ChatColor.RED + "R " + redKills + " (" + red + ")" + ChatColor.GRAY + " : "
@@ -373,13 +382,15 @@ public final class MatchManager {
         List<String> lines = new ArrayList<>();
         lines.add(ChatColor.DARK_AQUA + "방식: " + ChatColor.WHITE + mode.name());
         lines.add(ChatColor.GOLD + "직업: " + ChatColor.WHITE + plugin.getPlayerClassManager().getRoleName(id));
+        lines.add(ChatColor.LIGHT_PURPLE + "각성: " + ChatColor.WHITE + plugin.getProgressionManager().hudText(id));
         lines.add(ChatColor.GREEN + "생존: " + ChatColor.WHITE + participants.size() + "/" +
             (participants.size() + eliminated.size()));
         if (mode == GameModeType.TEAM) {
             lines.add(ChatColor.RED + "RED 킬: " + ChatColor.WHITE + redKills);
             lines.add(ChatColor.AQUA + "BLUE 킬: " + ChatColor.WHITE + blueKills);
         } else {
-            lines.add(ChatColor.GOLD + "탈락: " + ChatColor.WHITE + eliminated.size());
+            if (mode == GameModeType.PVE) lines.add(ChatColor.RED + "웨이브: " + ChatColor.WHITE + plugin.getPveExpeditionManager().wave() + "/6");
+            else lines.add(ChatColor.GOLD + "탈락: " + ChatColor.WHITE + eliminated.size());
         }
         lines.add(ChatColor.YELLOW + "자기장: " + ChatColor.WHITE + Math.round(borderSize) + "m");
         String abilityName = plugin.getAbilityManager().selectedAbilityName(id);
@@ -418,6 +429,7 @@ public final class MatchManager {
             .append(Component.text("↗ 기동 ", NamedTextColor.AQUA))
             .append(Component.text(mobility == 0L ? "준비" : mobility + "초",
                 mobility == 0L ? NamedTextColor.GREEN : NamedTextColor.GOLD));
+        actionBar = actionBar.append(Component.text("  |  " + plugin.getProgressionManager().hudText(id), NamedTextColor.LIGHT_PURPLE));
         player.sendActionBar(actionBar);
     }
 
@@ -456,10 +468,32 @@ public final class MatchManager {
     public void handleDeath(Player player, Player killer) {
         UUID id = player.getUniqueId();
         if (state != MatchState.ACTIVE || !participants.remove(id)) return;
+        if (mode == GameModeType.PVE) {
+            eliminated.add(id);
+            plugin.getDownedManager().clearPlayer(id);
+            plugin.getAbilityManager().clearPlayer(id);
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                if (player.isOnline()) player.setGameMode(GameMode.SPECTATOR);
+                if (participants.isEmpty()) {
+                    broadcast(ChatColor.RED + "원정 실패! 모든 원정대원이 쓰러졌습니다.");
+                    finishPve(false);
+                } else {
+                    broadcast(ChatColor.YELLOW + player.getName() + "님이 쓰러졌습니다. 남은 원정대원 " + participants.size() + "명이 전투를 이어갑니다.");
+                }
+            });
+            return;
+        }
         MatchTeam eliminatedTeam = teamManager.getTeam(id);
         UUID reportedKiller = killer != null && participants.contains(killer.getUniqueId())
             ? killer.getUniqueId() : null;
         UUID creditedKiller = plugin.getMatchStatsManager().recordElimination(reportedKiller, id);
+        if (creditedKiller != null && !creditedKiller.equals(id)) {
+            Player creditedPlayer = Bukkit.getPlayer(creditedKiller);
+            if (creditedPlayer != null && creditedPlayer.isOnline()) {
+                plugin.getProgressionManager().addScore(creditedPlayer, 1, "pvp:" + id);
+                plugin.getTitleManager().recordPvpKill(creditedPlayer);
+            }
+        }
         if (creditedKiller != null && !creditedKiller.equals(id) && mode == GameModeType.TEAM) {
             MatchTeam killerTeam = teamManager.getTeam(creditedKiller);
             if (killerTeam == MatchTeam.RED && eliminatedTeam != MatchTeam.RED) redKills++;
@@ -476,11 +510,15 @@ public final class MatchManager {
     }
 
     private void checkWinner(MatchTeam eliminatedTeam) {
-        if (state != MatchState.ACTIVE) return;
+        if (state != MatchState.ACTIVE || mode == GameModeType.PVE) return;
         if (mode == GameModeType.SOLO) {
             if (participants.size() <= 1) {
                 String winner = participants.isEmpty() ? "승자 없음" : Bukkit.getOfflinePlayer(participants.iterator().next()).getName();
-                if (!participants.isEmpty()) plugin.getMatchStatsManager().recordWins(participants);
+                if (!participants.isEmpty()) {
+                    plugin.getMatchStatsManager().recordWins(participants);
+                    Player winnerPlayer = Bukkit.getPlayer(participants.iterator().next());
+                    if (winnerPlayer != null) plugin.getTitleManager().recordPvpWin(winnerPlayer);
+                }
                 broadcast(ChatColor.GOLD + "경기 종료! 최후의 생존자: " + (winner == null ? "알 수 없음" : winner));
                 stopMatch();
             }
@@ -499,6 +537,10 @@ public final class MatchManager {
                 List<UUID> winners = participants.stream()
                     .filter(id -> teamManager.getTeam(id) == winningTeam).toList();
                 plugin.getMatchStatsManager().recordWins(winners);
+                for (UUID winnerId : winners) {
+                    Player winnerPlayer = Bukkit.getPlayer(winnerId);
+                    if (winnerPlayer != null) plugin.getTitleManager().recordPvpWin(winnerPlayer);
+                }
             }
             broadcast(ChatColor.GOLD + "경기 종료! 승리: " + winner);
             stopMatch();
@@ -507,6 +549,7 @@ public final class MatchManager {
 
     public boolean stopMatch() {
         if (state == MatchState.LOBBY) return false;
+        if (plugin.getPveExpeditionManager() != null) plugin.getPveExpeditionManager().stop();
         cancelCountdown();
         state = MatchState.ENDING;
         plugin.getSupplyDropManager().stop();
@@ -539,6 +582,9 @@ public final class MatchManager {
                     player.setSaturation(20.0f);
                     player.setFireTicks(0);
                 }
+                if (!player.isDead() && lobby != null) player.teleport(lobby);
+                if (!player.isDead() && plugin.getLobbyManager() != null)
+                    plugin.getLobbyManager().preparePlayer(player);
             }
         }
         participants.clear();
@@ -564,15 +610,11 @@ public final class MatchManager {
     }
 
     public Location getLobbySpawn() {
+        if (plugin.getLobbyManager() != null && plugin.getLobbyManager().isReady()) {
+            return plugin.getLobbyManager().getSpawn();
+        }
         World world = Bukkit.getWorld(plugin.getConfig().getString("match.lobby-world", "world"));
-        if (world == null) return null;
-        if (!plugin.getConfig().getBoolean("match.lobby-spawn-set", false)) return world.getSpawnLocation();
-        return new Location(world,
-            plugin.getConfig().getDouble("match.lobby-spawn.x", 0.5),
-            plugin.getConfig().getDouble("match.lobby-spawn.y", 80.0),
-            plugin.getConfig().getDouble("match.lobby-spawn.z", 0.5),
-            (float) plugin.getConfig().getDouble("match.lobby-spawn.yaw", 0.0),
-            (float) plugin.getConfig().getDouble("match.lobby-spawn.pitch", 0.0));
+        return world == null ? null : world.getSpawnLocation();
     }
 
     public void handleQuit(Player player) {
@@ -595,7 +637,11 @@ public final class MatchManager {
                 if (participants.isEmpty()) stopMatch();
             });
         } else if (state == MatchState.ACTIVE && wasParticipant) {
-            Bukkit.getScheduler().runTask(plugin, () -> checkWinner(null));
+            if (mode == GameModeType.PVE) Bukkit.getScheduler().runTask(plugin, () -> {
+                if (participants.isEmpty()) finishPve(false);
+                else broadcast(ChatColor.YELLOW + player.getName() + "님이 원정에서 이탈했습니다. 남은 인원: " + participants.size());
+            });
+            else Bukkit.getScheduler().runTask(plugin, () -> checkWinner(null));
         }
         Bukkit.getScheduler().runTask(plugin, this::checkCountdownPopulation);
     }
@@ -622,6 +668,9 @@ public final class MatchManager {
                     player.setFoodLevel(20);
                     player.setSaturation(20.0f);
                 }
+                Location safeLobby = getLobbySpawn();
+                if (safeLobby != null) player.teleport(safeLobby);
+                if (plugin.getLobbyManager() != null) plugin.getLobbyManager().preparePlayer(player);
             });
         }
     }
@@ -632,7 +681,9 @@ public final class MatchManager {
         if (state == MatchState.ACTIVE || state == MatchState.DRAFT || state == MatchState.ENDING) {
             lateJoiners.add(player.getUniqueId());
             player.setGameMode(GameMode.SPECTATOR);
-            player.sendMessage(ChatColor.YELLOW + "경기 진행 중입니다. 다음 경기를 기다려 주세요.");
+            Location waitingLobby = getLobbySpawn();
+            if (waitingLobby != null) player.teleport(waitingLobby);
+            player.sendMessage(ChatColor.YELLOW + "경기 진행 중입니다. 대기실에서 다음 경기를 기다려 주세요.");
             return;
         }
         UUID id = player.getUniqueId();
@@ -648,16 +699,38 @@ public final class MatchManager {
             if (player.isOnline() && !player.isDead()) {
                 player.teleport(lobby);
                 if (!recoveredSnapshot) player.setGameMode(GameMode.ADVENTURE);
+                if (plugin.getLobbyManager() != null) plugin.getLobbyManager().preparePlayer(player);
             }
         });
     }
 
+    private boolean allowsPopulation(int online, int minimum, int maximum) {
+        return MatchPopulationPolicy.allows(mode, online, minimum, maximum);
+    }
+
+    public void finishPve(boolean victory) {
+        if (mode != GameModeType.PVE || state != MatchState.ACTIVE) return;
+        if (victory) {
+            Set<UUID> winners = plugin.getPveExpeditionManager().partyMemberIds();
+            int winningPartySize = plugin.getPveExpeditionManager().partySize();
+            plugin.getMatchStatsManager().recordWins(winners);
+            for (UUID playerId : winners) {
+                Player player = Bukkit.getPlayer(playerId);
+                if (player != null && player.isOnline()) plugin.getTitleManager().recordPveVictory(player, winningPartySize);
+            }
+            broadcast(ChatColor.GOLD + "원정 성공! 모든 웨이브와 최종 보스를 처치했습니다.");
+        } else broadcast(ChatColor.RED + "원정이 종료되었습니다.");
+        stopMatch();
+    }
+
     private void checkCountdownPopulation() {
         if (state != MatchState.COUNTDOWN) return;
-        int minimum = Math.max(2, plugin.getConfig().getInt("match.minimum-players", 2));
-        int maximum = Math.max(minimum, plugin.getConfig().getInt("match.maximum-players", 16));
+        int configuredMinimum = plugin.getConfig().getInt("match.minimum-players", 2);
+        int configuredMaximum = plugin.getConfig().getInt("match.maximum-players", 16);
+        int minimum = MatchPopulationPolicy.minimumPlayers(mode, configuredMinimum);
+        int maximum = MatchPopulationPolicy.maximumPlayers(mode, configuredMinimum, configuredMaximum);
         int online = Bukkit.getOnlinePlayers().size();
-        if (!MatchPopulationPolicy.allows(online, minimum, maximum)) {
+        if (!allowsPopulation(online, minimum, maximum)) {
             cancelCountdown();
             broadcast(ChatColor.RED + "참가 인원 변동으로 카운트다운이 취소되었습니다.");
         }

@@ -3,12 +3,12 @@ match:
   minimum-players: 2
   maximum-players: 16
   countdown-seconds: 15
-  lobby-world: world
+  lobby-world: city_lobby
   lobby-spawn-set: false
   lobby-spawn:
-    x: 0.5
-    y: 80.0
-    z: 0.5
+    x: -7.5
+    y: 101.0
+    z: 24.5
     yaw: 0.0
     pitch: 0.0
   arena-world: city_build
@@ -28,3 +28,14 @@ match:
     border-start-size: 448
     border-final-size: 24
     shrink-duration-seconds: 600
+
+lobby:
+  world-name: city_lobby
+  spawn:
+    x: -7.5
+    y: 101.0
+    z: 24.5
+    yaw: 0.0
+    pitch: 0.0
+  spawn-manual: false
+  fall-reset-y: 84

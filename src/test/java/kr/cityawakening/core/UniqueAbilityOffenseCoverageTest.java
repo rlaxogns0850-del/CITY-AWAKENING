@@ -44,8 +44,9 @@ class UniqueAbilityOffenseCoverageTest {
             "src/main/java/kr/cityawakening/core/UniqueAbilityEngine.java"));
         assertTrue(engine.contains("private void projectile("));
         assertTrue(engine.contains("position.getBlock().isPassable()"));
-        assertTrue(engine.contains("List<Player> candidates = enemies(source"));
-        assertTrue(engine.contains("target.damage(damage, source);"));
+        assertTrue(engine.contains("List<LivingEntity> candidates = enemies(source"));
+        assertTrue(engine.contains("plugin.getPveExpeditionManager().isOwnedMob(target)"));
+        assertTrue(engine.contains("target.damage(scaledDamage, source);"));
         assertTrue(engine.contains("impactVisual(position.clone(), impact, trail);"));
     }
 }

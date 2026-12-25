@@ -16,8 +16,9 @@ final class PlayerSpawnAllocator {
                               int preferredDistance, Random random) {
         if (requested <= 0 || candidates.isEmpty()) return List.of();
 
-        int startDistance = Math.max(24, preferredDistance);
-        for (int minimumDistance = startDistance; minimumDistance >= 24; minimumDistance -= 8) {
+        int minimumFloor = preferredDistance < 24 ? 6 : 24;
+        int startDistance = Math.max(minimumFloor, preferredDistance);
+        for (int minimumDistance = startDistance; minimumDistance >= minimumFloor; minimumDistance -= 8) {
             List<Point> selected = farthestFirst(candidates, requested, minimumDistance, random);
             if (selected.size() == requested) return selected;
         }
