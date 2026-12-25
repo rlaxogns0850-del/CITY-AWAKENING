@@ -35,6 +35,8 @@ class LobbyFeatureWiringTest {
         assertTrue(lobby.contains("startCountdown()"));
         assertTrue(lobby.contains("MATCH_START_X=9, MATCH_START_Y=101, MATCH_START_Z=36"));
         assertTrue(lobby.contains("spawn-manual"));
+        assertTrue(lobby.contains("isLegacyDefaultSpawn"));
+        assertTrue(lobby.contains("Older versions did not persist a manual flag"));
         assertTrue(config.contains("x: -7.5"));
         assertTrue(config.contains("z: 24.5"));
     }
