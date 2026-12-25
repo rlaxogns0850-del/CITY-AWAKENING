@@ -477,7 +477,7 @@ jobs:
             cat smoke/protocol-bots.log
             exit 1
           fi
-          if ! grep -q 'BOT_MOBILITY_LEAP_SUCCESS=CityBot01' smoke/protocol-bots.log || ! grep -q 'BOT_MOBILITY_COOLDOWN_CONFIRMED=CityBot01' smoke/protocol-bots.log; then
+          if ! grep -q 'BOT_MOBILITY_DASH_SUCCESS=CityBot01' smoke/protocol-bots.log || ! grep -q 'BOT_MOBILITY_COOLDOWN_CONFIRMED=CityBot01' smoke/protocol-bots.log; then
             echo 'Mobility leap/cooldown feedback was not confirmed by the protocol client.'
             cat smoke/protocol-bots.log
             exit 1
