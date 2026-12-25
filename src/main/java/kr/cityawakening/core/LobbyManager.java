@@ -54,6 +54,7 @@ public final class LobbyManager implements Listener {
             c.getDouble("lobby.spawn.z",0.5),(float)c.getDouble("lobby.spawn.yaw",180),
             (float)c.getDouble("lobby.spawn.pitch",0));
         world.setSpawnLocation(spawn.getBlockX(),spawn.getBlockY(),spawn.getBlockZ());
+        world.save();
         plugin.getLogger().info("Lobby world prepared: "+worldName);
     }
     private void build() {
@@ -209,6 +210,10 @@ public final class LobbyManager implements Listener {
     }
     public boolean setSpawn(Location location) {
         if(location==null||!isLobbyWorld(location.getWorld())) return false;
+        var feet=world.getBlockAt(location.getBlockX(),location.getBlockY(),location.getBlockZ());
+        var head=world.getBlockAt(location.getBlockX(),location.getBlockY()+1,location.getBlockZ());
+        var floor=world.getBlockAt(location.getBlockX(),location.getBlockY()-1,location.getBlockZ());
+        if(!feet.isPassable()||!head.isPassable()||!floor.getType().isSolid()) return false;
         spawn=location.clone();
         var c=plugin.getConfig();
         c.set("lobby.spawn.x",spawn.getX()); c.set("lobby.spawn.y",spawn.getY()); c.set("lobby.spawn.z",spawn.getZ());
