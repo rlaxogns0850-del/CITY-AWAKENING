@@ -31,6 +31,8 @@ class LobbyFeatureWiringTest {
         assertTrue(lobby.contains("clearPreviousLobbyLayout()"));
         assertTrue(lobby.contains("buildSideWing("));
         assertTrue(lobby.contains("buildMatchStartTerminal()"));
+        assertTrue(lobby.contains("openSideWingConnections()"));
+        assertTrue(lobby.contains("Lobby match-start corridor is blocked"));
         assertTrue(lobby.contains("PlayerInteractEvent"));
         assertTrue(lobby.contains("startCountdown()"));
         assertTrue(lobby.contains("MATCH_START_X=9, MATCH_START_Y=101, MATCH_START_Z=36"));
