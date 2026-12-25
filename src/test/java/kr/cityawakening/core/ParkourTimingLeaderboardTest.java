@@ -31,6 +31,8 @@ class ParkourTimingLeaderboardTest {
         assertTrue(source.contains("Material.IRON_BARS"));
         assertTrue(source.contains("Material.SLIME_BLOCK"));
         assertTrue(source.contains("Material.BLACKSTONE"));
+        assertTrue(source.contains("PadKind.DROP"));
+        assertTrue(source.contains("runTaskLater(plugin"));
         assertTrue(source.contains("lobby hub v0.13.2"));
     }
 }
