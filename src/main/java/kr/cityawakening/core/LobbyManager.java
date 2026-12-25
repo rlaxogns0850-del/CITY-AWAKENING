@@ -374,9 +374,12 @@ public final class LobbyManager implements Listener {
             set(69,y,z,y==103?Material.POLISHED_DEEPSLATE:Material.BLACKSTONE);
         set(70,103,0,Material.CHAIN);
         // Climb segment: scaffolding is climbable, while iron bars narrow the approach.
+        set(71,104,13,Material.POLISHED_DEEPSLATE);
+        set(70,104,13,Material.POLISHED_DEEPSLATE);
         for(int y=105;y<=108;y++) set(71,y,13,Material.SCAFFOLDING);
         for(int y=105;y<=108;y++) set(70,y,13,Material.IRON_BARS);
-        set(71,109,13,Material.SEA_LANTERN);
+        set(71,109,13,Material.SMOOTH_QUARTZ);
+        set(71,110,13,Material.SEA_LANTERN);
         // Slime rebound section: bounce from the marked low pad toward the raised route.
         set(68,103,18,Material.SLIME_BLOCK);
         set(67,104,18,Material.CHAIN);
