@@ -88,8 +88,10 @@ public final class PveExpeditionManager implements Listener {
         previousWorldTime = expeditionWorld.getTime();
         Boolean daylightCycle = expeditionWorld.getGameRuleValue(GameRule.DO_DAYLIGHT_CYCLE);
         previousDaylightCycle = daylightCycle == null || daylightCycle;
-        expeditionWorld.setTime(18000L);
-        expeditionWorld.setGameRule(GameRule.DO_DAYLIGHT_CYCLE, false);
+        expeditionWorld.setTime(Math.floorMod(
+            plugin.getConfig().getLong("pve.expedition.start-time", 18000L), 24000L));
+        if (plugin.getConfig().getBoolean("pve.expedition.lock-daylight-cycle", true))
+            expeditionWorld.setGameRule(GameRule.DO_DAYLIGHT_CYCLE, false);
         for (Player player : getActivePlayers()) {
             player.sendMessage(ChatColor.GOLD + "원정 시작! 파티 " + partySize
                 + "명과 함께 5개 웨이브와 최종 보스를 돌파하세요.");
@@ -131,7 +133,9 @@ public final class PveExpeditionManager implements Listener {
         wave++;
         if (wave <= 5) {
             int count = wave == 5
-                ? 8 + Math.max(0, partySize - 1)
+                ? Math.max(1, plugin.getConfig().getInt("pve.wave-five.base-enemies", 8))
+                    + Math.max(0, partySize - 1) * Math.max(0,
+                        plugin.getConfig().getInt("pve.wave-five.extra-enemies-per-player", 1))
                 : 3 + wave * 2 + (partySize - 1) * 2;
             List<EntityType> types = switch (wave) {
                 case 1 -> List.of(EntityType.ZOMBIE, EntityType.SPIDER);
