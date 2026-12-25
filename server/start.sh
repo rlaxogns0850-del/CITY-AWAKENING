@@ -13,7 +13,7 @@ JAVA_SPEC="$(java -XshowSettings:properties -version 2>&1 | awk -F'= ' '/java.sp
 [[ -f "city_build/level.dat" && -d "city_build/region" && -f "city_build/CITY-AWAKENING-GENERATED" ]] || fail "The 448x448 complete-district-rebuild city_build world is incomplete."
 grep -q 'human-scale-parcel-plan-448x448' city_build/CITY-AWAKENING-GENERATED || fail "The city_build world uses an older building layout; replace it with the v0.13.0 site-plan world."
 [[ -f "city_lobby/level.dat" && -d "city_lobby/region" && -f "city_lobby/CITY-LOBBY-GENERATED" ]] || fail "The floating city_lobby world is incomplete; extract the complete v0.11.0 server pack."
-grep -q 'floating lobby v0.11.0' city_lobby/CITY-LOBBY-GENERATED || fail "The city_lobby world uses an older layout; replace it with the v0.11.0 city_lobby folder."
+grep -q 'lobby hub v0.12.0' city_lobby/CITY-LOBBY-GENERATED || fail "The city_lobby world uses an older layout; replace it with the v0.11.0 city_lobby folder."
 if [[ ! -f "resourcepacks/CITY-AWAKENING-ResourcePack.zip" && -f "CITY-AWAKENING-ResourcePack-v0.11.0.zip" ]]; then
   mkdir -p resourcepacks
   cp "CITY-AWAKENING-ResourcePack-v0.11.0.zip" "resourcepacks/CITY-AWAKENING-ResourcePack.zip"
