@@ -47,6 +47,17 @@ public final class DownedManager implements Listener {
         MatchManager match = plugin.getMatchManager();
         if (match == null || match.getState() != MatchState.ACTIVE
             || match.getMode() != GameModeType.TEAM || !match.isParticipant(player.getUniqueId())) return;
+        if (event instanceof EntityDamageByEntityEvent byEntity) {
+            Player attacker = null;
+            if (byEntity.getDamager() instanceof Player direct) attacker = direct;
+            else if (byEntity.getDamager() instanceof Projectile projectile
+                && projectile.getShooter() instanceof Player shooter) attacker = shooter;
+            if (attacker != null && match.isParticipant(attacker.getUniqueId())
+                && plugin.getTeamManager().isSameTeam(attacker.getUniqueId(), player.getUniqueId())) {
+                event.setCancelled(true);
+                return;
+            }
+        }
         if (player.getHealth() - event.getFinalDamage() > 0.0) return;
         recordLethalPlayerHit(event, player);
         event.setCancelled(true);
