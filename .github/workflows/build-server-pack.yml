@@ -70,6 +70,17 @@ jobs:
       # Fail fast on 50 mythic weapon assets before downloading Paper or starting the long protocol match.
       - name: Generate high-resolution weapons and 3D models
         run: python -m py_compile tools/generate_resourcepack.py tools/generate_blockbench_weapons.py tools/validate_blockbench_weapons.py tools/analyze_ability_balance.py && python tools/analyze_ability_balance.py --write && python tools/generate_resourcepack.py && python tools/generate_blockbench_weapons.py && python tools/validate_blockbench_weapons.py
+      - name: Verify server launch scripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -Fq 'CITY-AWAKENING-0.11.0.jar' server/start.bat
+          grep -Fq 'CITY-AWAKENING-0.11.0.jar' server/start.sh
+          grep -Fq 'CITY-AWAKENING-ResourcePack-v0.11.0.zip' server/start.bat
+          grep -Fq 'CITY-AWAKENING-ResourcePack-v0.11.0.zip' server/start.sh
+          grep -Fq 'city_lobby\\level.dat' server/start.bat
+          grep -Fq 'city_lobby/level.dat' server/start.sh
+          ! grep -q '0.10.1' server/start.bat server/start.sh
       - name: Validate resource pack
         shell: bash
         run: |
