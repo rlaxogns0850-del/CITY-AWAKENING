@@ -43,7 +43,7 @@ public final class LobbySettingsMenu implements Listener {
             List.of(ChatColor.GRAY+"선택한 콘텐츠와 규칙을 적용합니다.",ChatColor.GRAY+"원정은 혼자서도 시작할 수 있습니다.")));
         inv.setItem(4,item(Material.BOOK,ChatColor.WHITE+"경기 설정 안내",
             List.of(ChatColor.GRAY+"개인전: 최소 2명",ChatColor.GRAY+"팀전: 최소 2명",ChatColor.GRAY+"협동 원정: 1~4명",
-                ChatColor.GRAY+"PvP 제한 시간과 보급 간격을 설정합니다.",ChatColor.GRAY+"협동 원정은 5개 웨이브와 보스로 진행됩니다.")));
+                ChatColor.GRAY+"PvP 제한 시간과 보급 간격을 설정합니다.",ChatColor.GRAY+"협동 원정은 5개 웨이브와 최종 보스로 진행됩니다.",ChatColor.GRAY+"웨이브 클리어마다 의료 보급을 받습니다.")));
         player.openInventory(inv);
     }
 
