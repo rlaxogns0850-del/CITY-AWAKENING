@@ -1,0 +1,19 @@
+package kr.cityawakening.core;
+
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class ServerResourcePackPolicyTest {
+    @Test
+    void customWeaponArmorAndHudPackIsRequiredByDefault() throws IOException {
+        String properties = Files.readString(Path.of("server/server.properties"));
+        String guide = Files.readString(Path.of("server/README-FIRST.txt"));
+        assertTrue(properties.lines().anyMatch(line -> line.equals("require-resource-pack=true")));
+        assertTrue(guide.contains("리소스팩을 필수로 사용"));
+    }
+}
