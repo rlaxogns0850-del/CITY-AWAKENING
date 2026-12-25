@@ -69,6 +69,18 @@ public final class CityCommand implements CommandExecutor, TabCompleter {
                 sender.sendMessage(ChatColor.GREEN + "도시 월드로 이동했습니다.");
             return true;
         }
+        if (args.length > 0 && args[0].equalsIgnoreCase("menu")) {
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage("게임 안에서 플레이어가 직접 실행해야 합니다.");
+                return true;
+            }
+            if (plugin.getMatchManager().getState() != MatchState.LOBBY) {
+                player.sendMessage(ChatColor.RED + "경기 중에는 설정 메뉴를 열 수 없습니다.");
+                return true;
+            }
+            plugin.getLobbySettingsMenu().open(player);
+            return true;
+        }
         if (args.length > 0 && (args[0].equalsIgnoreCase("titles")
             || args[0].equalsIgnoreCase("parkour") || args[0].equalsIgnoreCase("lobby"))) {
             if (!(sender instanceof Player player)) {
@@ -202,7 +214,7 @@ public final class CityCommand implements CommandExecutor, TabCompleter {
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command,
                                                 @NotNull String alias, @NotNull String[] args) {
-        if (args.length == 1) return List.of("status", "lobby", "parkour", "titles", "stats", "abilitystats", "weapons", "mode", "start", "cancel", "stop", "setlobby", "build", "buildcancel", "visit", "reload")
+        if (args.length == 1) return List.of("status", "menu", "lobby", "parkour", "titles", "stats", "abilitystats", "weapons", "mode", "start", "cancel", "stop", "setlobby", "build", "buildcancel", "visit", "reload")
             .stream().filter(s -> s.startsWith(args[0].toLowerCase(Locale.ROOT))).toList();
         if (args.length == 2 && args[0].equalsIgnoreCase("abilitystats"))
             return List.of("top", "all").stream().filter(s -> s.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
