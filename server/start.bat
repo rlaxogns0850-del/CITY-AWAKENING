@@ -7,7 +7,7 @@ pushd "%~dp0"
 if errorlevel 1 goto :path_error
 
 echo ==================================================
-echo            CITY: AWAKENING v0.10.1
+echo            CITY: AWAKENING v0.11.0
 echo              Paper 1.21.1 Server
 echo ==================================================
 echo.
@@ -23,7 +23,7 @@ echo [2/7] Paper 서버 확인 중...
 if not exist "paper-1.21.1.jar" goto :paper_missing
 
 echo [3/7] CITY 플러그인 확인 중...
-if not exist "plugins\CITY-AWAKENING-0.10.1.jar" goto :city_plugin_missing
+if not exist "plugins\CITY-AWAKENING-0.11.0.jar" goto :city_plugin_missing
 
 echo [4/7] 필수 보조 플러그인 확인 중...
 if not exist "plugins\worldedit-bukkit-7.3.8.jar" goto :worldedit_missing
@@ -36,16 +36,35 @@ if not exist "city_build\CITY-AWAKENING-GENERATED" goto :world_marker_missing
 findstr /c:"human-scale-parcel-plan-448x448" "city_build\CITY-AWAKENING-GENERATED" >nul
 if errorlevel 1 goto :old_world
 
-echo [6/7] 리소스팩 확인 중...
+echo [6/8] 전용 대기실 월드 확인 중...
+if not exist "city_lobby\level.dat" goto :lobby_world_missing
+if not exist "city_lobby\region" goto :lobby_region_missing
+if not exist "city_lobby\CITY-LOBBY-GENERATED" goto :lobby_marker_missing
+findstr /c:"floating lobby v0.11.0" "city_lobby\CITY-LOBBY-GENERATED" >nul
+if errorlevel 1 goto :old_lobby
+
+echo [7/8] 리소스팩 확인 중...
 if not exist "resourcepacks\CITY-AWAKENING-ResourcePack.zip" (
-  if exist "CITY-AWAKENING-ResourcePack-v0.10.1.zip" (
+  if exist "CITY-AWAKENING-ResourcePack-v0.11.0.zip" (
     if not exist "resourcepacks" mkdir "resourcepacks"
-    copy /y "CITY-AWAKENING-ResourcePack-v0.10.1.zip" "resourcepacks\CITY-AWAKENING-ResourcePack.zip" >nul
+    copy /y "CITY-AWAKENING-ResourcePack-v0.11.0.zip" "resourcepacks\CITY-AWAKENING-ResourcePack.zip" >nul
   )
 )
-if not exist "resourcepacks\CITY-AWAKENING-ResourcePack.zip" goto :resourcepack_missing
+if not exist "resourcepacks\CITY-AWAKENING-ResourcePack.zip" goto :lobby_world_missing
+echo [ERROR] city_lobby\level.dat 파일이 없습니다.
+goto :failed
+:lobby_region_missing
+echo [ERROR] city_lobby\region 폴더가 없습니다.
+goto :failed
+:lobby_marker_missing
+echo [ERROR] 대기실 월드 생성 마커가 없습니다.
+goto :failed
+:old_lobby
+echo [ERROR] 이전 버전 대기실 월드입니다. v0.11.0 패키지의 city_lobby 폴더로 교체하세요.
+goto :failed
+:resourcepack_missing
 
-echo [7/7] Minecraft EULA 확인 중...
+echo [8/8] Minecraft EULA 확인 중...
 if not exist "eula.txt" goto :eula_missing
 findstr /i /r /c:"^eula=true$" "eula.txt" >nul 2>nul
 if not errorlevel 1 goto :eula_ok
@@ -86,7 +105,7 @@ goto :failed
 echo [ERROR] paper-1.21.1.jar 파일이 없습니다.
 goto :failed
 :city_plugin_missing
-echo [ERROR] CITY-AWAKENING-0.10.1.jar 파일이 없습니다.
+echo [ERROR] CITY-AWAKENING-0.11.0.jar 파일이 없습니다.
 goto :failed
 :worldedit_missing
 echo [ERROR] WorldEdit 7.3.8이 없습니다.
@@ -104,7 +123,7 @@ goto :failed
 echo [ERROR] 도시 생성 마커가 없습니다.
 goto :failed
 :old_world
-echo [ERROR] 이전 도시 월드입니다. v0.10.1 패키지의 v0.12.0 city_build 폴더를 통째로 교체하세요.
+echo [ERROR] 이전 도시 월드입니다. v0.11.0 패키지의 v0.13.0 city_build 폴더를 통째로 교체하세요.
 goto :failed
 :resourcepack_missing
 echo [ERROR] 리소스팩 ZIP이 없습니다. 서버 ZIP을 다시 완전히 압축 해제하세요.
