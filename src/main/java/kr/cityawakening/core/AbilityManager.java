@@ -160,6 +160,8 @@ public final class AbilityManager implements Listener {
             {"oracle","오라클","예지의 수정","AMETHYST_SHARD","SCAN","18"}
         };
         for (String[] row : rows) {
+            if (!plugin.getProgressionManager().supports(row[0]))
+                throw new IllegalStateException("Missing awakening profile for " + row[0]);
             if (!UniqueAbilityEngine.supportedIds().contains(row[0]))
                 throw new IllegalStateException("Missing unique active/ultimate implementation for " + row[0]);
             Material icon = Material.matchMaterial(row[3]);
@@ -718,7 +720,8 @@ public final class AbilityManager implements Listener {
             Player player = Bukkit.getPlayer(entry.getKey());
             if (player == null || !player.isOnline()
                 || plugin.getDownedManager().isDowned(player.getUniqueId())) continue;
-            uniqueAbilityEngine.tickPassive(player, entry.getValue().id);
+            uniqueAbilityEngine.tickPassive(player, entry.getValue().id,
+                plugin.getProgressionManager().effectMultiplier(player.getUniqueId()));
         }
     }
 
