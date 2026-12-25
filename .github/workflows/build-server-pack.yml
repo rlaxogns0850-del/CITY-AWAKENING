@@ -98,6 +98,7 @@ jobs:
           grep -Fq 'CITY-AWAKENING-ResourcePack-v0.11.0.zip' server/start.sh
           grep -Fq 'city_lobby\CITY-LOBBY-GENERATED' server/start.bat
           grep -Fq 'city_lobby/CITY-LOBBY-GENERATED' server/start.sh
+          ! grep -q 'lobby hub v0.12.0' server/start.bat server/start.sh
           ! grep -q 'old_lobby' server/start.bat server/start.sh
           grep -Fq 'city_lobby\level.dat' server/start.bat
           grep -Fq 'city_lobby/level.dat' server/start.sh
@@ -250,7 +251,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p smoke/plugins/CityAwakening
+          mkdir -p smoke/plugins/CityAwakening smoke/city_lobby
+          # Seed the previous lobby marker so this smoke run exercises v0.11.0 -> v0.12.0 migration.
+          printf 'CITY: AWAKENING floating lobby v0.11.0\\n' > smoke/city_lobby/CITY-LOBBY-GENERATED
           cp src/main/resources/config.yml smoke/plugins/CityAwakening/config.yml
           sed -i 's/countdown-seconds: 15/countdown-seconds: 5/; s/seconds-per-pick: 20/seconds-per-pick: 10/' smoke/plugins/CityAwakening/config.yml
           cat > smoke/server.properties <<'PROPERTIES'
