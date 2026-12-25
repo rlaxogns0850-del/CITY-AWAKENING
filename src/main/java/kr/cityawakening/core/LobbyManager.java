@@ -314,7 +314,11 @@ public final class LobbyManager implements Listener {
         lever.setFacing(BlockFace.NORTH);
         control.setBlockData(lever,false);
         hologram(MATCH_START_X+0.5,Y+6,MATCH_START_Z+0.5,ChatColor.GOLD+"경기 시작");
-        hologram(MATCH_START_X+0.5,Y+5,MATCH_START_Z+0.5,ChatColor.WHITE+"레버 우클릭 · 2~16명");
+        hologram(MATCH_START_X+0.5,Y+5,MATCH_START_Z+0.5,ChatColor.WHITE+"레버 우클릭 · 경기 시작");
+        Block settings=world.getBlockAt(8,Y+1,MATCH_START_Z);
+        settings.setType(Material.BARREL,false);
+        hologram(8.5,Y+4,MATCH_START_Z+0.5,ChatColor.AQUA+"경기 설정");
+        hologram(8.5,Y+3,MATCH_START_Z+0.5,ChatColor.WHITE+"통을 우클릭하여 콘텐츠 선택");
     }
 
     private void clearPreviousLobbyLayout() {
