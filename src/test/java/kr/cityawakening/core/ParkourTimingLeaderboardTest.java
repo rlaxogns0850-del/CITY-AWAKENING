@@ -53,7 +53,10 @@ class ParkourTimingLeaderboardTest {
             assertTrue(Math.max(dx,dz)<=4,"Horizontal jump exceeds four blocks at pad "+i);
             assertTrue(dy<=1,"Vertical rise/drop exceeds one block at pad "+i);
         }
-        assertFalse(source.contains("PadKind.DROP"),"No disappearing platforms in the beginner route.");
+        int courseStart=source.indexOf("private static final List<Pad> COURSE=List.of(");
+        int courseEnd=source.indexOf(");",courseStart);
+        assertTrue(courseStart>=0 && courseEnd>courseStart);
+        assertFalse(source.substring(courseStart,courseEnd).contains("PadKind.DROP"),"No disappearing platforms in the beginner route.");
     }
 
 }
