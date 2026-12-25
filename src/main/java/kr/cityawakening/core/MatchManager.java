@@ -315,7 +315,10 @@ public final class MatchManager {
         double startSize = Math.max(1.0, plugin.getConfig().getDouble("match.arena.border-start-size", 448.0));
         matchBossBar.setProgress(Math.max(0.0, Math.min(1.0, borderSize / startSize)));
         String title;
-        if (mode == GameModeType.TEAM) {
+        if (mode == GameModeType.PVE) {
+            title = ChatColor.GOLD + "원정 WAVE " + plugin.getPveExpeditionManager().wave()
+                + ChatColor.WHITE + " | 각성 점수를 쌓아 최종 보스를 처치하세요";
+        } else if (mode == GameModeType.TEAM) {
             long red = participants.stream().filter(id -> teamManager.getTeam(id) == MatchTeam.RED).count();
             long blue = participants.stream().filter(id -> teamManager.getTeam(id) == MatchTeam.BLUE).count();
             title = ChatColor.RED + "R " + redKills + " (" + red + ")" + ChatColor.GRAY + " : "
@@ -379,6 +382,8 @@ public final class MatchManager {
         List<String> lines = new ArrayList<>();
         lines.add(ChatColor.DARK_AQUA + "방식: " + ChatColor.WHITE + mode.name());
         lines.add(ChatColor.GOLD + "직업: " + ChatColor.WHITE + plugin.getPlayerClassManager().getRoleName(id));
+        lines.add(ChatColor.LIGHT_PURPLE + "각성: " + ChatColor.WHITE + plugin.getProgressionManager().hudText(id));
+        if (mode == GameModeType.PVE) lines.add(ChatColor.RED + "원정 웨이브: " + ChatColor.WHITE + plugin.getPveExpeditionManager().wave() + "/6");
         lines.add(ChatColor.GREEN + "생존: " + ChatColor.WHITE + participants.size() + "/" +
             (participants.size() + eliminated.size()));
         if (mode == GameModeType.TEAM) {
