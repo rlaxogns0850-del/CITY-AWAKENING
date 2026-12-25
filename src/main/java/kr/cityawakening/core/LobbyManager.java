@@ -397,7 +397,7 @@ public final class LobbyManager implements Listener {
             boolean frame=x==47||x==52||y==101||y==112;
             set(x,y,-11,frame?Material.QUARTZ_BLOCK:Material.BLACK_CONCRETE);
         }
-        for(int y=102;y<=111;y++) {
+        for(int y=111;y>=102;y--) {
             ArmorStand line=(ArmorStand)world.spawnEntity(new Location(world,49.5,y+0.15,-10.35),EntityType.ARMOR_STAND);
             line.setInvisible(true); line.setMarker(true); line.setGravity(false);
             line.setCustomNameVisible(true); line.setCustomName(ChatColor.GRAY+"기록 불러오는 중...");
