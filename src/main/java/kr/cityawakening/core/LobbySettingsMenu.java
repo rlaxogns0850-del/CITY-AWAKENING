@@ -33,19 +33,17 @@ public final class LobbySettingsMenu implements Listener {
             ChatColor.AQUA+"팀전",List.of(ChatColor.GRAY+"레드 vs 블루 팀 대전",mode==GameModeType.TEAM?ChatColor.GREEN+"현재 선택됨":ChatColor.YELLOW+"클릭하여 선택")));
         inv.setItem(14,item(mode==GameModeType.PVE?Material.WARDEN_SPAWN_EGG:Material.IRON_GOLEM_SPAWN_EGG,
             ChatColor.LIGHT_PURPLE+"협동 원정 (1~4명)",List.of(ChatColor.GRAY+"혼자 또는 최대 4명이 5개 웨이브와 최종 보스 도전",mode==GameModeType.PVE?ChatColor.GREEN+"현재 선택됨":ChatColor.YELLOW+"클릭하여 선택")));
-        int[] durations={300,600,900,1200,1800};
         int duration=plugin.getConfig().getInt("match.duration-seconds",900);
         inv.setItem(16,item(Material.CLOCK,ChatColor.YELLOW+"경기 제한 시간: "+format(duration),
             List.of(ChatColor.GRAY+"개인전/팀전의 실제 경기 종료 시간",ChatColor.GRAY+"시간 종료 시 생존 인원과 팀 점수로 판정",ChatColor.YELLOW+"클릭하여 변경")));
-        int[] supply={60,120,180,300,600};
         int interval=plugin.getConfig().getInt("match.supply-interval-seconds",120);
-        inv.setItem(20,item(Material.CHEST,ChatColor.GOLD+"보급 빈도: "+format(interval),
-            List.of(ChatColor.GRAY+"보급 상자 생성 간격",ChatColor.YELLOW+"클릭하여 변경")));
+        inv.setItem(20,item(Material.CHEST,ChatColor.GOLD+"PvP 보급 간격: "+format(interval),
+            List.of(ChatColor.GRAY+"개인전/팀전 보급 상자 생성 간격",ChatColor.YELLOW+"클릭하여 변경")));
         inv.setItem(22,item(Material.LIME_CONCRETE,ChatColor.GREEN+"이 설정으로 경기 시작",
             List.of(ChatColor.GRAY+"선택한 콘텐츠와 규칙을 적용합니다.",ChatColor.GRAY+"원정은 혼자서도 시작할 수 있습니다.")));
         inv.setItem(4,item(Material.BOOK,ChatColor.WHITE+"경기 설정 안내",
             List.of(ChatColor.GRAY+"개인전: 최소 2명",ChatColor.GRAY+"팀전: 최소 2명",ChatColor.GRAY+"협동 원정: 1~4명",
-                ChatColor.GRAY+"게임 시간과 보급 간격은 로비에서 저장됩니다.")));
+                ChatColor.GRAY+"PvP 제한 시간과 보급 간격을 설정합니다.",ChatColor.GRAY+"협동 원정은 5개 웨이브와 보스로 진행됩니다.")));
         player.openInventory(inv);
     }
 
