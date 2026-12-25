@@ -818,8 +818,9 @@ jobs:
           body: |
             Complete 448x448 city rebuild with 38 major buildings across 18 architectural profiles, including financial towers, school, library, transit exchange, hospital, research labs, hotel, fire station, cinema, market, police HQ, mansion, civic hall and restaurant.
             New civic plaza and fountain, tiered stadium, neighbourhood park with pond and pavilion, residential lane, street furniture, transit shelters, landscaped mountain ridge and visible spruce forest perimeter.
-            Building fronts, signs, entrances, interiors, stairwells, lighting, balconies and rooftops are individually detailed by purpose. The existing class, weapon, healing, match and 3D weapon resource-pack systems remain included.
-            The server pack sends the required weapon and instant-heal item resource pack automatically on player join.
+            Building fronts, signs, entrances, interiors, stairwells, lighting, balconies and rooftops are individually detailed by purpose. The transit hub now has ticket counters, terminals and waiting seats, and all active interior profiles use entrance-relative room coordinates.
+            The lobby barrel terminal or /city menu opens a GUI for SOLO PvP, TEAM PvP and 1-4 player cooperative PvE, plus PvP match duration and supply intervals. PvE supports solo play, five waves, a final Warden boss, wave-clear medical resupply and wave/remaining-enemy HUD.
+            The main-branch server release is configured to deliver the required weapon and instant-heal item resource pack automatically on player join. PR artifacts keep the pack optional and include a manual-install ZIP until the public release exists.
           files: |
             dist/CITY-AWAKENING-ResourcePack-v0.13.1.zip
             dist/CITY-AWAKENING-Server-Pack-v0.13.1.zip
