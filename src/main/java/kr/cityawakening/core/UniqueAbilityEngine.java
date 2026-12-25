@@ -403,7 +403,7 @@ public final class UniqueAbilityEngine {
 
     private void pulse(Player source, double radius, double damage, double force,
                        PotionEffectType debuff, int duration) {
-        for (Player target : enemies(source, radius, Math.max(3, radius/2))) {
+        for (LivingEntity target : enemies(source, radius, Math.max(3, radius/2))) {
             Vector away = target.getLocation().toVector().subtract(source.getLocation().toVector());
             if (away.lengthSquared() < 0.01) away = new Vector(0,0,1);
             if (force > 0) target.setVelocity(target.getVelocity().add(away.normalize().multiply(force).setY(0.2)));
@@ -415,7 +415,7 @@ public final class UniqueAbilityEngine {
     }
 
     private void pull(Player source, double radius, double damage, PotionEffectType debuff, int duration) {
-        for (Player target : enemies(source, radius, Math.max(4, radius/2))) {
+        for (LivingEntity target : enemies(source, radius, Math.max(4, radius/2))) {
             Vector direction = source.getLocation().toVector().subtract(target.getLocation().toVector());
             if (direction.lengthSquared() < 0.01) continue;
             target.setVelocity(target.getVelocity().add(direction.normalize().multiply(0.72).setY(0.2)));
@@ -427,7 +427,7 @@ public final class UniqueAbilityEngine {
     }
 
     private void fire(Player source, double radius, double damage, int fireTicks, PotionEffectType debuff) {
-        for (Player target : enemies(source, radius, Math.max(3, radius/2))) {
+        for (LivingEntity target : enemies(source, radius, Math.max(3, radius/2))) {
             target.setFireTicks(Math.max(target.getFireTicks(), fireTicks));
             if (damage > 0) target.damage(damage, source);
             if (debuff != null) target.addPotionEffect(effect(debuff, 45, 0));
@@ -438,7 +438,7 @@ public final class UniqueAbilityEngine {
     }
 
     private void mark(Player source, double radius, int duration, PotionEffectType debuff) {
-        for (Player target : enemies(source, radius, Math.max(4, radius/2))) {
+        for (LivingEntity target : enemies(source, radius, Math.max(4, radius/2))) {
             java.util.UUID id = target.getUniqueId();
             TimedMarkerTracker.Token token = markerTracker.begin(id);
             previousGlow.putIfAbsent(id, target.isGlowing() && !plugin.getDownedManager().isDowned(id));
@@ -447,12 +447,12 @@ public final class UniqueAbilityEngine {
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 if (!markerTracker.expire(token)) return;
                 Boolean wasGlowing = previousGlow.remove(id);
-                if (target.isOnline() && wasGlowing != null)
+                if (target.isValid() && wasGlowing != null)
                     target.setGlowing(wasGlowing || plugin.getDownedManager().isDowned(id));
             }, duration);
         }
         source.getWorld().spawnParticle(Particle.END_ROD, source.getLocation(), 35, radius/3, 1, radius/3, 0.03);
-        for (Player target : enemies(source, radius, Math.max(4, radius / 2)))
+        for (LivingEntity target : enemies(source, radius, Math.max(4, radius / 2)))
             ringAt(target.getLocation().clone(), 1.2, Particle.END_ROD, Particle.ELECTRIC_SPARK);
     }
 
@@ -491,7 +491,7 @@ public final class UniqueAbilityEngine {
 
     private void drain(Player source, double radius, double damage) {
         double total = 0;
-        for (Player target : enemies(source, radius, radius/2)) {
+        for (LivingEntity target : enemies(source, radius, radius/2)) {
             target.damage(damage, source);
             total += damage;
             target.addPotionEffect(effect(PotionEffectType.WITHER, 45, 0));
@@ -502,7 +502,7 @@ public final class UniqueAbilityEngine {
     }
 
     private void lightning(Player source, double radius, double damage) {
-        for (Player target : enemies(source, radius, radius/2)) {
+        for (LivingEntity target : enemies(source, radius, radius/2)) {
             source.getWorld().strikeLightningEffect(target.getLocation());
             target.damage(damage, source);
             target.addPotionEffect(effect(PotionEffectType.WEAKNESS, 55, 0));
