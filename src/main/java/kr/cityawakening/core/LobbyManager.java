@@ -30,7 +30,7 @@ import java.util.List;
 public final class LobbyManager implements Listener {
     private static final int Y=100, R=64;
     private static final int MATCH_START_X=9, MATCH_START_Y=101, MATCH_START_Z=36;
-    private static final String LOBBY_LAYOUT_VERSION="CITY: AWAKENING lobby hub v0.13.4 readable-board";
+    private static final String LOBBY_LAYOUT_VERSION="CITY: AWAKENING lobby hub v0.13.4 readable-board-safe-offset";
     private final CityAwakeningPlugin plugin;
     private final String worldName;
     private World world;
@@ -393,21 +393,21 @@ public final class LobbyManager implements Listener {
 
     private void buildParkourBoard() {
         parkourBoardLines.clear();
-        Location boardCentre=new Location(world,49.5,106.0,-10.35);
+        Location boardCentre=new Location(world,49.5,106.0,-15.35);
         world.getChunkAt(boardCentre).load();
         for(var entity:world.getNearbyEntities(boardCentre,9.0,7.0,3.0))
             if(entity.getScoreboardTags().contains("city_parkour_record_board")) entity.remove();
         // Landscape-format high-contrast board: bright quartz frame, dark navy face.
         for(int x=44;x<=55;x++) for(int y=100;y<=112;y++) {
             boolean frame=x==44||x==55||y==100||y==112;
-            set(x,y,-11,frame?Material.QUARTZ_BLOCK:Material.BLACK_CONCRETE);
+            set(x,y,-16,frame?Material.QUARTZ_BLOCK:Material.BLACK_CONCRETE);
         }
         for(int x=45;x<=54;x++) {
-            set(x,109,-10,Material.SEA_LANTERN);
-            set(x,102,-10,Material.CYAN_TERRACOTTA);
+            set(x,109,-15,Material.SEA_LANTERN);
+            set(x,102,-15,Material.CYAN_TERRACOTTA);
         }
         for(int y=111;y>=102;y--) {
-            ArmorStand line=(ArmorStand)world.spawnEntity(new Location(world,49.5,y+0.15,-10.15),EntityType.ARMOR_STAND);
+            ArmorStand line=(ArmorStand)world.spawnEntity(new Location(world,49.5,y+0.15,-15.15),EntityType.ARMOR_STAND);
             line.setInvisible(true); line.setMarker(true); line.setGravity(false);
             line.setCustomNameVisible(true); line.setCustomName(ChatColor.WHITE+"기록을 불러오는 중...");
             line.setGlowing(true);
