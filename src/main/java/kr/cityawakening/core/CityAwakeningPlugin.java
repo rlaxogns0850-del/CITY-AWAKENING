@@ -62,6 +62,7 @@ public final class CityAwakeningPlugin extends JavaPlugin {
     }
     @Override public void onDisable() {
         if(matchManager!=null) matchManager.shutdown();
+        if(parkourManager!=null) parkourManager.shutdown();
         if(abilityManager!=null) abilityManager.clearAll();
         if(progressionManager!=null) progressionManager.resetAll();
         if(pveExpeditionManager!=null) pveExpeditionManager.stop();
