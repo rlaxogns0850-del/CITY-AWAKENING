@@ -639,6 +639,44 @@ jobs:
             exit 1
           fi
 
+          # Verify that a single player can independently start and stop a PvE expedition.
+          touch smoke/pve-solo.signal
+          for _ in $(seq 1 30); do
+            if test -f smoke/bots-pve-solo.ready; then break; fi
+            if ! kill -0 "$BOT_PID" 2>/dev/null; then cat smoke/protocol-bots.log; exit 1; fi
+            sleep 1
+          done
+          if ! test -f smoke/bots-pve-solo.ready; then cat smoke/protocol-bots.log; exit 1; fi
+          echo 'city mode pve' >&3
+          echo 'city start' >&3
+          for _ in $(seq 1 100); do
+            if grep -q 'CITY: AWAKENING 경기가 시작되었습니다! 방식: PVE / 참가자: 1명' smoke/startup.log; then break; fi
+            if ! kill -0 "$SERVER_PID" 2>/dev/null; then cat smoke/startup.log; exit 1; fi
+            sleep 1
+          done
+          if ! grep -q 'CITY: AWAKENING 경기가 시작되었습니다! 방식: PVE / 참가자: 1명' smoke/startup.log; then
+            echo 'Single-player PvE mode did not become active.'
+            cat smoke/startup.log
+            exit 1
+          fi
+          if ! grep -q 'Co-op PvE expedition started party=1' smoke/startup.log || ! grep -q 'PvE wave 1 spawned=5 party=1' smoke/startup.log; then
+            echo 'Single-player PvE did not spawn its five-enemy first wave.'
+            cat smoke/startup.log
+            exit 1
+          fi
+          echo 'city stop' >&3
+          echo 'city status' >&3
+          for _ in $(seq 1 45); do
+            if grep -q '상태: LOBBY' smoke/startup.log && grep -q 'PvE expedition cleanup removed=5' smoke/startup.log; then break; fi
+            if ! kill -0 "$SERVER_PID" 2>/dev/null; then cat smoke/startup.log; exit 1; fi
+            sleep 1
+          done
+          if ! grep -q '상태: LOBBY' smoke/startup.log || ! grep -q 'PvE expedition cleanup removed=5' smoke/startup.log; then
+            echo 'Single-player PvE stop did not return to lobby and clean up all five tagged enemies.'
+            cat smoke/startup.log
+            exit 1
+          fi
+
           touch smoke/disconnect.signal
           for _ in $(seq 1 30); do
             if test -f smoke/bots-disconnected.ready; then break; fi
