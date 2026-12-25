@@ -34,9 +34,9 @@ public final class LobbySettingsMenu implements Listener {
         inv.setItem(14,item(mode==GameModeType.PVE?Material.WARDEN_SPAWN_EGG:Material.IRON_GOLEM_SPAWN_EGG,
             ChatColor.LIGHT_PURPLE+"협동 원정 (1~4명)",List.of(ChatColor.GRAY+"혼자 또는 최대 4명이 5개 웨이브와 최종 보스 도전",mode==GameModeType.PVE?ChatColor.GREEN+"현재 선택됨":ChatColor.YELLOW+"클릭하여 선택")));
         int[] durations={300,600,900,1200,1800};
-        int duration=plugin.getConfig().getInt("match.arena.shrink-duration-seconds",600);
-        inv.setItem(16,item(Material.CLOCK,ChatColor.YELLOW+"자기장 축소 시간: "+format(duration),
-            List.of(ChatColor.GRAY+"개인전/팀전 자기장 축소 시간",ChatColor.YELLOW+"클릭하여 변경")));
+        int duration=plugin.getConfig().getInt("match.duration-seconds",900);
+        inv.setItem(16,item(Material.CLOCK,ChatColor.YELLOW+"경기 제한 시간: "+format(duration),
+            List.of(ChatColor.GRAY+"개인전/팀전의 실제 경기 종료 시간",ChatColor.GRAY+"시간 종료 시 생존 인원과 팀 점수로 판정",ChatColor.YELLOW+"클릭하여 변경")));
         int[] supply={60,120,180,300,600};
         int interval=plugin.getConfig().getInt("match.supply-interval-seconds",120);
         inv.setItem(20,item(Material.CHEST,ChatColor.GOLD+"보급 빈도: "+format(interval),
@@ -72,7 +72,7 @@ public final class LobbySettingsMenu implements Listener {
             case 10 -> setMode(player,GameModeType.SOLO);
             case 12 -> setMode(player,GameModeType.TEAM);
             case 14 -> setMode(player,GameModeType.PVE);
-            case 16 -> cycle(player,"match.arena.shrink-duration-seconds",new int[]{300,600,900,1200,1800});
+            case 16 -> cycle(player,"match.duration-seconds",new int[]{300,600,900,1200,1800});
             case 20 -> cycle(player,"match.supply-interval-seconds",new int[]{60,120,180,300,600});
             case 22 -> {
                 player.closeInventory();
