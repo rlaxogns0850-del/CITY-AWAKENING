@@ -413,7 +413,7 @@ public final class AbilityManager implements Listener {
             }
             activateUltimate(player, progressedAbility(player, ability));
             usageTracker.recordUltimateUse(ability.id, ability.name);
-            long ultimateCooldown = (long) Math.ceil(90_000L * plugin.getProgressionManager().cooldownMultiplier(player.getUniqueId()));
+            long ultimateCooldown = (long) Math.ceil(90_000L * plugin.getProgressionManager().ultimateCooldownMultiplier(player.getUniqueId()));
             ultimateCooldowns.put(player.getUniqueId(), now + ultimateCooldown);
             return;
         }
