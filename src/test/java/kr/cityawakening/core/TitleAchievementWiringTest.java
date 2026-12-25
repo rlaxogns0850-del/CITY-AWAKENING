@@ -12,10 +12,10 @@ class TitleAchievementWiringTest {
         String source = Files.readString(Path.of("src/main/java/kr/cityawakening/core/TitleManager.java"));
         for (String id : new String[] {
             "pve_first_clear", "pve_wave5", "pve_boss", "pve_veteran", "pve_legend",
-            "pve_hunter", "pvp_first_win", "pvp_slayer", "champion"
+            "pve_hunter", "pve_solo_clear", "pve_duo_clear", "pve_trio_clear", "pvp_first_win", "pvp_slayer", "champion"
         }) assertTrue(source.contains("\"" + id + "\""), "Missing title: " + id);
         assertTrue(source.contains("TITLE_ORDER = List.of("));
-        assertTrue(source.contains("TITLE_SLOTS = {10, 12, 14, 16, 19, 21, 23, 25, 28, 30, 32}"));
+        assertTrue(source.contains("TITLE_SLOTS = {10, 12, 14, 16, 19, 21, 23, 25, 28, 30, 32, 34, 37, 39}"));
         assertTrue(source.contains("Bukkit.createInventory(holder, 54"));
     }
 
@@ -26,7 +26,7 @@ class TitleAchievementWiringTest {
         assertTrue(pve.contains("recordPveKill(killer)"));
         assertTrue(pve.contains("recordPveBossKill(killer)"));
         assertTrue(pve.contains("recordPveWaveFive(player)"));
-        assertTrue(match.contains("recordPveVictory(player)"));
+        assertTrue(match.contains("recordPveVictory(player, winningPartySize)"));
     }
 
     @Test
