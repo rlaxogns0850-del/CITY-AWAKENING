@@ -1,4 +1,4 @@
-CITY: AWAKENING — SERVER PACK v0.11.0
+CITY: AWAKENING — SERVER PACK v0.12.0
 ======================================
 
 환경
@@ -18,7 +18,7 @@ CITY: AWAKENING — SERVER PACK v0.11.0
 
 포함된 구성
 - Paper 1.21.1
-- CITY-AWAKENING 플러그인 0.11.0
+- CITY-AWAKENING 플러그인 0.12.0
 - 경기 능력 사용 통계: plugins/CityAwakening/ability-usage.yml (60초마다 저장)
 - WorldEdit 7.3.8 / WorldGuard 7.0.12
 - 448 x 448 도시 월드 city_build (38개 독립 부지, 18~21블록 폭의 건물 매스, 18종 건축 프로필, 소형 실내와 진입 정원)
@@ -27,7 +27,7 @@ CITY: AWAKENING — SERVER PACK v0.11.0
 - 25개 지원·기동·탐지 능력의 액티브 공격과 신화별 이펙트
 
 
-전용 대기실 · 점프맵 · 칭호 (v0.11.0)
+전용 대기실 · 점프맵 · 칭호 (v0.12.0)
 ---------------------------------------
 - 전투 경기장과 별도인 city_lobby 월드를 사용합니다. 첫 서버 기동 시 공중 섬, 구름층, 연속 산 능선, 유리 아트리움과 양쪽 대기실 윙을 생성합니다.
 - 기본 스폰은 유리 아트리움 안쪽입니다. 우측 경기 시작 터미널의 레버를 우클릭하면 최소 인원 충족 시 카운트다운이 시작됩니다. 관리자도 /city start를 사용할 수 있습니다.
@@ -65,7 +65,7 @@ CITY: AWAKENING — SERVER PACK v0.11.0
 - 실제 Minecraft 클라이언트에서의 렌더링은 아래의 CI 검증과 별개이며, 사용 중인 화면에서 최종 확인이 필요합니다.
 
 리소스팩 수동 설치
-- 아직 v0.11.0 GitHub Release가 공개되지 않았으므로 서버는 공개되지 않은 URL을 필수로 요청하지 않습니다.
+- 아직 v0.12.0 GitHub Release가 공개되지 않았으므로 서버는 공개되지 않은 URL을 필수로 요청하지 않습니다.
 - 각 플레이어는 서버 폴더의 `CITY-AWAKENING-ResourcePack-v0.11.0.zip`을 `%appdata%\.minecraft\resourcepacks`에 복사한 뒤 Minecraft 설정 → 리소스 팩에서 활성화해야 합니다.
 - 서버에는 `resourcepacks/CITY-AWAKENING-ResourcePack.zip`도 포함됩니다. 리소스팩을 설치하지 않아도 서버 접속은 가능하지만 무기 외형과 HUD 글리프가 보이지 않습니다.
 - 무기 50종마다 액티브/궁극기 설명이 아이템 설명창에 표시됩니다.
@@ -125,7 +125,7 @@ CITY: AWAKENING — SERVER PACK v0.11.0
 
 관리자:
 - /city status
-- /city mode solo|team
+- /city mode solo|team|pve
 - /city start
 - /city cancel
 - /city stop
@@ -136,7 +136,9 @@ CITY: AWAKENING — SERVER PACK v0.11.0
 - /city weapons all — 로비에서 무기 50종 테스트 소환. 리소스팩 활성화 필요.
 
 주요 시스템
-- 개인전 / 팀전, RED / BLUE 균형 배정, 아군 공격 방지
+- 개인전 / 팀전 / 1인 PvE 원정, RED / BLUE 균형 배정, 아군 공격 방지
+- 50개 무기 공통 각성: 처치 점수 3 / 6 / 10에서 1차 / 2차 / 초월 각성
+- PvE: 5개 몬스터 웨이브 + 최종 워든 보스, 일반 / 정예 / 보스 처치 점수 1 / 2 / 5
 - 4개 직업 선택 및 직업별 갑옷/전투 특성
 - 50개 능력, 3지선다 무기 드래프트, 무기별 액티브/궁극기 설명
 - 응급 붕대, 구급 키트, 전투 식량
@@ -145,7 +147,7 @@ CITY: AWAKENING — SERVER PACK v0.11.0
 - 경기 전 인벤토리/갑옷/경험치/효과 스냅샷 저장 및 경기 후 복구
 
 검수 범위와 남은 항목
-- CI: Gradle 컴파일/단위 테스트, Paper 1.21.1 기동, 도시 월드 생성, 2명 SOLO 및 16명 TEAM 프로토콜 흐름을 검사합니다.
+- CI: Gradle 컴파일/단위 테스트, Paper 1.21.1 기동, 도시 월드 생성, 2명 SOLO / 16명 TEAM / 1명 PVE 원정 시작·첫 웨이브 생성·정리 프로토콜 흐름을 검사합니다.
 - 직업 GUI 선택, 보급품 상호작용, 50개 무기 설명, 안전 좌표 간격은 단위/소스 연결 검사를 합니다.
 - CI의 프로토콜 클라이언트는 실제 Minecraft 클라이언트의 화면 렌더링을 대체하지 않습니다.
 - 실제 게임 내 갑옷 외형, 아이템 사용 감각, 2~16명 전투 밸런스는 실제 클라이언트로 추가 확인해야 합니다.
@@ -159,6 +161,7 @@ CITY: AWAKENING — SERVER PACK v0.11.0
 - v0.9.18: 29개 주요 건물에 8종의 외관/옥상 건축 양식 적용
 - v0.9.19: 마인고 스타일 학교/병원/영화관/대저택/주택가 및 리소스팩 자동 적용
 - v0.9.21: 무기 50종을 10계열 디자인으로 전면 개편하고 5단계 등급 장식, 50종 전용 재질 스와치, 계열별 다중 Cuboid 3D 모델을 추가
+- v0.12.0: 50개 무기 각성 성장, 1인 PvE 원정과 6단계 웨이브/보스, 처치 점수 HUD, 도시 38개 건물 계획 검증 및 서버 통합 검수
 
 
 CITY: AWAKENING v0.12.0 — NEW SOLO PvE MODE
