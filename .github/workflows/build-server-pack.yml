@@ -780,8 +780,8 @@ jobs:
           cp dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip dist/CITY-AWAKENING-ResourcePack-v0.13.2.zip
           RESOURCE_PACK_SHA1="$(sha1sum dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip | awk '{print $1}')"
           test "${#RESOURCE_PACK_SHA1}" -eq 40
-          # PR artifacts are usable before a public release exists, so they keep manual pack installation.
-          # The main-branch artifact is built immediately before its matching release is published.
+          # PR builds point at a matching public preview release; main builds point at the official release.
+          # Both release assets are published after the server artifact is assembled.
           if [[ "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF" == "refs/heads/main" ]]; then
             RESOURCE_PACK_URL="https://github.com/rlaxogns0850-del/CITY-AWAKENING/releases/download/v0.13.2/CITY-AWAKENING-ResourcePack-v0.13.2.zip"
           elif [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
