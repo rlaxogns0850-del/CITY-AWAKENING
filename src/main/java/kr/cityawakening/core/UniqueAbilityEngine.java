@@ -377,7 +377,9 @@ public final class UniqueAbilityEngine {
             if (!(entity instanceof LivingEntity target) || target.equals(source)) continue;
             if (target instanceof Player player) {
                 if (!plugin.getMatchManager().isParticipant(player.getUniqueId())) continue;
-                if (plugin.getTeamManager().isSameTeam(source.getUniqueId(), player.getUniqueId())) continue;
+                if (plugin.getMatchManager().getMode() == GameModeType.PVE) continue;
+                if (plugin.getMatchManager().getMode() == GameModeType.TEAM
+                    && plugin.getTeamManager().isSameTeam(source.getUniqueId(), player.getUniqueId())) continue;
                 result.add(target);
             } else if (plugin.getMatchManager().getMode() == GameModeType.PVE
                 && plugin.getPveExpeditionManager().isOwnedMob(target)) {
@@ -392,7 +394,10 @@ public final class UniqueAbilityEngine {
         for (var entity : source.getNearbyEntities(radius, 5, radius)) {
             if (entity instanceof Player target && !target.equals(source)
                 && plugin.getMatchManager().isParticipant(target.getUniqueId())
-                && plugin.getTeamManager().isSameTeam(source.getUniqueId(), target.getUniqueId())) result.add(target);
+                && (plugin.getMatchManager().getMode() == GameModeType.PVE
+                    || (plugin.getMatchManager().getMode() == GameModeType.TEAM
+                        && plugin.getTeamManager().isSameTeam(source.getUniqueId(), target.getUniqueId()))))
+                result.add(target);
         }
         return result;
     }
