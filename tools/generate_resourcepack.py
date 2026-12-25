@@ -484,6 +484,156 @@ def write_medical_supply_resources():
             json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+
+
+def armor_layer_texture(material, layer, overlay=False):
+    """Create 64x32 vanilla armor UV textures for the four CITY class materials."""
+    c = Canvas(64, 32)
+    palettes = {
+        "iron": ((62, 88, 112), (25, 39, 57), (155, 204, 225), (245, 194, 82)),
+        "chainmail": ((63, 67, 76), (24, 28, 36), (147, 158, 173), (235, 105, 66)),
+        "leather": ((220, 220, 220), (132, 132, 132), (255, 255, 255), (180, 180, 180)),
+        "gold": ((194, 151, 48), (92, 62, 22), (255, 222, 119), (245, 245, 224)),
+    }
+    base, dark, light, accent = palettes[material]
+    regions = [
+        (0, 0, 15, 15), (16, 0, 39, 15), (40, 0, 55, 15),
+        (0, 16, 15, 31), (16, 16, 31, 31), (32, 16, 47, 31), (48, 16, 63, 31),
+    ]
+    for index, (x0, y0, x1, y1) in enumerate(regions):
+        if overlay:
+            # Leather overlays stay transparent except for tactical panels and trim.
+            c.rect(x0 + 2, y0 + 2, x1 - 2, y0 + 3, rgba(dark))
+            c.rect(x0 + 2, y1 - 3, x1 - 2, y1 - 2, rgba(dark))
+            c.line(x0 + 2, y0 + 4, x0 + 2, y1 - 4, rgba(accent), 1)
+            c.line(x1 - 2, y0 + 4, x1 - 2, y1 - 4, rgba(accent), 1)
+            if index in (1, 4, 5):
+                c.rect((x0 + x1) // 2 - 1, y0 + 5, (x0 + x1) // 2 + 1, y1 - 5, rgba(dark))
+            continue
+        local = shade(base, 8 if (index + layer) % 2 == 0 else -7)
+        c.rect(x0, y0, x1, y1, rgba(local))
+        c.rect(x0, y0, x1, y0, rgba(light))
+        c.rect(x0, y1, x1, y1, rgba(dark))
+        c.line(x0, y0, x0, y1, rgba(dark), 1)
+        c.line(x1, y0, x1, y1, rgba(dark), 1)
+        c.rect(x0 + 3, y0 + 3, x1 - 3, y1 - 3, rgba(shade(base, 16)))
+        if index in (1, 4, 5):
+            c.rect((x0 + x1) // 2 - 1, y0 + 2, (x0 + x1) // 2 + 1, y1 - 2, rgba(accent))
+        if material == "chainmail":
+            for yy in range(y0 + 4, y1 - 2, 4):
+                for xx in range(x0 + 3 + ((yy // 4) % 2) * 2, x1 - 2, 4):
+                    c.put(xx, yy, rgba(light))
+        elif material == "iron":
+            c.line(x0 + 3, y0 + 4, x1 - 3, y0 + 4, rgba(light), 1)
+            c.line(x0 + 3, y1 - 4, x1 - 3, y1 - 4, rgba(dark), 1)
+        elif material == "gold":
+            c.line(x0 + 3, y0 + 5, x1 - 3, y0 + 5, rgba(accent), 1)
+            c.line(x0 + 3, y1 - 5, x1 - 3, y1 - 5, rgba(accent), 1)
+    return c
+
+
+def armor_item_icon(role, piece):
+    """Draw a compact, individually recognizable class armor inventory icon."""
+    c = Canvas(32, 32)
+    palettes = {
+        "guardian": ((75, 116, 151), (20, 34, 52), (220, 240, 250), (246, 194, 82)),
+        "assault": ((155, 57, 42), (55, 24, 25), (240, 139, 84), (255, 211, 125)),
+        "recon": ((64, 125, 91), (22, 55, 47), (150, 224, 177), (80, 220, 205)),
+        "medic": ((215, 202, 157), (87, 77, 58), (255, 250, 225), (196, 145, 48)),
+    }
+    base, dark, light, accent = palettes[role]
+    outline = rgba(dark)
+    fill = rgba(base)
+    hi = rgba(light)
+    if piece == "helmet":
+        points = [(6, 12), (8, 6), (13, 3), (19, 3), (24, 7), (26, 13), (24, 22), (8, 22)]
+    elif piece == "chestplate":
+        points = [(8, 4), (13, 5), (16, 9), (19, 5), (24, 4), (29, 11), (25, 28), (7, 28), (3, 11)]
+    elif piece == "leggings":
+        points = [(6, 4), (26, 4), (24, 15), (22, 28), (17, 28), (16, 17), (15, 28), (10, 28), (8, 15)]
+    else:
+        points = [(5, 7), (15, 7), (16, 20), (13, 27), (3, 27), (3, 20)]
+        c.polygon(points, fill, outline, 2)
+        c.polygon([(18, 7), (28, 7), (29, 20), (29, 27), (19, 27), (16, 20)], fill, outline, 2)
+        c.line(5, 22, 13, 22, hi, 2)
+        c.line(21, 22, 28, 22, hi, 2)
+        if role == "medic":
+            c.rect(8, 13, 10, 18, rgba(accent))
+            c.rect(4, 16, 14, 18, rgba(accent))
+            c.rect(22, 13, 24, 18, rgba(accent))
+            c.rect(18, 16, 28, 18, rgba(accent))
+        return c
+    c.polygon(points, fill, outline, 2)
+    if piece == "helmet":
+        c.rect(8, 13, 24, 16, rgba(dark))
+        c.line(10, 9, 22, 9, hi, 2)
+        c.rect(14, 18, 18, 20, rgba(accent))
+    elif piece == "chestplate":
+        c.line(16, 9, 16, 25, hi, 2)
+        c.line(8, 12, 12, 20, rgba(accent), 2)
+        c.line(24, 12, 20, 20, rgba(accent), 2)
+    else:
+        c.line(11, 8, 13, 24, hi, 2)
+        c.line(21, 8, 19, 24, hi, 2)
+        c.rect(14, 9, 18, 13, rgba(accent))
+    if role == "medic":
+        c.rect(14, 11, 18, 21, rgba(accent))
+        c.rect(10, 15, 22, 18, rgba(accent))
+    elif role == "recon":
+        c.line(11, 7, 21, 7, rgba(accent), 2)
+    elif role == "assault":
+        c.line(8, 24, 23, 9, rgba(accent), 2)
+    else:
+        c.circle(16, 16, 3, rgba(accent), fill=True)
+    return c
+
+
+def write_armor_resources():
+    """Write class armor item models plus the worn armor layer textures Minecraft actually renders."""
+    armor_textures = RP / "assets" / "minecraft" / "textures" / "models" / "armor"
+    armor_textures.mkdir(parents=True, exist_ok=True)
+    for material in ("iron", "chainmail", "gold"):
+        for layer in (1, 2):
+            image = armor_layer_texture(material, layer)
+            write_png(armor_textures / f"{material}_layer_{layer}.png", 64, 32, image.p)
+    for layer in (1, 2):
+        base = armor_layer_texture("leather", layer, overlay=False)
+        overlay = armor_layer_texture("leather", layer, overlay=True)
+        write_png(armor_textures / f"leather_layer_{layer}.png", 64, 32, base.p)
+        write_png(armor_textures / f"leather_layer_{layer}_overlay.png", 64, 32, overlay.p)
+
+    vanilla_models = RP / "assets" / "minecraft" / "models" / "item"
+    item_textures = OUT / "textures" / "item" / "armor"
+    item_textures.mkdir(parents=True, exist_ok=True)
+    vanilla_models.mkdir(parents=True, exist_ok=True)
+    roles = [
+        ("guardian", "iron", 0), ("assault", "chainmail", 1),
+        ("recon", "leather", 2), ("medic", "golden", 3),
+    ]
+    pieces = ("helmet", "chestplate", "leggings", "boots")
+    for role, material, role_index in roles:
+        for piece_index, piece in enumerate(pieces):
+            name = f"armor_{role}_{piece}"
+            texture = armor_item_icon(role, piece)
+            write_png(item_textures / f"{name}.png", 32, 32, texture.p)
+            model_path = MODELS / f"{name}.json"
+            model_path.write_text(json.dumps({
+                "parent": "minecraft:item/generated",
+                "textures": {"layer0": f"cityawakening:item/armor/{name}"}
+            }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            base_item = f"{material}_{piece}"
+            cmd = 601 + role_index * 4 + piece_index
+            vanilla_model = vanilla_models / f"{base_item}.json"
+            vanilla_model.write_text(json.dumps({
+                "parent": "minecraft:item/generated",
+                "textures": {"layer0": f"minecraft:item/{base_item}"},
+                "overrides": [{
+                    "predicate": {"custom_model_data": cmd},
+                    "model": f"cityawakening:item/{name}"
+                }]
+            }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print("Generated four CITY class armor sets, 16 custom inventory models, and worn armor textures.")
+
 def write_hud_font_resources():
     """Write four original 16px glyphs for the in-game ability ActionBar."""
     atlas = Canvas(64, 16)
@@ -570,6 +720,7 @@ def main():
     write_png(TEXTURE_DIR / "weapon_edge.png", 16, 16,
               [[rgba((17,25,42)) for _ in range(16)] for _ in range(16)])
     write_medical_supply_resources()
+    write_armor_resources()
     write_hud_font_resources()
     (RP / "pack.mcmeta").write_text(json.dumps({
         "pack": {"pack_format": 34,
