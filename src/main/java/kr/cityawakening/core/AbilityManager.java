@@ -341,10 +341,10 @@ public final class AbilityManager implements Listener {
     private ItemStack createMobilityItem() {
         ItemStack item = new ItemStack(Material.FEATHER);
         ItemMeta meta = item.getItemMeta();
-        meta.setDisplayName(ChatColor.AQUA + "기동 장치 — 질풍 도약");
+        meta.setDisplayName(ChatColor.AQUA + "기동 장치 — 전방 돌진");
         meta.setLore(List.of(
-            ChatColor.WHITE + "우클릭: 전방으로 높이 도약",
-            ChatColor.WHITE + "웅크리고 우클릭: 낮고 빠르게 전술 질주",
+            ChatColor.WHITE + "우클릭: 낮게 전방으로 빠르게 돌진",
+            ChatColor.WHITE + "웅크리고 우클릭: 더 강한 전술 질주",
             ChatColor.GRAY + "두 동작은 16초의 공유 재사용 대기시간을 사용합니다.",
             ChatColor.GRAY + "지면에 서 있을 때만 발동할 수 있습니다.",
             ChatColor.DARK_AQUA + "이동 전용 기술 — 피해를 주지 않습니다."));
