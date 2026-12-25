@@ -41,7 +41,7 @@ Windows에서 이 저장소를 로컬로 복제한 뒤, 저장소 루트에서 �
 powershell -ExecutionPolicy Bypass -File .\AI_COLLAB\setup-claude-filesystem.ps1
 ```
 
-스크립트는 Claude Desktop 설정에 이 저장소 폴더 하나만 허용하는 Filesystem MCP 항목을 추가합니다. 기존 MCP 설정은 덮어쓰지 않고 백업합니다. Node.js LTS가 필요합니다. 설정 후 Claude Desktop을 완전히 종료하고 다시 실행하세요.
+스크립트는 Claude Desktop 설정에 이 저장소 폴더 하나만 허용하는 Filesystem MCP 항목을 추가합니다. 기존 MCP 설정은 덮어쓰지 않고 백업합니다. Node.js 24 이상(현재 공식 Filesystem MCP 안내 기준)이 필요합니다. 설정 후 Claude Desktop을 완전히 종료하고 다시 실행하세요.
 
 Claude에서 `+` → Connectors를 열어 `city-awakening-workspace`의 파일 도구가 보이는지 확인합니다. 공식 연결 안내: https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop
 
