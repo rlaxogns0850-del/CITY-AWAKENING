@@ -75,15 +75,18 @@ class PlayerSpawnAllocatorTest {
     }
 
     @Test
-    void pveMatchUsesClusteredStreetSpawnsInTheGeneratedCity() throws Exception {
+    void everyCityModeOnlyUsesPavedInnerCitySpawnSurfaces() throws Exception {
         String match = java.nio.file.Files.readString(java.nio.file.Path.of(
             "src/main/java/kr/cityawakening/core/MatchManager.java"));
+        assertTrue(match.contains("cityWorld && !isCitySpawnSurface"));
+        assertTrue(match.contains("Math.min(cityWorld ? 180 : 208"));
+        assertTrue(match.contains("cityWorld ? 4 : 8"));
         assertTrue(match.contains("PlayerSpawnAllocator.selectClustered(candidates, requested, 32, random)"));
-        assertTrue(match.contains("mode == GameModeType.PVE && cityWorld"));
-        assertTrue(match.contains("surface != Material.BLACK_CONCRETE"));
-        assertTrue(match.contains("surface != Material.GRAY_CONCRETE"));
-        assertTrue(match.contains("surface != Material.SMOOTH_STONE"));
-        assertTrue(match.contains("surface != Material.LIGHT_GRAY_CONCRETE"));
+        assertTrue(MatchManager.isCitySpawnSurface(org.bukkit.Material.BLACK_CONCRETE));
+        assertTrue(MatchManager.isCitySpawnSurface(org.bukkit.Material.GRAY_CONCRETE));
+        assertFalse(MatchManager.isCitySpawnSurface(org.bukkit.Material.GRASS_BLOCK));
+        assertFalse(MatchManager.isCitySpawnSurface(org.bukkit.Material.DIRT));
+        assertFalse(MatchManager.isCitySpawnSurface(org.bukkit.Material.SPRUCE_LEAVES));
+        assertFalse(MatchManager.isCitySpawnSurface(org.bukkit.Material.OAK_LOG));
     }
-
 }
