@@ -31,13 +31,13 @@ class ParkourTimingLeaderboardTest {
         assertTrue(source.contains("city_parkour_record_board"));
         assertTrue(parkour.contains("PadKind.DROP"));
         assertTrue(parkour.contains("runTaskLater(plugin"));
-        assertTrue(source.contains("lobby hub v0.13.3 parkour-safe"));
-        assertTrue(source.contains("The challenge now comes from controlled jumps between broad, clearly visible platforms."));
+        assertTrue(source.contains("lobby hub v0.13.4 readable-board"));
+        assertTrue(source.contains("Landscape-format high-contrast board"));
     }
     @Test void everyParkourLandingPadIsBroadAndReachableWithoutExtremeGaps() throws IOException {
         String source=Files.readString(Path.of("src/main/java/kr/cityawakening/core/ParkourManager.java"));
         java.util.regex.Matcher matcher=java.util.regex.Pattern.compile(
-            "new Pad\\\\((-?\\\\d+),\\\\s*(-?\\\\d+),\\\\s*(-?\\\\d+),[^,]+,PadKind\\\\.(START|NORMAL|CHECKPOINT|FINISH),\\\\s*(\\\\d+)\\\\)")
+            "new Pad\\((-?\\d+),\\s*(-?\\d+),\\s*(-?\\d+),[^,]+,PadKind\\.(START|NORMAL|CHECKPOINT|FINISH),\\s*(\\d+)\\)")
             .matcher(source);
         java.util.List<int[]> pads=new java.util.ArrayList<>();
         while(matcher.find()) pads.add(new int[] {
@@ -50,7 +50,7 @@ class ParkourTimingLeaderboardTest {
             int dx=Math.abs(pads.get(i)[0]-pads.get(i-1)[0]);
             int dz=Math.abs(pads.get(i)[2]-pads.get(i-1)[2]);
             int dy=Math.abs(pads.get(i)[1]-pads.get(i-1)[1]);
-            assertTrue(Math.max(dx,dz)<=4,"Horizontal jump exceeds four blocks at pad "+i);
+            assertTrue(Math.max(dx,dz)<=3,"Horizontal jump exceeds four blocks at pad "+i);
             assertTrue(dy<=1,"Vertical rise/drop exceeds one block at pad "+i);
         }
         int courseStart=source.indexOf("private static final List<Pad> COURSE=List.of(");
