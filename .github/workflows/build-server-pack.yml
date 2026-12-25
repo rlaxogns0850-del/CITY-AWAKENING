@@ -112,6 +112,8 @@ jobs:
           grep -Fq 'CITY-AWAKENING 플러그인 0.13.4' server/README-FIRST.txt
           grep -Fq 'CITY-AWAKENING-ResourcePack-v0.13.4.zip' server/README-FIRST.txt
           ! grep -Fq '0.13.2' server/README-FIRST.txt
+          grep -Fxq 'require-resource-pack=true' server/server.properties
+          grep -Fq '리소스팩을 필수로 사용' server/README-FIRST.txt
       - name: Validate resource pack
         shell: bash
         run: |
