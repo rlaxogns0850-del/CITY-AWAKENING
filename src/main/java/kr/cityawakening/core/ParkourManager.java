@@ -226,8 +226,8 @@ public final class ParkourManager implements Listener {
             String[] medals={ChatColor.GOLD+"1",ChatColor.WHITE+"2",ChatColor.RED+"3"};
             for(int i=0;i<top.size();i++) {
                 var row=top.get(i);
-                String medal=i<3?medals[i]:ChatColor.GRAY+String.valueOf(i+1);
-                lines.add(medal+ChatColor.WHITE+" "+shortName(row.getValue().name())+" "+ChatColor.YELLOW+formatTime(row.getValue().timeMillis()));
+                String medal=i<3?medals[i]:ChatColor.AQUA+String.valueOf(i+1);
+                lines.add(medal+ChatColor.BOLD+" "+ChatColor.WHITE+shortName(row.getValue().name())+" "+ChatColor.GOLD+formatTime(row.getValue().timeMillis()));
             }
         }
         lines.add(ChatColor.DARK_GRAY+"────────────");
