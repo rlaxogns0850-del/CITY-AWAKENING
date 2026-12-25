@@ -7,7 +7,7 @@ description: "Futuristic class-based ability battle game for Paper 1.21.1"
 commands:
   city:
     description: "CITY: AWAKENING lobby, parkour, titles, and match administration"
-    usage: "/city <status|lobby|parkour|titles|stats [player|top]|abilitystats [top|all]|weapons all|mode|start|cancel|stop|setlobby|build|buildcancel|visit|reload>"
+    usage: "/city <status|lobby|parkour|titles|stats [player|top]|abilitystats [top|all]|weapons all|mode <solo|team|pve>|start|cancel|stop|setlobby|build|buildcancel|visit|reload>"
 permissions:
   cityawakening.visit:
     description: "Allows players to visit the completed city world"
