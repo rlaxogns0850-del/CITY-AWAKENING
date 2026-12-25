@@ -39,8 +39,6 @@ echo [6/8] Checking floating lobby world...
 if not exist "city_lobby\level.dat" goto :lobby_world_missing
 if not exist "city_lobby\region" goto :lobby_region_missing
 if not exist "city_lobby\CITY-LOBBY-GENERATED" goto :lobby_marker_missing
-findstr /c:"lobby hub v0.12.0" "city_lobby\CITY-LOBBY-GENERATED" >nul
-if errorlevel 1 goto :old_lobby
 
 echo [7/8] Checking resource pack...
 if not exist "resourcepacks\CITY-AWAKENING-ResourcePack.zip" (
@@ -121,8 +119,6 @@ goto :failed
 :lobby_marker_missing
 echo [ERROR] Lobby world marker is missing.
 goto :failed
-:old_lobby
-echo [ERROR] Replace city_lobby with the v0.12.0 lobby hub from this server pack.
 goto :failed
 :resourcepack_missing
 echo [ERROR] The resource pack ZIP is missing. Extract the complete server pack again.
