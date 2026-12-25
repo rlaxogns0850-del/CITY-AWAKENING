@@ -92,7 +92,7 @@ public final class LobbyManager implements Listener {
                 throw new IllegalStateException("Lobby match-start corridor is blocked at "+x+","+y+","+z);
         }
         world.save();
-        plugin.getLogger().info("Lobby hub prepared v0.13.2: spawn="+spawn.getBlockX()+","+spawn.getBlockY()+","+spawn.getBlockZ()
+        plugin.getLogger().info("Lobby hub prepared v0.13.4: spawn="+spawn.getBlockX()+","+spawn.getBlockY()+","+spawn.getBlockZ()
             +"; match-start="+MATCH_START_X+","+MATCH_START_Y+","+MATCH_START_Z+"; world="+worldName);
     }
     private boolean isLegacyDefaultSpawn(FileConfiguration c) {
