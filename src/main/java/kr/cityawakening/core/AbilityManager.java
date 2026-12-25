@@ -235,7 +235,7 @@ public final class AbilityManager implements Listener {
         player.closeInventory();
         player.sendMessage(ChatColor.GREEN + "선택한 능력: " + ability.name + " / 무기: " + ability.weapon);
         player.sendMessage(ChatColor.LIGHT_PURPLE + "우클릭: 액티브 / 궁극기 아이템 우클릭: 궁극기");
-        player.sendMessage(ChatColor.AQUA + "기동 장치 우클릭: 질풍 도약 / 웅크리고 우클릭: 전술 질주 (공유 쿨다운 16초)");
+        player.sendMessage(ChatColor.AQUA + "기동 장치 우클릭: 전방 돌진 / 웅크리고 우클릭: 강력 전술 질주 (공유 쿨다운 16초)");
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.2f);
     }
 
