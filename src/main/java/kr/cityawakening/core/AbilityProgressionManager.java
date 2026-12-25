@@ -17,7 +17,7 @@ public final class AbilityProgressionManager {
     public enum Rank {
         DORMANT(0, 1.00, 1.00, 1.00, 1.00),
         AWAKENED_I(3, 1.08, 1.08, 1.00, 1.00),
-        AWAKENED_II(6, 1.16, 1.16, 0.92, 0.95),
+        AWAKENED_II(6, 1.16, 1.16, 0.92, 1.00),
         TRANSCENDENT(10, 1.24, 1.24, 0.88, 0.90);
 
         private final int threshold;
