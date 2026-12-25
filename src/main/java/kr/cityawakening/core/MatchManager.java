@@ -267,10 +267,12 @@ public final class MatchManager {
             }
         }
 
-        int minimumDistance = mode == GameModeType.PVE ? 6 : Math.max(24,
+        java.util.Random random = new java.util.Random();
+        if (mode == GameModeType.PVE)
+            return PlayerSpawnAllocator.selectClustered(candidates, requested, 32, random);
+        int minimumDistance = Math.max(24,
             plugin.getConfig().getInt("match.spawn.minimum-distance", 56));
-        return PlayerSpawnAllocator.select(candidates, requested, minimumDistance,
-            new java.util.Random());
+        return PlayerSpawnAllocator.select(candidates, requested, minimumDistance, random);
     }
 
     private boolean hasSafeThreeByThreeLanding(World world, int x, int groundY, int z) {
