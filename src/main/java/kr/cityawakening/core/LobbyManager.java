@@ -162,12 +162,12 @@ public final class LobbyManager implements Listener {
         for(int i=0;i<40;i++) {
             double a=2*Math.PI*i/40.0;
             int radius=78+r.nextInt(40),cx=(int)(Math.cos(a)*radius),cz=(int)(Math.sin(a)*radius);
-            cloud(cx,90+r.nextInt(18),cz,6+r.nextInt(6),3,7+r.nextInt(6),r);
+            cloud(cx,66+r.nextInt(9),cz,6+r.nextInt(6),3,7+r.nextInt(6),r);
         }
         for(int i=0;i<22;i++) {
             double a=2*Math.PI*i/22.0;
             int radius=77+r.nextInt(35),cx=(int)(Math.cos(a)*radius),cz=(int)(Math.sin(a)*radius);
-            cloud(cx,78+r.nextInt(5),cz,8,3,9,r);
+            cloud(cx,56+r.nextInt(6),cz,8,3,9,r);
         }
     }
     private void cloud(int cx,int cy,int cz,int rx,int ry,int rz,Random r) {
