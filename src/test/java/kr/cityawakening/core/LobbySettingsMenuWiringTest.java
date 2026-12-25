@@ -26,6 +26,9 @@ class LobbySettingsMenuWiringTest {
         assertTrue(match.contains("mode == GameModeType.PVE"));
         assertTrue(match.contains("match.duration-seconds"));
         assertTrue(match.contains("matchDurationTask.cancel()"));
+        assertTrue(match.contains("formatMatchTime(matchSecondsRemaining)"));
+        assertTrue(match.contains("남은 시간: "));
+        assertTrue(match.contains("남은 시간 "));
     }
 
     @Test
