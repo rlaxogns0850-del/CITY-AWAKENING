@@ -75,4 +75,18 @@ class CityInteriorCoverageTest {
         assertTrue(source.contains("parcelLandscape(parcel"));
         assertTrue(source.contains("gardenPocket("));
     }
+
+    @Test
+    void rotatedBuildingInteriorsUseEntranceRelativeCoordinates() throws IOException {
+        String source = blueprint();
+        assertTrue(source.contains("private void roomBox("));
+        assertTrue(source.contains("private int[] roomPoint("));
+        assertTrue(source.contains("case NORTH -> new int[]{x1 + u, z1 + v};"));
+        assertTrue(source.contains("case SOUTH -> new int[]{x2 - u, z2 - v};"));
+        assertTrue(source.contains("case WEST -> new int[]{x1 + v, z2 - u};"));
+        assertTrue(source.contains("case EAST -> new int[]{x2 - v, z1 + u};"));
+        assertTrue(source.contains("int width = (front == Front.NORTH || front == Front.SOUTH ? x2 - x1 : z2 - z1) - 2;"));
+        assertTrue(source.contains("roomBox(x1,z1,x2,z2,front"));
+        assertTrue(source.contains("Rebuilds the room dressing around a consistent entrance-to-back axis"));
+    }
 }
