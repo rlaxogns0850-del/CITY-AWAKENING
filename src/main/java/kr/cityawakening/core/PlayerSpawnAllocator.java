@@ -25,6 +25,50 @@ final class PlayerSpawnAllocator {
         return List.of();
     }
 
+    /**
+     * Selects a compact group for cooperative modes. Unlike PvP's farthest-first
+     * spread, expedition members must start close enough to support one another.
+     */
+    static List<Point> selectClustered(Collection<Point> candidates, int requested,
+                                       int maximumRadius, Random random) {
+        if (requested <= 0 || candidates.isEmpty()) return List.of();
+        List<Point> shuffled = new ArrayList<>(candidates);
+        Collections.shuffle(shuffled, random);
+        int radiusLimit = Math.max(16, maximumRadius);
+        long requiredDistanceSquared = 36L;
+        for (int radius = 16; radius <= radiusLimit; radius += 8) {
+            long radiusSquared = (long) radius * radius;
+            for (Point seed : shuffled) {
+                List<Point> nearby = new ArrayList<>();
+                for (Point candidate : shuffled) {
+                    long dx = (long) candidate.x() - seed.x();
+                    long dz = (long) candidate.z() - seed.z();
+                    if (dx * dx + dz * dz <= radiusSquared) nearby.add(candidate);
+                }
+                nearby.sort((a, b) -> Long.compare(distanceSquared(seed, a), distanceSquared(seed, b)));
+                List<Point> group = new ArrayList<>(requested);
+                for (Point candidate : nearby) {
+                    boolean separated = true;
+                    for (Point placed : group) {
+                        if (distanceSquared(candidate, placed) < requiredDistanceSquared) {
+                            separated = false;
+                            break;
+                        }
+                    }
+                    if (separated) group.add(candidate);
+                    if (group.size() == requested) return List.copyOf(group);
+                }
+            }
+        }
+        return List.of();
+    }
+
+    private static long distanceSquared(Point a, Point b) {
+        long dx = (long) a.x() - b.x();
+        long dz = (long) a.z() - b.z();
+        return dx * dx + dz * dz;
+    }
+
     private static List<Point> farthestFirst(Collection<Point> candidates, int requested,
                                               int minimumDistance, Random random) {
         List<Point> remaining = new ArrayList<>(candidates);
