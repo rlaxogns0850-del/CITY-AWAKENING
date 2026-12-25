@@ -155,10 +155,10 @@ public final class CityCommand implements CommandExecutor, TabCompleter {
                 sender.sendMessage(ChatColor.DARK_GRAY + "원본 데이터: plugins/CityAwakening/ability-usage.yml");
             }
             case "mode" -> {
-                if (args.length != 2) { sender.sendMessage(ChatColor.YELLOW + "사용법: /city mode <solo|team>"); return true; }
+                if (args.length != 2) { sender.sendMessage(ChatColor.YELLOW + "사용법: /city mode <solo|team|pve>"); return true; }
                 GameModeType mode;
                 try { mode = GameModeType.valueOf(args[1].toUpperCase(Locale.ROOT)); }
-                catch (IllegalArgumentException ex) { sender.sendMessage(ChatColor.RED + "모드는 solo 또는 team입니다."); return true; }
+                catch (IllegalArgumentException ex) { sender.sendMessage(ChatColor.RED + "모드는 solo, team 또는 pve입니다."); return true; }
                 if (!manager.setMode(mode)) sender.sendMessage(ChatColor.RED + "경기 진행 중에는 방식을 변경할 수 없습니다.");
                 else sender.sendMessage(ChatColor.GREEN + "경기 방식이 " + mode + "로 설정되었습니다.");
             }
@@ -207,7 +207,7 @@ public final class CityCommand implements CommandExecutor, TabCompleter {
         if (args.length == 2 && args[0].equalsIgnoreCase("abilitystats"))
             return List.of("top", "all").stream().filter(s -> s.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
         if (args.length == 2 && args[0].equalsIgnoreCase("mode"))
-            return List.of("solo", "team").stream().filter(s -> s.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
+            return List.of("solo", "team", "pve").stream().filter(s -> s.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
         if (args.length == 2 && args[0].equalsIgnoreCase("weapons"))
             return List.of("all").stream().filter(s -> s.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
         return List.of();
