@@ -107,6 +107,7 @@ public final class UniqueAbilityEngine {
     private final TimedMarkerTracker markerTracker = new TimedMarkerTracker();
     private final Map<java.util.UUID, Boolean> previousGlow = new HashMap<>();
     private final CityAwakeningPlugin plugin;
+    private double castScale = 1.0;
 
     public static Set<String> supportedIds() {
         return SUPPORTED_IDS;
@@ -139,7 +140,12 @@ public final class UniqueAbilityEngine {
     }
 
     public void cast(Player player, String id, boolean ultimate) {
-        double m = ultimate ? 1.7 : 1.0;
+        cast(player, id, ultimate, 1.0);
+    }
+
+    public void cast(Player player, String id, boolean ultimate, double awakeningScale) {
+        castScale = Math.max(1.0, Math.min(1.35, awakeningScale));
+        double m = (ultimate ? 1.7 : 1.0) * castScale;
         int ticks = ultimate ? 180 : 80;
         visualizeCast(player, id, ultimate);
         switch (id) {
@@ -247,6 +253,8 @@ public final class UniqueAbilityEngine {
 
     private void projectile(Player source, double range, double damage, double speed,
                             Particle trail, Particle impact, PotionEffectType debuff, int debuffTicks) {
+        range *= castScale; damage *= castScale; speed *= Math.min(1.18, castScale);
+        debuffTicks = (int) Math.ceil(debuffTicks * castScale);
         if (!source.isOnline() || source.isDead()) return;
         org.bukkit.World world = source.getWorld();
         Vector direction = source.getEyeLocation().getDirection().normalize();
@@ -382,6 +390,7 @@ public final class UniqueAbilityEngine {
     }
 
     private void line(Player source, double range, double width, double damage, double force) {
+        range *= castScale; width *= castScale; damage *= castScale; force *= castScale;
         Vector direction = source.getLocation().getDirection().normalize();
         for (LivingEntity target : enemies(source, range, Math.max(3, range / 2))) {
             Vector offset = target.getLocation().toVector().subtract(source.getLocation().toVector());
@@ -403,6 +412,7 @@ public final class UniqueAbilityEngine {
 
     private void pulse(Player source, double radius, double damage, double force,
                        PotionEffectType debuff, int duration) {
+        radius *= castScale; damage *= castScale; force *= castScale; duration = (int) Math.ceil(duration * castScale);
         for (LivingEntity target : enemies(source, radius, Math.max(3, radius/2))) {
             Vector away = target.getLocation().toVector().subtract(source.getLocation().toVector());
             if (away.lengthSquared() < 0.01) away = new Vector(0,0,1);
@@ -415,6 +425,7 @@ public final class UniqueAbilityEngine {
     }
 
     private void pull(Player source, double radius, double damage, PotionEffectType debuff, int duration) {
+        radius *= castScale; damage *= castScale; duration = (int) Math.ceil(duration * castScale);
         for (LivingEntity target : enemies(source, radius, Math.max(4, radius/2))) {
             Vector direction = source.getLocation().toVector().subtract(target.getLocation().toVector());
             if (direction.lengthSquared() < 0.01) continue;
@@ -427,6 +438,7 @@ public final class UniqueAbilityEngine {
     }
 
     private void fire(Player source, double radius, double damage, int fireTicks, PotionEffectType debuff) {
+        radius *= castScale; damage *= castScale; fireTicks = (int) Math.ceil(fireTicks * castScale);
         for (LivingEntity target : enemies(source, radius, Math.max(3, radius/2))) {
             target.setFireTicks(Math.max(target.getFireTicks(), fireTicks));
             if (damage > 0) target.damage(damage, source);
@@ -438,6 +450,7 @@ public final class UniqueAbilityEngine {
     }
 
     private void mark(Player source, double radius, int duration, PotionEffectType debuff) {
+        radius *= castScale; duration = (int) Math.ceil(duration * castScale);
         for (LivingEntity target : enemies(source, radius, Math.max(4, radius/2))) {
             java.util.UUID id = target.getUniqueId();
             TimedMarkerTracker.Token token = markerTracker.begin(id);
@@ -471,25 +484,30 @@ public final class UniqueAbilityEngine {
     }
 
     private void guard(Player source, int duration, int amplifier) {
+        duration = (int) Math.ceil(duration * castScale);
         source.addPotionEffect(effect(PotionEffectType.RESISTANCE, duration, amplifier));
         source.addPotionEffect(effect(PotionEffectType.ABSORPTION, duration, amplifier));
     }
 
     private void dash(Player source, double speed, double y) {
+        speed *= castScale; y *= castScale;
         source.setVelocity(source.getLocation().getDirection().multiply(speed).setY(y));
     }
 
     private void leap(Player source, double lift) {
+        lift *= castScale;
         source.setVelocity(source.getLocation().getDirection().multiply(1.1).setY(lift));
         source.addPotionEffect(effect(PotionEffectType.SLOW_FALLING, 100, 0));
     }
 
     public void reveal(Player source, double radius, long durationTicks) {
+        castScale = 1.0;
         int duration = (int) Math.max(1L, Math.min(Integer.MAX_VALUE, durationTicks));
         mark(source, radius, duration, null);
     }
 
     private void drain(Player source, double radius, double damage) {
+        radius *= castScale; damage *= castScale;
         double total = 0;
         for (LivingEntity target : enemies(source, radius, radius/2)) {
             target.damage(damage, source);
@@ -502,6 +520,7 @@ public final class UniqueAbilityEngine {
     }
 
     private void lightning(Player source, double radius, double damage) {
+        radius *= castScale; damage *= castScale;
         for (LivingEntity target : enemies(source, radius, radius/2)) {
             source.getWorld().strikeLightningEffect(target.getLocation());
             target.damage(damage, source);
