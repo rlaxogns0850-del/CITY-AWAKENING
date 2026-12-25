@@ -195,7 +195,7 @@ public final class CityCommand implements CommandExecutor, TabCompleter {
                 else { plugin.getCityMapBuilder().cancelBuild("관리자가 도시 건축을 취소했습니다."); sender.sendMessage(ChatColor.YELLOW + "도시 건축을 취소했습니다."); }
             }
             case "reload" -> { plugin.reloadSettings(); sender.sendMessage(ChatColor.GREEN + "설정을 다시 불러왔습니다."); }
-            default -> sender.sendMessage(ChatColor.YELLOW + "사용법: /city <status|lobby|parkour|titles|stats|abilitystats [top|all]|weapons all|mode <solo|team>|start|cancel|stop|setlobby|build|buildcancel|visit|reload>");
+            default -> sender.sendMessage(ChatColor.YELLOW + "사용법: /city <status|lobby|parkour|titles|stats|abilitystats [top|all]|weapons all|mode <solo|team|pve>|start|cancel|stop|setlobby|build|buildcancel|visit|reload>");
         }
         return true;
     }
