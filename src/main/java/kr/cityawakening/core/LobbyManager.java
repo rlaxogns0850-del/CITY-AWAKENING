@@ -89,6 +89,7 @@ public final class LobbyManager implements Listener {
             for(int h=1;h<=13;h++) set(x,Y+h,z,Material.QUARTZ_PILLAR);
             set(x,Y+14,z,Material.SEA_LANTERN);
         }
+        buildWaitingHall();
         buildTitlePavilion();
         buildCourse();
         buildTrees();
@@ -111,6 +112,73 @@ public final class LobbyManager implements Listener {
         if(d>57*57||(x*17+z*29)%41==0) return Material.MOSS_BLOCK;
         return Material.GRASS_BLOCK;
     }
+    private void buildWaitingHall() {
+        int minX=-23,maxX=11,minZ=19,maxZ=43;
+        for(int x=minX;x<=maxX;x++) for(int z=minZ;z<=maxZ;z++) {
+            boolean edge=x==minX||x==maxX||z==minZ||z==maxZ;
+            set(x,Y,z,edge?Material.SMOOTH_QUARTZ:Material.POLISHED_ANDESITE);
+            if(edge&&((x+z)&3)==0) set(x,Y+1,z,Material.SEA_LANTERN);
+        }
+        // Glass walls, white structural ribs, and an open north-facing entry.
+        for(int y=Y+1;y<=Y+10;y++) {
+            for(int x=minX;x<=maxX;x++) {
+                boolean entry=(x>=-10&&x<=-2&&y<=Y+5);
+                if(!entry) {
+                    Material frontBack=(y>=Y+3&&y<=Y+8)?Material.LIGHT_BLUE_STAINED_GLASS:Material.LIGHT_GRAY_CONCRETE;
+                    set(x,y,minZ,(x%6==0)?Material.QUARTZ_PILLAR:frontBack);
+                    set(x,y,maxZ,(x%6==0)?Material.QUARTZ_PILLAR:frontBack);
+                }
+            }
+            for(int z=minZ;z<=maxZ;z++) {
+                Material side=(y>=Y+3&&y<=Y+8)?Material.CYAN_STAINED_GLASS:Material.LIGHT_GRAY_CONCRETE;
+                set(minX,y,z,(z%6==0)?Material.QUARTZ_PILLAR:side);
+                set(maxX,y,z,(z%6==0)?Material.QUARTZ_PILLAR:side);
+            }
+        }
+        // Roof ring and recessed skylight.
+        for(int x=minX-1;x<=maxX+1;x++) for(int z=minZ-1;z<=maxZ+1;z++) {
+            boolean border=x<=minX+1||x>=maxX-1||z<=minZ+1||z>=maxZ-1;
+            if(border) set(x,Y+11,z,Material.SMOOTH_QUARTZ);
+            else if(x>=-14&&x<=2&&z>=25&&z<=37) set(x,Y+11,z,Material.LIGHT_BLUE_STAINED_GLASS);
+            else set(x,Y+11,z,Material.GRAY_CONCRETE);
+        }
+        // Bright ceiling panels under the roof.
+        for(int x=-18;x<=6;x+=6) for(int z=23;z<=41;z+=6) {
+            set(x,Y+10,z,Material.SEA_LANTERN);
+            set(x+1,Y+10,z,Material.SEA_LANTERN);
+        }
+        // Reception desk and a back-wall information display.
+        for(int x=-10;x<=-2;x++) {
+            set(x,Y+1,25,Material.BLACK_CONCRETE);
+            set(x,Y+2,25,Material.SMOOTH_QUARTZ_SLAB);
+            set(x,Y+3,25,Material.LIGHT_BLUE_STAINED_GLASS);
+        }
+        for(int x=-5;x<=1;x++) {
+            set(x,Y+4,41,Material.BLACK_CONCRETE);
+            set(x,Y+5,41,Material.CYAN_STAINED_GLASS);
+        }
+        set(-2,Y+2,25,Material.SEA_LANTERN);
+        // Waiting seats on both sides of the central aisle.
+        for(int z:new int[]{30,35,39}) {
+            for(int x:new int[]{-18,-14,2,6}) {
+                set(x,Y+1,z,Material.BLACKSTONE_STAIRS);
+                set(x,Y+1,z+1,Material.BLACKSTONE_STAIRS);
+                set(x,Y+2,z,Material.GRAY_CARPET);
+                set(x,Y+2,z+1,Material.GRAY_CARPET);
+            }
+            for(int x:new int[]{-17,-13,3,7}) set(x,Y+1,z+2,Material.SMOOTH_QUARTZ_SLAB);
+        }
+        // A clear aisle links the entry to the service desk and title/parkour plaza.
+        for(int x=-10;x<=-2;x++) for(int z=19;z<=29;z++) set(x,Y,z,Material.POLISHED_ANDESITE);
+        for(int x=-7;x<=-5;x++) set(x,Y+1,22,Material.SEA_LANTERN);
+        for(int x:new int[]{minX,maxX}) for(int z:new int[]{minZ,maxZ}) {
+            for(int y=Y+1;y<=Y+12;y++) set(x,y,z,Material.QUARTZ_PILLAR);
+            set(x,Y+12,z,Material.SEA_LANTERN);
+        }
+        hologram(-5.5,Y+7.0,24.5,ChatColor.AQUA+"안내 데스크");
+        hologram(-5.5,Y+6.0,24.5,ChatColor.GRAY+"대기 / 경기 준비");
+    }
+
     private void buildTitlePavilion() {
         int cx=-31,cz=1;
         for(int x=cx-6;x<=cx+6;x++) for(int z=cz-6;z<=cz+6;z++) set(x,Y,z,Material.SMOOTH_QUARTZ);
