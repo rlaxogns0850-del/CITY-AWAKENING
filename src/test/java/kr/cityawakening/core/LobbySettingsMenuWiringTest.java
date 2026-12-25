@@ -50,8 +50,22 @@ class LobbySettingsMenuWiringTest {
             "src/main/java/kr/cityawakening/core/PveExpeditionManager.java"));
         assertTrue(match.contains("expedition.remainingEnemies()"));
         assertTrue(match.contains("expedition.isFinalBossStage()"));
+        assertTrue(match.contains("expedition.wave() / 6.0"));
+        assertTrue(match.contains("원정대: "));
         assertTrue(expedition.contains("public int remainingEnemies()"));
         assertTrue(expedition.contains("public boolean isFinalBossStage()"));
+    }
+
+    @Test
+    void pveWavesGrantMedicalResupplyToSurvivingPartyMembers() throws Exception {
+        String menu = java.nio.file.Files.readString(java.nio.file.Path.of(
+            "src/main/java/kr/cityawakening/core/LobbySettingsMenu.java"));
+        String expedition = java.nio.file.Files.readString(java.nio.file.Path.of(
+            "src/main/java/kr/cityawakening/core/PveExpeditionManager.java"));
+        assertTrue(menu.contains("웨이브 클리어마다 의료 보급을 받습니다."));
+        assertTrue(expedition.contains("grantWaveSupply();"));
+        assertTrue(expedition.contains("createLootSupply(type, 1)"));
+        assertTrue(expedition.contains("for (Player player : getActivePlayers())"));
     }
 
     @Test
