@@ -19,7 +19,7 @@ public final class ParkourManager implements Listener {
         new Pad(63,102,-8,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
         new Pad(67,103,-7,Material.SEA_LANTERN,PadKind.NORMAL,1),
         new Pad(71,104,-6,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
-        new Pad(79,105,-5,Material.CYAN_CONCRETE,PadKind.NORMAL,1),
+        new Pad(75,105,-5,Material.CYAN_CONCRETE,PadKind.NORMAL,1),
         new Pad(82,106,-2,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
         new Pad(85,107,1,Material.SEA_LANTERN,PadKind.NORMAL,1),
         new Pad(87,108,5,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
