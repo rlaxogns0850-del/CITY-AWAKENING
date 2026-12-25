@@ -58,6 +58,20 @@ class WeaponModelTextureCoverageTest {
     }
 
     @Test
+    void roleArmorHasWornTexturesAndSixteenCustomInventoryModels() throws IOException {
+        String generator = Files.readString(Path.of("tools/generate_resourcepack.py"));
+        String validator = Files.readString(Path.of("tools/validate_blockbench_weapons.py"));
+        String classes = Files.readString(Path.of(
+            "src/main/java/kr/cityawakening/core/PlayerClassManager.java"));
+        assertTrue(generator.contains("def write_armor_resources()"));
+        assertTrue(generator.contains("armor_layer_texture"));
+        assertTrue(generator.contains("leather_layer_{layer}_overlay.png"));
+        assertTrue(validator.contains("validate_armor_resources()"));
+        assertTrue(classes.contains("meta.setCustomModelData(armorModelData(role, partName))"));
+        assertTrue(classes.contains("return 601 + role.ordinal() * 4 + piece"));
+    }
+
+    @Test
     void vanillaIronSwordStillRoutesAllFiftyCustomModelDataValues() throws IOException {
         String model = Files.readString(Path.of(
             "resourcepack/assets/minecraft/models/item/iron_sword.json"));
