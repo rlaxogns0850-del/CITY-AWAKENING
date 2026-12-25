@@ -289,7 +289,7 @@ public final class LobbyManager implements Listener {
         Block control=world.getBlockAt(MATCH_START_X,MATCH_START_Y,MATCH_START_Z);
         control.setType(Material.LEVER,false);
         Switch lever=(Switch)control.getBlockData();
-        lever.setFace(FaceAttachable.AttachedFace.FLOOR);
+        lever.setAttachedFace(FaceAttachable.AttachedFace.FLOOR);
         lever.setFacing(BlockFace.NORTH);
         control.setBlockData(lever,false);
         hologram(MATCH_START_X+0.5,Y+8,MATCH_START_Z+0.5,ChatColor.GOLD+"경기 시작");
