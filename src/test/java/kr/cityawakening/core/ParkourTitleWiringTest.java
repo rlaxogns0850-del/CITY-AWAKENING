@@ -25,7 +25,7 @@ class ParkourTitleWiringTest {
         for(int i=1;i<pads.size();i++) {
             var a=pads.get(i-1); var b=pads.get(i);
             double distance=Math.hypot(b.x()-a.x(),b.z()-a.z());
-            assertTrue(distance<=4.5,"Jump gap is too large at pad "+i+": "+distance);
+            assertTrue(distance<=3.8,"Jump gap is too large at pad "+i+": "+distance);
             assertTrue(Math.abs(b.y()-a.y())<=1,"Unexpected vertical jump at pad "+i);
         }
     }
