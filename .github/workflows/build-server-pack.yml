@@ -628,8 +628,8 @@ jobs:
           fi
           echo 'city stop' >&3
           echo 'city status' >&3
-          for _ in $(seq 1 20); do
-            if grep -q '상태: LOBBY' smoke/startup.log; then break; fi
+          for _ in $(seq 1 45); do
+            if grep -q '상태: LOBBY' smoke/startup.log && grep -q 'PvE expedition cleanup removed=11' smoke/startup.log; then break; fi
             if ! kill -0 "$SERVER_PID" 2>/dev/null; then cat smoke/startup.log; exit 1; fi
             sleep 1
           done
