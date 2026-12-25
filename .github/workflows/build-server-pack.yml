@@ -827,7 +827,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Publish pull-request resource pack preview
-        if: ${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/release/city-awakening-v0.13.4-final' }}
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository || github.ref == 'refs/heads/release/city-awakening-v0.13.4-final' }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v0.13.4-preview
@@ -843,7 +843,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Verify published preview resource pack URL and SHA-1
-        if: ${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/release/city-awakening-v0.13.4-final' }}
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository || github.ref == 'refs/heads/release/city-awakening-v0.13.4-final' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -867,7 +867,7 @@ jobs:
             New civic plaza and fountain, tiered stadium, neighbourhood park with pond and pavilion, residential lane, street furniture, transit shelters, landscaped mountain ridge and visible spruce forest perimeter.
             Building fronts, signs, entrances, interiors, stairwells, lighting, balconies and rooftops are individually detailed by purpose. The transit hub now has ticket counters, terminals and waiting seats, and all active interior profiles use entrance-relative room coordinates.
             The lobby barrel terminal or /city menu opens a GUI for SOLO PvP, TEAM PvP and 1-4 player cooperative PvE, plus PvP match duration and supply intervals. PvE supports solo play, five waves, a final Warden boss, wave-clear medical resupply and wave/remaining-enemy HUD.
-            The main-branch server release is configured to deliver the required weapon and instant-heal item resource pack automatically on player join. PR artifacts keep the pack optional and include a manual-install ZIP until the public release exists.
+            The server package requires the matching weapon, class-armor and HUD resource pack on player join. Pull-request and release-candidate builds publish a public preview pack and embed its matching URL and SHA-1; the main release publishes the stable pack.
           files: |
             dist/CITY-AWAKENING-ResourcePack-v0.13.4.zip
             dist/CITY-AWAKENING-Server-Pack-v0.13.4.zip
