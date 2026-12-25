@@ -218,6 +218,10 @@ public final class MatchManager {
             player.getInventory().clear();
             player.getInventory().setArmorContents(new org.bukkit.inventory.ItemStack[4]);
             player.getInventory().setItemInOffHand(null);
+            // The vanilla XP bar is not a CITY resource meter; clear stale personal XP during matches.
+            player.setExp(0.0f);
+            player.setLevel(0);
+            player.setTotalExperience(0);
             for (org.bukkit.potion.PotionEffect effect : player.getActivePotionEffects())
                 player.removePotionEffect(effect.getType());
 
@@ -253,21 +257,19 @@ public final class MatchManager {
     private List<PlayerSpawnAllocator.Point> findSafeSpawnPoints(World arena, int requested) {
         double configuredBorder = Math.max(64.0,
             plugin.getConfig().getDouble("match.arena.border-start-size", 448.0));
-        int limit = Math.min(208, (int) Math.floor(configuredBorder / 2.0) - 16);
-        int step = Math.max(4, plugin.getConfig().getInt("match.spawn.scan-step", 8));
         boolean cityWorld = "city_build".equalsIgnoreCase(arena.getName());
+        // Keep random starts inside the designed city grid, away from the ring-road forest perimeter.
+        int limit = Math.min(cityWorld ? 180 : 208,
+            (int) Math.floor(configuredBorder / 2.0) - (cityWorld ? 24 : 16));
+        int step = Math.max(4, plugin.getConfig().getInt("match.spawn.scan-step", cityWorld ? 4 : 8));
         List<PlayerSpawnAllocator.Point> candidates = new ArrayList<>();
 
         for (int x = -limit + 4; x <= limit - 4; x += step) {
             for (int z = -limit + 4; z <= limit - 4; z += step) {
                 int groundY = cityWorld ? 100 : arena.getHighestBlockYAt(x, z);
                 if (groundY < arena.getMinHeight() || groundY + 2 >= arena.getMaxHeight()) continue;
-                if (mode == GameModeType.PVE && cityWorld) {
-                    Material surface = arena.getBlockAt(x, groundY, z).getType();
-                    if (surface != Material.BLACK_CONCRETE && surface != Material.GRAY_CONCRETE
-                        && surface != Material.SMOOTH_STONE && surface != Material.LIGHT_GRAY_CONCRETE
-                        && surface != Material.WHITE_CONCRETE) continue;
-                }
+                if (cityWorld && !isCitySpawnSurface(arena.getBlockAt(x, groundY, z).getType()))
+                    continue;
                 if (hasSafeThreeByThreeLanding(arena, x, groundY, z)) {
                     candidates.add(new PlayerSpawnAllocator.Point(x, groundY, z));
                 }
@@ -280,6 +282,14 @@ public final class MatchManager {
         int minimumDistance = Math.max(24,
             plugin.getConfig().getInt("match.spawn.minimum-distance", 56));
         return PlayerSpawnAllocator.select(candidates, requested, minimumDistance, random);
+    }
+
+    static boolean isCitySpawnSurface(Material surface) {
+        return surface == Material.BLACK_CONCRETE
+            || surface == Material.GRAY_CONCRETE
+            || surface == Material.SMOOTH_STONE
+            || surface == Material.LIGHT_GRAY_CONCRETE
+            || surface == Material.WHITE_CONCRETE;
     }
 
     private boolean hasSafeThreeByThreeLanding(World world, int x, int groundY, int z) {
