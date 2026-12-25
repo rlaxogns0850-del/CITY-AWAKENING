@@ -230,6 +230,7 @@ public final class PlayerClassManager implements Listener {
         ItemMeta meta = item.getItemMeta();
         if (meta instanceof LeatherArmorMeta leatherMeta && role.leatherColor != null)
             leatherMeta.setColor(role.leatherColor);
+        meta.setCustomModelData(armorModelData(role, partName));
         meta.setDisplayName(ChatColor.GOLD + role.displayName + " " + partName);
         meta.setLore(List.of(
             ChatColor.GRAY + role.classDescription,
@@ -239,6 +240,17 @@ public final class PlayerClassManager implements Listener {
         meta.getPersistentDataContainer().set(armorRoleKey, PersistentDataType.STRING, role.name());
         item.setItemMeta(meta);
         return item;
+    }
+
+    private int armorModelData(Role role, String partName) {
+        int piece = switch (partName) {
+            case "투구" -> 0;
+            case "흉갑" -> 1;
+            case "각반" -> 2;
+            case "장화" -> 3;
+            default -> throw new IllegalArgumentException("Unknown armor piece: " + partName);
+        };
+        return 601 + role.ordinal() * 4 + piece;
     }
 
     private Inventory createSelectionInventory() {
