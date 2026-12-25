@@ -799,14 +799,14 @@ jobs:
           if [[ -n "$RESOURCE_PACK_URL" ]]; then
             sed -i "s|^resource-pack=$|resource-pack=$RESOURCE_PACK_URL|" dist/CITY-AWAKENING-Server/server.properties
             sed -i "s|^resource-pack-sha1=$|resource-pack-sha1=$RESOURCE_PACK_SHA1|" dist/CITY-AWAKENING-Server/server.properties
-            sed -i 's/^require-resource-pack=false$/require-resource-pack=false/' dist/CITY-AWAKENING-Server/server.properties
+            sed -i 's/^require-resource-pack=false$/require-resource-pack=true/' dist/CITY-AWAKENING-Server/server.properties
             grep -Fxq "resource-pack=$RESOURCE_PACK_URL" dist/CITY-AWAKENING-Server/server.properties
             grep -Fxq "resource-pack-sha1=$RESOURCE_PACK_SHA1" dist/CITY-AWAKENING-Server/server.properties
-            grep -Fxq 'require-resource-pack=false' dist/CITY-AWAKENING-Server/server.properties
+            grep -Fxq 'require-resource-pack=true' dist/CITY-AWAKENING-Server/server.properties
           else
             grep -Fxq 'resource-pack=' dist/CITY-AWAKENING-Server/server.properties
             grep -Fxq 'resource-pack-sha1=' dist/CITY-AWAKENING-Server/server.properties
-            grep -Fxq 'require-resource-pack=false' dist/CITY-AWAKENING-Server/server.properties
+            grep -Fxq 'require-resource-pack=true' dist/CITY-AWAKENING-Server/server.properties
           fi
           test -f dist/CITY-AWAKENING-Server/plugins/CITY-AWAKENING-0.13.4.jar
           test -f dist/CITY-AWAKENING-Server/city_build/CITY-AWAKENING-GENERATED
