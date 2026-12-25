@@ -31,7 +31,7 @@ final class MobilitySkillPolicy {
         }
 
         double vertical = Math.max(0.12, Math.min(0.30, currentVerticalVelocity));
-        double impulse = 2.05;
+        double impulse = 2.55;
         return new Motion(x * impulse, vertical, z * impulse, 30, 1, 0);
     }
 }
