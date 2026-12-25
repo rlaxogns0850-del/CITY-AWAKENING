@@ -481,8 +481,10 @@ public final class MatchManager {
         UUID creditedKiller = plugin.getMatchStatsManager().recordElimination(reportedKiller, id);
         if (creditedKiller != null && !creditedKiller.equals(id)) {
             Player creditedPlayer = Bukkit.getPlayer(creditedKiller);
-            if (creditedPlayer != null && creditedPlayer.isOnline())
+            if (creditedPlayer != null && creditedPlayer.isOnline()) {
                 plugin.getProgressionManager().addScore(creditedPlayer, 1, "pvp:" + id);
+                plugin.getTitleManager().recordPvpKill(creditedPlayer);
+            }
         }
         if (creditedKiller != null && !creditedKiller.equals(id) && mode == GameModeType.TEAM) {
             MatchTeam killerTeam = teamManager.getTeam(creditedKiller);
@@ -504,7 +506,11 @@ public final class MatchManager {
         if (mode == GameModeType.SOLO) {
             if (participants.size() <= 1) {
                 String winner = participants.isEmpty() ? "승자 없음" : Bukkit.getOfflinePlayer(participants.iterator().next()).getName();
-                if (!participants.isEmpty()) plugin.getMatchStatsManager().recordWins(participants);
+                if (!participants.isEmpty()) {
+                    plugin.getMatchStatsManager().recordWins(participants);
+                    Player winnerPlayer = Bukkit.getPlayer(participants.iterator().next());
+                    if (winnerPlayer != null) plugin.getTitleManager().recordPvpWin(winnerPlayer);
+                }
                 broadcast(ChatColor.GOLD + "경기 종료! 최후의 생존자: " + (winner == null ? "알 수 없음" : winner));
                 stopMatch();
             }
@@ -523,6 +529,10 @@ public final class MatchManager {
                 List<UUID> winners = participants.stream()
                     .filter(id -> teamManager.getTeam(id) == winningTeam).toList();
                 plugin.getMatchStatsManager().recordWins(winners);
+                for (UUID winnerId : winners) {
+                    Player winnerPlayer = Bukkit.getPlayer(winnerId);
+                    if (winnerPlayer != null) plugin.getTitleManager().recordPvpWin(winnerPlayer);
+                }
             }
             broadcast(ChatColor.GOLD + "경기 종료! 승리: " + winner);
             stopMatch();
@@ -691,6 +701,10 @@ public final class MatchManager {
         if (mode != GameModeType.PVE || state != MatchState.ACTIVE) return;
         if (victory) {
             plugin.getMatchStatsManager().recordWins(participants);
+            for (UUID playerId : participants) {
+                Player player = Bukkit.getPlayer(playerId);
+                if (player != null) plugin.getTitleManager().recordPveVictory(player);
+            }
             broadcast(ChatColor.GOLD + "원정 성공! 모든 웨이브와 최종 보스를 처치했습니다.");
         } else broadcast(ChatColor.RED + "원정이 종료되었습니다.");
         stopMatch();
