@@ -27,7 +27,7 @@ class LobbyFeatureWiringTest {
     @Test void lobbyHubRebuildsTheOldGlassBoxAndAddsAnInBuildingMatchStartControl() throws IOException {
         String lobby=Files.readString(Path.of("src/main/java/kr/cityawakening/core/LobbyManager.java"));
         String config=Files.readString(Path.of("src/main/resources/config.yml"));
-        assertTrue(lobby.contains("lobby hub v0.13.1"));
+        assertTrue(lobby.contains("lobby hub v0.13.2"));
         assertTrue(lobby.contains("clearPreviousLobbyLayout()"));
         assertTrue(lobby.contains("buildSideWing("));
         assertTrue(lobby.contains("buildMatchStartTerminal()"));
