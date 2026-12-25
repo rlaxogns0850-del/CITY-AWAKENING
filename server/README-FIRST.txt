@@ -18,7 +18,7 @@ CITY: AWAKENING — SERVER PACK v0.13.2
 
 포함된 구성
 - Paper 1.21.1 / Java 21
-- CITY-AWAKENING 플러그인 0.13.1
+- CITY-AWAKENING 플러그인 0.13.2
 - WorldEdit 7.3.8 / WorldGuard 7.0.12
 - 448 x 448 도시 월드 city_build: 38개 주요 건물, 18종 건축 프로필, 소형 실내, 계단, 조명, 진입 정원, 공원, 경기장, 광장, 산악·숲 경계
 - 별도 공중 대기실 city_lobby: 로비 스폰, 경기 시작 레버, 경기 설정 배럴, 점프맵, 칭호 보관소
