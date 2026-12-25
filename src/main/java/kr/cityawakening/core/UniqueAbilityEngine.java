@@ -108,6 +108,7 @@ public final class UniqueAbilityEngine {
     private final Map<java.util.UUID, Boolean> previousGlow = new HashMap<>();
     private final CityAwakeningPlugin plugin;
     private double castScale = 1.0;
+    private double passiveScale = 1.0;
 
     public static Set<String> supportedIds() {
         return SUPPORTED_IDS;
@@ -302,6 +303,11 @@ public final class UniqueAbilityEngine {
     }
 
     public void tickPassive(Player player, String id) {
+        tickPassive(player, id, 1.0);
+    }
+
+    public void tickPassive(Player player, String id, double awakeningScale) {
+        passiveScale = Math.max(1.0, Math.min(1.35, awakeningScale));
         switch (id) {
             case "aether" -> { if (!player.isOnGround()) buff(player, PotionEffectType.SLOW_FALLING, 30, 0); }
             case "atlas" -> { if (player.getHealth() <= player.getMaxHealth() * 0.45) buff(player, PotionEffectType.RESISTANCE, 25, 0); }
@@ -358,7 +364,7 @@ public final class UniqueAbilityEngine {
     }
 
     private void buff(Player player, PotionEffectType type, int duration, int amplifier) {
-        player.addPotionEffect(effect(type, duration, amplifier));
+        player.addPotionEffect(effect(type, (int) Math.ceil(duration * passiveScale), amplifier));
     }
 
     private PotionEffect effect(PotionEffectType type, int duration, int amplifier) {
