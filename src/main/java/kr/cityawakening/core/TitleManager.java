@@ -23,21 +23,25 @@ public final class TitleManager implements Listener {
     private static final Map<String, Title> TITLES = Map.ofEntries(
         Map.entry("pioneer", new Title("새벽의 개척자", ChatColor.AQUA, "CITY: AWAKENING에 처음 발을 디딘 자", "서버 첫 접속", Material.NAME_TAG)),
         Map.entry("cloudbreaker", new Title("구름을 가른 자", ChatColor.LIGHT_PURPLE, "구름 위 비밀 코스를 정복한 자", "비밀 점프맵 완주", Material.ELYTRA)),
-        Map.entry("pve_first_clear", new Title("첫 원정의 귀환자", ChatColor.GREEN, "첫 번째 원정을 무사히 마치고 돌아온 자", "1인 PvE 원정 1회 클리어", Material.EMERALD)),
+        Map.entry("pve_first_clear", new Title("첫 원정의 귀환자", ChatColor.GREEN, "첫 번째 원정을 무사히 마치고 돌아온 자", "PvE 원정 1회 클리어", Material.EMERALD)),
         Map.entry("pve_wave5", new Title("재앙의 돌파자", ChatColor.GOLD, "가장 위험한 다섯 번째 웨이브를 돌파한 자", "PvE 5번째 웨이브 클리어", Material.TOTEM_OF_UNDYING)),
         Map.entry("pve_boss", new Title("감시자 사냥꾼", ChatColor.DARK_PURPLE, "도시를 위협하던 고대 감시자를 쓰러뜨린 자", "PvE 최종 보스 처치", Material.WARDEN_SPAWN_EGG)),
         Map.entry("pve_veteran", new Title("원정 베테랑", ChatColor.BLUE, "수차례 원정을 성공으로 이끈 노련한 전사", "PvE 원정 5회 클리어", Material.DIAMOND)),
         Map.entry("pve_legend", new Title("도시의 구원자", ChatColor.YELLOW, "열 번의 원정에서 도시를 지켜낸 전설", "PvE 원정 10회 클리어", Material.NETHER_STAR)),
         Map.entry("pve_hunter", new Title("균열 청소부", ChatColor.RED, "수많은 원정 적을 처치한 추적자", "PvE 적 50마리 처치", Material.IRON_SWORD)),
+        Map.entry("pve_solo_clear", new Title("고독한 개척자", ChatColor.DARK_AQUA, "혼자서 모든 원정의 시련을 이겨낸 자", "1인 PvE 원정 1회 클리어", Material.ENDER_EYE)),
+        Map.entry("pve_duo_clear", new Title("전우의 맹세", ChatColor.BLUE, "단 한 명의 동료와 함께 원정을 완수한 자", "2인 파티 PvE 원정 1회 클리어", Material.SHIELD)),
+        Map.entry("pve_trio_clear", new Title("삼인 결사대", ChatColor.GOLD, "세 명의 힘을 모아 원정을 완수한 자", "3인 파티 PvE 원정 1회 클리어", Material.TRIDENT)),
         Map.entry("pvp_first_win", new Title("첫 승리의 주인공", ChatColor.AQUA, "첫 전투에서 최후의 승자가 된 자", "개인전 또는 팀전 첫 승리", Material.GOLD_INGOT)),
         Map.entry("pvp_slayer", new Title("전장의 포식자", ChatColor.DARK_RED, "수많은 적을 쓰러뜨린 전투의 화신", "PvP 처치 10회", Material.DIAMOND_SWORD)),
         Map.entry("champion", new Title("불멸의 챔피언", ChatColor.LIGHT_PURPLE, "열 번의 승리를 쌓아 올린 최정상 플레이어", "PvP 또는 팀전 누적 승리 10회", Material.GOLDEN_HELMET))
     );
     private static final List<String> TITLE_ORDER = List.of(
         "pioneer", "cloudbreaker", "pve_first_clear", "pve_wave5", "pve_boss",
-        "pve_veteran", "pve_legend", "pve_hunter", "pvp_first_win", "pvp_slayer", "champion"
+        "pve_veteran", "pve_legend", "pve_hunter", "pve_solo_clear", "pve_duo_clear",
+        "pve_trio_clear", "pvp_first_win", "pvp_slayer", "champion"
     );
-    private static final int[] TITLE_SLOTS = {10, 12, 14, 16, 19, 21, 23, 25, 28, 30, 32};
+    private static final int[] TITLE_SLOTS = {10, 12, 14, 16, 19, 21, 23, 25, 28, 30, 32, 34, 37, 39};
 
     private final CityAwakeningPlugin plugin;
     private final NamespacedKey menuKey;
@@ -96,13 +100,16 @@ public final class TitleManager implements Listener {
         unlock(player, "pve_boss");
     }
 
-    public void recordPveVictory(Player player) {
+    public void recordPveVictory(Player player, int partySize) {
         ensure(player.getUniqueId());
         String path = base(player.getUniqueId()) + ".pve_wins";
         int wins = data.getInt(path) + 1;
         data.set(path, wins);
         save();
         unlock(player, "pve_first_clear");
+        if (partySize == 1) unlock(player, "pve_solo_clear");
+        else if (partySize == 2) unlock(player, "pve_duo_clear");
+        else if (partySize == 3) unlock(player, "pve_trio_clear");
         if (wins >= 5) unlock(player, "pve_veteran");
         if (wins >= 10) unlock(player, "pve_legend");
     }
