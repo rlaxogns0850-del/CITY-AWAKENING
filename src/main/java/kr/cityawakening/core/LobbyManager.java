@@ -370,20 +370,21 @@ public final class LobbyManager implements Listener {
             set(x,Y,z,(x==54||x==56||z==-13||z==-11)?Material.POLISHED_DEEPSLATE:Material.SMOOTH_QUARTZ);
         set(55,Y+1,-13,Material.SEA_LANTERN);
         // Neo-style corner: a short wall forces a lateral wrap-around jump between narrow pads.
-        for(int y=106;y<=109;y++) for(int z=-5;z<=-2;z++)
-            set(76,y,z,y==106?Material.POLISHED_DEEPSLATE:Material.BLACKSTONE);
-        set(77,106,-2,Material.CHAIN);
-        // Climb segment using iron bars beside the next elevated landing.
-        for(int y=109;y<=112;y++) set(82,y,13,Material.IRON_BARS);
-        set(82,113,13,Material.LANTERN);
+        for(int y=103;y<=106;y++) for(int z=-3;z<=0;z++)
+            set(69,y,z,y==103?Material.POLISHED_DEEPSLATE:Material.BLACKSTONE);
+        set(70,103,0,Material.CHAIN);
+        // Climb segment: scaffolding is climbable, while iron bars narrow the approach.
+        for(int y=105;y<=108;y++) set(71,y,13,Material.SCAFFOLDING);
+        for(int y=105;y<=108;y++) set(70,y,13,Material.IRON_BARS);
+        set(71,109,13,Material.SEA_LANTERN);
         // Slime rebound section: bounce from the marked low pad toward the raised route.
-        set(74,108,19,Material.SLIME_BLOCK);
-        set(73,109,19,Material.CHAIN);
-        set(75,109,19,Material.CHAIN);
+        set(68,103,18,Material.SLIME_BLOCK);
+        set(67,104,18,Material.CHAIN);
+        set(69,104,18,Material.CHAIN);
         // Narrow suspended bridge rails guide the final precision sequence.
-        for(int z=22;z<=25;z++) {
-            set(65,115,z,Material.IRON_BARS);
-            set(63,115,z,Material.IRON_BARS);
+        for(int z=23;z<=27;z++) {
+            set(63,108,z,Material.IRON_BARS);
+            set(65,108,z,Material.IRON_BARS);
         }
         buildParkourBoard();
     }
