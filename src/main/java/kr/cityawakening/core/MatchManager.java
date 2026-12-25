@@ -79,8 +79,8 @@ public final class MatchManager {
         if (state != MatchState.LOBBY) return false;
         int configuredMinimum = plugin.getConfig().getInt("match.minimum-players", 2);
         int configuredMaximum = plugin.getConfig().getInt("match.maximum-players", 16);
-        int minimum = mode == GameModeType.PVE ? 1 : MatchPopulationPolicy.minimumPlayers(configuredMinimum);
-        int maximum = mode == GameModeType.PVE ? 1 : MatchPopulationPolicy.maximumPlayers(configuredMinimum, configuredMaximum);
+        int minimum = MatchPopulationPolicy.minimumPlayers(mode, configuredMinimum);
+        int maximum = MatchPopulationPolicy.maximumPlayers(mode, configuredMinimum, configuredMaximum);
         int online = Bukkit.getOnlinePlayers().size();
         if (!allowsPopulation(online, minimum, maximum)) return false;
         state = MatchState.COUNTDOWN;
@@ -390,7 +390,8 @@ public final class MatchManager {
             lines.add(ChatColor.RED + "RED 킬: " + ChatColor.WHITE + redKills);
             lines.add(ChatColor.AQUA + "BLUE 킬: " + ChatColor.WHITE + blueKills);
         } else {
-            lines.add(ChatColor.GOLD + "탈락: " + ChatColor.WHITE + eliminated.size());
+            if (mode == GameModeType.PVE) lines.add(ChatColor.RED + "웨이브: " + ChatColor.WHITE + plugin.getPveExpeditionManager().wave() + "/6");
+            else lines.add(ChatColor.GOLD + "탈락: " + ChatColor.WHITE + eliminated.size());
         }
         lines.add(ChatColor.YELLOW + "자기장: " + ChatColor.WHITE + Math.round(borderSize) + "m");
         String abilityName = plugin.getAbilityManager().selectedAbilityName(id);
@@ -429,6 +430,7 @@ public final class MatchManager {
             .append(Component.text("↗ 기동 ", NamedTextColor.AQUA))
             .append(Component.text(mobility == 0L ? "준비" : mobility + "초",
                 mobility == 0L ? NamedTextColor.GREEN : NamedTextColor.GOLD));
+        actionBar = actionBar.append(Component.text("  |  " + plugin.getProgressionManager().hudText(id), NamedTextColor.LIGHT_PURPLE));
         player.sendActionBar(actionBar);
     }
 
@@ -683,7 +685,7 @@ public final class MatchManager {
     }
 
     private boolean allowsPopulation(int online, int minimum, int maximum) {
-        return mode == GameModeType.PVE ? online == 1 : MatchPopulationPolicy.allows(online, minimum, maximum);
+        return MatchPopulationPolicy.allows(mode, online, minimum, maximum);
     }
 
     public void finishPve(boolean victory) {
