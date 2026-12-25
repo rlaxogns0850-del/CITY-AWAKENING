@@ -46,11 +46,12 @@ class CityInteriorCoverageTest {
     @Test
     void activeInteriorProfilesUseCompactEntranceRelativeFurnitureForEveryBuildingType() throws IOException {
         String active = activeInteriorMethod();
-        for (String style : new String[] {
-            "SCHOOL", "LIBRARY", "HOSPITAL", "CINEMA", "MARKET", "RESTAURANT",
-            "ARCADE", "POLICE", "FIRE_STATION", "LAB", "MUSEUM", "CIVIC",
-            "HOTEL", "MANSION", "OFFICE", "PARKING", "TRANSIT"
-        }) assertTrue(active.contains("case " + style), "Missing active room profile: " + style);
+        for (String profile : new String[] {
+            "case SCHOOL ->", "case LIBRARY ->", "case HOSPITAL ->", "case CINEMA ->",
+            "case MARKET, RESTAURANT ->", "case ARCADE ->", "case POLICE ->",
+            "case FIRE_STATION ->", "case LAB ->", "case MUSEUM, CIVIC ->",
+            "case HOTEL, MANSION ->", "case OFFICE, PARKING ->", "case TRANSIT ->"
+        }) assertTrue(active.contains(profile), "Missing active room profile: " + profile);
         assertTrue(active.contains("roomBox(x1,z1,x2,z2,front"));
         assertFalse(active.contains("interiorFurnitureLegacy"), "Obsolete unrotated interiors must not remain.");
         assertFalse(active.contains("box("), "All active room furnishings must use the entrance-relative transform.");
