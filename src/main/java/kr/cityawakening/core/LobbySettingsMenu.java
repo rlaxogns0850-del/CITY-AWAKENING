@@ -35,7 +35,7 @@ public final class LobbySettingsMenu implements Listener {
             ChatColor.LIGHT_PURPLE+"협동 원정 (1~4명)",List.of(ChatColor.GRAY+"혼자 또는 최대 4명이 5개 웨이브와 최종 보스 도전",mode==GameModeType.PVE?ChatColor.GREEN+"현재 선택됨":ChatColor.YELLOW+"클릭하여 선택")));
         int[] durations={300,600,900,1200,1800};
         int duration=plugin.getConfig().getInt("match.arena.shrink-duration-seconds",600);
-        inv.setItem(16,item(Material.CLOCK,ChatColor.YELLOW+"게임 시간: "+format(duration),
+        inv.setItem(16,item(Material.CLOCK,ChatColor.YELLOW+"자기장 축소 시간: "+format(duration),
             List.of(ChatColor.GRAY+"개인전/팀전 자기장 축소 시간",ChatColor.YELLOW+"클릭하여 변경")));
         int[] supply={60,120,180,300,600};
         int interval=plugin.getConfig().getInt("match.supply-interval-seconds",120);
