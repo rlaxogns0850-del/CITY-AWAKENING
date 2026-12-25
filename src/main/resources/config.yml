@@ -4,6 +4,7 @@ match:
   maximum-players: 16
   countdown-seconds: 15
   supply-interval-seconds: 120
+  duration-seconds: 900
   lobby-world: city_lobby
   lobby-spawn-set: false
   lobby-spawn:
