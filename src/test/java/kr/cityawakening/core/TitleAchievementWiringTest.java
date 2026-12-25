@@ -24,7 +24,7 @@ class TitleAchievementWiringTest {
         String pve = Files.readString(Path.of("src/main/java/kr/cityawakening/core/PveExpeditionManager.java"));
         String match = Files.readString(Path.of("src/main/java/kr/cityawakening/core/MatchManager.java"));
         assertTrue(pve.contains("recordPveKill(killer)"));
-        assertTrue(pve.contains("recordPveBossKill(killer)"));
+        assertTrue(pve.contains("recordPveBossKill(player)"));
         assertTrue(pve.contains("recordPveWaveFive(player)"));
         assertTrue(match.contains("recordPveVictory(player, winningPartySize)"));
     }
