@@ -52,6 +52,8 @@ jobs:
           jar tf build/libs/CITY-AWAKENING-0.12.0.jar | grep -q 'plugin.yml'
           unzip -p build/libs/CITY-AWAKENING-0.12.0.jar plugin.yml | grep -q "version: 0.12.0"
           jar tf build/libs/CITY-AWAKENING-0.12.0.jar | grep -q 'AbilityManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.12.0.jar | grep -q 'AbilityProgressionManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.12.0.jar | grep -q 'PveExpeditionManager.class'
           jar tf build/libs/CITY-AWAKENING-0.12.0.jar | grep -q 'UniqueAbilityEngine.class'
           jar tf build/libs/CITY-AWAKENING-0.12.0.jar | grep -q 'MobilitySkillPolicy.class'
           jar tf build/libs/CITY-AWAKENING-0.12.0.jar | grep -q 'MatchCombatPolicy.class'
