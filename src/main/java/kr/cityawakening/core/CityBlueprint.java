@@ -714,157 +714,17 @@ final class CityBlueprint {
                 roomBox(x1,z1,x2,z2,front,width-5,7,width-4,7,y+2,y+2,Material.BLACK_CONCRETE);
                 if(style==Style.PARKING) roomBox(x1,z1,x2,z2,front,mid,4,mid,depth-4,y+1,y+1,Material.YELLOW_CONCRETE);
             }
-            case TRANSIT -> roomBox(x1,z1,x2,z2,front,mid-2,depth-6,mid+2,depth-5,y+1,y+1,Material.CYAN_CONCRETE);
-            default -> { }
-        }
-    }
-
-    private void interiorFurnitureLegacy(int x1, int z1, int x2, int z2,
-                                   int y, Style style, int floor, int variant, Front front) {
-        // Rooms are deliberately furnished from their usable interior dimensions,
-        // not from the old oversized 30-block floor assumptions.
-        int midX = (x1 + x2) / 2;
-        int midZ = (z1 + z2) / 2;
-        Material table = (style == Style.MANSION || style == Style.HOTEL || style == Style.RESTAURANT)
-            ? Material.DARK_OAK_PLANKS : Material.SMOOTH_STONE;
-
-        if (floor == 0 && style == Style.TRANSIT) {
-            // A proper station ticket counter, ticket terminals and separate waiting seats.
-            box(x1 + 4, y + 1, z1 + 5, x2 - 4, y + 1, z1 + 6, Material.DARK_OAK_PLANKS);
-            box(x1 + 4, y + 2, z1 + 5, x2 - 4, y + 2, z1 + 6, Material.SMOOTH_QUARTZ);
-            for (int terminal = x1 + 6; terminal < x2 - 4; terminal += 5) {
-                box(terminal, y + 3, z1 + 5, terminal + 1, y + 3, z1 + 5, Material.BLACK_CONCRETE);
-                box(terminal, y + 3, z1 + 6, terminal + 1, y + 3, z1 + 6, Material.CYAN_STAINED_GLASS);
-            }
-            box(x1 + 3, y + 1, z2 - 7, x1 + 6, y + 1, z2 - 6, Material.SPRUCE_PLANKS);
-            box(x2 - 6, y + 1, z2 - 7, x2 - 3, y + 1, z2 - 6, Material.SPRUCE_PLANKS);
-            box(x1 + 3, y + 2, z2 - 7, x1 + 6, y + 2, z2 - 7, Material.GRAY_CARPET);
-            box(x2 - 6, y + 2, z2 - 7, x2 - 3, y + 2, z2 - 7, Material.GRAY_CARPET);
-            return;
-        }
-
-        switch (style) {
-            case SCHOOL -> {
-                // Two compact classroom rows face a full-width chalkboard.
-                for (int row = 0; row < 2; row++) {
-                    int rz = z1 + 7 + row * 5;
-                    box(x1 + 3, y + 1, rz, x1 + 5, y + 1, rz + 1, Material.OAK_PLANKS);
-                    box(x1 + 4, y + 2, rz, x1 + 4, y + 2, rz, Material.BOOKSHELF);
-                    box(x2 - 5, y + 1, rz, x2 - 3, y + 1, rz + 1, Material.OAK_PLANKS);
-                    box(x2 - 4, y + 2, rz, x2 - 4, y + 2, rz, Material.BOOKSHELF);
-                }
-                box(midX - 4, y + 1, z2 - 5, midX + 4, y + 1, z2 - 4, Material.SPRUCE_PLANKS);
-                box(midX - 4, y + 2, z2 - 4, midX + 4, y + 3, z2 - 4, Material.BLACK_CONCRETE);
-                box(midX - 2, y + 1, z1 + 4, midX + 2, y + 1, z1 + 5, Material.DARK_OAK_PLANKS);
-            }
-            case LIBRARY -> {
-                // Slim book stacks leave a continuous central reading aisle.
-                box(x1 + 2, y + 1, z1 + 7, x1 + 3, y + 3, z2 - 7, Material.BOOKSHELF);
-                box(x2 - 3, y + 1, z1 + 7, x2 - 2, y + 3, z2 - 7, Material.BOOKSHELF);
-                box(midX - 3, y + 1, midZ - 1, midX + 3, y + 1, midZ + 1, Material.DARK_OAK_PLANKS);
-                box(midX - 1, y + 2, midZ, midX + 1, y + 2, midZ, Material.SEA_LANTERN);
-            }
-            case HOSPITAL -> {
-                // A compact nurse station serves two separated patient beds.
-                box(x1 + 4, y + 1, z1 + 5, x2 - 4, y + 1, z1 + 6, Material.SMOOTH_QUARTZ);
-                box(midX - 1, y + 2, z1 + 5, midX + 1, y + 3, z1 + 5, Material.CYAN_STAINED_GLASS);
-                box(x1 + 3, y + 1, z2 - 8, x1 + 6, y + 1, z2 - 6, Material.WHITE_WOOL);
-                box(x1 + 3, y + 2, z2 - 8, x1 + 6, y + 2, z2 - 8, Material.LIGHT_BLUE_WOOL);
-                box(x2 - 6, y + 1, z2 - 8, x2 - 3, y + 1, z2 - 6, Material.WHITE_WOOL);
-                box(x2 - 6, y + 2, z2 - 8, x2 - 3, y + 2, z2 - 8, Material.LIGHT_BLUE_WOOL);
-            }
-            case CINEMA -> {
-                // A rear projection screen and three short, readable rows of seats.
-                box(x1 + 3, y + 2, z2 - 3, x2 - 3, y + 4, z2 - 3, Material.WHITE_CONCRETE);
-                for (int row = 0; row < 3; row++) {
-                    int rz = z1 + 6 + row * 3;
-                    box(midX - 5, y + 1, rz, midX - 3, y + 1, rz + 1, Material.RED_WOOL);
-                    box(midX - 5, y + 2, rz, midX - 3, y + 2, rz, Material.RED_CONCRETE);
-                    box(midX + 3, y + 1, rz, midX + 5, y + 1, rz + 1, Material.RED_WOOL);
-                    box(midX + 3, y + 2, rz, midX + 5, y + 2, rz, Material.RED_CONCRETE);
-                }
-                box(midX - 2, y + 1, z1 + 4, midX + 2, y + 1, z1 + 5, Material.POLISHED_BASALT);
-            }
-            case RESTAURANT, MARKET -> {
-                // A front counter, display case and two small dining/shop islands.
-                box(x1 + 3, y + 1, z1 + 5, x2 - 3, y + 1, z1 + 6, Material.DARK_OAK_PLANKS);
-                box(x1 + 3, y + 2, z1 + 5, x2 - 3, y + 2, z1 + 6, Material.SMOOTH_QUARTZ);
-                box(x1 + 5, y + 3, z1 + 5, x2 - 5, y + 3, z1 + 5, Material.ORANGE_STAINED_GLASS);
-                box(x1 + 3, y + 1, z2 - 7, x1 + 6, y + 1, z2 - 5, table);
-                box(x2 - 6, y + 1, z2 - 7, x2 - 3, y + 1, z2 - 5, table);
-                box(x1 + 4, y + 2, z2 - 6, x1 + 5, y + 2, z2 - 6, Material.SEA_LANTERN);
-                box(x2 - 5, y + 2, z2 - 6, x2 - 4, y + 2, z2 - 6, Material.SEA_LANTERN);
-            }
-            case ARCADE -> {
-                // Four slim arcade cabinets use wall bays and leave the centre aisle open.
-                int[] cabinetZ = {z1 + 6, z2 - 8};
-                for (int i = 0; i < cabinetZ.length; i++) {
-                    int cz = cabinetZ[i];
-                    box(x1 + 3, y + 1, cz, x1 + 4, y + 3, cz + 1, Material.BLACK_CONCRETE);
-                    box(x1 + 3, y + 2, cz, x1 + 3, y + 2, cz, i == 0 ? Material.MAGENTA_CONCRETE : Material.CYAN_CONCRETE);
-                    box(x2 - 4, y + 1, cz, x2 - 3, y + 3, cz + 1, Material.BLACK_CONCRETE);
-                    box(x2 - 3, y + 2, cz, x2 - 3, y + 2, cz, i == 0 ? Material.CYAN_CONCRETE : Material.MAGENTA_CONCRETE);
-                }
-                box(midX - 3, y + 1, midZ - 1, midX + 3, y + 1, midZ + 1, Material.PURPLE_CARPET);
-            }
-            case POLICE -> {
-                // Dispatch desk, evidence shelf and a small secured holding cell.
-                box(x1 + 3, y + 1, z1 + 6, x2 - 3, y + 1, z1 + 7, Material.POLISHED_DEEPSLATE);
-                box(x1 + 3, y + 2, z1 + 6, x2 - 3, y + 2, z1 + 6, Material.SMOOTH_QUARTZ);
-                box(x1 + 3, y + 1, z2 - 7, x1 + 5, y + 3, z2 - 7, Material.BOOKSHELF);
-                box(x2 - 6, y + 1, z2 - 8, x2 - 3, y + 2, z2 - 8, Material.IRON_BARS);
-                box(x2 - 6, y + 1, z2 - 5, x2 - 3, y + 2, z2 - 5, Material.IRON_BARS);
-                box(x2 - 6, y + 1, z2 - 8, x2 - 6, y + 2, z2 - 5, Material.IRON_BARS);
-            }
-            case FIRE_STATION -> {
-                // One compact apparatus bay plus a side wall of equipment lockers.
-                switch (front) {
-                    case NORTH -> box(midX - 3, y + 1, z1 + 3, midX + 3, y + 2, z1 + 5, Material.RED_CONCRETE);
-                    case SOUTH -> box(midX - 3, y + 1, z2 - 5, midX + 3, y + 2, z2 - 3, Material.RED_CONCRETE);
-                    case WEST -> box(x1 + 3, y + 1, midZ - 3, x1 + 5, y + 2, midZ + 3, Material.RED_CONCRETE);
-                    case EAST -> box(x2 - 5, y + 1, midZ - 3, x2 - 3, y + 2, midZ + 3, Material.RED_CONCRETE);
-                }
-                for (int locker = 0; locker < 3; locker++) {
-                    int lz = z2 - 8 + locker;
-                    box(x1 + 3, y + 1, lz, x1 + 4, y + 3, lz, Material.IRON_BLOCK);
-                }
-            }
-            case LAB -> {
-                // Two compact copper-and-glass research benches.
-                box(x1 + 3, y + 1, z1 + 7, x2 - 3, y + 1, z1 + 8, Material.IRON_BLOCK);
-                box(midX - 2, y + 2, z1 + 7, midX + 2, y + 2, z1 + 8, Material.COPPER_BLOCK);
-                box(x1 + 3, y + 1, z2 - 8, x2 - 3, y + 1, z2 - 7, Material.IRON_BLOCK);
-                box(x2 - 5, y + 2, z2 - 8, x2 - 3, y + 3, z2 - 7, Material.LIGHT_BLUE_STAINED_GLASS);
-            }
-            case MUSEUM, CIVIC -> {
-                // Three independent exhibits and a front-facing information desk.
-                box(x1 + 3, y + 1, midZ - 1, x1 + 5, y + 2, midZ + 1, Material.GOLD_BLOCK);
-                box(midX - 1, y + 1, midZ - 1, midX + 1, y + 2, midZ + 1, Material.QUARTZ_PILLAR);
-                box(x2 - 5, y + 1, midZ - 1, x2 - 3, y + 2, midZ + 1, Material.AMETHYST_BLOCK);
-                box(midX - 3, y + 1, z1 + 4, midX + 3, y + 1, z1 + 5, Material.DARK_OAK_PLANKS);
-            }
-            case HOTEL, MANSION -> {
-                // Guest suite beds and a shared lounge table.
-                box(x1 + 3, y + 1, z2 - 8, x1 + 6, y + 1, z2 - 6, Material.WHITE_WOOL);
-                box(x1 + 3, y + 2, z2 - 8, x1 + 6, y + 2, z2 - 8, Material.RED_CARPET);
-                box(x2 - 6, y + 1, z2 - 8, x2 - 3, y + 1, z2 - 6, Material.WHITE_WOOL);
-                box(x2 - 6, y + 2, z2 - 8, x2 - 3, y + 2, z2 - 8, Material.RED_CARPET);
-                box(midX - 2, y + 1, midZ - 1, midX + 2, y + 1, midZ + 1, table);
-            }
-            case OFFICE, PARKING -> {
-                // Paired workstations; parking decks keep a narrow marked circulation lane.
-                box(x1 + 3, y + 1, z1 + 7, x1 + 6, y + 1, z1 + 8, Material.DARK_OAK_PLANKS);
-                box(x2 - 6, y + 1, z1 + 7, x2 - 3, y + 1, z1 + 8, Material.DARK_OAK_PLANKS);
-                box(x1 + 4, y + 2, z1 + 7, x1 + 5, y + 2, z1 + 7, Material.BLACK_CONCRETE);
-                box(x2 - 5, y + 2, z1 + 7, x2 - 4, y + 2, z1 + 7, Material.BLACK_CONCRETE);
-                if (style == Style.PARKING)
-                    box(midX, y + 1, z1 + 4, midX, y + 1, z2 - 4, Material.YELLOW_CONCRETE);
-            }
             case TRANSIT -> {
-                // Upper station concourse: seating stays beside a clear central walkway.
-                box(x1 + 3, y + 1, z1 + 6, x1 + 6, y + 1, z1 + 7, Material.SPRUCE_PLANKS);
-                box(x2 - 6, y + 1, z1 + 6, x2 - 3, y + 1, z1 + 7, Material.SPRUCE_PLANKS);
-                box(midX - 2, y + 1, z2 - 6, midX + 2, y + 1, z2 - 5, Material.CYAN_CONCRETE);
+                // A ticket counter, three terminals and two separated waiting benches.
+                roomBox(x1,z1,x2,z2,front,mid-6,5,mid+6,6,y+1,y+1,Material.DARK_OAK_PLANKS);
+                roomBox(x1,z1,x2,z2,front,mid-6,5,mid+6,5,y+2,y+2,Material.SMOOTH_QUARTZ);
+                for (int terminal : new int[]{mid-4,mid,mid+4})
+                    roomBox(x1,z1,x2,z2,front,terminal,5,terminal+1,5,y+3,y+3,Material.BLACK_CONCRETE);
+                roomBox(x1,z1,x2,z2,front,3,depth-9,7,depth-8,y+1,y+1,Material.SPRUCE_PLANKS);
+                roomBox(x1,z1,x2,z2,front,width-8,depth-9,width-4,depth-8,y+1,y+1,Material.SPRUCE_PLANKS);
+                roomBox(x1,z1,x2,z2,front,3,depth-9,7,depth-9,y+2,y+2,Material.GRAY_CARPET);
+                roomBox(x1,z1,x2,z2,front,width-8,depth-9,width-4,depth-9,y+2,y+2,Material.GRAY_CARPET);
+                roomBox(x1,z1,x2,z2,front,mid-2,depth-6,mid+2,depth-5,y+1,y+1,Material.CYAN_CONCRETE);
             }
             default -> { }
         }
