@@ -157,7 +157,7 @@ public final class PveExpeditionManager implements Listener {
 
         if (partySize > 1) {
             int boostAmplifier = type == EntityType.WARDEN
-                ? 24 * (partySize - 1) : 2 * (partySize - 1);
+                ? 12 * (partySize - 1) : partySize - 2;
             mob.addPotionEffect(new PotionEffect(PotionEffectType.HEALTH_BOOST,
                 20 * 60 * 20, boostAmplifier));
             mob.setHealth(mob.getMaxHealth());
