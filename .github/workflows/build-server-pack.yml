@@ -253,7 +253,7 @@ jobs:
           set -euo pipefail
           mkdir -p smoke/plugins/CityAwakening smoke/city_lobby
           # Seed the previous lobby marker so this smoke run exercises v0.11.0 -> v0.12.0 migration.
-          printf 'CITY: AWAKENING floating lobby v0.11.0\\n' > smoke/city_lobby/CITY-LOBBY-GENERATED
+          printf 'CITY: AWAKENING floating lobby v0.11.0\n' > smoke/city_lobby/CITY-LOBBY-GENERATED
           cp src/main/resources/config.yml smoke/plugins/CityAwakening/config.yml
           sed -i 's/countdown-seconds: 15/countdown-seconds: 5/; s/seconds-per-pick: 20/seconds-per-pick: 10/' smoke/plugins/CityAwakening/config.yml
           cat > smoke/server.properties <<'PROPERTIES'
