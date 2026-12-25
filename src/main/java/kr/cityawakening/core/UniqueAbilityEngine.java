@@ -5,6 +5,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
@@ -250,7 +251,7 @@ public final class UniqueAbilityEngine {
         org.bukkit.World world = source.getWorld();
         Vector direction = source.getEyeLocation().getDirection().normalize();
         Location position = source.getEyeLocation().clone().add(direction.clone().multiply(0.7));
-        List<Player> candidates = enemies(source, range + 1.5, Math.max(4.0, range));
+        List<LivingEntity> candidates = enemies(source, range + 1.5, Math.max(4.0, range));
         new BukkitRunnable() {
             private double travelled;
 
@@ -269,7 +270,7 @@ public final class UniqueAbilityEngine {
                     }
                     world.spawnParticle(trail, position, 5, 0.07, 0.07, 0.07, 0.012);
                     world.spawnParticle(Particle.END_ROD, position, 1, 0.025, 0.025, 0.025, 0.005);
-                    for (Player target : candidates) {
+                    for (LivingEntity target : candidates) {
                         if (!target.isOnline() || target.isDead() || target.getWorld() != world) continue;
                         Location centre = target.getLocation().add(0, 0.9, 0);
                         if (centre.distanceSquared(position) > 1.35 * 1.35) continue;
@@ -354,13 +355,18 @@ public final class UniqueAbilityEngine {
         return new PotionEffect(type, Math.max(1, duration), Math.max(0, amplifier));
     }
 
-    private List<Player> enemies(Player source, double radius, double yRadius) {
-        List<Player> result = new ArrayList<>();
+    private List<LivingEntity> enemies(Player source, double radius, double yRadius) {
+        List<LivingEntity> result = new ArrayList<>();
         for (var entity : source.getNearbyEntities(radius, yRadius, radius)) {
-            if (!(entity instanceof Player target) || target.equals(source)) continue;
-            if (!plugin.getMatchManager().isParticipant(target.getUniqueId())) continue;
-            if (plugin.getTeamManager().isSameTeam(source.getUniqueId(), target.getUniqueId())) continue;
-            result.add(target);
+            if (!(entity instanceof LivingEntity target) || target.equals(source)) continue;
+            if (target instanceof Player player) {
+                if (!plugin.getMatchManager().isParticipant(player.getUniqueId())) continue;
+                if (plugin.getTeamManager().isSameTeam(source.getUniqueId(), player.getUniqueId())) continue;
+                result.add(target);
+            } else if (plugin.getMatchManager().getMode() == GameModeType.PVE
+                && plugin.getPveExpeditionManager().isOwnedMob(target)) {
+                result.add(target);
+            }
         }
         return result;
     }
@@ -377,7 +383,7 @@ public final class UniqueAbilityEngine {
 
     private void line(Player source, double range, double width, double damage, double force) {
         Vector direction = source.getLocation().getDirection().normalize();
-        for (Player target : enemies(source, range, Math.max(3, range / 2))) {
+        for (LivingEntity target : enemies(source, range, Math.max(3, range / 2))) {
             Vector offset = target.getLocation().toVector().subtract(source.getLocation().toVector());
             double forward = offset.dot(direction);
             if (forward < 0 || forward > range) continue;
