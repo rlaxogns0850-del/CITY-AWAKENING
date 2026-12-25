@@ -779,17 +779,27 @@ jobs:
           cp dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip dist/CITY-AWAKENING-ResourcePack-v0.13.1.zip
           RESOURCE_PACK_SHA1="$(sha1sum dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip | awk '{print $1}')"
           test "${#RESOURCE_PACK_SHA1}" -eq 40
-          # A public v0.13.1 release does not exist until the branch is merged.
-          # Keep server-side pack requests optional and install the bundled ZIP on each client.
+          # PR artifacts are usable before a public release exists, so they keep manual pack installation.
+          # The main-branch artifact is built immediately before its matching release is published.
+          if [[ "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF" == "refs/heads/main" ]]; then
+            RESOURCE_PACK_URL="https://github.com/rlaxogns0850-del/CITY-AWAKENING/releases/download/v0.13.1/CITY-AWAKENING-ResourcePack-v0.13.1.zip"
+            sed -i "s|^resource-pack=$|resource-pack=$RESOURCE_PACK_URL|" dist/CITY-AWAKENING-Server/server.properties
+            sed -i "s|^resource-pack-sha1=$|resource-pack-sha1=$RESOURCE_PACK_SHA1|" dist/CITY-AWAKENING-Server/server.properties
+            sed -i 's/^require-resource-pack=false$/require-resource-pack=true/' dist/CITY-AWAKENING-Server/server.properties
+            grep -Fxq "resource-pack=$RESOURCE_PACK_URL" dist/CITY-AWAKENING-Server/server.properties
+            grep -Fxq "resource-pack-sha1=$RESOURCE_PACK_SHA1" dist/CITY-AWAKENING-Server/server.properties
+            grep -Fxq 'require-resource-pack=true' dist/CITY-AWAKENING-Server/server.properties
+          else
+            grep -Fxq 'resource-pack=' dist/CITY-AWAKENING-Server/server.properties
+            grep -Fxq 'resource-pack-sha1=' dist/CITY-AWAKENING-Server/server.properties
+            grep -Fxq 'require-resource-pack=false' dist/CITY-AWAKENING-Server/server.properties
+          fi
           test -f dist/CITY-AWAKENING-Server/plugins/CITY-AWAKENING-0.13.1.jar
           test -f dist/CITY-AWAKENING-Server/city_build/CITY-AWAKENING-GENERATED
           grep -q 'human-scale-parcel-plan-448x448' dist/CITY-AWAKENING-Server/city_build/CITY-AWAKENING-GENERATED
           test -f dist/CITY-AWAKENING-Server/city_lobby/CITY-LOBBY-GENERATED
           grep -q 'lobby hub v0.13.1' dist/CITY-AWAKENING-Server/city_lobby/CITY-LOBBY-GENERATED
           unzip -t dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip
-          test "$(grep -c '^resource-pack=$' dist/CITY-AWAKENING-Server/server.properties)" -eq 1
-          test "$(grep -c '^resource-pack-sha1=$' dist/CITY-AWAKENING-Server/server.properties)" -eq 1
-          grep -Fxq 'require-resource-pack=false' dist/CITY-AWAKENING-Server/server.properties
           printf 'Source commit: %s\nPaper version: 1.21.1 build %s\nCITY plugin: 0.13.1\nCity map: v0.13.0 human-scale parcel plan, 38 compact 18-21 block building masses on separate lots, 18 architecture profiles, front-oriented facades, compact interiors, setbacks and pocket gardens; 7-block main and 3-block district/local carriageways, stadium, park, plaza, 80-block scan volume\nResource pack SHA-1: %s\nWorldEdit: 7.3.8\nWorldGuard: 7.0.12\n' "$GITHUB_SHA" "$PAPER_BUILD" "$RESOURCE_PACK_SHA1" > dist/CITY-AWAKENING-Server/BUILD-INFO.txt
           (cd dist && zip -qr CITY-AWAKENING-Server-Pack-v0.13.1.zip CITY-AWAKENING-Server)
           unzip -t dist/CITY-AWAKENING-Server-Pack-v0.13.1.zip
