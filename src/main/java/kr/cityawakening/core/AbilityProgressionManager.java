@@ -15,26 +15,29 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class AbilityProgressionManager {
     public enum Rank {
-        DORMANT(0, 1.00, 1.00, 1.00),
-        AWAKENED_I(3, 1.08, 1.08, 1.00),
-        AWAKENED_II(6, 1.16, 1.16, 0.92),
-        TRANSCENDENT(10, 1.24, 1.24, 0.88);
+        DORMANT(0, 1.00, 1.00, 1.00, 1.00),
+        AWAKENED_I(3, 1.08, 1.08, 1.00, 1.00),
+        AWAKENED_II(6, 1.16, 1.16, 0.92, 0.95),
+        TRANSCENDENT(10, 1.24, 1.24, 0.88, 0.90);
 
         private final int threshold;
         private final double weaponMultiplier;
         private final double effectMultiplier;
         private final double cooldownMultiplier;
+        private final double ultimateCooldownMultiplier;
 
-        Rank(int threshold, double weaponMultiplier, double effectMultiplier, double cooldownMultiplier) {
+        Rank(int threshold, double weaponMultiplier, double effectMultiplier, double cooldownMultiplier, double ultimateCooldownMultiplier) {
             this.threshold = threshold;
             this.weaponMultiplier = weaponMultiplier;
             this.effectMultiplier = effectMultiplier;
             this.cooldownMultiplier = cooldownMultiplier;
+            this.ultimateCooldownMultiplier = ultimateCooldownMultiplier;
         }
         public int threshold() { return threshold; }
         public double weaponMultiplier() { return weaponMultiplier; }
         public double effectMultiplier() { return effectMultiplier; }
         public double cooldownMultiplier() { return cooldownMultiplier; }
+        public double ultimateCooldownMultiplier() { return ultimateCooldownMultiplier; }
     }
 
     private static final Set<String> ROSTER = Set.of(
@@ -53,6 +56,11 @@ public final class AbilityProgressionManager {
     public AbilityProgressionManager(CityAwakeningPlugin plugin) {
         this.plugin = plugin;
         if (ROSTER.size() != 50) throw new IllegalStateException("Awakening roster must contain exactly 50 IDs");
+    }
+
+    public static Rank rankForScore(int value) {
+        return value >= 10 ? Rank.TRANSCENDENT : value >= 6 ? Rank.AWAKENED_II
+            : value >= 3 ? Rank.AWAKENED_I : Rank.DORMANT;
     }
 
     public void reset(UUID playerId) {
@@ -80,9 +88,7 @@ public final class AbilityProgressionManager {
         }
         int updated = score.merge(id, points, Integer::sum);
         Rank before = rank(id);
-        Rank after = updated >= 10 ? Rank.TRANSCENDENT
-            : updated >= 6 ? Rank.AWAKENED_II
-            : updated >= 3 ? Rank.AWAKENED_I : Rank.DORMANT;
+        Rank after = rankForScore(updated);
         ranks.put(id, after);
         if (after.ordinal() > before.ordinal()) {
             String abilityName = plugin.getAbilityManager() == null ? "선택 능력"
@@ -98,6 +104,7 @@ public final class AbilityProgressionManager {
     public double weaponMultiplier(UUID playerId) { return rank(playerId).weaponMultiplier(); }
     public double effectMultiplier(UUID playerId) { return rank(playerId).effectMultiplier(); }
     public double cooldownMultiplier(UUID playerId) { return rank(playerId).cooldownMultiplier(); }
+    public double ultimateCooldownMultiplier(UUID playerId) { return rank(playerId).ultimateCooldownMultiplier(); }
 
     public String hudText(UUID playerId) {
         Rank current = rank(playerId);
