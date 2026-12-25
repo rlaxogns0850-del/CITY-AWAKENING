@@ -351,6 +351,15 @@ public final class AbilityManager implements Listener {
         return item;
     }
 
+    private Ability progressedAbility(Player player, Ability base) {
+        AbilityProgressionManager progression = plugin.getProgressionManager();
+        double multiplier = progression.effectMultiplier(player.getUniqueId());
+        double cooldownMultiplier = progression.cooldownMultiplier(player.getUniqueId());
+        return new Ability(base.id, base.name, base.weapon, base.icon, base.skill, base.signature,
+            base.power * multiplier, base.radius * multiplier, base.weaponDamageBonus,
+            Math.max(1, (int) Math.ceil(base.cooldown * cooldownMultiplier)));
+    }
+
     @EventHandler(ignoreCancelled = true)
     public void onWeaponHit(EntityDamageByEntityEvent event) {
         if (!(event.getDamager() instanceof Player player)) return;
@@ -361,7 +370,8 @@ public final class AbilityManager implements Listener {
         String id = held.getItemMeta().getPersistentDataContainer().get(abilityKey, PersistentDataType.STRING);
         Ability ability = selected.get(player.getUniqueId());
         if (id != null && ability != null && ability.id.equals(id))
-            event.setDamage(event.getDamage() + ability.weaponDamageBonus);
+            event.setDamage((event.getDamage() + ability.weaponDamageBonus)
+                * plugin.getProgressionManager().weaponMultiplier(player.getUniqueId()));
     }
 
     @EventHandler
@@ -401,9 +411,10 @@ public final class AbilityManager implements Listener {
                 player.sendMessage(ChatColor.RED + "궁극기 재사용 대기: " + Math.max(1, (ready - now + 999) / 1000) + "초");
                 return;
             }
-            activateUltimate(player, ability);
+            activateUltimate(player, progressedAbility(player, ability));
             usageTracker.recordUltimateUse(ability.id, ability.name);
-            ultimateCooldowns.put(player.getUniqueId(), now + 90_000L);
+            long ultimateCooldown = (long) Math.ceil(90_000L * plugin.getProgressionManager().cooldownMultiplier(player.getUniqueId()));
+            ultimateCooldowns.put(player.getUniqueId(), now + ultimateCooldown);
             return;
         }
         long ready = cooldowns.getOrDefault(player.getUniqueId(), Map.of()).getOrDefault(id, 0L);
@@ -411,10 +422,12 @@ public final class AbilityManager implements Listener {
             player.sendMessage(ChatColor.RED + "재사용 대기: " + Math.max(1, (ready - now + 999) / 1000) + "초");
             return;
         }
-        activate(player, ability);
+        activate(player, progressedAbility(player, ability));
         usageTracker.recordActiveUse(ability.id, ability.name);
         player.sendMessage(ChatColor.GREEN + "능력 발동: " + ability.name);
-        cooldowns.computeIfAbsent(player.getUniqueId(), k -> new HashMap<>()).put(id, now + ability.cooldown * 1000L);
+        long adjustedCooldown = (long) Math.ceil(ability.cooldown * 1000L
+            * plugin.getProgressionManager().cooldownMultiplier(player.getUniqueId()));
+        cooldowns.computeIfAbsent(player.getUniqueId(), k -> new HashMap<>()).put(id, now + adjustedCooldown);
     }
 
     private void useMobility(Player player) {
