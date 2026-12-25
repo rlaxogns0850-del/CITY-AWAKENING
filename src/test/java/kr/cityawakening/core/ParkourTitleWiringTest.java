@@ -16,6 +16,19 @@ class ParkourTitleWiringTest {
         assertTrue(source.contains("titles.unlock(player,\"cloudbreaker\")"));
         assertTrue(source.contains("Sound.UI_TOAST_CHALLENGE_COMPLETE"));
     }
+    @Test void physicalCourseHasOneStartCheckpointFinishAndReachableJumpSpacing() {
+        var pads=ParkourManager.coursePads();
+        assertEquals(18,pads.size());
+        assertEquals(1,pads.stream().filter(p->p.kind()==ParkourManager.PadKind.START).count());
+        assertEquals(1,pads.stream().filter(p->p.kind()==ParkourManager.PadKind.CHECKPOINT).count());
+        assertEquals(1,pads.stream().filter(p->p.kind()==ParkourManager.PadKind.FINISH).count());
+        for(int i=1;i<pads.size();i++) {
+            var a=pads.get(i-1); var b=pads.get(i);
+            double distance=Math.hypot(b.x()-a.x(),b.z()-a.z());
+            assertTrue(distance<=4.5,"Jump gap is too large at pad "+i+": "+distance);
+            assertTrue(Math.abs(b.y()-a.y())<=1,"Unexpected vertical jump at pad "+i);
+        }
+    }
     @Test void titlesAreStoredPerPlayerAndCanBeEquippedFromInventoryUi() throws IOException {
         String source=Files.readString(Path.of("src/main/java/kr/cityawakening/core/TitleManager.java"));
         assertTrue(source.contains("YamlConfiguration"));
