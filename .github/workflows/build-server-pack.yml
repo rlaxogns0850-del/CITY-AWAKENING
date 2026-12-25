@@ -833,6 +833,20 @@ jobs:
           fail_on_unmatched_files: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify published preview resource pack URL and SHA-1
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        shell: bash
+        run: |
+          set -euo pipefail
+          PROPERTIES=dist/CITY-AWAKENING-Server/server.properties
+          URL="$(sed -n 's/^resource-pack=//p' "$PROPERTIES")"
+          EXPECTED_SHA1="$(sed -n 's/^resource-pack-sha1=//p' "$PROPERTIES")"
+          test -n "$URL"
+          test "${#EXPECTED_SHA1}" -eq 40
+          curl --fail --location --retry 3 --retry-delay 2 "$URL" -o /tmp/city-awakening-preview-pack.zip
+          ACTUAL_SHA1="$(sha1sum /tmp/city-awakening-preview-pack.zip | awk '{print $1}')"
+          test "$ACTUAL_SHA1" = "$EXPECTED_SHA1"
+          unzip -t /tmp/city-awakening-preview-pack.zip
       - name: Publish resource pack and server release
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
