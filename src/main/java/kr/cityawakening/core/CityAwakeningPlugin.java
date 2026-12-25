@@ -6,6 +6,7 @@ public final class CityAwakeningPlugin extends JavaPlugin {
     private TeamManager teamManager;
     private CityMapBuilder cityMapBuilder;
     private AbilityManager abilityManager;
+    private AbilityProgressionManager progressionManager;
     private DownedManager downedManager;
     private SupplyDropManager supplyDropManager;
     private MatchStatsManager matchStatsManager;
@@ -19,6 +20,7 @@ public final class CityAwakeningPlugin extends JavaPlugin {
         saveDefaultConfig();
         GameModeType initialMode=parseMode(getConfig().getString("match.default-mode","SOLO"));
         teamManager=new TeamManager();
+        progressionManager=new AbilityProgressionManager(this);
         cityMapBuilder=new CityMapBuilder(this);
         abilityManager=new AbilityManager(this);
         downedManager=new DownedManager(this);
@@ -55,6 +57,7 @@ public final class CityAwakeningPlugin extends JavaPlugin {
     @Override public void onDisable() {
         if(matchManager!=null) matchManager.shutdown();
         if(abilityManager!=null) abilityManager.clearAll();
+        if(progressionManager!=null) progressionManager.resetAll();
         if(playerClassManager!=null) playerClassManager.clearAll();
         if(downedManager!=null) downedManager.clearAll();
         if(supplyDropManager!=null) supplyDropManager.stop();
@@ -64,6 +67,7 @@ public final class CityAwakeningPlugin extends JavaPlugin {
     public TeamManager getTeamManager(){return teamManager;}
     public CityMapBuilder getCityMapBuilder(){return cityMapBuilder;}
     public AbilityManager getAbilityManager(){return abilityManager;}
+    public AbilityProgressionManager getProgressionManager(){return progressionManager;}
     public DownedManager getDownedManager(){return downedManager;}
     public SupplyDropManager getSupplyDropManager(){return supplyDropManager;}
     public MatchStatsManager getMatchStatsManager(){return matchStatsManager;}
