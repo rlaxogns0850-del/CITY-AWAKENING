@@ -2,9 +2,13 @@ package kr.cityawakening.core;
 
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
+import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
+import org.bukkit.World;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -13,8 +17,6 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitTask;
-import org.bukkit.Location;
-import org.bukkit.World;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -22,16 +24,17 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-/** Six-stage solo expedition: five enemy waves and a final Warden boss. */
+/** Shared six-stage expedition: five waves and a party-scaled final Warden. */
 public final class PveExpeditionManager implements Listener {
     private final CityAwakeningPlugin plugin;
     private final NamespacedKey runKey;
     private final NamespacedKey rewardKey;
     private final NamespacedKey eliteKey;
     private final Set<UUID> activeMobs = new HashSet<>();
-    private UUID playerId;
+    private final Set<UUID> partyIds = new HashSet<>();
     private String runId;
     private int wave;
+    private int partySize;
     private BukkitTask nextWaveTask;
     private boolean running;
 
@@ -44,6 +47,8 @@ public final class PveExpeditionManager implements Listener {
 
     public boolean isRunning() { return running; }
     public int wave() { return wave; }
+    public int partySize() { return partySize; }
+
     public boolean isOwnedMob(org.bukkit.entity.Entity entity) {
         if (entity == null || runId == null) return false;
         String owner = entity.getPersistentDataContainer().get(runKey, PersistentDataType.STRING);
@@ -51,26 +56,65 @@ public final class PveExpeditionManager implements Listener {
     }
 
     public void start(Player player) {
+        start(List.of(player));
+    }
+
+    public void start(List<Player> players) {
         stop();
-        playerId = player.getUniqueId();
+        if (players == null || players.isEmpty() || players.size() > 3) {
+            plugin.getLogger().warning("PvE expedition requires a party of 1-3 players.");
+            return;
+        }
+        partyIds.clear();
+        for (Player player : players) {
+            if (player != null && player.isOnline()) partyIds.add(player.getUniqueId());
+        }
+        if (partyIds.isEmpty()) return;
+        partySize = partyIds.size();
         runId = UUID.randomUUID().toString();
         wave = 0;
         running = true;
-        player.sendMessage(ChatColor.GOLD + "원정 시작! 5개 전투 웨이브와 최종 보스를 돌파하세요.");
-        plugin.getLogger().info("PvE expedition started for " + player.getName() + " (run=" + runId + ")");
+        for (Player player : getActivePlayers()) {
+            player.sendMessage(ChatColor.GOLD + "원정 시작! 파티 " + partySize
+                + "명과 함께 5개 웨이브와 최종 보스를 돌파하세요.");
+            player.sendMessage(ChatColor.GRAY + "동료가 쓰러져도 남은 대원이 전투를 이어갈 수 있습니다.");
+        }
+        plugin.getLogger().info("Co-op PvE expedition started party=" + partySize + " run=" + runId);
         spawnNextWave();
+    }
+
+    private List<Player> getActivePlayers() {
+        List<Player> result = new ArrayList<>();
+        for (UUID id : partyIds) {
+            Player player = Bukkit.getPlayer(id);
+            if (player != null && player.isOnline() && plugin.getMatchManager().isParticipant(id))
+                result.add(player);
+        }
+        return result;
+    }
+
+    private Location partyCentre(List<Player> players) {
+        Player first = players.get(0);
+        double x = 0, y = 0, z = 0;
+        for (Player player : players) {
+            x += player.getLocation().getX();
+            y += player.getLocation().getY();
+            z += player.getLocation().getZ();
+        }
+        return new Location(first.getWorld(), x / players.size(), y / players.size(), z / players.size());
     }
 
     private void spawnNextWave() {
         if (!running) return;
-        Player player = playerId == null ? null : Bukkit.getPlayer(playerId);
-        if (player == null || !player.isOnline()) {
-            plugin.getMatchManager().stopMatch();
+        List<Player> players = getActivePlayers();
+        if (players.isEmpty()) {
+            plugin.getMatchManager().finishPve(false);
             return;
         }
+        Location centre = partyCentre(players);
         wave++;
         if (wave <= 5) {
-            int count = 3 + wave * 2;
+            int count = 3 + wave * 2 + (partySize - 1) * 2;
             List<EntityType> types = switch (wave) {
                 case 1 -> List.of(EntityType.ZOMBIE, EntityType.SPIDER);
                 case 2 -> List.of(EntityType.SKELETON, EntityType.HUSK, EntityType.ZOMBIE);
@@ -80,16 +124,19 @@ public final class PveExpeditionManager implements Listener {
             };
             for (int i = 0; i < count; i++) {
                 EntityType type = types.get(i % types.size());
-                spawnTagged(player.getWorld(), player.getLocation(), type, "wave-" + wave + "-" + i,
+                spawnTagged(centre.getWorld(), centre, type, "wave-" + wave + "-" + i,
                     wave >= 5 ? 2 : 1, wave >= 5 && i % 5 == 0);
             }
-            player.sendTitle(ChatColor.YELLOW + "WAVE " + wave, ChatColor.WHITE + "적 " + count + "마리", 8, 45, 12);
-            plugin.getLogger().info("PvE wave " + wave + " spawned=" + activeMobs.size());
+            for (Player player : players)
+                player.sendTitle(ChatColor.YELLOW + "WAVE " + wave, ChatColor.WHITE + "적 " + count + "마리 · 파티 " + partySize + "명", 8, 45, 12);
+            plugin.getLogger().info("PvE wave " + wave + " spawned=" + activeMobs.size() + " party=" + partySize);
         } else {
-            spawnTagged(player.getWorld(), player.getLocation(), EntityType.WARDEN, "final-boss", 5, true);
-            player.sendTitle(ChatColor.DARK_RED + "최종 보스", ChatColor.LIGHT_PURPLE + "고대의 감시자가 깨어났습니다", 10, 70, 15);
-            player.sendMessage(ChatColor.RED + "최종 보스가 등장했습니다. 공격 패턴을 살피며 싸우세요!");
-            plugin.getLogger().info("PvE final boss spawned=" + activeMobs.size());
+            spawnTagged(centre.getWorld(), centre, EntityType.WARDEN, "final-boss", 5, true);
+            for (Player player : players) {
+                player.sendTitle(ChatColor.DARK_RED + "최종 보스", ChatColor.LIGHT_PURPLE + "고대의 감시자가 깨어났습니다", 10, 70, 15);
+                player.sendMessage(ChatColor.RED + "최종 보스가 등장했습니다. 파티원과 협력해 공격 패턴을 살피세요!");
+            }
+            plugin.getLogger().info("PvE final boss spawned party=" + partySize);
         }
     }
 
@@ -104,25 +151,38 @@ public final class PveExpeditionManager implements Listener {
         mob.getPersistentDataContainer().set(runKey, PersistentDataType.STRING, runId);
         mob.getPersistentDataContainer().set(rewardKey, PersistentDataType.STRING, rewardId);
         mob.getPersistentDataContainer().set(eliteKey, PersistentDataType.BYTE, elite ? (byte) 1 : (byte) 0);
-        if (mob instanceof org.bukkit.entity.Mob hostile) hostile.setRemoveWhenFarAway(false);
+        if (mob instanceof Mob hostile) hostile.setRemoveWhenFarAway(false);
         mob.setCustomName(elite ? ChatColor.DARK_RED + "정예 " + wave + "단계 적" : ChatColor.RED + "원정 적");
         mob.setCustomNameVisible(true);
+
+        double healthScale = 1.0 + Math.max(0, partySize - 1) * 0.22;
+        var maxHealth = mob.getAttribute(Attribute.MAX_HEALTH);
+        if (maxHealth != null) {
+            maxHealth.setBaseValue(Math.min(1024.0, maxHealth.getBaseValue() * healthScale));
+            mob.setHealth(maxHealth.getBaseValue());
+        }
         if (elite) {
             mob.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 20 * 60 * 20, 0));
             mob.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 20 * 60 * 20, 0));
+        }
+        if (mob instanceof Mob hostile) {
+            List<Player> players = getActivePlayers();
+            Player target = players.stream().min((a, b) ->
+                Double.compare(a.getLocation().distanceSquared(at), b.getLocation().distanceSquared(at))).orElse(null);
+            if (target != null) hostile.setTarget(target);
         }
         activeMobs.add(mob.getUniqueId());
     }
 
     private Location findStreetSpawn(World world, Location centre) {
         int feetY = centre.getBlockY();
-        java.util.Set<org.bukkit.Material> street = java.util.Set.of(
+        Set<org.bukkit.Material> street = Set.of(
             org.bukkit.Material.BLACK_CONCRETE, org.bukkit.Material.GRAY_CONCRETE,
             org.bukkit.Material.SMOOTH_STONE, org.bukkit.Material.LIGHT_GRAY_CONCRETE,
             org.bukkit.Material.WHITE_CONCRETE);
-        for (int attempt = 0; attempt < 100; attempt++) {
+        for (int attempt = 0; attempt < 120; attempt++) {
             double angle = Math.random() * Math.PI * 2.0;
-            double distance = 10.0 + Math.random() * 14.0;
+            double distance = 10.0 + Math.random() * 16.0;
             int x = centre.getBlockX() + (int) Math.round(Math.cos(angle) * distance);
             int z = centre.getBlockZ() + (int) Math.round(Math.sin(angle) * distance);
             var ground = world.getBlockAt(x, feetY - 1, z);
@@ -131,9 +191,9 @@ public final class PveExpeditionManager implements Listener {
             if (!street.contains(ground.getType()) || !feet.isPassable() || !head.isPassable()) continue;
             return new Location(world, x + 0.5, feetY, z + 0.5);
         }
-        // A safe near-player fallback is preferable to spawning enemies on inaccessible rooftops.
         return centre.clone();
     }
+
     @EventHandler
     public void onTaggedMobDeath(EntityDeathEvent event) {
         var mob = event.getEntity();
@@ -142,23 +202,31 @@ public final class PveExpeditionManager implements Listener {
         String reward = mob.getPersistentDataContainer().get(rewardKey, PersistentDataType.STRING);
         if (!activeMobs.remove(mob.getUniqueId())) return;
         Player killer = mob.getKiller();
-        if (killer != null && playerId != null && playerId.equals(killer.getUniqueId())) {
+        if (killer != null && partyIds.contains(killer.getUniqueId())) {
             boolean elite = mob.getPersistentDataContainer().getOrDefault(eliteKey, PersistentDataType.BYTE, (byte) 0) == (byte) 1;
             int points = "final-boss".equals(reward) ? 5 : elite ? 2 : 1;
             plugin.getProgressionManager().addScore(killer, points, "pve:" + runId + ":" + reward);
             plugin.getTitleManager().recordPveKill(killer);
-            if ("final-boss".equals(reward)) plugin.getTitleManager().recordPveBossKill(killer);
         }
         if (activeMobs.isEmpty()) {
             if (wave >= 6) {
                 running = false;
-                Player player = playerId == null ? null : Bukkit.getPlayer(playerId);
-                if (player != null) player.sendTitle(ChatColor.GOLD + "원정 성공!", ChatColor.YELLOW + "최종 보스를 처치했습니다", 10, 80, 20);
+                for (UUID id : partyIds) {
+                    Player player = Bukkit.getPlayer(id);
+                    if (player != null && player.isOnline()) {
+                        player.sendTitle(ChatColor.GOLD + "원정 성공!", ChatColor.YELLOW + "최종 보스를 처치했습니다", 10, 80, 20);
+                        plugin.getTitleManager().recordPveBossKill(player);
+                    }
+                }
                 plugin.getMatchManager().finishPve(true);
             } else {
-                Player player = playerId == null ? null : Bukkit.getPlayer(playerId);
-                if (player != null && wave == 5) plugin.getTitleManager().recordPveWaveFive(player);
-                if (player != null) player.sendMessage(ChatColor.GREEN + "웨이브 " + wave + " 클리어! 5초 후 다음 웨이브가 시작됩니다.");
+                for (UUID id : partyIds) {
+                    Player player = Bukkit.getPlayer(id);
+                    if (player != null && player.isOnline() && wave == 5)
+                        plugin.getTitleManager().recordPveWaveFive(player);
+                    if (player != null && player.isOnline())
+                        player.sendMessage(ChatColor.GREEN + "웨이브 " + wave + " 클리어! 5초 후 다음 웨이브가 시작됩니다.");
+                }
                 nextWaveTask = Bukkit.getScheduler().runTaskLater(plugin, this::spawnNextWave, 100L);
             }
         }
@@ -175,8 +243,9 @@ public final class PveExpeditionManager implements Listener {
         }
         activeMobs.clear();
         if (removedCount > 0) plugin.getLogger().info("PvE expedition cleanup removed=" + removedCount);
-        playerId = null;
+        partyIds.clear();
         runId = null;
         wave = 0;
+        partySize = 0;
     }
 }
