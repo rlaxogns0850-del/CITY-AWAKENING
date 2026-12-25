@@ -46,6 +46,19 @@ class CombatSafetyWiringTest {
     }
 
     @Test
+    void experienceBarIsClearedForMatchHudAndRestoredFromSnapshot() throws IOException {
+        String match = Files.readString(Path.of(
+            "src/main/java/kr/cityawakening/core/MatchManager.java"));
+        String snapshot = Files.readString(Path.of(
+            "src/main/java/kr/cityawakening/core/MatchPlayerSnapshot.java"));
+        assertTrue(match.contains("player.setExp(0.0f)"));
+        assertTrue(match.contains("player.setLevel(0)"));
+        assertTrue(match.contains("player.setTotalExperience(0)"));
+        assertTrue(snapshot.contains("player.setExp(exp)"));
+        assertTrue(snapshot.contains("player.setLevel(level)"));
+    }
+
+    @Test
     void healingSuppliesHandleCancelledInteractionsAndEitherHand() throws IOException {
         String supply = Files.readString(Path.of(
             "src/main/java/kr/cityawakening/core/CombatSupplyManager.java"));
