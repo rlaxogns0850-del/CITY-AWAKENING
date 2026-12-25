@@ -42,6 +42,11 @@ public final class PveExpeditionManager implements Listener {
 
     public boolean isRunning() { return running; }
     public int wave() { return wave; }
+    public boolean isOwnedMob(org.bukkit.entity.Entity entity) {
+        if (entity == null || runId == null) return false;
+        String owner = entity.getPersistentDataContainer().get(runKey, PersistentDataType.STRING);
+        return runId.equals(owner) && activeMobs.contains(entity.getUniqueId());
+    }
 
     public void start(Player player) {
         stop();
