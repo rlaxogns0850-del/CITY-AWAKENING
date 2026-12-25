@@ -122,7 +122,21 @@ public final class LobbyManager implements Listener {
         set(cx,Y+1,cz,Material.AMETHYST_BLOCK); set(cx,Y+2,cz,Material.SEA_LANTERN);
     }
     private void buildCourse() {
-        for(ParkourManager.Pad pad:ParkourManager.coursePads()) {
+        var pads=ParkourManager.coursePads();
+        // Cut a narrow open-air channel beneath the route so the player cannot walk across the island floor.
+        for(int i=0;i<pads.size()-1;i++) {
+            ParkourManager.Pad a=pads.get(i), b=pads.get(i+1);
+            int steps=Math.max(Math.abs(b.x()-a.x()),Math.abs(b.z()-a.z()));
+            for(int s=0;s<=steps;s++) {
+                double t=steps==0?0:s/(double)steps;
+                int cx=(int)Math.round(a.x()+(b.x()-a.x())*t);
+                int cz=(int)Math.round(a.z()+(b.z()-a.z())*t);
+                for(int dx=-2;dx<=2;dx++) for(int dz=-2;dz<=2;dz++)
+                    if(dx*dx+dz*dz<=6) for(int y=77;y<=100;y++)
+                        set(cx+dx,y,cz+dz,Material.AIR);
+            }
+        }
+        for(ParkourManager.Pad pad:pads) {
             for(int dx=-pad.radius();dx<=pad.radius();dx++) for(int dz=-pad.radius();dz<=pad.radius();dz++)
                 set(pad.x()+dx,pad.y(),pad.z()+dz,
                     dx==0&&dz==0?pad.core():((dx+dz)&1)==0?Material.LIGHT_BLUE_CONCRETE:Material.QUARTZ_BLOCK);
