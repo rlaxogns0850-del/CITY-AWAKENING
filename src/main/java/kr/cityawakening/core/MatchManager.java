@@ -712,10 +712,11 @@ public final class MatchManager {
         if (mode != GameModeType.PVE || state != MatchState.ACTIVE) return;
         if (victory) {
             Set<UUID> winners = plugin.getPveExpeditionManager().partyMemberIds();
+            int winningPartySize = plugin.getPveExpeditionManager().partySize();
             plugin.getMatchStatsManager().recordWins(winners);
             for (UUID playerId : winners) {
                 Player player = Bukkit.getPlayer(playerId);
-                if (player != null && player.isOnline()) plugin.getTitleManager().recordPveVictory(player);
+                if (player != null && player.isOnline()) plugin.getTitleManager().recordPveVictory(player, winningPartySize);
             }
             broadcast(ChatColor.GOLD + "원정 성공! 모든 웨이브와 최종 보스를 처치했습니다.");
         } else broadcast(ChatColor.RED + "원정이 종료되었습니다.");
