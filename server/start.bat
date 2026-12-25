@@ -6,7 +6,7 @@ pushd "%~dp0"
 if errorlevel 1 goto :path_error
 
 echo ==================================================
-echo           CITY: AWAKENING v0.11.0
+echo           CITY: AWAKENING v0.12.0
 echo             Paper 1.21.1 Server
 echo ==================================================
 echo.
@@ -22,7 +22,7 @@ echo [2/8] Checking Paper server...
 if not exist "paper-1.21.1.jar" goto :paper_missing
 
 echo [3/8] Checking CITY plugin...
-if not exist "plugins\CITY-AWAKENING-0.11.0.jar" goto :city_plugin_missing
+if not exist "plugins\CITY-AWAKENING-0.12.0.jar" goto :city_plugin_missing
 
 echo [4/8] Checking required plugins...
 if not exist "plugins\worldedit-bukkit-7.3.8.jar" goto :worldedit_missing
@@ -42,9 +42,9 @@ if not exist "city_lobby\CITY-LOBBY-GENERATED" goto :lobby_marker_missing
 
 echo [7/8] Checking resource pack...
 if not exist "resourcepacks\CITY-AWAKENING-ResourcePack.zip" (
-  if exist "CITY-AWAKENING-ResourcePack-v0.11.0.zip" (
+  if exist "CITY-AWAKENING-ResourcePack-v0.12.0.zip" (
     if not exist "resourcepacks" mkdir "resourcepacks"
-    copy /y "CITY-AWAKENING-ResourcePack-v0.11.0.zip" "resourcepacks\CITY-AWAKENING-ResourcePack.zip" >nul
+    copy /y "CITY-AWAKENING-ResourcePack-v0.12.0.zip" "resourcepacks\CITY-AWAKENING-ResourcePack.zip" >nul
   )
 )
 if not exist "resourcepacks\CITY-AWAKENING-ResourcePack.zip" goto :resourcepack_missing
@@ -90,7 +90,7 @@ goto :failed
 echo [ERROR] paper-1.21.1.jar is missing.
 goto :failed
 :city_plugin_missing
-echo [ERROR] plugins\CITY-AWAKENING-0.11.0.jar is missing.
+echo [ERROR] plugins\CITY-AWAKENING-0.12.0.jar is missing.
 goto :failed
 :worldedit_missing
 echo [ERROR] WorldEdit 7.3.8 is missing.
