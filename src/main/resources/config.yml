@@ -6,10 +6,10 @@ match:
   lobby-world: city_lobby
   lobby-spawn-set: false
   lobby-spawn:
-    x: 0.5
+    x: -5.5
     y: 101.0
-    z: 0.5
-    yaw: 180.0
+    z: 24.5
+    yaw: 0.0
     pitch: 0.0
   arena-world: city_build
   class-selection-seconds: 12
@@ -32,9 +32,10 @@ match:
 lobby:
   world-name: city_lobby
   spawn:
-    x: 0.5
+    x: -5.5
     y: 101.0
-    z: 0.5
-    yaw: 180.0
+    z: 24.5
+    yaw: 0.0
     pitch: 0.0
+  spawn-manual: false
   fall-reset-y: 84
