@@ -20,8 +20,10 @@ class CombatSafetyWiringTest {
             "Base direct damage must ignore spectators and nonparticipants");
         assertTrue(ability.contains("!match.isParticipant(target.getUniqueId())"),
             "Base debuffs/reveals must ignore spectators and nonparticipants");
-        assertTrue(unique.contains("!plugin.getMatchManager().isParticipant(target.getUniqueId())"),
-            "Unique ability effects must only affect current match opponents");
+        assertTrue(unique.contains("!plugin.getMatchManager().isParticipant(player.getUniqueId())"),
+            "Unique PvP effects must only affect current match opponents");
+        assertTrue(unique.contains("plugin.getPveExpeditionManager().isOwnedMob(target)"),
+            "Unique PvE effects may only target enemies tagged to the active expedition");
     }
 
     @Test
