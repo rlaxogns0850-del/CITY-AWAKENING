@@ -57,6 +57,7 @@ public final class PveExpeditionManager implements Listener {
         wave = 0;
         running = true;
         player.sendMessage(ChatColor.GOLD + "원정 시작! 5개 전투 웨이브와 최종 보스를 돌파하세요.");
+        plugin.getLogger().info("PvE expedition started for " + player.getName() + " (run=" + runId + ")");
         spawnNextWave();
     }
 
@@ -83,22 +84,18 @@ public final class PveExpeditionManager implements Listener {
                     wave >= 5 ? 2 : 1, wave >= 5 && i % 5 == 0);
             }
             player.sendTitle(ChatColor.YELLOW + "WAVE " + wave, ChatColor.WHITE + "적 " + count + "마리", 8, 45, 12);
+            plugin.getLogger().info("PvE wave " + wave + " spawned=" + activeMobs.size());
         } else {
             spawnTagged(player.getWorld(), player.getLocation(), EntityType.WARDEN, "final-boss", 5, true);
             player.sendTitle(ChatColor.DARK_RED + "최종 보스", ChatColor.LIGHT_PURPLE + "고대의 감시자가 깨어났습니다", 10, 70, 15);
             player.sendMessage(ChatColor.RED + "최종 보스가 등장했습니다. 공격 패턴을 살피며 싸우세요!");
+            plugin.getLogger().info("PvE final boss spawned=" + activeMobs.size());
         }
     }
 
     private void spawnTagged(World world, Location centre, EntityType type, String rewardId,
                              int score, boolean elite) {
-        double angle = Math.random() * Math.PI * 2.0;
-        double distance = 12.0 + Math.random() * 10.0;
-        Location at = centre.clone().add(Math.cos(angle) * distance, 0, Math.sin(angle) * distance);
-        at.setY(world.getHighestBlockYAt(at) + 1.0);
-        if (at.getY() >= world.getMaxHeight() - 2) at = centre.clone().add(0, 1, 0);
-        if (!at.getBlock().isPassable() || !at.clone().add(0, 1, 0).getBlock().isPassable())
-            at = centre.clone().add(0, 1, 0);
+        Location at = findStreetSpawn(world, centre);
         var entity = world.spawnEntity(at, type);
         if (!(entity instanceof LivingEntity mob)) {
             entity.remove();
@@ -117,6 +114,26 @@ public final class PveExpeditionManager implements Listener {
         activeMobs.add(mob.getUniqueId());
     }
 
+    private Location findStreetSpawn(World world, Location centre) {
+        int feetY = centre.getBlockY();
+        java.util.Set<org.bukkit.Material> street = java.util.Set.of(
+            org.bukkit.Material.BLACK_CONCRETE, org.bukkit.Material.GRAY_CONCRETE,
+            org.bukkit.Material.SMOOTH_STONE, org.bukkit.Material.LIGHT_GRAY_CONCRETE,
+            org.bukkit.Material.WHITE_CONCRETE);
+        for (int attempt = 0; attempt < 100; attempt++) {
+            double angle = Math.random() * Math.PI * 2.0;
+            double distance = 10.0 + Math.random() * 14.0;
+            int x = centre.getBlockX() + (int) Math.round(Math.cos(angle) * distance);
+            int z = centre.getBlockZ() + (int) Math.round(Math.sin(angle) * distance);
+            var ground = world.getBlockAt(x, feetY - 1, z);
+            var feet = world.getBlockAt(x, feetY, z);
+            var head = world.getBlockAt(x, feetY + 1, z);
+            if (!street.contains(ground.getType()) || !feet.isPassable() || !head.isPassable()) continue;
+            return new Location(world, x + 0.5, feetY, z + 0.5);
+        }
+        // A safe near-player fallback is preferable to spawning enemies on inaccessible rooftops.
+        return centre.clone();
+    }
     @EventHandler
     public void onTaggedMobDeath(EntityDeathEvent event) {
         var mob = event.getEntity();
@@ -146,13 +163,15 @@ public final class PveExpeditionManager implements Listener {
 
     public void stop() {
         running = false;
+        int removedCount = 0;
         if (nextWaveTask != null) nextWaveTask.cancel();
         nextWaveTask = null;
         for (UUID id : new ArrayList<>(activeMobs)) {
             var entity = Bukkit.getEntity(id);
-            if (entity != null) entity.remove();
+            if (entity != null) { entity.remove(); removedCount++; }
         }
         activeMobs.clear();
+        if (removedCount > 0) plugin.getLogger().info("PvE expedition cleanup removed=" + removedCount);
         playerId = null;
         runId = null;
         wave = 0;
