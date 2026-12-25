@@ -354,6 +354,14 @@ async function main() {
     marker('bots-pve-only.ready', 'CityBot01,CityBot17,CityBot18,CityBot19');
     console.log('BOT_PVE_COOP_PARTY_READY=CityBot01,CityBot17,CityBot18,CityBot19');
 
+    await waitForSignal('pve-solo.signal', 120000);
+    for (const client of clients.slice(1)) {
+      try { client.end(); } catch {}
+    }
+    await delay(1200);
+    marker('bots-pve-solo.ready', 'CityBot01');
+    console.log('BOT_PVE_SOLO_READY=CityBot01');
+
     await waitForSignal('disconnect.signal', 120000);
     marker('bots-disconnect-signal.received', '16');
     console.log('BOT_DISCONNECT_SIGNAL_RECEIVED=16');
