@@ -25,8 +25,9 @@ final class MobilitySkillPolicy {
         double z = magnitude < 1.0E-6 ? 1.0 : directionZ / magnitude;
 
         if (mode == Mode.LEAP) {
-            double impulse = 1.35;
-            return new Motion(x * impulse, 0.84, z * impulse, 0, 0, 36);
+            double impulse = 2.15;
+            double vertical = Math.max(0.10, Math.min(0.22, currentVerticalVelocity));
+            return new Motion(x * impulse, vertical, z * impulse, 8, 1, 0);
         }
 
         double vertical = Math.max(0.12, Math.min(0.30, currentVerticalVelocity));
