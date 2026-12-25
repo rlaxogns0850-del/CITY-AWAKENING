@@ -395,6 +395,7 @@ public final class LobbyManager implements Listener {
     private void buildParkourBoard() {
         parkourBoardLines.clear();
         Location boardCentre=new Location(world,49.5,106.0,-10.35);
+        world.getChunkAt(boardCentre).load();
         for(var entity:world.getNearbyEntities(boardCentre,6.0,8.0,3.0))
             if(entity.getScoreboardTags().contains("city_parkour_record_board")) entity.remove();
         for(int x=47;x<=52;x++) for(int y=101;y<=112;y++) {
