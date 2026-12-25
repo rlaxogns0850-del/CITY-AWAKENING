@@ -48,9 +48,10 @@ class CityInteriorCoverageTest {
         String active = activeInteriorMethod();
         for (String profile : new String[] {
             "case SCHOOL ->", "case LIBRARY ->", "case HOSPITAL ->", "case CINEMA ->",
-            "case MARKET, RESTAURANT ->", "case ARCADE ->", "case POLICE ->",
-            "case FIRE_STATION ->", "case LAB ->", "case MUSEUM, CIVIC ->",
-            "case HOTEL, MANSION ->", "case OFFICE, PARKING ->", "case TRANSIT ->"
+            "case MARKET ->", "case RESTAURANT ->", "case ARCADE ->", "case POLICE ->",
+            "case FIRE_STATION ->", "case LAB ->", "case MUSEUM ->", "case CIVIC ->",
+            "case HOTEL ->", "case MANSION ->", "case OFFICE ->", "case PARKING ->",
+            "case RESIDENTIAL ->", "case TRANSIT ->"
         }) assertTrue(active.contains(profile), "Missing active room profile: " + profile);
         assertTrue(active.contains("roomBox(x1,z1,x2,z2,front"));
         assertFalse(active.contains("interiorFurnitureLegacy"), "Obsolete unrotated interiors must not remain.");
@@ -73,6 +74,20 @@ class CityInteriorCoverageTest {
         assertTrue(active.contains("case FIRE_STATION -> {"));
         assertTrue(active.contains("for(int i=0;i<3;i++) roomBox"));
         assertTrue(active.contains("2+i*2,depth-7,3+i*2,depth-7"));
+    }
+
+
+    @Test
+    void residentialAndCommercialBuildingsHaveDistinctFurnishedRoomProfiles() throws IOException {
+        String active = activeInteriorMethod();
+        assertTrue(active.contains("case RESIDENTIAL ->"));
+        assertTrue(active.contains("case MARKET ->"));
+        assertTrue(active.contains("case RESTAURANT ->"));
+        assertTrue(active.contains("case MANSION ->"));
+        assertTrue(active.contains("Material.WHITE_WOOL"));
+        assertTrue(active.contains("Material.BOOKSHELF"));
+        assertTrue(active.contains("Material.ORANGE_STAINED_GLASS"));
+        assertTrue(active.contains("Material.MAGMA_BLOCK"));
     }
 
     @Test
