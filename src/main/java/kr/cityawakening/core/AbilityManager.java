@@ -568,6 +568,8 @@ public final class AbilityManager implements Listener {
         if (match == null) return false;
         if (target instanceof Player player) {
             if (!match.isParticipant(player.getUniqueId())) return false;
+            // PvE participants are one cooperative party, never valid player targets.
+            if (match.getMode() == GameModeType.PVE) return false;
             if (match.getMode() == GameModeType.TEAM
                 && plugin.getTeamManager().isSameTeam(source.getUniqueId(), player.getUniqueId())) return false;
             return true;
