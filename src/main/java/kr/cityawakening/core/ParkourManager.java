@@ -14,24 +14,24 @@ public final class ParkourManager implements Listener {
     public enum PadKind { START, CHECKPOINT, NORMAL, FINISH }
     public record Pad(int x,int y,int z,Material core,PadKind kind,int radius) {}
     private static final List<Pad> COURSE=List.of(
-        new Pad(26,100,-8,Material.EMERALD_BLOCK,PadKind.START,2),
-        new Pad(30,101,-8,Material.CYAN_CONCRETE,PadKind.NORMAL,1),
-        new Pad(34,102,-8,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
-        new Pad(38,103,-7,Material.SEA_LANTERN,PadKind.NORMAL,1),
-        new Pad(42,104,-6,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
-        new Pad(46,105,-5,Material.CYAN_CONCRETE,PadKind.NORMAL,1),
-        new Pad(49,106,-2,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
-        new Pad(52,107,1,Material.SEA_LANTERN,PadKind.NORMAL,1),
-        new Pad(54,108,5,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
-        new Pad(55,108,9,Material.GOLD_BLOCK,PadKind.CHECKPOINT,2),
-        new Pad(54,109,13,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,1),
-        new Pad(51,110,16,Material.SEA_LANTERN,PadKind.NORMAL,0),
-        new Pad(47,111,18,Material.CYAN_CONCRETE,PadKind.NORMAL,1),
-        new Pad(43,112,20,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
-        new Pad(39,113,22,Material.SEA_LANTERN,PadKind.NORMAL,1),
-        new Pad(35,114,24,Material.CYAN_CONCRETE,PadKind.NORMAL,0),
-        new Pad(31,115,26,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,1),
-        new Pad(28,116,29,Material.DIAMOND_BLOCK,PadKind.FINISH,2)
+        new Pad(55,100,-8,Material.EMERALD_BLOCK,PadKind.START,2),
+        new Pad(60,101,-8,Material.CYAN_CONCRETE,PadKind.NORMAL,1),
+        new Pad(65,102,-8,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
+        new Pad(70,103,-7,Material.SEA_LANTERN,PadKind.NORMAL,1),
+        new Pad(75,104,-6,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
+        new Pad(79,105,-5,Material.CYAN_CONCRETE,PadKind.NORMAL,1),
+        new Pad(82,106,-2,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
+        new Pad(85,107,1,Material.SEA_LANTERN,PadKind.NORMAL,1),
+        new Pad(87,108,5,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
+        new Pad(88,108,9,Material.GOLD_BLOCK,PadKind.CHECKPOINT,2),
+        new Pad(87,109,13,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,1),
+        new Pad(84,110,16,Material.SEA_LANTERN,PadKind.NORMAL,0),
+        new Pad(80,111,18,Material.CYAN_CONCRETE,PadKind.NORMAL,1),
+        new Pad(76,112,20,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
+        new Pad(72,113,22,Material.SEA_LANTERN,PadKind.NORMAL,1),
+        new Pad(68,114,24,Material.CYAN_CONCRETE,PadKind.NORMAL,0),
+        new Pad(64,115,26,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,1),
+        new Pad(61,116,29,Material.DIAMOND_BLOCK,PadKind.FINISH,2)
     );
     private final LobbyManager lobby;
     private final TitleManager titles;
