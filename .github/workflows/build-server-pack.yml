@@ -54,6 +54,7 @@ jobs:
           jar tf build/libs/CITY-AWAKENING-0.13.2.jar | grep -q 'AbilityManager.class'
           jar tf build/libs/CITY-AWAKENING-0.13.2.jar | grep -q 'AbilityProgressionManager.class'
           jar tf build/libs/CITY-AWAKENING-0.13.2.jar | grep -q 'PveExpeditionManager.class'
+          jar tf build/libs/CITY-AWAKENING-0.13.2.jar | grep -q 'PveBalancePolicy.class'
           jar tf build/libs/CITY-AWAKENING-0.13.2.jar | grep -q 'UniqueAbilityEngine.class'
           jar tf build/libs/CITY-AWAKENING-0.13.2.jar | grep -q 'MobilitySkillPolicy.class'
           jar tf build/libs/CITY-AWAKENING-0.13.2.jar | grep -q 'MatchCombatPolicy.class'
@@ -620,8 +621,8 @@ jobs:
             cat smoke/protocol-bots.log
             exit 1
           fi
-          if ! grep -q 'Co-op PvE expedition started party=4' smoke/startup.log || ! grep -q 'PvE wave 1 spawned=11 party=4' smoke/startup.log; then
-            echo 'Co-op PvE wave controller did not spawn its scaled eleven tagged enemies.'
+          if ! grep -q 'Co-op PvE expedition started party=4 world-time=18000 daylight-cycle=false' smoke/startup.log || ! grep -q 'PvE wave 1 spawned=11 party=4' smoke/startup.log; then
+            echo 'Co-op PvE night lock or wave-one controller did not start as expected.'
             cat smoke/startup.log
             cat smoke/protocol-bots.log
             exit 1
