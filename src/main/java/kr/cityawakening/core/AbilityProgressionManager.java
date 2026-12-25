@@ -1,0 +1,114 @@
+package kr.cityawakening.core;
+
+import org.bukkit.ChatColor;
+import org.bukkit.entity.Player;
+
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Match-scoped weapon awakening. Every registered ability ID receives the same
+ * base progression contract; signature profiles provide a stable identity key
+ * for future per-ability tuning without silently excluding roster entries.
+ */
+public final class AbilityProgressionManager {
+    public enum Rank {
+        DORMANT(0, 1.00, 1.00, 1.00),
+        AWAKENED_I(3, 1.08, 1.08, 1.00),
+        AWAKENED_II(6, 1.16, 1.16, 0.92),
+        TRANSCENDENT(10, 1.24, 1.24, 0.88);
+
+        private final int threshold;
+        private final double weaponMultiplier;
+        private final double effectMultiplier;
+        private final double cooldownMultiplier;
+
+        Rank(int threshold, double weaponMultiplier, double effectMultiplier, double cooldownMultiplier) {
+            this.threshold = threshold;
+            this.weaponMultiplier = weaponMultiplier;
+            this.effectMultiplier = effectMultiplier;
+            this.cooldownMultiplier = cooldownMultiplier;
+        }
+        public int threshold() { return threshold; }
+        public double weaponMultiplier() { return weaponMultiplier; }
+        public double effectMultiplier() { return effectMultiplier; }
+        public double cooldownMultiplier() { return cooldownMultiplier; }
+    }
+
+    private static final Set<String> ROSTER = Set.of(
+        "aether","atlas","helios","selene","nyx","zephyr","gaia","poseidon","ares","athena",
+        "hermes","artemis","hephaestus","demeter","dionysus","hades","persephone","thor","freya","odin",
+        "loki","fenrir","jormungandr","valkyrie","ra","anubis","isis","horus","set","osiris",
+        "amaterasu","susanoo","tsukuyomi","izanagi","izanami","indra","agni","varuna","vayu","kali",
+        "shiva","ganesha","fenice","griffin","kraken","chimera","cerberus","pegasus","titan","oracle"
+    );
+
+    private final CityAwakeningPlugin plugin;
+    private final Map<UUID, Integer> score = new ConcurrentHashMap<>();
+    private final Map<UUID, Rank> ranks = new ConcurrentHashMap<>();
+    private final Map<UUID, Set<String>> rewardIds = new ConcurrentHashMap<>();
+
+    public AbilityProgressionManager(CityAwakeningPlugin plugin) {
+        this.plugin = plugin;
+        if (ROSTER.size() != 50) throw new IllegalStateException("Awakening roster must contain exactly 50 IDs");
+    }
+
+    public void reset(UUID playerId) {
+        score.remove(playerId);
+        ranks.remove(playerId);
+        rewardIds.remove(playerId);
+    }
+
+    public void resetAll() {
+        score.clear();
+        ranks.clear();
+        rewardIds.clear();
+    }
+
+    public int score(UUID playerId) { return score.getOrDefault(playerId, 0); }
+    public Rank rank(UUID playerId) { return ranks.getOrDefault(playerId, Rank.DORMANT); }
+    public boolean supports(String abilityId) { return ROSTER.contains(abilityId); }
+
+    public Rank addScore(Player player, int points, String uniqueRewardId) {
+        if (points <= 0 || player == null) return Rank.DORMANT;
+        UUID id = player.getUniqueId();
+        if (uniqueRewardId != null && !uniqueRewardId.isBlank()) {
+            Set<String> seen = rewardIds.computeIfAbsent(id, ignored -> ConcurrentHashMap.newKeySet());
+            if (!seen.add(uniqueRewardId)) return rank(id);
+        }
+        int updated = score.merge(id, points, Integer::sum);
+        Rank before = rank(id);
+        Rank after = updated >= 10 ? Rank.TRANSCENDENT
+            : updated >= 6 ? Rank.AWAKENED_II
+            : updated >= 3 ? Rank.AWAKENED_I : Rank.DORMANT;
+        ranks.put(id, after);
+        if (after.ordinal() > before.ordinal()) {
+            String abilityName = plugin.getAbilityManager() == null ? "선택 능력"
+                : plugin.getAbilityManager().selectedAbilityName(id);
+            player.sendTitle(ChatColor.LIGHT_PURPLE + after.name(),
+                ChatColor.YELLOW + abilityName + " 각성! 처치 점수 " + updated, 8, 55, 15);
+            player.sendMessage(ChatColor.GOLD + "무기 각성 단계 상승: " + after.name()
+                + ChatColor.GRAY + " (점수 " + updated + ")");
+        }
+        return after;
+    }
+
+    public double weaponMultiplier(UUID playerId) { return rank(playerId).weaponMultiplier(); }
+    public double effectMultiplier(UUID playerId) { return rank(playerId).effectMultiplier(); }
+    public double cooldownMultiplier(UUID playerId) { return rank(playerId).cooldownMultiplier(); }
+
+    public String hudText(UUID playerId) {
+        Rank current = rank(playerId);
+        int value = score(playerId);
+        int next = current == Rank.TRANSCENDENT ? -1 : switch (current) {
+            case DORMANT -> 3;
+            case AWAKENED_I -> 6;
+            case AWAKENED_II -> 10;
+            case TRANSCENDENT -> -1;
+        };
+        return "각성 " + current.name() + " · 처치 점수 " + value
+            + (next < 0 ? " · 최대 각성" : " · 다음 " + Math.max(0, next - value));
+    }
+}
