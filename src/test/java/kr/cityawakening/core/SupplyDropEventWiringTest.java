@@ -24,6 +24,12 @@ class SupplyDropEventWiringTest {
     }
 
     @Test
+    void tacticalSupplyDoesNotRewardDiamonds() throws IOException {
+        String source = Files.readString(Path.of("src/main/java/kr/cityawakening/core/SupplyDropManager.java"));
+        assertFalse(source.contains("Material.DIAMOND"), "Supply drops are combat rewards, not a mining economy.");
+    }
+
+    @Test
     void supplyDropsAnnounceToAllPlayersAndShowTheDropLocation() throws IOException {
         String source = Files.readString(Path.of("src/main/java/kr/cityawakening/core/SupplyDropManager.java"));
         assertTrue(source.contains("player.sendTitle"));
