@@ -11,6 +11,7 @@ on:
       - 'resourcepack/**'
       - '.github/workflows/build-server-pack.yml'
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main, feat/mythic-weapon-redesign-v0.10.1, feat/city-interior-human-scale-v0.13.1]
     paths:
       - 'src/**'
