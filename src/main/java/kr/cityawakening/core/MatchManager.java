@@ -413,7 +413,10 @@ public final class MatchManager {
                 lines.add(ChatColor.RED + "웨이브: " + ChatColor.WHITE + expedition.wave() + "/6");
                 lines.add((expedition.isFinalBossStage() ? ChatColor.DARK_RED + "최종 보스: " : ChatColor.YELLOW + "남은 적: ")
                     + ChatColor.WHITE + expedition.remainingEnemies());
-            } else lines.add(ChatColor.GOLD + "탈락: " + ChatColor.WHITE + eliminated.size());
+            } else {
+                lines.add(ChatColor.GOLD + "탈락: " + ChatColor.WHITE + eliminated.size());
+                lines.add(ChatColor.GOLD + "남은 시간: " + ChatColor.WHITE + formatMatchTime(matchSecondsRemaining));
+            }
         }
         if (mode == GameModeType.PVE) {
             PveExpeditionManager expedition = plugin.getPveExpeditionManager();
