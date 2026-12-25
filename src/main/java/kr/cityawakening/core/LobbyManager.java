@@ -24,15 +24,18 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Random;
+import java.util.ArrayList;
+import java.util.List;
 
 public final class LobbyManager implements Listener {
     private static final int Y=100, R=64;
     private static final int MATCH_START_X=9, MATCH_START_Y=101, MATCH_START_Z=36;
-    private static final String LOBBY_LAYOUT_VERSION="CITY: AWAKENING lobby hub v0.13.1";
+    private static final String LOBBY_LAYOUT_VERSION="CITY: AWAKENING lobby hub v0.13.2";
     private final CityAwakeningPlugin plugin;
     private final String worldName;
     private World world;
     private Location spawn;
+    private final List<ArmorStand> parkourBoardLines=new ArrayList<>();
 
     public LobbyManager(CityAwakeningPlugin plugin) {
         this.plugin=plugin;
@@ -362,6 +365,52 @@ public final class LobbyManager implements Listener {
                 set(pad.x()+dx,pad.y(),pad.z()+dz,
                     dx==0&&dz==0?pad.core():((dx+dz)&1)==0?Material.LIGHT_BLUE_CONCRETE:Material.QUARTZ_BLOCK);
         }
+        // Launch deck: the timer does not start until the player jumps onto the emerald pad.
+        for(int x=54;x<=56;x++) for(int z=-13;z<=-11;z++)
+            set(x,Y,z,(x==54||x==56||z==-13||z==-11)?Material.POLISHED_DEEPSLATE:Material.SMOOTH_QUARTZ);
+        set(55,Y+1,-13,Material.SEA_LANTERN);
+        // Neo-style corner: a short wall forces a lateral wrap-around jump between narrow pads.
+        for(int y=106;y<=109;y++) for(int z=-5;z<=-2;z++)
+            set(76,y,z,y==106?Material.POLISHED_DEEPSLATE:Material.BLACKSTONE);
+        set(77,106,-2,Material.CHAIN);
+        // Climb segment using iron bars beside the next elevated landing.
+        for(int y=109;y<=112;y++) set(82,y,13,Material.IRON_BARS);
+        set(82,113,13,Material.LANTERN);
+        // Slime rebound section: bounce from the marked low pad toward the raised route.
+        set(74,108,19,Material.SLIME_BLOCK);
+        set(73,109,19,Material.CHAIN);
+        set(75,109,19,Material.CHAIN);
+        // Narrow suspended bridge rails guide the final precision sequence.
+        for(int z=22;z<=25;z++) {
+            set(65,115,z,Material.IRON_BARS);
+            set(63,115,z,Material.IRON_BARS);
+        }
+        buildParkourBoard();
+    }
+
+    private void buildParkourBoard() {
+        parkourBoardLines.clear();
+        for(int x=47;x<=52;x++) for(int y=101;y<=110;y++) {
+            boolean frame=x==47||x==52||y==101||y==110;
+            set(x,y,-11,frame?Material.QUARTZ_BLOCK:Material.BLACK_CONCRETE);
+        }
+        for(int y=102;y<=109;y++) {
+            ArmorStand line=(ArmorStand)world.spawnEntity(new Location(world,49.5,y+0.15,-10.35),EntityType.ARMOR_STAND);
+            line.setInvisible(true); line.setMarker(true); line.setGravity(false);
+            line.setCustomNameVisible(true); line.setCustomName(ChatColor.GRAY+"기록 불러오는 중...");
+            line.setInvulnerable(true); line.setSilent(true);
+            parkourBoardLines.add(line);
+        }
+    }
+
+    public void updateParkourBoard(List<String> lines) {
+        if(world==null) return;
+        if(parkourBoardLines.isEmpty()) buildParkourBoard();
+        for(int i=0;i<parkourBoardLines.size();i++) {
+            String value=i<lines.size()?lines.get(i):"";
+            parkourBoardLines.get(i).setCustomName(value);
+            parkourBoardLines.get(i).setCustomNameVisible(!value.isEmpty());
+        }
     }
     private void buildTrees() {
         int[][] positions={{-48,-28},{-48,25},{-39,43},{-20,49},{16,49},{43,37},{48,18},{48,-35},{23,-48},{-24,-47}};
@@ -438,7 +487,7 @@ public final class LobbyManager implements Listener {
     public Location getParkourStart() {
         if(world==null) return null;
         ParkourManager.Pad p=ParkourManager.coursePads().get(0);
-        return new Location(world,p.x()+0.5,p.y()+1,p.z()+0.5);
+        return new Location(world,p.x()+0.5,p.y()+1,p.z()-4.5);
     }
     public boolean setSpawn(Location location) {
         if(location==null||!isLobbyWorld(location.getWorld())) return false;
