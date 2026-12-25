@@ -246,10 +246,10 @@ public final class LobbyManager implements Listener {
     }
     private void buildHorizon() {
         Random r=new Random(0x4D4F554E5441494EL);
-        for(int i=0;i<16;i++) {
-            double a=2*Math.PI*i/16.0; int cx=(int)(Math.cos(a)*(103+r.nextInt(13)));
-            int cz=(int)(Math.sin(a)*(103+r.nextInt(13)));
-            int base=86+r.nextInt(9), height=28+r.nextInt(18), br=8+r.nextInt(7);
+        for(int i=0;i<28;i++) {
+            double a=2*Math.PI*i/28.0; int cx=(int)(Math.cos(a)*(106+r.nextInt(7)));
+            int cz=(int)(Math.sin(a)*(106+r.nextInt(7)));
+            int base=86+r.nextInt(9), height=28+r.nextInt(18), br=10+r.nextInt(5);
             for(int dy=0;dy<=height;dy++) {
                 int radius=Math.max(1,(int)(br*(1-dy/(double)(height+4))));
                 Material m=dy<7?Material.DEEPSLATE:dy<height*0.6?Material.TUFF:Material.STONE;
