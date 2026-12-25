@@ -21,26 +21,27 @@ public final class ParkourManager implements Listener {
     public enum PadKind { START, CHECKPOINT, NORMAL, DROP, FINISH }
     public record Pad(int x,int y,int z,Material core,PadKind kind,int radius) {}
     private static final List<Pad> COURSE=List.of(
+        // Beginner-friendly route: every landing platform is 3x3, gaps are two blocks,
+        // and height changes are limited to one block at a time.
         new Pad(55,100,-8,Material.EMERALD_BLOCK,PadKind.START,1),
-        new Pad(58,101,-8,Material.CYAN_CONCRETE,PadKind.NORMAL,0),
-        new Pad(61,101,-7,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
-        new Pad(64,102,-5,Material.SEA_LANTERN,PadKind.NORMAL,0),
-        new Pad(67,102,-4,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
-        new Pad(70,103,-2,Material.CYAN_CONCRETE,PadKind.NORMAL,0),
-        new Pad(72,103,1,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
-        new Pad(74,104,4,Material.SEA_LANTERN,PadKind.NORMAL,0),
-        new Pad(75,104,7,Material.ORANGE_CONCRETE,PadKind.DROP,0),
-        new Pad(74,104,10,Material.GOLD_BLOCK,PadKind.CHECKPOINT,1),
-        new Pad(72,105,13,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
-        new Pad(70,105,16,Material.SEA_LANTERN,PadKind.NORMAL,0),
-        new Pad(68,106,19,Material.CYAN_CONCRETE,PadKind.NORMAL,0),
-        new Pad(66,106,22,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
-        new Pad(64,107,24,Material.SEA_LANTERN,PadKind.NORMAL,0),
-        new Pad(62,107,26,Material.CRACKED_STONE_BRICKS,PadKind.DROP,0),
-        new Pad(60,108,28,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
-        new Pad(58,109,30,Material.DIAMOND_BLOCK,PadKind.FINISH,1)
-    );
-    private final CityAwakeningPlugin plugin;
+        new Pad(59,100,-8,Material.CYAN_CONCRETE,PadKind.NORMAL,1),
+        new Pad(63,100,-8,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,1),
+        new Pad(67,101,-8,Material.SEA_LANTERN,PadKind.NORMAL,1),
+        new Pad(71,101,-8,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,1),
+        new Pad(75,101,-8,Material.CYAN_CONCRETE,PadKind.NORMAL,1),
+        new Pad(75,101,-4,Material.GOLD_BLOCK,PadKind.CHECKPOINT,1),
+        new Pad(71,101,-4,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,1),
+        new Pad(67,102,-4,Material.SEA_LANTERN,PadKind.NORMAL,1),
+        new Pad(63,102,-4,Material.CYAN_CONCRETE,PadKind.NORMAL,1),
+        new Pad(59,102,-4,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,1),
+        new Pad(55,102,-4,Material.SEA_LANTERN,PadKind.NORMAL,1),
+        new Pad(51,102,-4,Material.CYAN_CONCRETE,PadKind.NORMAL,1),
+        new Pad(51,102,0,Material.GOLD_BLOCK,PadKind.CHECKPOINT,1),
+        new Pad(55,102,0,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,1),
+        new Pad(59,103,0,Material.SEA_LANTERN,PadKind.NORMAL,1),
+        new Pad(63,103,0,Material.CYAN_CONCRETE,PadKind.NORMAL,1),
+        new Pad(67,103,0,Material.DIAMOND_BLOCK,PadKind.FINISH,1)
+    );    private final CityAwakeningPlugin plugin;
     private final LobbyManager lobby;
     private final TitleManager titles;
     private final File recordFile;
