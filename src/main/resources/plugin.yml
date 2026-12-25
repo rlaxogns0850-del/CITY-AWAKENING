@@ -1,5 +1,5 @@
 name: CityAwakening
-version: 0.13.1
+version: 0.13.2
 main: kr.cityawakening.core.CityAwakeningPlugin
 api-version: '1.21'
 author: CITY-AWAKENING Team
