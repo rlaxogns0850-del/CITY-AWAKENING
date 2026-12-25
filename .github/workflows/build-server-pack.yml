@@ -1,7 +1,7 @@
 name: Build CITY AWAKENING server pack
 on:
   push:
-    branches: [main]
+    branches: [main, release/city-awakening-v0.13.4-final]
     paths:
       - 'src/**'
       - 'build.gradle'
@@ -792,8 +792,8 @@ jobs:
           # Both release assets are published after the server artifact is assembled.
           if [[ "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF" == "refs/heads/main" ]]; then
             RESOURCE_PACK_URL="https://github.com/rlaxogns0850-del/CITY-AWAKENING/releases/download/v0.13.4/CITY-AWAKENING-ResourcePack-v0.13.4.zip"
-          elif [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
-            # Publish a matching public prerelease asset so review builds can auto-deliver the pack too.
+          elif [[ "$GITHUB_EVENT_NAME" == "pull_request" || ( "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF" == "refs/heads/release/city-awakening-v0.13.4-final" ) ]]; then
+            # Publish a matching public prerelease asset so review and release-candidate builds can auto-deliver the pack too.
             RESOURCE_PACK_URL="https://github.com/rlaxogns0850-del/CITY-AWAKENING/releases/download/v0.13.4-preview/CITY-AWAKENING-ResourcePack-v0.13.4.zip"
           else
             RESOURCE_PACK_URL=""
@@ -826,7 +826,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Publish pull-request resource pack preview
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/release/city-awakening-v0.13.4-final')
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v0.13.4-preview
@@ -842,7 +842,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Verify published preview resource pack URL and SHA-1
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/release/city-awakening-v0.13.4-final')
         shell: bash
         run: |
           set -euo pipefail
