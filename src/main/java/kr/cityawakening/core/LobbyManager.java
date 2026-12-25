@@ -391,9 +391,10 @@ public final class LobbyManager implements Listener {
                 }
             }
             if((i&1)==0) {
-                int tx=(int)Math.round(Math.cos(a)*(99+r.nextInt(8)));
-                int tz=(int)Math.round(Math.sin(a)*(99+r.nextInt(8)));
-                tree(tx,base+10,tz,5+r.nextInt(3));
+                int treeRadius=radius-9;
+                int tx=(int)Math.round(Math.cos(a)*treeRadius);
+                int tz=(int)Math.round(Math.sin(a)*treeRadius);
+                tree(tx,base+30,tz,5+r.nextInt(3));
             }
         }
     }
