@@ -539,6 +539,9 @@ public final class MatchManager {
                     player.setSaturation(20.0f);
                     player.setFireTicks(0);
                 }
+                if (!player.isDead() && lobby != null) player.teleport(lobby);
+                if (!player.isDead() && plugin.getLobbyManager() != null)
+                    plugin.getLobbyManager().preparePlayer(player);
             }
         }
         participants.clear();
@@ -564,15 +567,11 @@ public final class MatchManager {
     }
 
     public Location getLobbySpawn() {
+        if (plugin.getLobbyManager() != null && plugin.getLobbyManager().isReady()) {
+            return plugin.getLobbyManager().getSpawn();
+        }
         World world = Bukkit.getWorld(plugin.getConfig().getString("match.lobby-world", "world"));
-        if (world == null) return null;
-        if (!plugin.getConfig().getBoolean("match.lobby-spawn-set", false)) return world.getSpawnLocation();
-        return new Location(world,
-            plugin.getConfig().getDouble("match.lobby-spawn.x", 0.5),
-            plugin.getConfig().getDouble("match.lobby-spawn.y", 80.0),
-            plugin.getConfig().getDouble("match.lobby-spawn.z", 0.5),
-            (float) plugin.getConfig().getDouble("match.lobby-spawn.yaw", 0.0),
-            (float) plugin.getConfig().getDouble("match.lobby-spawn.pitch", 0.0));
+        return world == null ? null : world.getSpawnLocation();
     }
 
     public void handleQuit(Player player) {
@@ -622,6 +621,9 @@ public final class MatchManager {
                     player.setFoodLevel(20);
                     player.setSaturation(20.0f);
                 }
+                Location safeLobby = getLobbySpawn();
+                if (safeLobby != null) player.teleport(safeLobby);
+                if (plugin.getLobbyManager() != null) plugin.getLobbyManager().preparePlayer(player);
             });
         }
     }
@@ -632,7 +634,9 @@ public final class MatchManager {
         if (state == MatchState.ACTIVE || state == MatchState.DRAFT || state == MatchState.ENDING) {
             lateJoiners.add(player.getUniqueId());
             player.setGameMode(GameMode.SPECTATOR);
-            player.sendMessage(ChatColor.YELLOW + "경기 진행 중입니다. 다음 경기를 기다려 주세요.");
+            Location waitingLobby = getLobbySpawn();
+            if (waitingLobby != null) player.teleport(waitingLobby);
+            player.sendMessage(ChatColor.YELLOW + "경기 진행 중입니다. 대기실에서 다음 경기를 기다려 주세요.");
             return;
         }
         UUID id = player.getUniqueId();
@@ -648,6 +652,7 @@ public final class MatchManager {
             if (player.isOnline() && !player.isDead()) {
                 player.teleport(lobby);
                 if (!recoveredSnapshot) player.setGameMode(GameMode.ADVENTURE);
+                if (plugin.getLobbyManager() != null) plugin.getLobbyManager().preparePlayer(player);
             }
         });
     }
