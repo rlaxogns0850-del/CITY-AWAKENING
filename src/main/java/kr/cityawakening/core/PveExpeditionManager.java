@@ -3,15 +3,19 @@ package kr.cityawakening.core;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
+import org.bukkit.GameRule;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
+import org.bukkit.entity.Projectile;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
@@ -36,6 +40,9 @@ public final class PveExpeditionManager implements Listener {
     private int partySize;
     private BukkitTask nextWaveTask;
     private boolean running;
+    private World expeditionWorld;
+    private long previousWorldTime;
+    private boolean previousDaylightCycle = true;
 
     public PveExpeditionManager(CityAwakeningPlugin plugin) {
         this.plugin = plugin;
@@ -77,6 +84,12 @@ public final class PveExpeditionManager implements Listener {
         runId = UUID.randomUUID().toString();
         wave = 0;
         running = true;
+        expeditionWorld = getActivePlayers().get(0).getWorld();
+        previousWorldTime = expeditionWorld.getTime();
+        Boolean daylightCycle = expeditionWorld.getGameRuleValue(GameRule.DO_DAYLIGHT_CYCLE);
+        previousDaylightCycle = daylightCycle == null || daylightCycle;
+        expeditionWorld.setTime(18000L);
+        expeditionWorld.setGameRule(GameRule.DO_DAYLIGHT_CYCLE, false);
         for (Player player : getActivePlayers()) {
             player.sendMessage(ChatColor.GOLD + "원정 시작! 파티 " + partySize
                 + "명과 함께 5개 웨이브와 최종 보스를 돌파하세요.");
@@ -117,7 +130,9 @@ public final class PveExpeditionManager implements Listener {
         Location centre = partyCentre(players);
         wave++;
         if (wave <= 5) {
-            int count = 3 + wave * 2 + (partySize - 1) * 2;
+            int count = wave == 5
+                ? 8 + Math.max(0, partySize - 1)
+                : 3 + wave * 2 + (partySize - 1) * 2;
             List<EntityType> types = switch (wave) {
                 case 1 -> List.of(EntityType.ZOMBIE, EntityType.SPIDER);
                 case 2 -> List.of(EntityType.SKELETON, EntityType.HUSK, EntityType.ZOMBIE);
@@ -126,9 +141,15 @@ public final class PveExpeditionManager implements Listener {
                 default -> List.of(EntityType.VINDICATOR, EntityType.PILLAGER, EntityType.RAVAGER);
             };
             for (int i = 0; i < count; i++) {
-                EntityType type = types.get(i % types.size());
+                EntityType type = wave == 5
+                    ? (i == count - 1 ? EntityType.RAVAGER
+                        : (i % 2 == 0 ? EntityType.VINDICATOR : EntityType.PILLAGER))
+                    : types.get(i % types.size());
+                // Wave 5 has one elite captain and one Ravager, rather than several
+                // overlapping elite/Ravager threats in the same spawn batch.
+                boolean elite = wave == 5 && i == 0;
                 spawnTagged(centre.getWorld(), centre, type, "wave-" + wave + "-" + i,
-                    wave >= 5 ? 2 : 1, wave >= 5 && i % 5 == 0);
+                    wave >= 5 ? 2 : 1, elite);
             }
             for (Player player : players)
                 player.sendTitle(ChatColor.YELLOW + "WAVE " + wave, ChatColor.WHITE + "적 " + count + "마리 · 파티 " + partySize + "명", 8, 45, 12);
@@ -219,6 +240,36 @@ public final class PveExpeditionManager implements Listener {
         return centre.clone();
     }
 
+
+    /** PvE-only damage tuning: skill and weapon hits are both player-attributed damage. */
+    @EventHandler(ignoreCancelled = true)
+    public void onExpeditionOutgoingDamage(EntityDamageByEntityEvent event) {
+        if (!running || !isOwnedMob(event.getEntity())) return;
+        Player attacker = null;
+        if (event.getDamager() instanceof Player player) {
+            attacker = player;
+        } else if (event.getDamager() instanceof Projectile projectile
+            && projectile.getShooter() instanceof Player player) {
+            attacker = player;
+        }
+        if (attacker == null || !partyIds.contains(attacker.getUniqueId())
+            || !plugin.getMatchManager().isParticipant(attacker.getUniqueId())) return;
+        double multiplier = Math.max(1.0, plugin.getConfig().getDouble(
+            "pve.combat.player-damage-multiplier", 1.30));
+        event.setDamage(event.getDamage() * multiplier);
+    }
+
+    /** Reduce only incoming damage to active expedition members; PvP is untouched. */
+    @EventHandler(ignoreCancelled = true)
+    public void onExpeditionIncomingDamage(EntityDamageEvent event) {
+        if (!running || !(event.getEntity() instanceof Player player)
+            || !partyIds.contains(player.getUniqueId())
+            || !plugin.getMatchManager().isParticipant(player.getUniqueId())) return;
+        double multiplier = Math.min(1.0, Math.max(0.1, plugin.getConfig().getDouble(
+            "pve.combat.player-damage-taken-multiplier", 0.75)));
+        event.setDamage(event.getDamage() * multiplier);
+    }
+
     @EventHandler
     public void onTaggedMobDeath(EntityDeathEvent event) {
         var mob = event.getEntity();
@@ -260,6 +311,11 @@ public final class PveExpeditionManager implements Listener {
 
     public void stop() {
         running = false;
+        if (expeditionWorld != null) {
+            expeditionWorld.setTime(previousWorldTime);
+            expeditionWorld.setGameRule(GameRule.DO_DAYLIGHT_CYCLE, previousDaylightCycle);
+            expeditionWorld = null;
+        }
         int removedCount = 0;
         if (nextWaveTask != null) nextWaveTask.cancel();
         nextWaveTask = null;
