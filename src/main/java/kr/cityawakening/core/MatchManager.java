@@ -634,7 +634,9 @@ public final class MatchManager {
         if (state == MatchState.ACTIVE || state == MatchState.DRAFT || state == MatchState.ENDING) {
             lateJoiners.add(player.getUniqueId());
             player.setGameMode(GameMode.SPECTATOR);
-            player.sendMessage(ChatColor.YELLOW + "경기 진행 중입니다. 다음 경기를 기다려 주세요.");
+            Location waitingLobby = getLobbySpawn();
+            if (waitingLobby != null) player.teleport(waitingLobby);
+            player.sendMessage(ChatColor.YELLOW + "경기 진행 중입니다. 대기실에서 다음 경기를 기다려 주세요.");
             return;
         }
         UUID id = player.getUniqueId();
