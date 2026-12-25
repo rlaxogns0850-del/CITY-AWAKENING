@@ -390,11 +390,11 @@ public final class LobbyManager implements Listener {
 
     private void buildParkourBoard() {
         parkourBoardLines.clear();
-        for(int x=47;x<=52;x++) for(int y=101;y<=110;y++) {
-            boolean frame=x==47||x==52||y==101||y==110;
+        for(int x=47;x<=52;x++) for(int y=101;y<=112;y++) {
+            boolean frame=x==47||x==52||y==101||y==112;
             set(x,y,-11,frame?Material.QUARTZ_BLOCK:Material.BLACK_CONCRETE);
         }
-        for(int y=102;y<=109;y++) {
+        for(int y=102;y<=111;y++) {
             ArmorStand line=(ArmorStand)world.spawnEntity(new Location(world,49.5,y+0.15,-10.35),EntityType.ARMOR_STAND);
             line.setInvisible(true); line.setMarker(true); line.setGravity(false);
             line.setCustomNameVisible(true); line.setCustomName(ChatColor.GRAY+"기록 불러오는 중...");
@@ -487,7 +487,7 @@ public final class LobbyManager implements Listener {
     public Location getParkourStart() {
         if(world==null) return null;
         ParkourManager.Pad p=ParkourManager.coursePads().get(0);
-        return new Location(world,p.x()+0.5,p.y()+1,p.z()-4.5);
+        return new Location(world,p.x()+0.5,p.y()+1,p.z()-2.5);
     }
     public boolean setSpawn(Location location) {
         if(location==null||!isLobbyWorld(location.getWorld())) return false;
