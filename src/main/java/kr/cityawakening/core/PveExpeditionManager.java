@@ -5,7 +5,6 @@ import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
-import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
@@ -155,11 +154,12 @@ public final class PveExpeditionManager implements Listener {
         mob.setCustomName(elite ? ChatColor.DARK_RED + "정예 " + wave + "단계 적" : ChatColor.RED + "원정 적");
         mob.setCustomNameVisible(true);
 
-        double healthScale = 1.0 + Math.max(0, partySize - 1) * 0.22;
-        var maxHealth = mob.getAttribute(Attribute.MAX_HEALTH);
-        if (maxHealth != null) {
-            maxHealth.setBaseValue(Math.min(1024.0, maxHealth.getBaseValue() * healthScale));
-            mob.setHealth(maxHealth.getBaseValue());
+        if (partySize > 1) {
+            int boostAmplifier = type == EntityType.WARDEN
+                ? 24 * (partySize - 1) : 2 * (partySize - 1);
+            mob.addPotionEffect(new PotionEffect(PotionEffectType.HEALTH_BOOST,
+                20 * 60 * 20, boostAmplifier));
+            mob.setHealth(mob.getMaxHealth());
         }
         if (elite) {
             mob.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 20 * 60 * 20, 0));
