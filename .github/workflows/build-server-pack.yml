@@ -96,6 +96,9 @@ jobs:
           grep -Fq 'CITY-AWAKENING-0.11.0.jar' server/start.sh
           grep -Fq 'CITY-AWAKENING-ResourcePack-v0.11.0.zip' server/start.bat
           grep -Fq 'CITY-AWAKENING-ResourcePack-v0.11.0.zip' server/start.sh
+          grep -Fq 'lobby hub v0.12.0' server/start.bat
+          grep -Fq 'lobby hub v0.12.0' server/start.sh
+          ! grep -q 'floating lobby v0.11.0' server/start.bat server/start.sh
           grep -Fq 'city_lobby\\level.dat' server/start.bat
           grep -Fq 'city_lobby/level.dat' server/start.sh
           ! grep -q '0.10.1' server/start.bat server/start.sh
