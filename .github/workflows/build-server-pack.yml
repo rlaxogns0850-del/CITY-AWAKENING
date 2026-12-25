@@ -253,8 +253,8 @@ jobs:
           if ! grep -q 'Done (' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
           if ! grep -q 'CITY: AWAKENING enabled' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
           if ! grep -q 'Lobby world prepared: city_lobby' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
-          if ! test -f smoke/city_lobby/CITY-LOBBY-GENERATED || ! test -d smoke/city_lobby/region; then
-            echo 'Floating lobby world was not generated or persisted.'
+          if ! test -f smoke/city_lobby/CITY-LOBBY-GENERATED; then
+            echo 'Floating lobby world was not generated.'
             find smoke/city_lobby -maxdepth 2 -type f -print 2>/dev/null || true
             cat smoke/startup.log
             exit 1
@@ -605,6 +605,11 @@ jobs:
           wait "$SERVER_PID"
           if ! test -f smoke/city_build/level.dat || ! test -d smoke/city_build/region; then
             find smoke/city_build -maxdepth 2 -type f -print 2>/dev/null || true
+            exit 1
+          fi
+          if ! test -f smoke/city_lobby/level.dat || ! test -d smoke/city_lobby/region; then
+            echo 'Floating lobby chunk data was not saved on shutdown.'
+            find smoke/city_lobby -maxdepth 2 -type f -print 2>/dev/null || true
             exit 1
           fi
       - name: Upload smoke diagnostics after integration failure
