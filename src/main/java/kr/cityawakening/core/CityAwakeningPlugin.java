@@ -14,6 +14,7 @@ public final class CityAwakeningPlugin extends JavaPlugin {
     private PlayerClassManager playerClassManager;
     private CombatSupplyManager combatSupplyManager;
     private LobbyManager lobbyManager;
+    private LobbySettingsMenu lobbySettingsMenu;
     private ParkourManager parkourManager;
     private TitleManager titleManager;
     @Override
@@ -32,6 +33,7 @@ public final class CityAwakeningPlugin extends JavaPlugin {
         combatSupplyManager=new CombatSupplyManager(this);
         titleManager=new TitleManager(this);
         lobbyManager=new LobbyManager(this);
+        lobbySettingsMenu=new LobbySettingsMenu(this);
         lobbyManager.initialize();
         parkourManager=new ParkourManager(this,lobbyManager,titleManager);
         getServer().getPluginManager().registerEvents(cityMapBuilder,this);
@@ -40,6 +42,7 @@ public final class CityAwakeningPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(playerClassManager,this);
         getServer().getPluginManager().registerEvents(combatSupplyManager,this);
         getServer().getPluginManager().registerEvents(lobbyManager,this);
+        getServer().getPluginManager().registerEvents(lobbySettingsMenu,this);
         getServer().getPluginManager().registerEvents(parkourManager,this);
         getServer().getPluginManager().registerEvents(titleManager,this);
         getServer().getPluginManager().registerEvents(pveExpeditionManager,this);
