@@ -169,7 +169,13 @@ public final class CombatSupplyManager implements Listener {
 
     private void consumeOne(Player player, EquipmentSlot hand, ItemStack held) {
         int remaining = held.getAmount() - 1;
-        ItemStack updated = remaining <= 0 ? null : held;
+        ItemStack updated;
+        if (remaining <= 0) {
+            updated = null;
+        } else {
+            held.setAmount(remaining);
+            updated = held;
+        }
         if (hand == EquipmentSlot.OFF_HAND) player.getInventory().setItemInOffHand(updated);
         else player.getInventory().setItemInMainHand(updated);
         player.updateInventory();
