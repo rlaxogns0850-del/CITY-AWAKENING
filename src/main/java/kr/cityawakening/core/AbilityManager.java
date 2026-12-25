@@ -481,9 +481,8 @@ public final class AbilityManager implements Listener {
             world.playSound(location, Sound.ITEM_TRIDENT_RIPTIDE_1, 0.75f, 0.85f);
             player.sendMessage(ChatColor.AQUA + "전술 질주!");
         } else {
-            var trail = location.clone().subtract(directionX * 0.7, 0.1, directionZ * 0.7);
-            world.spawnParticle(Particle.CLOUD, trail, 22, 0.32, 0.16, 0.32, 0.035);
-            world.spawnParticle(Particle.CRIT, trail, 12, 0.22, 0.12, 0.22, 0.025);
+            world.spawnParticle(Particle.CLOUD, location, 22, 0.45, 0.18, 0.45, 0.04);
+            world.spawnParticle(Particle.END_ROD, location.clone().add(0, 0.7, 0), 16, 0.22, 0.45, 0.22, 0.035);
             world.playSound(location, Sound.ITEM_TRIDENT_RIPTIDE_1, 0.9f, 1.25f);
             player.sendMessage(ChatColor.AQUA + "전방 돌진!");
         }
