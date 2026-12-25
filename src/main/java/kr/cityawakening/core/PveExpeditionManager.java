@@ -146,6 +146,8 @@ public final class PveExpeditionManager implements Listener {
             boolean elite = mob.getPersistentDataContainer().getOrDefault(eliteKey, PersistentDataType.BYTE, (byte) 0) == (byte) 1;
             int points = "final-boss".equals(reward) ? 5 : elite ? 2 : 1;
             plugin.getProgressionManager().addScore(killer, points, "pve:" + runId + ":" + reward);
+            plugin.getTitleManager().recordPveKill(killer);
+            if ("final-boss".equals(reward)) plugin.getTitleManager().recordPveBossKill(killer);
         }
         if (activeMobs.isEmpty()) {
             if (wave >= 6) {
@@ -155,6 +157,7 @@ public final class PveExpeditionManager implements Listener {
                 plugin.getMatchManager().finishPve(true);
             } else {
                 Player player = playerId == null ? null : Bukkit.getPlayer(playerId);
+                if (player != null && wave == 5) plugin.getTitleManager().recordPveWaveFive(player);
                 if (player != null) player.sendMessage(ChatColor.GREEN + "웨이브 " + wave + " 클리어! 5초 후 다음 웨이브가 시작됩니다.");
                 nextWaveTask = Bukkit.getScheduler().runTaskLater(plugin, this::spawnNextWave, 100L);
             }
