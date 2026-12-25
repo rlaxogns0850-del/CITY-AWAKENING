@@ -10,7 +10,8 @@ class RevealEffectWiringTest {
     @Test
     void abilityManagerDelegatesAllRevealEffectsToTheSharedEngine() throws IOException {
         String source = Files.readString(Path.of("src/main/java/kr/cityawakening/core/AbilityManager.java"));
-        assertTrue(source.contains("uniqueAbilityEngine.reveal(scanner, radius, durationTicks)"));
+        assertTrue(source.contains("uniqueAbilityEngine.reveal(scanner, radius, durationTicks,"));
+        assertTrue(source.contains("plugin.getProgressionManager().effectMultiplier(scanner.getUniqueId())"));
         assertFalse(source.contains("revealCounts"));
         assertFalse(source.contains("originalGlow"));
     }
