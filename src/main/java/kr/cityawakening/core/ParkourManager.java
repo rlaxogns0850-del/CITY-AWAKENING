@@ -18,7 +18,7 @@ import java.io.IOException;
 import java.util.*;
 
 public final class ParkourManager implements Listener {
-    public enum PadKind { START, CHECKPOINT, NORMAL, FINISH }
+    public enum PadKind { START, CHECKPOINT, NORMAL, DROP, FINISH }
     public record Pad(int x,int y,int z,Material core,PadKind kind,int radius) {}
     private static final List<Pad> COURSE=List.of(
         new Pad(55,100,-8,Material.EMERALD_BLOCK,PadKind.START,1),
@@ -29,14 +29,14 @@ public final class ParkourManager implements Listener {
         new Pad(70,103,-2,Material.CYAN_CONCRETE,PadKind.NORMAL,0),
         new Pad(72,103,1,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
         new Pad(74,104,4,Material.SEA_LANTERN,PadKind.NORMAL,0),
-        new Pad(75,104,7,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
+        new Pad(75,104,7,Material.ORANGE_CONCRETE,PadKind.DROP,0),
         new Pad(74,104,10,Material.GOLD_BLOCK,PadKind.CHECKPOINT,1),
         new Pad(72,105,13,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
         new Pad(70,105,16,Material.SEA_LANTERN,PadKind.NORMAL,0),
         new Pad(68,106,19,Material.CYAN_CONCRETE,PadKind.NORMAL,0),
         new Pad(66,106,22,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
         new Pad(64,107,24,Material.SEA_LANTERN,PadKind.NORMAL,0),
-        new Pad(62,107,26,Material.CYAN_CONCRETE,PadKind.NORMAL,0),
+        new Pad(62,107,26,Material.CRACKED_STONE_BRICKS,PadKind.DROP,0),
         new Pad(60,108,28,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,0),
         new Pad(58,109,30,Material.DIAMOND_BLOCK,PadKind.FINISH,1)
     );
@@ -46,6 +46,7 @@ public final class ParkourManager implements Listener {
     private final File recordFile;
     private final Map<UUID,Run> runs=new HashMap<>();
     private final Map<UUID,ParkourRecord> records=new HashMap<>();
+    private final Map<Location,Material> collapsingPads=new HashMap<>();
     private BukkitTask boardTask;
 
     public ParkourManager(CityAwakeningPlugin plugin,LobbyManager lobby,TitleManager titles) {
@@ -54,6 +55,7 @@ public final class ParkourManager implements Listener {
         this.titles=titles;
         this.recordFile=new File(plugin.getDataFolder(),"parkour-records.yml");
         loadRecords();
+        restoreDropPads();
         refreshBoard();
         boardTask=Bukkit.getScheduler().runTaskTimer(plugin,this::refreshBoard,20L,20L);
     }
@@ -109,6 +111,10 @@ public final class ParkourManager implements Listener {
             run.checkpointIndex=padIndex;
             player.sendTitle(ChatColor.GOLD+"체크포인트 저장",ChatColor.GRAY+"이제 여기서 다시 시작합니다.",5,35,10);
             player.playSound(to,Sound.BLOCK_BEACON_ACTIVATE,0.6f,1.6f);
+        } else if(pad.kind()==PadKind.DROP) {
+            triggerDropPlatform(pad);
+            player.sendTitle(ChatColor.RED+"붕괴 발판!",ChatColor.GRAY+"다음 발판으로 바로 이동하세요.",0,25,5);
+            player.playSound(to,Sound.BLOCK_STONE_BREAK,0.7f,1.2f);
         } else if(pad.kind()==PadKind.FINISH&&run.nextPadIndex==COURSE.size()) {
             complete(player,run);
         }
@@ -136,6 +142,30 @@ public final class ParkourManager implements Listener {
         player.sendMessage(newTitle?ChatColor.LIGHT_PURPLE+"이스터에그 발견! 비밀 칭호 [구름을 가른 자]를 획득했습니다."
             :ChatColor.GRAY+"이미 획득한 비밀 칭호입니다.");
         refreshBoard();
+    }
+
+
+    private void restoreDropPads() {
+        World world=lobby.getWorld();
+        if(world==null) return;
+        for(Pad pad:COURSE) if(pad.kind()==PadKind.DROP)
+            world.getBlockAt(pad.x(),pad.y(),pad.z()).setType(pad.core(),false);
+    }
+
+    private void triggerDropPlatform(Pad pad) {
+        World world=lobby.getWorld();
+        Location key=new Location(world,pad.x(),pad.y(),pad.z());
+        Material material=pad.core();
+        collapsingPads.put(key,material);
+        Bukkit.getScheduler().runTaskLater(plugin,()->{
+            Block block=world.getBlockAt(key);
+            if(block.getType()==material) block.setType(Material.AIR,false);
+        },8L);
+        Bukkit.getScheduler().runTaskLater(plugin,()->{
+            Block block=world.getBlockAt(key);
+            if(block.getType()==Material.AIR) block.setType(material,false);
+            collapsingPads.remove(key);
+        },60L);
     }
 
     private int padIndexAt(int x,int y,int z) {
@@ -220,6 +250,10 @@ public final class ParkourManager implements Listener {
     public void shutdown() {
         if(boardTask!=null) boardTask.cancel();
         boardTask=null;
+        for(var entry:collapsingPads.entrySet())
+            entry.getKey().getBlock().setType(entry.getValue(),false);
+        collapsingPads.clear();
+        restoreDropPads();
         for(UUID id:new ArrayList<>(runs.keySet())) runs.remove(id);
     }
 
