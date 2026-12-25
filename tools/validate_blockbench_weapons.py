@@ -20,6 +20,44 @@ def png_size(data):
     return struct.unpack(">II", data[16:24])
 
 
+
+def validate_armor_resources():
+    armor_root = RP / "assets/minecraft/textures/models/armor"
+    for material in ("iron", "chainmail", "gold"):
+        for layer in (1, 2):
+            path = armor_root / f"{material}_layer_{layer}.png"
+            assert path.is_file(), f"Missing worn armor texture: {path}"
+            assert png_size(path.read_bytes()) == (64, 32), path
+    for layer in (1, 2):
+        for suffix in ("", "_overlay"):
+            path = armor_root / f"leather_layer_{layer}{suffix}.png"
+            assert path.is_file(), f"Missing leather armor layer: {path}"
+            assert png_size(path.read_bytes()) == (64, 32), path
+
+    roles = [
+        ("guardian", "iron", 0), ("assault", "chainmail", 1),
+        ("recon", "leather", 2), ("medic", "golden", 3),
+    ]
+    pieces = ("helmet", "chestplate", "leggings", "boots")
+    item_root = OUT / "textures" / "item" / "armor"
+    for role, material, role_index in roles:
+        for piece_index, piece in enumerate(pieces):
+            name = f"armor_{role}_{piece}"
+            icon = item_root / f"{name}.png"
+            assert icon.is_file() and png_size(icon.read_bytes()) == (32, 32), icon
+            model = json.loads((RP / "assets/cityawakening/models/item" / f"{name}.json").read_text(encoding="utf-8"))
+            assert model["textures"]["layer0"] == f"cityawakening:item/armor/{name}"
+            base_item = f"{material}_{piece}"
+            cmd = 601 + role_index * 4 + piece_index
+            vanilla = json.loads((RP / "assets/minecraft/models/item" / f"{base_item}.json").read_text(encoding="utf-8"))
+            assert any(
+                override["predicate"].get("custom_model_data") == cmd
+                and override["model"] == f"cityawakening:item/{name}"
+                for override in vanilla["overrides"]
+            ), f"Missing armor model mapping: {base_item}/{cmd}"
+    print("Validated 4 worn armor material sets, leather overlays, and 16 class armor inventory models.")
+
+
 def main():
     ability_source = (ROOT / "src/main/java/kr/cityawakening/core/AbilityManager.java").read_text(encoding="utf-8")
     ability_rows = re.findall(r'\{"([^"]+)","([^"]+)","([^"]+)"\s*,', ability_source)
@@ -158,6 +196,7 @@ def main():
         assert override["predicate"].get("custom_model_data") == index
         assert override["model"] == f"cityawakening:item/weapon_{index:02d}"
     assert (SOURCE_DIR / "README.md").is_file()
+    validate_armor_resources()
     print(
         f"Validated 50 named mythic weapons, {total_elements} independent cuboids, "
         f"{total_rotations} rotated details, 50 unique geometries and 50 embedded Blockbench projects."
