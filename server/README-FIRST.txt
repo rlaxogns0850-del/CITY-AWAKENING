@@ -18,7 +18,7 @@ CITY: AWAKENING — SERVER PACK v0.11.0
 
 포함된 구성
 - Paper 1.21.1
-- CITY-AWAKENING 플러그인 0.10.1
+- CITY-AWAKENING 플러그인 0.11.0
 - 경기 능력 사용 통계: plugins/CityAwakening/ability-usage.yml (60초마다 저장)
 - WorldEdit 7.3.8 / WorldGuard 7.0.12
 - 448 x 448 도시 월드 city_build (38개 독립 부지, 18~21블록 폭의 건물 매스, 18종 건축 프로필, 소형 실내와 진입 정원)
@@ -63,8 +63,8 @@ CITY: AWAKENING — SERVER PACK v0.11.0
 - 실제 Minecraft 클라이언트에서의 렌더링은 아래의 CI 검증과 별개이며, 사용 중인 화면에서 최종 확인이 필요합니다.
 
 리소스팩 수동 설치
-- 아직 v0.10.1 GitHub Release가 공개되지 않았으므로 서버는 공개되지 않은 URL을 필수로 요청하지 않습니다.
-- 각 플레이어는 서버 폴더의 `CITY-AWAKENING-ResourcePack-v0.10.1.zip`을 `%appdata%\.minecraft\resourcepacks`에 복사한 뒤 Minecraft 설정 → 리소스 팩에서 활성화해야 합니다.
+- 아직 v0.11.0 GitHub Release가 공개되지 않았으므로 서버는 공개되지 않은 URL을 필수로 요청하지 않습니다.
+- 각 플레이어는 서버 폴더의 `CITY-AWAKENING-ResourcePack-v0.11.0.zip`을 `%appdata%\.minecraft\resourcepacks`에 복사한 뒤 Minecraft 설정 → 리소스 팩에서 활성화해야 합니다.
 - 서버에는 `resourcepacks/CITY-AWAKENING-ResourcePack.zip`도 포함됩니다. 리소스팩을 설치하지 않아도 서버 접속은 가능하지만 무기 외형과 HUD 글리프가 보이지 않습니다.
 - 무기 50종마다 액티브/궁극기 설명이 아이템 설명창에 표시됩니다.
 
@@ -112,7 +112,7 @@ CITY: AWAKENING — SERVER PACK v0.11.0
 - 건물마다 창문 간격/폭, 외벽 포인트 색상, 수직 핀, 층간 띠가 다릅니다.
 - 주거동에는 발코니와 옥상 물탱크 구조, 상업시설에는 간판 패널과 캐노피, 의료시설에는 붉은 십자 표식과 옥상 H 표식, 주차장에는 노란 주차 라인, 보안시설에는 옥상 감시탑, 연구시설에는 구리 배관과 설비를 배치했습니다.
 - 새 생성 마커: CITY: AWAKENING city map v0.8.0 - 384x384 architectural-diversity
-- 새 도시가 포함된 v0.10.1 서버 패키지를 사용하려면 기존 서버를 종료하고 기존 city_build 폴더를 백업한 뒤 새 패키지의 city_build 폴더로 통째로 교체하세요. 기존 맵에 플러그인 JAR만 덮으면 건물 모양은 바뀌지 않습니다.
+- v0.11.0 전체 서버 패키지로 업데이트할 때는 기존 서버를 종료하고 city_build와 city_lobby를 먼저 백업하세요. 새 city_build로 도시를 교체하고, city_lobby가 아직 없다면 새 패키지의 city_lobby 폴더도 복사하세요. 기존 맵에 플러그인 JAR만 덮으면 도시 건축은 바뀌지 않습니다.
 
 게임 명령어
 일반 플레이어:
