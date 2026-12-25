@@ -64,7 +64,6 @@ public final class SupplyDropManager {
             inventory.addItem(new ItemStack(Material.ENDER_PEARL, 3));
             inventory.addItem(plugin.getCombatSupplyManager().createLootSupply("medkit", 2));
             inventory.addItem(plugin.getCombatSupplyManager().createLootSupply("injector", 2));
-            inventory.addItem(new ItemStack(Material.DIAMOND, 2));
         }
         Location location = target.getLocation();
         activeDrops.add(location);
