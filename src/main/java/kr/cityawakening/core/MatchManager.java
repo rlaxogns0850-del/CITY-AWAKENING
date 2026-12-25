@@ -123,6 +123,7 @@ public final class MatchManager {
         Collections.shuffle(players);
         redKills = 0;
         blueKills = 0;
+        plugin.getProgressionManager().resetAll();
         participants.clear();
         eliminated.clear();
         for (Player player : players) participants.add(player.getUniqueId());
@@ -284,6 +285,7 @@ public final class MatchManager {
         eliminated.clear();
         teamManager.clearAssignments();
         plugin.getAbilityManager().clearAll();
+        plugin.getProgressionManager().resetAll();
         plugin.getPlayerClassManager().clearAll();
         state = MatchState.LOBBY;
     }
@@ -460,6 +462,11 @@ public final class MatchManager {
         UUID reportedKiller = killer != null && participants.contains(killer.getUniqueId())
             ? killer.getUniqueId() : null;
         UUID creditedKiller = plugin.getMatchStatsManager().recordElimination(reportedKiller, id);
+        if (creditedKiller != null && !creditedKiller.equals(id)) {
+            Player creditedPlayer = Bukkit.getPlayer(creditedKiller);
+            if (creditedPlayer != null && creditedPlayer.isOnline())
+                plugin.getProgressionManager().addScore(creditedPlayer, 1, "pvp:" + id);
+        }
         if (creditedKiller != null && !creditedKiller.equals(id) && mode == GameModeType.TEAM) {
             MatchTeam killerTeam = teamManager.getTeam(creditedKiller);
             if (killerTeam == MatchTeam.RED && eliminatedTeam != MatchTeam.RED) redKills++;
