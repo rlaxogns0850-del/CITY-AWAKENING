@@ -27,7 +27,7 @@ CITY: AWAKENING — SERVER PACK v0.13.2
 
 리소스팩 적용
 - 서버 ZIP 루트의 CITY-AWAKENING-ResourcePack-v0.13.2.zip 또는 resourcepacks/CITY-AWAKENING-ResourcePack.zip을 포함합니다.
-- PR/검수용 서버 ZIP은 공개 Release가 만들어지기 전이므로 server.properties의 자동 다운로드가 비활성화되어 있습니다. 이 패키지로 테스트할 때는 리소스팩 ZIP을 %appdata%\.minecraft\resourcepacks 에 복사하고 Minecraft 설정 → 리소스 팩에서 활성화하세요.
+- PR/검수용 서버 ZIP은 공개 GitHub 프리릴리스의 리소스팩 URL과 SHA-1을 server.properties에 설정합니다. 접속하면 서버가 리소스팩을 자동 전송하고 수락 여부를 묻습니다. 수락하면 자동 적용되며, 거절해도 서버 접속은 가능합니다.
 - main 브랜치의 공식 배포본도 정식 Release URL과 SHA-1을 사용해 같은 방식으로 자동 전송합니다.
 
 로비에서 콘텐츠 선택 및 경기 설정
