@@ -325,11 +325,15 @@ public final class MatchManager {
         World arena = Bukkit.getWorld(plugin.getConfig().getString("match.arena-world", "city_build"));
         double borderSize = arena == null ? 0.0 : arena.getWorldBorder().getSize();
         double startSize = Math.max(1.0, plugin.getConfig().getDouble("match.arena.border-start-size", 448.0));
-        matchBossBar.setProgress(Math.max(0.0, Math.min(1.0, borderSize / startSize)));
+        PveExpeditionManager expedition = plugin.getPveExpeditionManager();
+        double progress = mode == GameModeType.PVE
+            ? expedition.wave() / 6.0 : borderSize / startSize;
+        matchBossBar.setProgress(Math.max(0.0, Math.min(1.0, progress)));
         String title;
         if (mode == GameModeType.PVE) {
-            title = ChatColor.GOLD + "원정 WAVE " + plugin.getPveExpeditionManager().wave()
-                + ChatColor.WHITE + " | 각성 점수를 쌓아 최종 보스를 처치하세요";
+            String stage = expedition.isFinalBossStage() ? "최종 보스" : "남은 적 " + expedition.remainingEnemies() + "마리";
+            title = ChatColor.GOLD + "원정 WAVE " + expedition.wave() + "/6"
+                + ChatColor.WHITE + " | " + stage;
         } else if (mode == GameModeType.TEAM) {
             long red = participants.stream().filter(id -> teamManager.getTeam(id) == MatchTeam.RED).count();
             long blue = participants.stream().filter(id -> teamManager.getTeam(id) == MatchTeam.BLUE).count();
@@ -409,7 +413,12 @@ public final class MatchManager {
                     + ChatColor.WHITE + expedition.remainingEnemies());
             } else lines.add(ChatColor.GOLD + "탈락: " + ChatColor.WHITE + eliminated.size());
         }
-        lines.add(ChatColor.YELLOW + "자기장: " + ChatColor.WHITE + Math.round(borderSize) + "m");
+        if (mode == GameModeType.PVE) {
+            PveExpeditionManager expedition = plugin.getPveExpeditionManager();
+            lines.add(ChatColor.AQUA + "원정대: " + ChatColor.WHITE + participants.size() + "/" + expedition.partySize());
+        } else {
+            lines.add(ChatColor.YELLOW + "자기장: " + ChatColor.WHITE + Math.round(borderSize) + "m");
+        }
         String abilityName = plugin.getAbilityManager().selectedAbilityName(id);
         lines.add(ChatColor.LIGHT_PURPLE + "능력: " + ChatColor.WHITE + abilityName);
         long active = plugin.getAbilityManager().activeCooldownRemainingSeconds(id);
