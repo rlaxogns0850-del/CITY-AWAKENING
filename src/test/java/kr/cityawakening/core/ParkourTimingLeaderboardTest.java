@@ -32,7 +32,8 @@ class ParkourTimingLeaderboardTest {
         assertTrue(parkour.contains("PadKind.DROP"));
         assertTrue(parkour.contains("runTaskLater(plugin"));
         assertTrue(source.contains("lobby hub v0.13.4 readable-board"));
-        assertTrue(source.contains("Landscape-format high-contrast board"));\n        assertTrue(source.contains("for(int y=111;y>=102;y--)"),"Board must provide ten text rows.");
+        assertTrue(source.contains("Landscape-format high-contrast board"));
+        assertTrue(source.contains("for(int y=111;y>=102;y--)"),"Board must provide ten text rows.");
     }
     @Test void everyParkourLandingPadIsBroadAndReachableWithoutExtremeGaps() throws IOException {
         String source=Files.readString(Path.of("src/main/java/kr/cityawakening/core/ParkourManager.java"));
