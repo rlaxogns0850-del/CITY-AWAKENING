@@ -1,7 +1,7 @@
 name: Build CITY AWAKENING v0.13.4 release candidate
 on:
   push:
-  workflow_dispatch:
+    branches: ['release/**']
 permissions:
   contents: write
 concurrency:
@@ -9,7 +9,6 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
-    if: ${{ github.ref == 'refs/heads/release/city-awakening-v0.13.4-final' }}
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
