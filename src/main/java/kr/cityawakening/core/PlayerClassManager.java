@@ -247,10 +247,10 @@ public final class PlayerClassManager implements Listener {
             case RECON -> 0.0;
             case MEDIC -> 0.125;
         };
-        meta.addAttributeModifier(Attribute.ARMOR, new AttributeModifier(
+        meta.addAttributeModifier(Attribute.GENERIC_ARMOR, new AttributeModifier(
             new NamespacedKey(plugin, "armor_" + role.name().toLowerCase() + "_" + partName),
             armorBonus, AttributeModifier.Operation.ADD_NUMBER, EquipmentSlotGroup.ARMOR));
-        if (toughnessBonus > 0.0) meta.addAttributeModifier(Attribute.ARMOR_TOUGHNESS, new AttributeModifier(
+        if (toughnessBonus > 0.0) meta.addAttributeModifier(Attribute.GENERIC_ARMOR_TOUGHNESS, new AttributeModifier(
             new NamespacedKey(plugin, "toughness_" + role.name().toLowerCase() + "_" + partName),
             toughnessBonus, AttributeModifier.Operation.ADD_NUMBER, EquipmentSlotGroup.ARMOR));
         meta.setDisplayName(ChatColor.GOLD + role.displayName + " " + partName);
