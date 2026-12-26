@@ -543,22 +543,21 @@ def armor_item_icon(role, piece):
 
 
 def write_armor_resources():
-    """Write class armor item models plus the worn armor layer textures Minecraft actually renders."""
-    # Do not replace vanilla worn-armor layer textures with hand-drawn atlas
-    # rectangles. Armor layer UVs are model-specific; incorrect UV layouts
-    # stretch unrelated regions across the player mesh. Keep vanilla layer
-    # textures until proper UV-authored armor layers are supplied.
+    """Generate role-colored leather armor icons and all 16 CustomModelData routes.
 
+    In 1.21.1 CustomModelData changes the inventory item model, not the worn
+    armor texture. Dyed leather provides a supported per-item worn tint without
+    globally replacing vanilla iron, chainmail, or gold armor layers.
+    """
     vanilla_models = RP / "assets" / "minecraft" / "models" / "item"
     item_textures = OUT / "textures" / "item" / "armor"
     item_textures.mkdir(parents=True, exist_ok=True)
     vanilla_models.mkdir(parents=True, exist_ok=True)
-    roles = [
-        ("guardian", "iron", 0), ("assault", "chainmail", 1),
-        ("recon", "leather", 2), ("medic", "golden", 3),
-    ]
+    roles = ("guardian", "assault", "recon", "medic")
     pieces = ("helmet", "chestplate", "leggings", "boots")
-    for role, material, role_index in roles:
+    overrides_by_piece = {piece: [] for piece in pieces}
+
+    for role_index, role in enumerate(roles):
         for piece_index, piece in enumerate(pieces):
             name = f"armor_{role}_{piece}"
             texture = armor_item_icon(role, piece)
@@ -568,18 +567,36 @@ def write_armor_resources():
                 "parent": "minecraft:item/generated",
                 "textures": {"layer0": f"cityawakening:item/armor/{name}"}
             }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-            base_item = f"{material}_{piece}"
             cmd = 601 + role_index * 4 + piece_index
-            vanilla_model = vanilla_models / f"{base_item}.json"
-            vanilla_model.write_text(json.dumps({
+            overrides_by_piece[piece].append({
+                "predicate": {"custom_model_data": cmd},
+                "model": f"cityawakening:item/{name}"
+            })
+
+    # Remove the old role-material overrides. They changed vanilla iron,
+    # chainmail and gold item models globally even though the worn armor was
+    # not actually custom.
+    for material in ("iron", "chainmail", "golden"):
+        for piece in pieces:
+            (vanilla_models / f"{material}_{piece}.json").unlink(missing_ok=True)
+
+    # Aggregate before writing: the previous loop wrote the same vanilla
+    # leather item model repeatedly, leaving only the final role's CMD route.
+    for piece, overrides in overrides_by_piece.items():
+        base_item = f"leather_{piece}"
+        (vanilla_models / f"{base_item}.json").write_text(
+            json.dumps({
                 "parent": "minecraft:item/generated",
-                "textures": {"layer0": f"minecraft:item/{base_item}"},
-                "overrides": [{
-                    "predicate": {"custom_model_data": cmd},
-                    "model": f"cityawakening:item/{name}"
-                }]
-            }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print("Generated four CITY class armor sets, 16 custom inventory models, and worn armor textures.")
+                "textures": {
+                    "layer0": f"minecraft:item/{base_item}",
+                    "layer1": f"minecraft:item/{base_item}_overlay"
+                },
+                "overrides": overrides
+            }, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8"
+        )
+    print("Generated 16 class armor inventory models and all 16 leather CMD routes; worn armor uses vanilla leather UVs with per-role dye colors.")
+
 
 def write_hud_font_resources():
     """Write four original 16px glyphs for the in-game ability ActionBar."""
