@@ -36,7 +36,7 @@ def validate_armor_resources():
 
     # All four roles share leather material; each vanilla item model must retain
     # four independent CMD overrides, rather than the last role overwriting all.
-    for piece in pieces:
+    for piece_index, piece in enumerate(pieces):
         base_item = f"leather_{piece}"
         vanilla = json.loads((RP / "assets/minecraft/models/item" / f"{base_item}.json").read_text(encoding="utf-8"))
         actual = {
