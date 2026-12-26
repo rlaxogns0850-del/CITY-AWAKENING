@@ -486,52 +486,6 @@ def write_medical_supply_resources():
 
 
 
-def armor_layer_texture(material, layer, overlay=False):
-    """Create 64x32 vanilla armor UV textures for the four CITY class materials."""
-    c = Canvas(64, 32)
-    palettes = {
-        "iron": ((62, 88, 112), (25, 39, 57), (155, 204, 225), (245, 194, 82)),
-        "chainmail": ((63, 67, 76), (24, 28, 36), (147, 158, 173), (235, 105, 66)),
-        "leather": ((220, 220, 220), (132, 132, 132), (255, 255, 255), (180, 180, 180)),
-        "gold": ((194, 151, 48), (92, 62, 22), (255, 222, 119), (245, 245, 224)),
-    }
-    base, dark, light, accent = palettes[material]
-    regions = [
-        (0, 0, 15, 15), (16, 0, 39, 15), (40, 0, 55, 15),
-        (0, 16, 15, 31), (16, 16, 31, 31), (32, 16, 47, 31), (48, 16, 63, 31),
-    ]
-    for index, (x0, y0, x1, y1) in enumerate(regions):
-        if overlay:
-            # Leather overlays stay transparent except for tactical panels and trim.
-            c.rect(x0 + 2, y0 + 2, x1 - 2, y0 + 3, rgba(dark))
-            c.rect(x0 + 2, y1 - 3, x1 - 2, y1 - 2, rgba(dark))
-            c.line(x0 + 2, y0 + 4, x0 + 2, y1 - 4, rgba(accent), 1)
-            c.line(x1 - 2, y0 + 4, x1 - 2, y1 - 4, rgba(accent), 1)
-            if index in (1, 4, 5):
-                c.rect((x0 + x1) // 2 - 1, y0 + 5, (x0 + x1) // 2 + 1, y1 - 5, rgba(dark))
-            continue
-        local = shade(base, 8 if (index + layer) % 2 == 0 else -7)
-        c.rect(x0, y0, x1, y1, rgba(local))
-        c.rect(x0, y0, x1, y0, rgba(light))
-        c.rect(x0, y1, x1, y1, rgba(dark))
-        c.line(x0, y0, x0, y1, rgba(dark), 1)
-        c.line(x1, y0, x1, y1, rgba(dark), 1)
-        c.rect(x0 + 3, y0 + 3, x1 - 3, y1 - 3, rgba(shade(base, 16)))
-        if index in (1, 4, 5):
-            c.rect((x0 + x1) // 2 - 1, y0 + 2, (x0 + x1) // 2 + 1, y1 - 2, rgba(accent))
-        if material == "chainmail":
-            for yy in range(y0 + 4, y1 - 2, 4):
-                for xx in range(x0 + 3 + ((yy // 4) % 2) * 2, x1 - 2, 4):
-                    c.put(xx, yy, rgba(light))
-        elif material == "iron":
-            c.line(x0 + 3, y0 + 4, x1 - 3, y0 + 4, rgba(light), 1)
-            c.line(x0 + 3, y1 - 4, x1 - 3, y1 - 4, rgba(dark), 1)
-        elif material == "gold":
-            c.line(x0 + 3, y0 + 5, x1 - 3, y0 + 5, rgba(accent), 1)
-            c.line(x0 + 3, y1 - 5, x1 - 3, y1 - 5, rgba(accent), 1)
-    return c
-
-
 def armor_item_icon(role, piece):
     """Draw a compact, individually recognizable class armor inventory icon."""
     c = Canvas(32, 32)
