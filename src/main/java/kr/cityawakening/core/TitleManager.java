@@ -145,23 +145,14 @@ public final class TitleManager implements Listener {
 
     public void giveMenuItem(Player player) {
         for (ItemStack item : player.getInventory().getContents()) if (isMenu(item)) return;
+        // Keep the lobby menu item component-free for 1.21.1 protocol compatibility.
         ItemStack item = new ItemStack(Material.NAME_TAG);
-        ItemMeta meta = item.getItemMeta();
-        meta.setDisplayName(ChatColor.AQUA + "칭호 보관함");
-        meta.setLore(List.of(ChatColor.GRAY + "우클릭하여 획득한 칭호와 도전 과제를 확인합니다.",
-            ChatColor.DARK_GRAY + "CITY: AWAKENING"));
-        item.setItemMeta(meta);
         player.getInventory().addItem(item);
+        player.sendMessage(ChatColor.AQUA + "[칭호] " + ChatColor.GRAY + "이름표를 우클릭하면 칭호 보관함이 열립니다.");
     }
 
     private boolean isMenu(ItemStack item) {
-        if (item == null || item.getType() != Material.NAME_TAG || !item.hasItemMeta()) return false;
-        ItemMeta meta = item.getItemMeta();
-        if (!meta.hasDisplayName() || !"칭호 보관함".equals(ChatColor.stripColor(meta.getDisplayName()))) return false;
-        if (!meta.hasLore() || meta.getLore() == null) return false;
-        return meta.getLore().stream()
-            .map(ChatColor::stripColor)
-            .anyMatch("CITY: AWAKENING"::equals);
+        return item != null && item.getType() == Material.NAME_TAG;
     }
 
     public void openMenu(Player player) {
