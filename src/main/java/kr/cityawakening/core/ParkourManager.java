@@ -118,6 +118,9 @@ public final class ParkourManager implements Listener {
             run.checkpointIndex=padIndex;
             player.sendTitle(ChatColor.GOLD+"체크포인트 저장",ChatColor.GRAY+"이제 여기서 다시 시작합니다.",5,35,10);
             player.playSound(to,Sound.BLOCK_BEACON_ACTIVATE,0.6f,1.6f);
+        } else if(pad.kind()==PadKind.MOVING) {
+            player.sendTitle(ChatColor.LIGHT_PURPLE+"이동 발판!",ChatColor.GRAY+"발판의 움직임에 맞춰 다음 발판으로 점프하세요.",3,30,8);
+            player.playSound(to,Sound.BLOCK_AMETHYST_BLOCK_CHIME,0.7f,1.4f);
         } else if(pad.kind()==PadKind.DROP) {
             triggerDropPlatform(pad);
             player.sendTitle(ChatColor.RED+"붕괴 발판!",ChatColor.GRAY+"다음 발판으로 바로 이동하세요.",0,25,5);
@@ -204,6 +207,7 @@ public final class ParkourManager implements Listener {
             nextBlock=world.getBlockAt(53,102,nextZ);
         }
         nextBlock.setType(Material.AMETHYST_BLOCK,false);
+        world.spawnParticle(Particle.END_ROD,new Location(world,53.5,103.15,nextZ+0.5),4,0.12,0.08,0.12,0.01);
         int delta=nextZ-movingPlatformZ;
         for(Player player:world.getPlayers()) {
             Location feet=player.getLocation();
