@@ -24,18 +24,22 @@ class ParkourTimingLeaderboardTest {
         assertTrue(source.contains("추락했습니다. 체크포인트에서 다시 시작합니다. 기록 측정은 계속됩니다."));
     }
 
-    @Test void lobbyContainsPhysicalTopFiveBoardAndClearBeginnerFriendlyCourse() throws IOException {
+    @Test void lobbyContainsTextOnlyTopFiveBoardAndClearBeginnerFriendlyCourse() throws IOException {
         String source=Files.readString(Path.of("src/main/java/kr/cityawakening/core/LobbyManager.java"));
         String parkour=Files.readString(Path.of("src/main/java/kr/cityawakening/core/ParkourManager.java"));
         assertTrue(source.contains("updateParkourBoard(List<String> lines)"));
         assertTrue(source.contains("city_parkour_record_board"));
         assertTrue(parkour.contains("PadKind.DROP"));
         assertTrue(parkour.contains("runTaskLater(plugin"));
-        assertTrue(source.contains("lobby hub v0.13.6 parkour-landmarks-safe-clearance"));
-        assertTrue(source.contains("Landscape-format high-contrast board"));
+        assertTrue(source.contains("lobby hub v0.13.7 text-only-leaderboard"));
+        String board = source.substring(source.indexOf("private void buildParkourBoard()"), source.indexOf("public void updateParkourBoard(List<String> lines)"));
+        assertTrue(board.contains("ArmorStand line="));
+        assertFalse(board.contains("Material.QUARTZ_BLOCK"), "Leaderboard must not build a physical frame.");
+        assertFalse(board.contains("Material.BLACK_CONCRETE"), "Leaderboard must not build a backing wall.");
+        assertFalse(board.contains("set(x"), "Leaderboard must contain text only, not placed blocks.");
         assertTrue(source.contains("new Location(world,49.5,106.0,-15.35)"),"Leaderboard must not overlap the parkour launch deck.");
         assertTrue(source.contains("p.z()-2.5"),"The parkour teleport must land on the approach deck, not inside the leaderboard.");
-        assertTrue(source.contains("set(x,y,-16,frame?Material.QUARTZ_BLOCK:Material.BLACK_CONCRETE)"),"Leaderboard face must be moved behind the launch deck.");
+
         assertTrue(source.contains("for(int y=111;y>=102;y--)"),"Board must provide ten text rows.");
     }
     @Test void vortexLandmarkStaysAboveTheJumpClearanceEnvelope() throws IOException {
