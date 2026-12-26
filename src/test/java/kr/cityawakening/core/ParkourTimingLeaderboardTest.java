@@ -56,19 +56,22 @@ class ParkourTimingLeaderboardTest {
             Integer.parseInt(matcher.group(1)), Integer.parseInt(matcher.group(2)),
             Integer.parseInt(matcher.group(3)), Integer.parseInt(matcher.group(5))
         });
-        assertEquals(18,pads.size(),"The full route must have 18 ordered landing platforms.");
-        for(int[] pad:pads) assertEquals(1,pad[3],"Every platform must be 3x3 for reliable landings.");
+        assertEquals(19,pads.size(),"The full route must have 19 ordered landing platforms.");
+        for(int i=0;i<pads.size();i++) assertEquals(i==12?0:1,pads.get(i)[3],"Only the moving platform is a one-block precision landing.");
         for(int i=1;i<pads.size();i++) {
             int dx=Math.abs(pads.get(i)[0]-pads.get(i-1)[0]);
             int dz=Math.abs(pads.get(i)[2]-pads.get(i-1)[2]);
             int dy=Math.abs(pads.get(i)[1]-pads.get(i-1)[1]);
-            assertTrue(dx+dz==4 && (dx==0 || dz==0),"Each jump must be a straight four-block jump with a one-block gap at pad "+i);
+            assertTrue((i==12?dx+dz==2:dx+dz==4) && (dx==0 || dz==0),"Jump spacing must match the moving platform segment at pad "+i);
             assertTrue(dy<=1,"Vertical rise/drop exceeds one block at pad "+i);
         }
         int courseStart=source.indexOf("private static final List<Pad> COURSE=List.of(");
         int courseEnd=source.indexOf(");",courseStart);
         assertTrue(courseStart>=0 && courseEnd>courseStart);
         assertFalse(source.substring(courseStart,courseEnd).contains("PadKind.DROP"),"No disappearing platforms in the beginner route.");
+        assertTrue(source.contains("PadKind.MOVING"));
+        assertTrue(source.contains("movingPlatformTask=Bukkit.getScheduler().runTaskTimer(plugin,this::movePlatform,20L,20L)"));
+        assertTrue(source.contains("player.teleport(feet.clone().add(0,0,delta))"),"Players standing on the moving platform must be carried.");
     }
 
 }
