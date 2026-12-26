@@ -37,22 +37,22 @@ public final class PlayerClassManager implements Listener {
         GUARDIAN(
             "수호자", Material.IRON_CHESTPLATE, Material.IRON_HELMET,
             Material.IRON_CHESTPLATE, Material.IRON_LEGGINGS, Material.IRON_BOOTS,
-            null, "철 갑옷으로 높은 방어력을 확보합니다.",
+            null, "총 방어력 19 · 방어 강도 2.0의 중장갑입니다.",
             "정면 교전에 강한 방어형 직업입니다.", 0, 0),
         ASSAULT(
             "돌격병", Material.CHAINMAIL_CHESTPLATE, Material.CHAINMAIL_HELMET,
             Material.CHAINMAIL_CHESTPLATE, Material.CHAINMAIL_LEGGINGS, Material.CHAINMAIL_BOOTS,
-            null, "사슬 갑옷과 이동 속도 I을 얻습니다.",
+            null, "총 방어력 14 · 방어 강도 1.0과 이동 속도 I을 얻습니다.",
             "교전 거리를 빠르게 좁히는 공격형 직업입니다.", 0, 0),
         RECON(
             "정찰병", Material.LEATHER_CHESTPLATE, Material.LEATHER_HELMET,
             Material.LEATHER_CHESTPLATE, Material.LEATHER_LEGGINGS, Material.LEATHER_BOOTS,
-            Color.fromRGB(35, 190, 190), "청록 경량 갑옷과 이동 속도 II, 야간 투시를 얻습니다.",
+            Color.fromRGB(35, 190, 190), "총 방어력 12의 경량 갑옷과 이동 속도 II, 야간 투시를 얻습니다.",
             "먼저 이동해 주변을 살피는 기동형 직업입니다.", 0, 0),
         MEDIC(
             "의무병", Material.GOLDEN_CHESTPLATE, Material.GOLDEN_HELMET,
             Material.GOLDEN_CHESTPLATE, Material.GOLDEN_LEGGINGS, Material.GOLDEN_BOOTS,
-            null, "금 갑옷과 붕대 2개, 구급 키트 1개를 추가로 받습니다.",
+            null, "총 방어력 16 · 방어 강도 0.5와 붕대 2개, 구급 키트 1개를 추가로 받습니다.",
             "전투 중 회복 자원을 오래 유지하는 지원형 직업입니다.", 2, 1);
 
         final String displayName;
@@ -236,15 +236,16 @@ public final class PlayerClassManager implements Listener {
         meta.setCustomModelData(armorModelData(role, partName));
         meta.setUnbreakable(true);
         double armorBonus = switch (role) {
-            case GUARDIAN -> 0.50;
-            case ASSAULT -> 1.50;
-            case RECON -> 2.00;
+            case GUARDIAN -> 1.00;
+            case ASSAULT -> 0.50;
+            case RECON -> 1.25;
             case MEDIC -> 1.25;
         };
         double toughnessBonus = switch (role) {
             case GUARDIAN -> 0.50;
             case ASSAULT -> 0.25;
-            case RECON, MEDIC -> 0.0;
+            case RECON -> 0.0;
+            case MEDIC -> 0.125;
         };
         meta.addAttributeModifier(Attribute.ARMOR, new AttributeModifier(
             new NamespacedKey(plugin, "armor_" + role.name().toLowerCase() + "_" + partName),
