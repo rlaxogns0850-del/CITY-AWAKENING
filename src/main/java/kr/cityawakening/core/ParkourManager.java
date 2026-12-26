@@ -18,7 +18,7 @@ import java.io.IOException;
 import java.util.*;
 
 public final class ParkourManager implements Listener {
-    public enum PadKind { START, CHECKPOINT, NORMAL, MOVING, DROP, FINISH }
+    public enum PadKind { START, CHECKPOINT, NORMAL, MOVING, FINISH }
     public record Pad(int x,int y,int z,Material core,PadKind kind,int radius) {}
     private static final List<Pad> COURSE=List.of(
         // 3x3 landing pads separated by exactly one air block; all jumps are cardinal,
@@ -48,7 +48,6 @@ public final class ParkourManager implements Listener {
     private final File recordFile;
     private final Map<UUID,Run> runs=new HashMap<>();
     private final Map<UUID,ParkourRecord> records=new HashMap<>();
-    private final Map<Location,Material> collapsingPads=new HashMap<>();
     private BukkitTask boardTask;
     private BukkitTask movingPlatformTask;
     private int movingPlatformZ=-4;
@@ -60,7 +59,6 @@ public final class ParkourManager implements Listener {
         this.titles=titles;
         this.recordFile=new File(plugin.getDataFolder(),"parkour-records.yml");
         loadRecords();
-        restoreDropPads();
         refreshBoard();
         boardTask=Bukkit.getScheduler().runTaskTimer(plugin,this::refreshBoard,20L,20L);
         initializeMovingPlatform();
@@ -121,10 +119,6 @@ public final class ParkourManager implements Listener {
         } else if(pad.kind()==PadKind.MOVING) {
             player.sendTitle(ChatColor.LIGHT_PURPLE+"이동 발판!",ChatColor.GRAY+"발판의 움직임에 맞춰 다음 발판으로 점프하세요.",3,30,8);
             player.playSound(to,Sound.BLOCK_AMETHYST_BLOCK_CHIME,0.7f,1.4f);
-        } else if(pad.kind()==PadKind.DROP) {
-            triggerDropPlatform(pad);
-            player.sendTitle(ChatColor.RED+"붕괴 발판!",ChatColor.GRAY+"다음 발판으로 바로 이동하세요.",0,25,5);
-            player.playSound(to,Sound.BLOCK_STONE_BREAK,0.7f,1.2f);
         } else if(pad.kind()==PadKind.FINISH&&run.nextPadIndex==COURSE.size()) {
             complete(player,run);
         }
@@ -154,29 +148,6 @@ public final class ParkourManager implements Listener {
         refreshBoard();
     }
 
-
-    private void restoreDropPads() {
-        World world=lobby.getWorld();
-        if(world==null) return;
-        for(Pad pad:COURSE) if(pad.kind()==PadKind.DROP)
-            world.getBlockAt(pad.x(),pad.y(),pad.z()).setType(pad.core(),false);
-    }
-
-    private void triggerDropPlatform(Pad pad) {
-        World world=lobby.getWorld();
-        Location key=new Location(world,pad.x(),pad.y(),pad.z());
-        Material material=pad.core();
-        collapsingPads.put(key,material);
-        Bukkit.getScheduler().runTaskLater(plugin,()->{
-            Block block=world.getBlockAt(key);
-            if(block.getType()==material) block.setType(Material.AIR,false);
-        },8L);
-        Bukkit.getScheduler().runTaskLater(plugin,()->{
-            Block block=world.getBlockAt(key);
-            if(block.getType()==Material.AIR) block.setType(material,false);
-            collapsingPads.remove(key);
-        },60L);
-    }
 
     private void initializeMovingPlatform() {
         World world=lobby.getWorld();
