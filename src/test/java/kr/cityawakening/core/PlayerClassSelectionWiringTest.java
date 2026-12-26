@@ -30,6 +30,21 @@ class PlayerClassSelectionWiringTest {
     }
 
     @Test
+    void armorAttributeKeysUseOnlyAsciiIdentifiers() throws IOException {
+        String source = Files.readString(Path.of(
+            "src/main/java/kr/cityawakening/core/PlayerClassManager.java"));
+
+        assertTrue(source.contains("String pieceKey = armorPieceKey(partName)"));
+        assertTrue(source.contains("case \"투구\" -> \"helmet\""));
+        assertTrue(source.contains("case \"흉갑\" -> \"chestplate\""));
+        assertTrue(source.contains("case \"각반\" -> \"leggings\""));
+        assertTrue(source.contains("case \"장화\" -> \"boots\""));
+        assertTrue(source.contains("\"armor_\" + roleKey + \"_\" + pieceKey"));
+        assertTrue(source.contains("\"toughness_\" + roleKey + \"_\" + pieceKey"));
+        assertFalse(source.contains("\"armor_\" + role.name().toLowerCase() + \"_\" + partName"));
+    }
+
+    @Test
     void classSelectionHasAConfiguredTimeoutAndMedicReceivesExtraHealingSupplies() throws IOException {
         String source = Files.readString(Path.of(
             "src/main/java/kr/cityawakening/core/PlayerClassManager.java"));
