@@ -31,7 +31,7 @@ class ParkourTimingLeaderboardTest {
         assertTrue(source.contains("city_parkour_record_board"));
         assertTrue(parkour.contains("PadKind.DROP"));
         assertTrue(parkour.contains("runTaskLater(plugin"));
-        assertTrue(source.contains("lobby hub v0.13.5 readable-board-safe-offset"));
+        assertTrue(source.contains("lobby hub v0.13.6 parkour-landmarks-safe-clearance"));
         assertTrue(source.contains("Landscape-format high-contrast board"));
         assertTrue(source.contains("new Location(world,49.5,106.0,-15.35)"),"Leaderboard must not overlap the parkour launch deck.");
         assertTrue(source.contains("p.z()-2.5"),"The parkour teleport must land on the approach deck, not inside the leaderboard.");
