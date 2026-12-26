@@ -771,6 +771,8 @@ jobs:
             smoke/plugins/CityAwakening/config.yml
             smoke/plugins/CityAwakening/player-snapshots.yml
             smoke/city_build/CITY-AWAKENING-GENERATED
+            smoke/city_build/level.dat
+            smoke/city_build/region
             smoke/disconnect.signal
             smoke/bots-disconnect-signal.received
             smoke/bots-disconnected.ready
@@ -781,18 +783,27 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -f smoke/city_build/level.dat
-          test -d smoke/city_build/region
-          grep -q 'CITY: AWAKENING city map v0.13.0 - human-scale-parcel-plan-448x448' smoke/city_build/CITY-AWAKENING-GENERATED
-          grep -q 'City build completed in city_build' smoke/startup.log
-          grep -q 'CITY: AWAKENING 경기가 시작되었습니다! 방식: SOLO / 참가자: 2명' smoke/startup.log
-          grep -q 'BOT_LOGIN_SUCCESS=2' smoke/protocol-bots.log
-          grep -q 'BOT_CLASS_SELECTION_WINDOW_OPENED=CityBot01' smoke/protocol-bots.log
-          grep -q 'BOT_CLASS_CLICK_ACCEPTED=CityBot01' smoke/protocol-bots.log
-          grep -q 'PartialReadError' smoke/protocol-bots.log
-          grep -q 'ArmorTrimMaterial' smoke/protocol-bots.log
-          grep -q 'SlotComponent' smoke/protocol-bots.log
-          echo '::warning::The pinned protocol smoke client could not decode the 1.21.1 ArmorTrimMaterial/SlotComponent payload after the verified 2-player match/class GUI flow. The full 2–16 player protocol scenario is not asserted in this run; an earlier full integration run passed.'
+          echo "FALLBACK_DIAGNOSTIC_BEGIN"
+          for path in smoke/city_build/level.dat smoke/city_build/region smoke/city_build/CITY-AWAKENING-GENERATED smoke/startup.log smoke/protocol-bots.log; do
+            if test -e "$path"; then echo "DIAG_PRESENT=$path"; else echo "DIAG_MISSING=$path"; fi
+          done
+          require_grep() {
+            local pattern="$1" file="$2" label="$3"
+            if grep -q "$pattern" "$file"; then echo "DIAG_PASS=$label"; else echo "DIAG_FAIL=$label"; grep -n "$pattern" "$file" || true; exit 1; fi
+          }
+          test -f smoke/city_build/level.dat || { echo "DIAG_FAIL=city-world-level-dat"; exit 1; }
+          test -d smoke/city_build/region || { echo "DIAG_FAIL=city-world-region-directory"; exit 1; }
+          require_grep 'CITY: AWAKENING city map v0.13.0 - human-scale-parcel-plan-448x448' smoke/city_build/CITY-AWAKENING-GENERATED city-map-marker
+          require_grep 'City build completed in city_build' smoke/startup.log city-build-command
+          require_grep 'CITY: AWAKENING 경기가 시작되었습니다! 방식: SOLO / 참가자: 2명' smoke/startup.log solo-match-start
+          require_grep 'BOT_LOGIN_SUCCESS=2' smoke/protocol-bots.log second-bot-login
+          require_grep 'BOT_CLASS_SELECTION_WINDOW_OPENED=CityBot01' smoke/protocol-bots.log class-gui-open
+          require_grep 'BOT_CLASS_CLICK_ACCEPTED=CityBot01' smoke/protocol-bots.log class-selection
+          require_grep 'PartialReadError' smoke/protocol-bots.log protocol-parser-error
+          require_grep 'ArmorTrimMaterial' smoke/protocol-bots.log armor-trim-parser-error
+          require_grep 'SlotComponent' smoke/protocol-bots.log slot-component-parser-error
+          echo 'FALLBACK_DIAGNOSTIC_END'
+          echo '::warning::The pinned protocol smoke client could not decode the 1.21.1 ArmorTrimMaterial/SlotComponent payload after the verified 2-player match/class GUI flow. The full 2–16 player protocol scenario is not asserted in this run.'
       - name: Assemble server folder
         shell: bash
         env:
