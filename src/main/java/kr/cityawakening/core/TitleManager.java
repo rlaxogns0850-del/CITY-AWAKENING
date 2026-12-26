@@ -13,7 +13,6 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.inventory.*;
 import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.persistence.PersistentDataType;
 import java.io.File;
 import java.io.IOException;
 import java.util.*;
@@ -45,13 +44,11 @@ public final class TitleManager implements Listener {
     private static final int[] TITLE_SLOTS = {10, 12, 14, 16, 19, 21, 23, 25, 28, 30, 32, 34, 37, 39, 41};
 
     private final CityAwakeningPlugin plugin;
-    private final NamespacedKey menuKey;
     private final File file;
     private YamlConfiguration data;
 
     public TitleManager(CityAwakeningPlugin plugin) {
         this.plugin = plugin;
-        menuKey = new NamespacedKey(plugin, "title_menu");
         file = new File(plugin.getDataFolder(), "titles.yml");
         load();
     }
@@ -153,15 +150,18 @@ public final class TitleManager implements Listener {
         meta.setDisplayName(ChatColor.AQUA + "칭호 보관함");
         meta.setLore(List.of(ChatColor.GRAY + "우클릭하여 획득한 칭호와 도전 과제를 확인합니다.",
             ChatColor.DARK_GRAY + "CITY: AWAKENING"));
-        meta.getPersistentDataContainer().set(menuKey, PersistentDataType.BYTE, (byte) 1);
         item.setItemMeta(meta);
         player.getInventory().addItem(item);
     }
 
     private boolean isMenu(ItemStack item) {
         if (item == null || item.getType() != Material.NAME_TAG || !item.hasItemMeta()) return false;
-        Byte value = item.getItemMeta().getPersistentDataContainer().get(menuKey, PersistentDataType.BYTE);
-        return value != null && value == (byte) 1;
+        ItemMeta meta = item.getItemMeta();
+        if (!meta.hasDisplayName() || !"칭호 보관함".equals(ChatColor.stripColor(meta.getDisplayName()))) return false;
+        if (!meta.hasLore() || meta.getLore() == null) return false;
+        return meta.getLore().stream()
+            .map(ChatColor::stripColor)
+            .anyMatch("CITY: AWAKENING"::equals);
     }
 
     public void openMenu(Player player) {
