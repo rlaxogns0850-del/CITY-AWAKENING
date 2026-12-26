@@ -62,7 +62,7 @@ class ParkourTimingLeaderboardTest {
             int dx=Math.abs(pads.get(i)[0]-pads.get(i-1)[0]);
             int dz=Math.abs(pads.get(i)[2]-pads.get(i-1)[2]);
             int dy=Math.abs(pads.get(i)[1]-pads.get(i-1)[1]);
-            assertTrue((i>=11&&i<=13?dx+dz==2:dx+dz==4) && (dx==0 || dz==0),"Jump spacing must match the moving platform segment at pad "+i);
+            assertTrue(((i==12||i==13)?dx+dz==2:dx+dz==4) && (dx==0 || dz==0),"Jump spacing must match the moving platform segment at pad "+i);
             assertTrue(dy<=1,"Vertical rise/drop exceeds one block at pad "+i);
         }
         int courseStart=source.indexOf("private static final List<Pad> COURSE=List.of(");
