@@ -294,15 +294,8 @@ public final class ParkourManager implements Listener {
         if(boardTask!=null) boardTask.cancel();
         if(movingPlatformTask!=null) movingPlatformTask.cancel();
         boardTask=null; movingPlatformTask=null;
-        for(var entry:collapsingPads.entrySet())
-            entry.getKey().getBlock().setType(entry.getValue(),false);
-        collapsingPads.clear();
-        restoreDropPads();
         World world=lobby.getWorld();
-        if(world!=null) for(int z=-5;z<=-3;z++) {
-            Block block=world.getBlockAt(53,102,z);
-            if(block.getType()==Material.AMETHYST_BLOCK) block.setType(Material.AIR,false);
-        }
+        if(world!=null) clearMovingPlatform(world,movingPlatformZ);
         for(UUID id:new ArrayList<>(runs.keySet())) runs.remove(id);
     }
 
