@@ -365,13 +365,14 @@ jobs:
             sleep 1
           done
           if ! test -f smoke/bots-stage-1.ready; then cat smoke/protocol-bots.log; exit 1; fi
-          rcon 'city start'
+          rcon 'city start' | tee smoke/rcon-city-start-one-player.log
           for _ in $(seq 1 10); do
-            if grep -q '시작할 수 없습니다. 최소/최대 인원' smoke/startup.log; then break; fi
+            if grep -q '시작할 수 없습니다. 최소/최대 인원' smoke/rcon-city-start-one-player.log; then break; fi
             sleep 1
           done
-          if ! grep -q '시작할 수 없습니다. 최소/최대 인원' smoke/startup.log; then
+          if ! grep -q '시작할 수 없습니다. 최소/최대 인원' smoke/rcon-city-start-one-player.log; then
             echo 'The one-player match start should have been rejected.'
+            cat smoke/rcon-city-start-one-player.log
             cat smoke/startup.log
             cat smoke/protocol-bots.log
             exit 1
