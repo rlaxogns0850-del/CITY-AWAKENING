@@ -1,4 +1,4 @@
-CITY: AWAKENING — SERVER PACK v0.13.4
+CITY: AWAKENING — SERVER PACK v0.13.5
 ======================================
 
 환경
@@ -18,7 +18,7 @@ CITY: AWAKENING — SERVER PACK v0.13.4
 
 포함된 구성
 - Paper 1.21.1 / Java 21
-- CITY-AWAKENING 플러그인 0.13.4
+- CITY-AWAKENING 플러그인 0.13.5
 - WorldEdit 7.3.8 / WorldGuard 7.0.12
 - 448 x 448 도시 월드 city_build: 38개 주요 건물, 18종 건축 프로필, 소형 실내, 계단, 조명, 진입 정원, 공원, 경기장, 광장, 산악·숲 경계
 - 별도 공중 대기실 city_lobby: 로비 스폰, 경기 시작 레버, 경기 설정 배럴, 18개 3x3 발판으로 구성된 초급 점프맵(두 개의 체크포인트·한 칸 간격·사라지는 발판 없음), 가독성을 높인 실시간 TOP 5 기록판, 칭호 보관소
@@ -26,7 +26,7 @@ CITY: AWAKENING — SERVER PACK v0.13.4
 - 회복 보급품, 직업별 갑옷, 전투 식량, 전술 기동 장치
 
 리소스팩 적용
-- 서버 ZIP 루트의 CITY-AWAKENING-ResourcePack-v0.13.4.zip 또는 resourcepacks/CITY-AWAKENING-ResourcePack.zip을 포함합니다.
+- 서버 ZIP 루트의 CITY-AWAKENING-ResourcePack-v0.13.5.zip 또는 resourcepacks/CITY-AWAKENING-ResourcePack.zip을 포함합니다.
 - PR/검수용 서버 ZIP은 공개 GitHub 프리릴리스의 리소스팩 URL과 SHA-1을 server.properties에 설정합니다. 접속하면 서버가 리소스팩을 자동 전송하고 수락 여부를 묻습니다. 이 프로젝트는 3D 무기·직업 갑옷·HUD 렌더링을 위해 리소스팩을 필수로 사용하므로 거절하거나 다운로드에 실패하면 서버에 입장할 수 없습니다.
 - main 브랜치의 공식 배포본도 정식 Release URL과 SHA-1을 사용해 같은 방식으로 자동 전송합니다.
 
