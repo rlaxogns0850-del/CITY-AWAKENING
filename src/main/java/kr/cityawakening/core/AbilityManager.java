@@ -238,7 +238,7 @@ public final class AbilityManager implements Listener {
         player.closeInventory();
         player.sendMessage(ChatColor.GREEN + "선택한 능력: " + ability.name + " / 무기: " + ability.weapon);
         player.sendMessage(ChatColor.LIGHT_PURPLE + "우클릭: 액티브 / 궁극기 아이템 우클릭: 궁극기");
-        player.sendMessage(ChatColor.AQUA + "기동 장치 우클릭: 전방 돌진 / 웅크리고 우클릭: 강력 전술 질주 (공유 쿨다운 16초)");
+        player.sendMessage(ChatColor.AQUA + "기동 장치 우클릭: 낮은 전방 돌진 / 웅크리고 우클릭: 강력 전술 질주 (공유 쿨다운 16초)");
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.2f);
     }
 
@@ -461,7 +461,7 @@ public final class AbilityManager implements Listener {
 
         boolean sprint = player.isSneaking();
         MobilitySkillPolicy.Mode mode = sprint
-            ? MobilitySkillPolicy.Mode.SPRINT : MobilitySkillPolicy.Mode.LEAP;
+            ? MobilitySkillPolicy.Mode.SPRINT : MobilitySkillPolicy.Mode.DASH;
         float yaw = player.getLocation().getYaw();
         double radians = Math.toRadians(yaw);
         double directionX = -Math.sin(radians);
@@ -492,7 +492,7 @@ public final class AbilityManager implements Listener {
             world.spawnParticle(Particle.CLOUD, location, 22, 0.45, 0.18, 0.45, 0.04);
             world.spawnParticle(Particle.END_ROD, location.clone().add(0, 0.7, 0), 16, 0.22, 0.45, 0.22, 0.035);
             world.playSound(location, Sound.ITEM_TRIDENT_RIPTIDE_1, 0.9f, 1.25f);
-            player.sendMessage(ChatColor.AQUA + "전방 돌진!");
+            player.sendMessage(ChatColor.AQUA + "낮은 전방 돌진!");
         }
         mobilityCooldowns.put(player.getUniqueId(), now + MOBILITY_COOLDOWN_MILLIS);
     }
