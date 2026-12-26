@@ -314,7 +314,18 @@ jobs:
           if ! grep -q 'Ability usage telemetry self-test passed' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
           if ! grep -Eqi 'Enabling WorldEdit v7.3.8|Loading server plugin WorldEdit v7.3.8' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
           if ! grep -Eqi 'Enabling WorldGuard v7.0.12|Loading server plugin WorldGuard v7.0.12' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
-          echo 'city build' >&3
+          printf 'say CITY_SMOKE_CONSOLE_INPUT\n' >&3
+          for _ in $(seq 1 10); do
+            if grep -q 'CITY_SMOKE_CONSOLE_INPUT' smoke/startup.log 2>/dev/null; then break; fi
+            sleep 1
+          done
+          if ! grep -q 'CITY_SMOKE_CONSOLE_INPUT' smoke/startup.log; then
+            echo 'Paper console stdin did not receive the smoke command; FIFO diagnostics follow.'
+            ls -l smoke/console
+            cat smoke/startup.log
+            exit 1
+          fi
+          printf 'city build\n' >&3
           for _ in $(seq 1 450); do
             if grep -q 'City build completed in city_build' smoke/startup.log 2>/dev/null; then break; fi
             if ! kill -0 "$SERVER_PID" 2>/dev/null; then cat smoke/startup.log; exit 1; fi
@@ -341,7 +352,7 @@ jobs:
             cat smoke/city_build/CITY-AWAKENING-GENERATED
             exit 1
           fi
-          echo 'city stats top' >&3
+          printf 'city stats top\n' >&3
           sleep 2
           if ! grep -q '아직 기록이 없습니다' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
 
@@ -354,7 +365,7 @@ jobs:
             sleep 1
           done
           if ! test -f smoke/bots-stage-1.ready; then cat smoke/protocol-bots.log; exit 1; fi
-          echo 'city start' >&3
+          printf 'city start\n' >&3
           for _ in $(seq 1 10); do
             if grep -q '시작할 수 없습니다. 최소/최대 인원' smoke/startup.log; then break; fi
             sleep 1
@@ -381,8 +392,8 @@ jobs:
             exit 1
           fi
 
-          echo 'city mode solo' >&3
-          echo 'city start' >&3
+          printf 'city mode solo\n' >&3
+          printf 'city start\n' >&3
           for _ in $(seq 1 60); do
             if grep -q 'CITY: AWAKENING 경기가 시작되었습니다! 방식: SOLO / 참가자: 2명' smoke/startup.log; then break; fi
             if ! kill -0 "$SERVER_PID" 2>/dev/null; then cat smoke/startup.log; exit 1; fi
@@ -454,7 +465,7 @@ jobs:
             exit 1
           fi
 
-          echo 'city status' >&3
+          printf 'city status\n' >&3
           sleep 2
           if ! grep -q '상태: .*ACTIVE' smoke/startup.log || ! grep -q '경기 참가자: .*2' smoke/startup.log; then
             echo 'Expected ACTIVE solo match with two participants.'
@@ -515,8 +526,8 @@ jobs:
             exit 1
           fi
 
-          echo 'city stop' >&3
-          echo 'city status' >&3
+          printf 'city stop\n' >&3
+          printf 'city status\n' >&3
           for _ in $(seq 1 20); do
             if grep -q '상태: LOBBY' smoke/startup.log; then break; fi
             if ! kill -0 "$SERVER_PID" 2>/dev/null; then cat smoke/startup.log; exit 1; fi
@@ -551,7 +562,7 @@ jobs:
 
           # Run a full sixteen-player team match after the two-player solo match.
           echo 'city mode team' >&3
-          echo 'city start' >&3
+          printf 'city start\n' >&3
           for _ in $(seq 1 60); do
             if grep -q 'CITY: AWAKENING 경기가 시작되었습니다! 방식: TEAM / 참가자: 16명' smoke/startup.log; then break; fi
             if ! kill -0 "$SERVER_PID" 2>/dev/null; then cat smoke/startup.log; exit 1; fi
@@ -564,7 +575,7 @@ jobs:
             exit 1
           fi
 
-          echo 'city status' >&3
+          printf 'city status\n' >&3
           sleep 2
           if ! grep -q '상태: .*ACTIVE' smoke/startup.log || ! grep -q '경기 참가자: .*16' smoke/startup.log; then
             echo 'Expected ACTIVE team match with sixteen participants.'
@@ -585,8 +596,8 @@ jobs:
             exit 1
           fi
 
-          echo 'city stop' >&3
-          echo 'city status' >&3
+          printf 'city stop\n' >&3
+          printf 'city status\n' >&3
           for _ in $(seq 1 20); do
             if grep -q '상태: LOBBY' smoke/startup.log; then break; fi
             if ! kill -0 "$SERVER_PID" 2>/dev/null; then cat smoke/startup.log; exit 1; fi
@@ -619,7 +630,7 @@ jobs:
           done
           if ! test -f smoke/bots-pve-only.ready; then cat smoke/protocol-bots.log; exit 1; fi
           echo 'city mode pve' >&3
-          echo 'city start' >&3
+          printf 'city start\n' >&3
           for _ in $(seq 1 100); do
             if grep -q 'CITY: AWAKENING 경기가 시작되었습니다! 방식: PVE / 참가자: 4명' smoke/startup.log; then break; fi
             if ! kill -0 "$SERVER_PID" 2>/dev/null; then cat smoke/startup.log; exit 1; fi
@@ -637,8 +648,8 @@ jobs:
             cat smoke/protocol-bots.log
             exit 1
           fi
-          echo 'city stop' >&3
-          echo 'city status' >&3
+          printf 'city stop\n' >&3
+          printf 'city status\n' >&3
           for _ in $(seq 1 45); do
             if grep -q '상태: LOBBY' smoke/startup.log && grep -Eq 'PvE expedition cleanup removed=([1-9]|10|11)' smoke/startup.log; then break; fi
             if ! kill -0 "$SERVER_PID" 2>/dev/null; then cat smoke/startup.log; exit 1; fi
@@ -659,7 +670,7 @@ jobs:
           done
           if ! test -f smoke/bots-pve-solo.ready; then cat smoke/protocol-bots.log; exit 1; fi
           echo 'city mode pve' >&3
-          echo 'city start' >&3
+          printf 'city start\n' >&3
           for _ in $(seq 1 100); do
             if grep -q 'CITY: AWAKENING 경기가 시작되었습니다! 방식: PVE / 참가자: 1명' smoke/startup.log; then break; fi
             if ! kill -0 "$SERVER_PID" 2>/dev/null; then cat smoke/startup.log; exit 1; fi
@@ -675,8 +686,8 @@ jobs:
             cat smoke/startup.log
             exit 1
           fi
-          echo 'city stop' >&3
-          echo 'city status' >&3
+          printf 'city stop\n' >&3
+          printf 'city status\n' >&3
           for _ in $(seq 1 45); do
             if grep -q '상태: LOBBY' smoke/startup.log && grep -q 'PvE expedition cleanup removed=5' smoke/startup.log; then break; fi
             if ! kill -0 "$SERVER_PID" 2>/dev/null; then cat smoke/startup.log; exit 1; fi
