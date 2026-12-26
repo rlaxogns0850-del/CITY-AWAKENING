@@ -35,14 +35,14 @@ import java.util.UUID;
 public final class PlayerClassManager implements Listener {
     enum Role {
         GUARDIAN(
-            "수호자", Material.IRON_CHESTPLATE, Material.IRON_HELMET,
-            Material.IRON_CHESTPLATE, Material.IRON_LEGGINGS, Material.IRON_BOOTS,
-            null, "총 방어력 19 · 방어 강도 2.0의 중장갑입니다.",
+            "수호자", Material.IRON_CHESTPLATE, Material.LEATHER_HELMET,
+            Material.LEATHER_CHESTPLATE, Material.LEATHER_LEGGINGS, Material.LEATHER_BOOTS,
+            Color.fromRGB(75, 116, 151), "총 방어력 19 · 방어 강도 2.0의 중장갑입니다.",
             "정면 교전에 강한 방어형 직업입니다.", 0, 0),
         ASSAULT(
-            "돌격병", Material.CHAINMAIL_CHESTPLATE, Material.CHAINMAIL_HELMET,
-            Material.CHAINMAIL_CHESTPLATE, Material.CHAINMAIL_LEGGINGS, Material.CHAINMAIL_BOOTS,
-            null, "총 방어력 14 · 방어 강도 1.0과 이동 속도 I을 얻습니다.",
+            "돌격병", Material.CHAINMAIL_CHESTPLATE, Material.LEATHER_HELMET,
+            Material.LEATHER_CHESTPLATE, Material.LEATHER_LEGGINGS, Material.LEATHER_BOOTS,
+            Color.fromRGB(155, 57, 42), "총 방어력 14 · 방어 강도 1.0과 이동 속도 I을 얻습니다.",
             "교전 거리를 빠르게 좁히는 공격형 직업입니다.", 0, 0),
         RECON(
             "정찰병", Material.LEATHER_CHESTPLATE, Material.LEATHER_HELMET,
@@ -50,9 +50,9 @@ public final class PlayerClassManager implements Listener {
             Color.fromRGB(35, 190, 190), "총 방어력 12의 경량 갑옷과 이동 속도 II, 야간 투시를 얻습니다.",
             "먼저 이동해 주변을 살피는 기동형 직업입니다.", 0, 0),
         MEDIC(
-            "의무병", Material.GOLDEN_CHESTPLATE, Material.GOLDEN_HELMET,
-            Material.GOLDEN_CHESTPLATE, Material.GOLDEN_LEGGINGS, Material.GOLDEN_BOOTS,
-            null, "총 방어력 16 · 방어 강도 0.5와 붕대 2개, 구급 키트 1개를 추가로 받습니다.",
+            "의무병", Material.GOLDEN_CHESTPLATE, Material.LEATHER_HELMET,
+            Material.LEATHER_CHESTPLATE, Material.LEATHER_LEGGINGS, Material.LEATHER_BOOTS,
+            Color.fromRGB(215, 202, 157), "총 방어력 16 · 방어 강도 0.5와 붕대 2개, 구급 키트 1개를 추가로 받습니다.",
             "전투 중 회복 자원을 오래 유지하는 지원형 직업입니다.", 2, 1);
 
         final String displayName;
@@ -235,11 +235,13 @@ public final class PlayerClassManager implements Listener {
             leatherMeta.setColor(role.leatherColor);
         meta.setCustomModelData(armorModelData(role, partName));
         meta.setUnbreakable(true);
+        // Leather armor has 7 base defense across four pieces. These bonuses
+        // preserve the advertised role totals without changing armor material.
         double armorBonus = switch (role) {
-            case GUARDIAN -> 1.00;
-            case ASSAULT -> 0.50;
+            case GUARDIAN -> 3.00;
+            case ASSAULT -> 1.75;
             case RECON -> 1.25;
-            case MEDIC -> 1.25;
+            case MEDIC -> 2.25;
         };
         double toughnessBonus = switch (role) {
             case GUARDIAN -> 0.50;
