@@ -199,7 +199,7 @@ public final class UniqueAbilityEngine {
             case "cerberus" -> { pulse(player, ultimate ? 14 : 8, 4.5*m, 1.0, PotionEffectType.WITHER, ticks); player.addPotionEffect(effect(PotionEffectType.STRENGTH, ticks, ultimate ? 2 : 0)); }
             case "pegasus" -> { leap(player, ultimate ? 1.9 : 1.1); line(player, ultimate ? 15 : 9, 2.2, ultimate ? 6.2 : 3.5, 0.65); player.addPotionEffect(effect(PotionEffectType.SLOW_FALLING, ticks + 100, 0)); player.addPotionEffect(effect(PotionEffectType.SPEED, ticks, ultimate ? 2 : 0)); }
             case "titan" -> { guard(player, ticks, ultimate ? 3 : 2); pulse(player, ultimate ? 15 : 9, ultimate ? 8.0 : 4.4, ultimate ? 1.5 : 0.9, PotionEffectType.SLOWNESS, 80); player.addPotionEffect(effect(PotionEffectType.STRENGTH, ticks, ultimate ? 2 : 1)); }
-            case "oracle" -> { projectile(player, ultimate ? 28 : 20, ultimate ? 7.4 : 4.0, 1.3, Particle.END_ROD, Particle.ELECTRIC_SPARK, PotionEffectType.WEAKNESS, ticks); reveal(player, ultimate ? 62 : 34, ticks + 80, castScale); player.addPotionEffect(effect(PotionEffectType.NIGHT_VISION, ticks, 0)); if (ultimate) mark(player, 28, ticks, PotionEffectType.WEAKNESS); }
+            case "oracle" -> { projectile(player, ultimate ? 28 : 20, ultimate ? 7.4 : 4.0, 1.3, Particle.END_ROD, Particle.ELECTRIC_SPARK, PotionEffectType.WEAKNESS, ticks); reveal(player, ultimate ? 62 : 34, ticks + 80, 1.0); player.addPotionEffect(effect(PotionEffectType.NIGHT_VISION, ticks, 0)); if (ultimate) mark(player, 28, ticks, PotionEffectType.WEAKNESS); }
             default -> throw new IllegalArgumentException("Unregistered unique ability: " + id);
         }
     }
@@ -254,10 +254,10 @@ public final class UniqueAbilityEngine {
 
     private void projectile(Player source, double range, double damage, double speed,
                             Particle trail, Particle impact, PotionEffectType debuff, int debuffTicks) {
-        final double scaledRange = range * castScale;
+        final double scaledRange = range;
         final double scaledDamage = damage * castScale;
-        final double scaledSpeed = speed * Math.min(1.18, castScale);
-        final int scaledDebuffTicks = (int) Math.ceil(debuffTicks * castScale);
+        final double scaledSpeed = speed;
+        final int scaledDebuffTicks = debuffTicks;
         if (!source.isOnline() || source.isDead()) return;
         org.bukkit.World world = source.getWorld();
         Vector direction = source.getEyeLocation().getDirection().normalize();
@@ -497,18 +497,15 @@ public final class UniqueAbilityEngine {
     }
 
     private void guard(Player source, int duration, int amplifier) {
-        duration = (int) Math.ceil(duration * castScale);
         source.addPotionEffect(effect(PotionEffectType.RESISTANCE, duration, amplifier));
         source.addPotionEffect(effect(PotionEffectType.ABSORPTION, duration, amplifier));
     }
 
     private void dash(Player source, double speed, double y) {
-        speed *= castScale; y *= castScale;
         source.setVelocity(source.getLocation().getDirection().multiply(speed).setY(y));
     }
 
     private void leap(Player source, double lift) {
-        lift *= castScale;
         source.setVelocity(source.getLocation().getDirection().multiply(1.1).setY(lift));
         source.addPotionEffect(effect(PotionEffectType.SLOW_FALLING, 100, 0));
     }
@@ -518,15 +515,12 @@ public final class UniqueAbilityEngine {
     }
 
     public void reveal(Player source, double radius, long durationTicks, double awakeningScale) {
-        double previousScale = castScale;
-        castScale = Math.max(1.0, Math.min(1.35, awakeningScale));
         int duration = (int) Math.max(1L, Math.min(Integer.MAX_VALUE, durationTicks));
         mark(source, radius, duration, null);
-        castScale = previousScale;
     }
 
     private void drain(Player source, double radius, double damage) {
-        radius *= castScale; damage *= castScale;
+        damage *= castScale;
         double total = 0;
         for (LivingEntity target : enemies(source, radius, radius/2)) {
             target.damage(damage, source);
@@ -539,7 +533,7 @@ public final class UniqueAbilityEngine {
     }
 
     private void lightning(Player source, double radius, double damage) {
-        radius *= castScale; damage *= castScale;
+        damage *= castScale;
         for (LivingEntity target : enemies(source, radius, radius/2)) {
             source.getWorld().strikeLightningEffect(target.getLocation());
             target.damage(damage, source);
