@@ -22,18 +22,19 @@ def png_size(data):
 
 
 def validate_armor_resources():
-    armor_root = RP / "assets/minecraft/textures/models/armor"
-    for material in ("iron", "chainmail", "gold"):
-        for layer in (1, 2):
-            path = armor_root / f"{material}_layer_{layer}.png"
-            assert path.is_file(), f"Missing worn armor texture: {path}"
-            assert png_size(path.read_bytes()) == (64, 32), path
-    for layer in (1, 2):
-        for suffix in ("", "_overlay"):
-            path = armor_root / f"leather_layer_{layer}{suffix}.png"
-            assert path.is_file(), f"Missing leather armor layer: {path}"
-            assert png_size(path.read_bytes()) == (64, 32), path
-
+    # Worn armor uses Minecraft's built-in material UV textures. Never replace
+    # those model-specific UV layouts with generic hand-painted atlas regions.
+    forbidden = RP / "assets/minecraft/textures/models/armor"
+    if forbidden.exists():
+        unexpected = [
+            forbidden / f"{material}_layer_{layer}.png"
+            for material in ("iron", "chainmail", "gold", "leather")
+            for layer in (1, 2)
+        ]
+        unexpected += [forbidden / f"leather_layer_{layer}_overlay.png" for layer in (1, 2)]
+        assert not any(path.exists() for path in unexpected), (
+            "Vanilla worn-armor UV textures must not be overwritten by generated atlas art."
+        )
     roles = [
         ("guardian", "iron", 0), ("assault", "chainmail", 1),
         ("recon", "leather", 2), ("medic", "golden", 3),
@@ -55,7 +56,7 @@ def validate_armor_resources():
                 and override["model"] == f"cityawakening:item/{name}"
                 for override in vanilla["overrides"]
             ), f"Missing armor model mapping: {base_item}/{cmd}"
-    print("Validated 4 worn armor material sets, leather overlays, and 16 class armor inventory models.")
+    print("Validated 4 class armor inventory sets; vanilla worn-armor UV textures remain untouched.")
 
 
 def main():
