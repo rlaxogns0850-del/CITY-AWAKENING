@@ -314,7 +314,7 @@ public final class AbilityManager implements Listener {
         meta.setCustomModelData(abilities.indexOf(ability) + 1);
         meta.setUnbreakable(true);
         double attackBonus = 0.75 + (ability.signature % 5) * 0.25;
-        meta.addAttributeModifier(Attribute.ATTACK_DAMAGE, new AttributeModifier(
+        meta.addAttributeModifier(Attribute.GENERIC_ATTACK_DAMAGE, new AttributeModifier(
             new NamespacedKey(plugin, "weapon_attack_" + ability.id), attackBonus,
             AttributeModifier.Operation.ADD_NUMBER, EquipmentSlotGroup.MAINHAND));
         meta.setLore(List.of(
