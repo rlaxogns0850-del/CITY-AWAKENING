@@ -876,7 +876,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Verify published preview resource pack URL and SHA-1
-        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository || github.ref == 'refs/heads/release/city-awakening-v0.13.5-final' }}
+        if: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || github.ref == 'refs/heads/feat/combat-balance-durability-v0.13.5' || github.ref == 'refs/heads/release/city-awakening-v0.13.5-final' }}
         shell: bash
         run: |
           set -euo pipefail
