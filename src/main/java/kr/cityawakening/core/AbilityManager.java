@@ -15,6 +15,9 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.EquipmentSlotGroup;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -169,7 +172,7 @@ public final class AbilityManager implements Listener {
             int index = abilities.size();
             double power = 1.0 + (index % 5) * 0.15;
             double radius = 4.0 + (index % 4) * 1.5;
-            double weaponDamageBonus = 0.5 + (index % 6) * 0.25;
+            double weaponDamageBonus = 0.25 + (index % 3) * 0.25;
             abilities.add(new Ability(row[0], row[1], row[2], icon, Skill.valueOf(row[4]), index,
                 power, radius, weaponDamageBonus, Integer.parseInt(row[5])));
         }
@@ -309,13 +312,19 @@ public final class AbilityManager implements Listener {
         ItemMeta meta = item.getItemMeta();
         meta.setDisplayName(ChatColor.GOLD + ability.name + (draft ? ChatColor.YELLOW + " — 선택" : ChatColor.GRAY + " — " + ability.weapon));
         meta.setCustomModelData(abilities.indexOf(ability) + 1);
+        meta.setUnbreakable(true);
+        double attackBonus = 0.75 + (ability.signature % 5) * 0.25;
+        meta.addAttributeModifier(Attribute.ATTACK_DAMAGE, new AttributeModifier(
+            new NamespacedKey(plugin, "weapon_attack_" + ability.id), attackBonus,
+            AttributeModifier.Operation.ADD_NUMBER, EquipmentSlotGroup.MAINHAND));
         meta.setLore(List.of(
             ChatColor.GRAY + "무기: " + ability.weapon,
             ChatColor.YELLOW + "액티브 (우클릭)",
             ChatColor.WHITE + UniqueAbilityEngine.activeDescription(ability.id),
             ChatColor.LIGHT_PURPLE + "궁극기 (별 아이템 우클릭)",
             ChatColor.WHITE + UniqueAbilityEngine.ultimateDescription(ability.id),
-            ChatColor.GRAY + "근접 추가 피해: +" + String.format(Locale.US, "%.2f", ability.weaponDamageBonus),
+            ChatColor.GRAY + "기본 공격력: " + String.format(Locale.US, "%.2f", 6.0 + 0.75 + (ability.signature % 5) * 0.25 + ability.weaponDamageBonus),
+            ChatColor.GRAY + "내구도: 무제한",
             ChatColor.GRAY + "능력 위력: " + String.format(Locale.US, "%.2f", ability.power),
             ChatColor.GRAY + "재사용 대기시간: " + ability.cooldown + "초"));
         if (!draft) meta.getPersistentDataContainer().set(abilityKey, PersistentDataType.STRING, ability.id);
@@ -358,7 +367,7 @@ public final class AbilityManager implements Listener {
         double multiplier = progression.effectMultiplier(player.getUniqueId());
         double cooldownMultiplier = progression.cooldownMultiplier(player.getUniqueId());
         return new Ability(base.id, base.name, base.weapon, base.icon, base.skill, base.signature,
-            base.power * multiplier, base.radius * multiplier, base.weaponDamageBonus,
+            base.power * multiplier, base.radius, base.weaponDamageBonus,
             Math.max(1, (int) Math.ceil(base.cooldown * cooldownMultiplier)));
     }
 
@@ -372,8 +381,7 @@ public final class AbilityManager implements Listener {
         String id = held.getItemMeta().getPersistentDataContainer().get(abilityKey, PersistentDataType.STRING);
         Ability ability = selected.get(player.getUniqueId());
         if (id != null && ability != null && ability.id.equals(id))
-            event.setDamage((event.getDamage() + ability.weaponDamageBonus)
-                * plugin.getProgressionManager().weaponMultiplier(player.getUniqueId()));
+            event.setDamage(event.getDamage() + ability.weaponDamageBonus);
     }
 
     @EventHandler
