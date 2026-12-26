@@ -8,7 +8,7 @@ class AbilityProgressionManagerTest {
         assertEquals(50, AbilityProgressionManager.rosterIds().size());
     }
 
-    @Test void killThresholdsMatchMatchScopedSkillDamagePlan() {
+    @Test void scoreThresholdsMatchMatchScopedSkillDamagePlan() {
         assertEquals(AbilityProgressionManager.Rank.DORMANT, AbilityProgressionManager.rankForScore(0));
         assertEquals(AbilityProgressionManager.Rank.AWAKENED_I, AbilityProgressionManager.rankForScore(1));
         assertEquals(AbilityProgressionManager.Rank.AWAKENED_II, AbilityProgressionManager.rankForScore(3));
@@ -18,7 +18,7 @@ class AbilityProgressionManagerTest {
         assertEquals(AbilityProgressionManager.Rank.TRANSCENDENT, AbilityProgressionManager.rankForScore(100));
     }
 
-    @Test void killProgressionBuffsOnlySkillPowerAndCapsAtTwentyFivePercent() {
+    @Test void scoreProgressionBuffsOnlySkillDamageAndCapsAtTwentyFivePercent() {
         assertEquals(1.00, AbilityProgressionManager.rankForScore(0).effectMultiplier(), 0.0001);
         assertEquals(1.03, AbilityProgressionManager.rankForScore(1).effectMultiplier(), 0.0001);
         assertEquals(1.07, AbilityProgressionManager.rankForScore(3).effectMultiplier(), 0.0001);
