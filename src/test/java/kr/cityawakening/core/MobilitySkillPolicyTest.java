@@ -23,7 +23,7 @@ class MobilitySkillPolicyTest {
     @Test
     void tacticalSprintIsFasterButStillKeepsVerticalLiftMinimal() {
         MobilitySkillPolicy.Motion leap = MobilitySkillPolicy.calculate(
-            1.0, 0.0, 0.0, MobilitySkillPolicy.Mode.LEAP);
+            1.0, 0.0, 0.0, MobilitySkillPolicy.Mode.DASH);
         MobilitySkillPolicy.Motion sprint = MobilitySkillPolicy.calculate(
             1.0, 0.0, 0.0, MobilitySkillPolicy.Mode.SPRINT);
 
@@ -51,7 +51,7 @@ class MobilitySkillPolicyTest {
         MobilitySkillPolicy.Motion normalized = MobilitySkillPolicy.calculate(
             10.0, 0.0, 0.0, MobilitySkillPolicy.Mode.SPRINT);
         MobilitySkillPolicy.Motion fallback = MobilitySkillPolicy.calculate(
-            0.0, 0.0, 0.0, MobilitySkillPolicy.Mode.LEAP);
+            0.0, 0.0, 0.0, MobilitySkillPolicy.Mode.DASH);
 
         assertEquals(3.00, normalized.velocityX(), 1.0E-9);
         assertEquals(0.0, normalized.velocityZ(), 1.0E-9);
@@ -63,6 +63,6 @@ class MobilitySkillPolicyTest {
     @Test
     void nonFiniteInputIsRejectedInsteadOfCreatingAnInvalidVelocity() {
         assertThrows(IllegalArgumentException.class, () ->
-            MobilitySkillPolicy.calculate(Double.NaN, 0.0, 0.0, MobilitySkillPolicy.Mode.LEAP));
+            MobilitySkillPolicy.calculate(Double.NaN, 0.0, 0.0, MobilitySkillPolicy.Mode.DASH));
     }
 }
