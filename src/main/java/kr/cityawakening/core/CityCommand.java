@@ -112,7 +112,10 @@ public final class CityCommand implements CommandExecutor, TabCompleter {
             }
             return true;
         }
-        if (!sender.hasPermission("cityawakening.admin")) {
+        // The local console and authenticated RCON console are trusted administrators.
+        // Player senders must still hold the explicit admin permission.
+        if (!(sender instanceof org.bukkit.command.ConsoleCommandSender)
+            && !sender.hasPermission("cityawakening.admin")) {
             sender.sendMessage(ChatColor.RED + "권한이 없습니다.");
             return true;
         }
@@ -197,7 +200,7 @@ public final class CityCommand implements CommandExecutor, TabCompleter {
             case "build" -> {
                 boolean started = sender instanceof Player player
                     ? plugin.getCityMapBuilder().start(player)
-                    : plugin.getCityMapBuilder().startFromConsole(sender);
+                    : plugin.getCityMapBuilder().startFromConsole();
                 if (started)
                     sender.sendMessage(ChatColor.YELLOW + "도시 생성 요청을 접수했습니다. 빈 공간 검사 후 자동 건축합니다.");
                 else sender.sendMessage(ChatColor.RED + "도시 생성기를 시작하지 못했습니다. 이미 실행 중인지 확인하세요.");

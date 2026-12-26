@@ -18,15 +18,30 @@ class PlayerClassSelectionWiringTest {
             assertTrue(source.contains(role + "("), "Missing role: " + role);
         }
         assertTrue(source.contains("CITY 직업 선택"));
-        assertTrue(source.contains("Material.IRON_HELMET"));
-        assertTrue(source.contains("Material.CHAINMAIL_HELMET"));
         assertTrue(source.contains("Material.LEATHER_HELMET"));
-        assertTrue(source.contains("Material.GOLDEN_HELMET"));
+        assertFalse(source.contains("Material.IRON_HELMET"));
+        assertFalse(source.contains("Material.CHAINMAIL_HELMET"));
+        assertFalse(source.contains("Material.GOLDEN_HELMET"));
         assertTrue(source.contains("LeatherArmorMeta"));
         assertTrue(source.contains("setHelmet(createArmor"));
         assertTrue(source.contains("setChestplate(createArmor"));
         assertTrue(source.contains("setLeggings(createArmor"));
         assertTrue(source.contains("setBoots(createArmor"));
+    }
+
+    @Test
+    void armorAttributeKeysUseOnlyAsciiIdentifiers() throws IOException {
+        String source = Files.readString(Path.of(
+            "src/main/java/kr/cityawakening/core/PlayerClassManager.java"));
+
+        assertTrue(source.contains("String pieceKey = armorPieceKey(partName)"));
+        assertTrue(source.contains("case \"투구\" -> \"helmet\""));
+        assertTrue(source.contains("case \"흉갑\" -> \"chestplate\""));
+        assertTrue(source.contains("case \"각반\" -> \"leggings\""));
+        assertTrue(source.contains("case \"장화\" -> \"boots\""));
+        assertTrue(source.contains("\"armor_\" + roleKey + \"_\" + pieceKey"));
+        assertTrue(source.contains("\"toughness_\" + roleKey + \"_\" + pieceKey"));
+        assertFalse(source.contains("\"armor_\" + role.name().toLowerCase() + \"_\" + partName"));
     }
 
     @Test

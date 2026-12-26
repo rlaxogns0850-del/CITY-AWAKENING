@@ -16,9 +16,11 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class AbilityProgressionManager {
     public enum Rank {
         DORMANT(0, 1.00, 1.00, 1.00, 1.00),
-        AWAKENED_I(3, 1.08, 1.08, 1.00, 1.00),
-        AWAKENED_II(6, 1.16, 1.16, 0.92, 1.00),
-        TRANSCENDENT(10, 1.24, 1.24, 0.88, 0.90);
+        AWAKENED_I(1, 1.00, 1.03, 1.00, 1.00),
+        AWAKENED_II(3, 1.00, 1.07, 1.00, 1.00),
+        AWAKENED_III(5, 1.00, 1.12, 1.00, 1.00),
+        AWAKENED_IV(8, 1.00, 1.18, 1.00, 1.00),
+        TRANSCENDENT(12, 1.00, 1.25, 1.00, 1.00);
 
         private final int threshold;
         private final double weaponMultiplier;
@@ -59,8 +61,9 @@ public final class AbilityProgressionManager {
     }
 
     public static Rank rankForScore(int value) {
-        return value >= 10 ? Rank.TRANSCENDENT : value >= 6 ? Rank.AWAKENED_II
-            : value >= 3 ? Rank.AWAKENED_I : Rank.DORMANT;
+        return value >= 12 ? Rank.TRANSCENDENT : value >= 8 ? Rank.AWAKENED_IV
+            : value >= 5 ? Rank.AWAKENED_III : value >= 3 ? Rank.AWAKENED_II
+            : value >= 1 ? Rank.AWAKENED_I : Rank.DORMANT;
     }
 
     public void reset(UUID playerId) {
@@ -96,13 +99,13 @@ public final class AbilityProgressionManager {
                 : plugin.getAbilityManager().selectedAbilityName(id);
             player.sendTitle(ChatColor.LIGHT_PURPLE + after.name(),
                 ChatColor.YELLOW + abilityName + " 각성! 처치 점수 " + updated, 8, 55, 15);
-            player.sendMessage(ChatColor.GOLD + "무기 각성 단계 상승: " + after.name()
+            player.sendMessage(ChatColor.GOLD + "스킬 각성 단계 상승: " + after.name()
                 + ChatColor.GRAY + " (점수 " + updated + ")");
         }
         return after;
     }
 
-    public double weaponMultiplier(UUID playerId) { return rank(playerId).weaponMultiplier(); }
+    public double weaponMultiplier(UUID playerId) { return 1.0; }
     public double effectMultiplier(UUID playerId) { return rank(playerId).effectMultiplier(); }
     public double cooldownMultiplier(UUID playerId) { return rank(playerId).cooldownMultiplier(); }
     public double ultimateCooldownMultiplier(UUID playerId) { return rank(playerId).ultimateCooldownMultiplier(); }
@@ -111,9 +114,11 @@ public final class AbilityProgressionManager {
         Rank current = rank(playerId);
         int value = score(playerId);
         int next = current == Rank.TRANSCENDENT ? -1 : switch (current) {
-            case DORMANT -> 3;
-            case AWAKENED_I -> 6;
-            case AWAKENED_II -> 10;
+            case DORMANT -> 1;
+            case AWAKENED_I -> 3;
+            case AWAKENED_II -> 5;
+            case AWAKENED_III -> 8;
+            case AWAKENED_IV -> 12;
             case TRANSCENDENT -> -1;
         };
         return "각성 " + current.name() + " · 처치 점수 " + value

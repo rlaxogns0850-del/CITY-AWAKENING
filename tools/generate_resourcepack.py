@@ -486,52 +486,6 @@ def write_medical_supply_resources():
 
 
 
-def armor_layer_texture(material, layer, overlay=False):
-    """Create 64x32 vanilla armor UV textures for the four CITY class materials."""
-    c = Canvas(64, 32)
-    palettes = {
-        "iron": ((62, 88, 112), (25, 39, 57), (155, 204, 225), (245, 194, 82)),
-        "chainmail": ((63, 67, 76), (24, 28, 36), (147, 158, 173), (235, 105, 66)),
-        "leather": ((220, 220, 220), (132, 132, 132), (255, 255, 255), (180, 180, 180)),
-        "gold": ((194, 151, 48), (92, 62, 22), (255, 222, 119), (245, 245, 224)),
-    }
-    base, dark, light, accent = palettes[material]
-    regions = [
-        (0, 0, 15, 15), (16, 0, 39, 15), (40, 0, 55, 15),
-        (0, 16, 15, 31), (16, 16, 31, 31), (32, 16, 47, 31), (48, 16, 63, 31),
-    ]
-    for index, (x0, y0, x1, y1) in enumerate(regions):
-        if overlay:
-            # Leather overlays stay transparent except for tactical panels and trim.
-            c.rect(x0 + 2, y0 + 2, x1 - 2, y0 + 3, rgba(dark))
-            c.rect(x0 + 2, y1 - 3, x1 - 2, y1 - 2, rgba(dark))
-            c.line(x0 + 2, y0 + 4, x0 + 2, y1 - 4, rgba(accent), 1)
-            c.line(x1 - 2, y0 + 4, x1 - 2, y1 - 4, rgba(accent), 1)
-            if index in (1, 4, 5):
-                c.rect((x0 + x1) // 2 - 1, y0 + 5, (x0 + x1) // 2 + 1, y1 - 5, rgba(dark))
-            continue
-        local = shade(base, 8 if (index + layer) % 2 == 0 else -7)
-        c.rect(x0, y0, x1, y1, rgba(local))
-        c.rect(x0, y0, x1, y0, rgba(light))
-        c.rect(x0, y1, x1, y1, rgba(dark))
-        c.line(x0, y0, x0, y1, rgba(dark), 1)
-        c.line(x1, y0, x1, y1, rgba(dark), 1)
-        c.rect(x0 + 3, y0 + 3, x1 - 3, y1 - 3, rgba(shade(base, 16)))
-        if index in (1, 4, 5):
-            c.rect((x0 + x1) // 2 - 1, y0 + 2, (x0 + x1) // 2 + 1, y1 - 2, rgba(accent))
-        if material == "chainmail":
-            for yy in range(y0 + 4, y1 - 2, 4):
-                for xx in range(x0 + 3 + ((yy // 4) % 2) * 2, x1 - 2, 4):
-                    c.put(xx, yy, rgba(light))
-        elif material == "iron":
-            c.line(x0 + 3, y0 + 4, x1 - 3, y0 + 4, rgba(light), 1)
-            c.line(x0 + 3, y1 - 4, x1 - 3, y1 - 4, rgba(dark), 1)
-        elif material == "gold":
-            c.line(x0 + 3, y0 + 5, x1 - 3, y0 + 5, rgba(accent), 1)
-            c.line(x0 + 3, y1 - 5, x1 - 3, y1 - 5, rgba(accent), 1)
-    return c
-
-
 def armor_item_icon(role, piece):
     """Draw a compact, individually recognizable class armor inventory icon."""
     c = Canvas(32, 32)
@@ -589,29 +543,21 @@ def armor_item_icon(role, piece):
 
 
 def write_armor_resources():
-    """Write class armor item models plus the worn armor layer textures Minecraft actually renders."""
-    armor_textures = RP / "assets" / "minecraft" / "textures" / "models" / "armor"
-    armor_textures.mkdir(parents=True, exist_ok=True)
-    for material in ("iron", "chainmail", "gold"):
-        for layer in (1, 2):
-            image = armor_layer_texture(material, layer)
-            write_png(armor_textures / f"{material}_layer_{layer}.png", 64, 32, image.p)
-    for layer in (1, 2):
-        base = armor_layer_texture("leather", layer, overlay=False)
-        overlay = armor_layer_texture("leather", layer, overlay=True)
-        write_png(armor_textures / f"leather_layer_{layer}.png", 64, 32, base.p)
-        write_png(armor_textures / f"leather_layer_{layer}_overlay.png", 64, 32, overlay.p)
+    """Generate role-colored leather armor icons and all 16 CustomModelData routes.
 
+    In 1.21.1 CustomModelData changes the inventory item model, not the worn
+    armor texture. Dyed leather provides a supported per-item worn tint without
+    globally replacing vanilla iron, chainmail, or gold armor layers.
+    """
     vanilla_models = RP / "assets" / "minecraft" / "models" / "item"
     item_textures = OUT / "textures" / "item" / "armor"
     item_textures.mkdir(parents=True, exist_ok=True)
     vanilla_models.mkdir(parents=True, exist_ok=True)
-    roles = [
-        ("guardian", "iron", 0), ("assault", "chainmail", 1),
-        ("recon", "leather", 2), ("medic", "golden", 3),
-    ]
+    roles = ("guardian", "assault", "recon", "medic")
     pieces = ("helmet", "chestplate", "leggings", "boots")
-    for role, material, role_index in roles:
+    overrides_by_piece = {piece: [] for piece in pieces}
+
+    for role_index, role in enumerate(roles):
         for piece_index, piece in enumerate(pieces):
             name = f"armor_{role}_{piece}"
             texture = armor_item_icon(role, piece)
@@ -621,18 +567,36 @@ def write_armor_resources():
                 "parent": "minecraft:item/generated",
                 "textures": {"layer0": f"cityawakening:item/armor/{name}"}
             }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-            base_item = f"{material}_{piece}"
             cmd = 601 + role_index * 4 + piece_index
-            vanilla_model = vanilla_models / f"{base_item}.json"
-            vanilla_model.write_text(json.dumps({
+            overrides_by_piece[piece].append({
+                "predicate": {"custom_model_data": cmd},
+                "model": f"cityawakening:item/{name}"
+            })
+
+    # Remove the old role-material overrides. They changed vanilla iron,
+    # chainmail and gold item models globally even though the worn armor was
+    # not actually custom.
+    for material in ("iron", "chainmail", "golden"):
+        for piece in pieces:
+            (vanilla_models / f"{material}_{piece}.json").unlink(missing_ok=True)
+
+    # Aggregate before writing: the previous loop wrote the same vanilla
+    # leather item model repeatedly, leaving only the final role's CMD route.
+    for piece, overrides in overrides_by_piece.items():
+        base_item = f"leather_{piece}"
+        (vanilla_models / f"{base_item}.json").write_text(
+            json.dumps({
                 "parent": "minecraft:item/generated",
-                "textures": {"layer0": f"minecraft:item/{base_item}"},
-                "overrides": [{
-                    "predicate": {"custom_model_data": cmd},
-                    "model": f"cityawakening:item/{name}"
-                }]
-            }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print("Generated four CITY class armor sets, 16 custom inventory models, and worn armor textures.")
+                "textures": {
+                    "layer0": f"minecraft:item/{base_item}",
+                    "layer1": f"minecraft:item/{base_item}_overlay"
+                },
+                "overrides": overrides
+            }, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8"
+        )
+    print("Generated 16 class armor inventory models and all 16 leather CMD routes; worn armor uses vanilla leather UVs with per-role dye colors.")
+
 
 def write_hud_font_resources():
     """Write four original 16px glyphs for the in-game ability ActionBar."""
@@ -716,6 +680,27 @@ def main():
             json.dumps(make_model(index),ensure_ascii=False,separators=(",",":"))+"\n",
             encoding="utf-8")
 
+    # AbilityManager assigns iron swords CustomModelData 1..50. Generate the
+    # matching vanilla item override table so Minecraft actually selects the
+    # custom weapon models instead of silently showing the default iron sword.
+    vanilla_models = RP / "assets" / "minecraft" / "models" / "item"
+    vanilla_models.mkdir(parents=True, exist_ok=True)
+    weapon_overrides = {
+        "parent": "minecraft:item/handheld",
+        "textures": {"layer0": "minecraft:item/iron_sword"},
+        "overrides": [
+            {
+                "predicate": {"custom_model_data": index + 1},
+                "model": f"cityawakening:item/weapon_{index+1:02d}"
+            }
+            for index in range(50)
+        ]
+    }
+    (vanilla_models / "iron_sword.json").write_text(
+        json.dumps(weapon_overrides, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8"
+    )
+
     write_png(TEXTURE, CELL*COLS, CELL*ROWS, atlas)
     write_png(TEXTURE_DIR / "weapon_edge.png", 16, 16,
               [[rgba((17,25,42)) for _ in range(16)] for _ in range(16)])
@@ -724,7 +709,7 @@ def main():
     write_hud_font_resources()
     (RP / "pack.mcmeta").write_text(json.dumps({
         "pack": {"pack_format": 34,
-                 "description": "CITY: AWAKENING v0.13.4 - 50 mythic weapons, four class armor sets, medical supplies, and combat HUD"}
+                 "description": "CITY: AWAKENING v0.13.5 - 50 mythic weapons, four class armor sets, medical supplies, and combat HUD"}
     },ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 
     lang_dir = RP / "assets" / "minecraft" / "lang"

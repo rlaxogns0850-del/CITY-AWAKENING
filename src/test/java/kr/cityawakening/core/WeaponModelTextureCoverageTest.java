@@ -58,17 +58,23 @@ class WeaponModelTextureCoverageTest {
     }
 
     @Test
-    void roleArmorHasWornTexturesAndSixteenCustomInventoryModels() throws IOException {
+    void roleArmorUsesDistinctDyedLeatherAndAllSixteenInventoryMappings() throws IOException {
         String generator = Files.readString(Path.of("tools/generate_resourcepack.py"));
         String validator = Files.readString(Path.of("tools/validate_blockbench_weapons.py"));
         String classes = Files.readString(Path.of(
             "src/main/java/kr/cityawakening/core/PlayerClassManager.java"));
-        assertTrue(generator.contains("def write_armor_resources()"));
-        assertTrue(generator.contains("armor_layer_texture"));
-        assertTrue(generator.contains("leather_layer_{layer}_overlay.png"));
-        assertTrue(validator.contains("validate_armor_resources()"));
-        assertTrue(classes.contains("meta.setCustomModelData(armorModelData(role, partName))"));
-        assertTrue(classes.contains("return 601 + role.ordinal() * 4 + piece"));
+        assertTrue(generator.contains("overrides_by_piece = {piece: [] for piece in pieces}"));
+        assertTrue(generator.contains("layer1"));
+        assertTrue(generator.contains("leaving only the final role's CMD route"));
+        assertTrue(validator.contains("four independent CMD overrides"));
+        assertTrue(classes.contains("Color.fromRGB(75, 116, 151)"));
+        assertTrue(classes.contains("Color.fromRGB(155, 57, 42)"));
+        assertTrue(classes.contains("Color.fromRGB(35, 190, 190)"));
+        assertTrue(classes.contains("Color.fromRGB(215, 202, 157)"));
+        assertTrue(classes.contains("case GUARDIAN -> 3.00"));
+        assertTrue(classes.contains("case ASSAULT -> 1.75"));
+        assertTrue(classes.contains("case RECON -> 1.25"));
+        assertTrue(classes.contains("case MEDIC -> 2.25"));
     }
 
     @Test

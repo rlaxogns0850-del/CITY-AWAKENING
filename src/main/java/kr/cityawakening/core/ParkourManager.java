@@ -18,7 +18,7 @@ import java.io.IOException;
 import java.util.*;
 
 public final class ParkourManager implements Listener {
-    public enum PadKind { START, CHECKPOINT, NORMAL, DROP, FINISH }
+    public enum PadKind { START, CHECKPOINT, NORMAL, MOVING, FINISH }
     public record Pad(int x,int y,int z,Material core,PadKind kind,int radius) {}
     private static final List<Pad> COURSE=List.of(
         // 3x3 landing pads separated by exactly one air block; all jumps are cardinal,
@@ -35,20 +35,24 @@ public final class ParkourManager implements Listener {
         new Pad(63,102,-4,Material.CYAN_CONCRETE,PadKind.NORMAL,1),
         new Pad(59,102,-4,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,1),
         new Pad(55,102,-4,Material.SEA_LANTERN,PadKind.NORMAL,1),
-        new Pad(51,102,-4,Material.CYAN_CONCRETE,PadKind.NORMAL,1),
-        new Pad(51,102,0,Material.GOLD_BLOCK,PadKind.CHECKPOINT,1),
-        new Pad(55,102,0,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,1),
-        new Pad(59,103,0,Material.SEA_LANTERN,PadKind.NORMAL,1),
-        new Pad(63,103,0,Material.CYAN_CONCRETE,PadKind.NORMAL,1),
-        new Pad(67,103,0,Material.DIAMOND_BLOCK,PadKind.FINISH,1)
+        new Pad(51,102,-4,Material.AMETHYST_BLOCK,PadKind.MOVING,1),
+        new Pad(47,102,-4,Material.CYAN_CONCRETE,PadKind.NORMAL,1),
+        new Pad(47,102,0,Material.GOLD_BLOCK,PadKind.CHECKPOINT,1),
+        // Offset the return lane so it cannot touch the moving platform's swept 3x3 area.
+        new Pad(47,102,4,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,1),
+        new Pad(51,103,4,Material.SEA_LANTERN,PadKind.NORMAL,1),
+        new Pad(55,103,4,Material.CYAN_CONCRETE,PadKind.NORMAL,1),
+        new Pad(59,103,4,Material.DIAMOND_BLOCK,PadKind.FINISH,1)
     );    private final CityAwakeningPlugin plugin;
     private final LobbyManager lobby;
     private final TitleManager titles;
     private final File recordFile;
     private final Map<UUID,Run> runs=new HashMap<>();
     private final Map<UUID,ParkourRecord> records=new HashMap<>();
-    private final Map<Location,Material> collapsingPads=new HashMap<>();
     private BukkitTask boardTask;
+    private BukkitTask movingPlatformTask;
+    private int movingPlatformZ=-4;
+    private int movingPlatformDirection=1;
 
     public ParkourManager(CityAwakeningPlugin plugin,LobbyManager lobby,TitleManager titles) {
         this.plugin=plugin;
@@ -56,9 +60,10 @@ public final class ParkourManager implements Listener {
         this.titles=titles;
         this.recordFile=new File(plugin.getDataFolder(),"parkour-records.yml");
         loadRecords();
-        restoreDropPads();
         refreshBoard();
         boardTask=Bukkit.getScheduler().runTaskTimer(plugin,this::refreshBoard,20L,20L);
+        initializeMovingPlatform();
+        movingPlatformTask=Bukkit.getScheduler().runTaskTimer(plugin,this::movePlatform,20L,20L);
     }
     public static List<Pad> coursePads() { return COURSE; }
 
@@ -112,10 +117,9 @@ public final class ParkourManager implements Listener {
             run.checkpointIndex=padIndex;
             player.sendTitle(ChatColor.GOLD+"체크포인트 저장",ChatColor.GRAY+"이제 여기서 다시 시작합니다.",5,35,10);
             player.playSound(to,Sound.BLOCK_BEACON_ACTIVATE,0.6f,1.6f);
-        } else if(pad.kind()==PadKind.DROP) {
-            triggerDropPlatform(pad);
-            player.sendTitle(ChatColor.RED+"붕괴 발판!",ChatColor.GRAY+"다음 발판으로 바로 이동하세요.",0,25,5);
-            player.playSound(to,Sound.BLOCK_STONE_BREAK,0.7f,1.2f);
+        } else if(pad.kind()==PadKind.MOVING) {
+            player.sendTitle(ChatColor.LIGHT_PURPLE+"이동 발판!",ChatColor.GRAY+"발판의 움직임에 맞춰 다음 발판으로 점프하세요.",3,30,8);
+            player.playSound(to,Sound.BLOCK_AMETHYST_BLOCK_CHIME,0.7f,1.4f);
         } else if(pad.kind()==PadKind.FINISH&&run.nextPadIndex==COURSE.size()) {
             complete(player,run);
         }
@@ -146,33 +150,72 @@ public final class ParkourManager implements Listener {
     }
 
 
-    private void restoreDropPads() {
+    private void initializeMovingPlatform() {
         World world=lobby.getWorld();
         if(world==null) return;
-        for(Pad pad:COURSE) if(pad.kind()==PadKind.DROP)
-            world.getBlockAt(pad.x(),pad.y(),pad.z()).setType(pad.core(),false);
+        // Clear the full swept 3x3 footprint before the platform starts moving.
+        for(int x=50;x<=52;x++) for(int z=-6;z<=-2;z++)
+            world.getBlockAt(x,102,z).setType(Material.AIR,false);
+        placeMovingPlatform(world,movingPlatformZ);
     }
 
-    private void triggerDropPlatform(Pad pad) {
+    private void clearMovingPlatform(World world,int centreZ) {
+        for(int x=50;x<=52;x++) for(int z=centreZ-1;z<=centreZ+1;z++) {
+            Block block=world.getBlockAt(x,102,z);
+            if(block.getType()==Material.AMETHYST_BLOCK) block.setType(Material.AIR,false);
+        }
+    }
+
+    private boolean movingPlatformAreaIsClear(World world,int centreZ) {
+        for(int x=50;x<=52;x++) for(int z=centreZ-1;z<=centreZ+1;z++)
+            if(!world.getBlockAt(x,102,z).getType().isAir()) return false;
+        return true;
+    }
+
+    private void placeMovingPlatform(World world,int centreZ) {
+        for(int x=50;x<=52;x++) for(int z=centreZ-1;z<=centreZ+1;z++)
+            world.getBlockAt(x,102,z).setType(Material.AMETHYST_BLOCK,false);
+    }
+
+    /** Moves a forgiving 3x3 platform sideways; players standing anywhere on it are carried. */
+    private void movePlatform() {
         World world=lobby.getWorld();
-        Location key=new Location(world,pad.x(),pad.y(),pad.z());
-        Material material=pad.core();
-        collapsingPads.put(key,material);
-        Bukkit.getScheduler().runTaskLater(plugin,()->{
-            Block block=world.getBlockAt(key);
-            if(block.getType()==material) block.setType(Material.AIR,false);
-        },8L);
-        Bukkit.getScheduler().runTaskLater(plugin,()->{
-            Block block=world.getBlockAt(key);
-            if(block.getType()==Material.AIR) block.setType(material,false);
-            collapsingPads.remove(key);
-        },60L);
+        if(world==null) return;
+        int oldZ=movingPlatformZ;
+        int nextZ=oldZ+movingPlatformDirection;
+        if(nextZ<-5||nextZ>-3) {
+            movingPlatformDirection=-movingPlatformDirection;
+            nextZ=oldZ+movingPlatformDirection;
+        }
+        clearMovingPlatform(world,oldZ);
+        if(!movingPlatformAreaIsClear(world,nextZ)) {
+            movingPlatformDirection=-movingPlatformDirection;
+            nextZ=oldZ+movingPlatformDirection;
+        }
+        if(!movingPlatformAreaIsClear(world,nextZ)) {
+            placeMovingPlatform(world,oldZ);
+            return;
+        }
+        placeMovingPlatform(world,nextZ);
+        world.spawnParticle(Particle.END_ROD,new Location(world,51.5,103.15,nextZ+0.5),8,0.55,0.08,0.55,0.01);
+        int delta=nextZ-oldZ;
+        for(Player player:world.getPlayers()) {
+            Location feet=player.getLocation();
+            if(feet.getBlockX()>=50&&feet.getBlockX()<=52&&feet.getBlockY()==103
+                &&Math.abs(feet.getBlockZ()-oldZ)<=1) {
+                player.teleport(feet.clone().add(0,0,delta));
+                player.setFallDistance(0);
+            }
+        }
+        movingPlatformZ=nextZ;
     }
 
     private int padIndexAt(int x,int y,int z) {
         for(int i=0;i<COURSE.size();i++) {
             Pad p=COURSE.get(i);
-            if(y==p.y()&&Math.abs(x-p.x())<=p.radius()&&Math.abs(z-p.z())<=p.radius()) return i;
+            if(p.kind()==PadKind.MOVING) {
+                if(y==p.y()&&Math.abs(x-p.x())<=1&&Math.abs(z-movingPlatformZ)<=1) return i;
+            } else if(y==p.y()&&Math.abs(x-p.x())<=p.radius()&&Math.abs(z-p.z())<=p.radius()) return i;
         }
         return -1;
     }
@@ -250,11 +293,10 @@ public final class ParkourManager implements Listener {
     }
     public void shutdown() {
         if(boardTask!=null) boardTask.cancel();
-        boardTask=null;
-        for(var entry:collapsingPads.entrySet())
-            entry.getKey().getBlock().setType(entry.getValue(),false);
-        collapsingPads.clear();
-        restoreDropPads();
+        if(movingPlatformTask!=null) movingPlatformTask.cancel();
+        boardTask=null; movingPlatformTask=null;
+        World world=lobby.getWorld();
+        if(world!=null) clearMovingPlatform(world,movingPlatformZ);
         for(UUID id:new ArrayList<>(runs.keySet())) runs.remove(id);
     }
 
