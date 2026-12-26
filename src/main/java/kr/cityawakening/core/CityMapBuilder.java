@@ -68,7 +68,19 @@ public final class CityMapBuilder implements Listener {
 
     public boolean start(Player player) { return startInternal(player, player); }
 
-    public boolean startFromConsole(CommandSender sender) { return startInternal(null, sender); }
+    public boolean startFromConsole() {
+        if (isRunning()) return false;
+        // Reserve the build immediately, but defer world creation to the next server tick.
+        // This lets an RCON command return before expensive world initialization begins.
+        planning = true;
+        long generation = ++buildGeneration;
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (generation != buildGeneration || !planning) return;
+            planning = false;
+            startInternal(null, Bukkit.getConsoleSender());
+        });
+        return true;
+    }
 
     private boolean startInternal(Player player, CommandSender sender) {
         if (isRunning()) return false;
