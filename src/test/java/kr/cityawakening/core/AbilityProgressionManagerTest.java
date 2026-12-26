@@ -8,22 +8,25 @@ class AbilityProgressionManagerTest {
         assertEquals(50, AbilityProgressionManager.rosterIds().size());
     }
 
-    @Test void awakeningThresholdsAreExact() {
+    @Test void killThresholdsMatchMatchScopedSkillDamagePlan() {
         assertEquals(AbilityProgressionManager.Rank.DORMANT, AbilityProgressionManager.rankForScore(0));
-        assertEquals(AbilityProgressionManager.Rank.DORMANT, AbilityProgressionManager.rankForScore(2));
-        assertEquals(AbilityProgressionManager.Rank.AWAKENED_I, AbilityProgressionManager.rankForScore(3));
-        assertEquals(AbilityProgressionManager.Rank.AWAKENED_I, AbilityProgressionManager.rankForScore(5));
-        assertEquals(AbilityProgressionManager.Rank.AWAKENED_II, AbilityProgressionManager.rankForScore(6));
-        assertEquals(AbilityProgressionManager.Rank.AWAKENED_II, AbilityProgressionManager.rankForScore(9));
-        assertEquals(AbilityProgressionManager.Rank.TRANSCENDENT, AbilityProgressionManager.rankForScore(10));
+        assertEquals(AbilityProgressionManager.Rank.AWAKENED_I, AbilityProgressionManager.rankForScore(1));
+        assertEquals(AbilityProgressionManager.Rank.AWAKENED_II, AbilityProgressionManager.rankForScore(3));
+        assertEquals(AbilityProgressionManager.Rank.AWAKENED_III, AbilityProgressionManager.rankForScore(5));
+        assertEquals(AbilityProgressionManager.Rank.AWAKENED_IV, AbilityProgressionManager.rankForScore(8));
+        assertEquals(AbilityProgressionManager.Rank.TRANSCENDENT, AbilityProgressionManager.rankForScore(12));
         assertEquals(AbilityProgressionManager.Rank.TRANSCENDENT, AbilityProgressionManager.rankForScore(100));
     }
 
-    @Test void finalRankHasBoundedAndSeparateCooldownBonuses() {
-        var rank = AbilityProgressionManager.rankForScore(10);
-        assertEquals(1.24, rank.weaponMultiplier(), 0.0001);
-        assertEquals(1.24, rank.effectMultiplier(), 0.0001);
-        assertEquals(0.88, rank.cooldownMultiplier(), 0.0001);
-        assertEquals(0.90, rank.ultimateCooldownMultiplier(), 0.0001);
+    @Test void killProgressionBuffsOnlySkillPowerAndCapsAtTwentyFivePercent() {
+        assertEquals(1.00, AbilityProgressionManager.rankForScore(0).effectMultiplier(), 0.0001);
+        assertEquals(1.03, AbilityProgressionManager.rankForScore(1).effectMultiplier(), 0.0001);
+        assertEquals(1.07, AbilityProgressionManager.rankForScore(3).effectMultiplier(), 0.0001);
+        assertEquals(1.12, AbilityProgressionManager.rankForScore(5).effectMultiplier(), 0.0001);
+        assertEquals(1.18, AbilityProgressionManager.rankForScore(8).effectMultiplier(), 0.0001);
+        assertEquals(1.25, AbilityProgressionManager.rankForScore(12).effectMultiplier(), 0.0001);
+        assertEquals(1.00, AbilityProgressionManager.rankForScore(12).weaponMultiplier(), 0.0001);
+        assertEquals(1.00, AbilityProgressionManager.rankForScore(12).cooldownMultiplier(), 0.0001);
+        assertEquals(1.00, AbilityProgressionManager.rankForScore(12).ultimateCooldownMultiplier(), 0.0001);
     }
 }
