@@ -26,8 +26,8 @@ class ParkourTitleWiringTest {
             var a=pads.get(i-1); var b=pads.get(i);
             int dx=Math.abs(b.x()-a.x()), dz=Math.abs(b.z()-a.z());
             double distance=Math.hypot(dx,dz);
-            assertEquals((a.kind()==ParkourManager.PadKind.MOVING||b.kind()==ParkourManager.PadKind.MOVING)?2.0:4.0,distance,1.0E-9,"Jump spacing must match the moving platform segment at pad "+i);
-            assertEquals((a.kind()==ParkourManager.PadKind.MOVING||b.kind()==ParkourManager.PadKind.MOVING)?2:4,dx+dz,"Jumps must stay cardinal at pad "+i);
+            assertEquals(4.0,distance,1.0E-9,"Every 3x3 platform must leave one air block before the next at pad "+i);
+            assertEquals(4,dx+dz,"Jumps must stay cardinal at pad "+i);
             assertTrue(dx==0||dz==0,"Diagonal jumps are not part of the beginner route at pad "+i);
             assertTrue(Math.abs(b.y()-a.y())<=1,"Unexpected vertical jump at pad "+i);
         }
