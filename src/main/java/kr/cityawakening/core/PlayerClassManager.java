@@ -247,11 +247,13 @@ public final class PlayerClassManager implements Listener {
             case RECON -> 0.0;
             case MEDIC -> 0.125;
         };
+        String roleKey = role.name().toLowerCase(java.util.Locale.ROOT);
+        String pieceKey = armorPieceKey(partName);
         meta.addAttributeModifier(Attribute.GENERIC_ARMOR, new AttributeModifier(
-            new NamespacedKey(plugin, "armor_" + role.name().toLowerCase() + "_" + partName),
+            new NamespacedKey(plugin, "armor_" + roleKey + "_" + pieceKey),
             armorBonus, AttributeModifier.Operation.ADD_NUMBER, EquipmentSlotGroup.ARMOR));
         if (toughnessBonus > 0.0) meta.addAttributeModifier(Attribute.GENERIC_ARMOR_TOUGHNESS, new AttributeModifier(
-            new NamespacedKey(plugin, "toughness_" + role.name().toLowerCase() + "_" + partName),
+            new NamespacedKey(plugin, "toughness_" + roleKey + "_" + pieceKey),
             toughnessBonus, AttributeModifier.Operation.ADD_NUMBER, EquipmentSlotGroup.ARMOR));
         meta.setDisplayName(ChatColor.GOLD + role.displayName + " " + partName);
         meta.setLore(List.of(
@@ -263,6 +265,16 @@ public final class PlayerClassManager implements Listener {
         meta.getPersistentDataContainer().set(armorRoleKey, PersistentDataType.STRING, role.name());
         item.setItemMeta(meta);
         return item;
+    }
+
+    private String armorPieceKey(String partName) {
+        return switch (partName) {
+            case "투구" -> "helmet";
+            case "흉갑" -> "chestplate";
+            case "각반" -> "leggings";
+            case "장화" -> "boots";
+            default -> throw new IllegalArgumentException("Unknown armor piece: " + partName);
+        };
     }
 
     private int armorModelData(Role role, String partName) {
