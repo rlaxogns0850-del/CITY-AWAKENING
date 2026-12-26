@@ -44,7 +44,7 @@ class ParkourTimingLeaderboardTest {
     }
     @Test void vortexLandmarkStaysAboveTheJumpClearanceEnvelope() throws IOException {
         String source=Files.readString(Path.of("src/main/java/kr/cityawakening/core/LobbyManager.java"));
-        assertTrue(source.contains("v0.13.6 parkour-landmarks-safe-clearance"));
+        assertTrue(source.contains("v0.13.7 text-only-leaderboard"));
         assertTrue(source.contains("buildParkourLandmarks();"));
         assertTrue(source.contains("int cx=63, cz=-4, ringY=109;"));
         assertTrue(source.contains("Material.AMETHYST_BLOCK"));
