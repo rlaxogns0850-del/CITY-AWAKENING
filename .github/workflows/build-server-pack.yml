@@ -285,6 +285,9 @@ jobs:
           pvp=true
           allow-flight=true
           enable-command-block=false
+          enable-rcon=true
+          rcon.port=25575
+          rcon.password=city-awakening-smoke-rcon
           PROPERTIES
           cp paper-1.21.1.jar smoke/paper.jar
           cp build/libs/CITY-AWAKENING-0.13.5.jar downloaded-plugins/*.jar smoke/plugins/
@@ -321,8 +324,7 @@ jobs:
             sleep 1
           done
           if ! grep -q 'CITY_SMOKE_CONSOLE_INPUT' smoke/startup.log; then
-            echo 'Paper console stdin did not receive the smoke command; FIFO diagnostics follow.'
-            ls -l smoke/console
+            echo 'Paper RCON did not deliver the smoke command; RCON and startup diagnostics follow.'
             cat smoke/startup.log
             exit 1
           fi
