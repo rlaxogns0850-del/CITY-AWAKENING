@@ -38,6 +38,14 @@ class ParkourTimingLeaderboardTest {
         assertTrue(source.contains("set(x,y,-16,frame?Material.QUARTZ_BLOCK:Material.BLACK_CONCRETE)"),"Leaderboard face must be moved behind the launch deck.");
         assertTrue(source.contains("for(int y=111;y>=102;y--)"),"Board must provide ten text rows.");
     }
+    @Test void vortexLandmarkStaysAboveTheJumpClearanceEnvelope() throws IOException {
+        String source=Files.readString(Path.of("src/main/java/kr/cityawakening/core/LobbyManager.java"));
+        assertTrue(source.contains("v0.13.6 parkour-landmarks-safe-clearance"));
+        assertTrue(source.contains("buildParkourLandmarks();"));
+        assertTrue(source.contains("int cx=63, cz=-4, ringY=109;"));
+        assertTrue(source.contains("Material.AMETHYST_BLOCK"));
+        assertTrue(source.contains("회오리 구간"));
+    }
     @Test void everyParkourLandingPadIsBroadAndReachableWithoutExtremeGaps() throws IOException {
         String source=Files.readString(Path.of("src/main/java/kr/cityawakening/core/ParkourManager.java"));
         java.util.regex.Matcher matcher=java.util.regex.Pattern.compile(
