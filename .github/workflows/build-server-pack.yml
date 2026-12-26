@@ -1,7 +1,7 @@
 name: Build CITY AWAKENING server pack
 on:
   push:
-    branches: [main, release/city-awakening-v0.13.4-final, feat/combat-balance-durability-v0.13.5]
+    branches: [main, release/city-awakening-v0.13.4-final, feat/combat-balance-durability-v0.13.5, fix/class-armor-worn-appearance-v0.13.6]
     paths:
       - 'src/**'
       - 'build.gradle'
