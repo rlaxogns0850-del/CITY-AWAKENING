@@ -18,10 +18,10 @@ class PlayerClassSelectionWiringTest {
             assertTrue(source.contains(role + "("), "Missing role: " + role);
         }
         assertTrue(source.contains("CITY 직업 선택"));
-        assertTrue(source.contains("Material.IRON_HELMET"));
-        assertTrue(source.contains("Material.CHAINMAIL_HELMET"));
         assertTrue(source.contains("Material.LEATHER_HELMET"));
-        assertTrue(source.contains("Material.GOLDEN_HELMET"));
+        assertFalse(source.contains("Material.IRON_HELMET"));
+        assertFalse(source.contains("Material.CHAINMAIL_HELMET"));
+        assertFalse(source.contains("Material.GOLDEN_HELMET"));
         assertTrue(source.contains("LeatherArmorMeta"));
         assertTrue(source.contains("setHelmet(createArmor"));
         assertTrue(source.contains("setChestplate(createArmor"));
