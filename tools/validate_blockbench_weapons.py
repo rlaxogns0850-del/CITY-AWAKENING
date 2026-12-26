@@ -50,7 +50,14 @@ def validate_armor_resources():
         assert len(vanilla.get("overrides", [])) == 4 and actual == expected, (
             f"Missing or duplicate role armor CMD mapping: {base_item}"
         )
-    print("Validated four role-dyed worn armor appearances, 16 item models, and 16 CMD mappings.")
+        assert vanilla["textures"].get("layer1") == f"minecraft:item/{base_item}_overlay", (
+            f"Vanilla leather overlay texture was lost: {base_item}"
+        )
+    for material in ("iron", "chainmail", "golden"):
+        for piece in pieces:
+            obsolete = RP / "assets/minecraft/models/item" / f"{material}_{piece}.json"
+            assert not obsolete.exists(), f"Obsolete global armor item override remains: {obsolete}"
+    print("Validated four role-dyed worn armor appearances, leather overlay, 16 item models, and 16 CMD mappings.")
 
 
 def main():
