@@ -15,25 +15,29 @@ let uncaughtProtocolParseWarnings = 0;
 // The pinned packet parser can throw a specific PartialReadError while decoding
 // ArmorTrimMaterial inside SlotComponent on Paper 1.21.1. Recover only this
 // known CI-client decoding warning; all other uncaught exceptions stay fatal.
-process.on('uncaughtException', error => {
-  const stack = String(error?.stack || '');
+function handleProtocolParserError(reason, source) {
+  const error = reason instanceof Error ? reason : new Error(String(reason));
+  const stack = String(error.stack || error);
   const isKnownItemComponentDecode =
-    error?.name === 'PartialReadError' &&
+    error.name === 'PartialReadError' &&
     stack.includes('ArmorTrimMaterial') &&
     stack.includes('SlotComponent');
   if (isKnownItemComponentDecode) {
     uncaughtProtocolParseWarnings++;
-    if (uncaughtProtocolParseWarnings <= 4) {
+    if (uncaughtProtocolParseWarnings <= 8) {
       console.warn(
         'RECOVERED_KNOWN_ITEM_COMPONENT_PARTIAL_READ=' +
-        uncaughtProtocolParseWarnings + ': ' + error.message
+        uncaughtProtocolParseWarnings + ' (' + source + '): ' + error.message
       );
     }
     return;
   }
-  console.error('Unrecoverable protocol smoke exception:', stack || error);
+  console.error('Unrecoverable protocol smoke exception (' + source + '):', stack);
   process.exit(1);
-});
+}
+
+process.on('uncaughtException', error => handleProtocolParserError(error, 'uncaughtException'));
+process.on('unhandledRejection', reason => handleProtocolParserError(reason, 'unhandledRejection'));
 
 function marker(name, value = '') {
   fs.writeFileSync(path.join(controlDirectory, name), value, 'utf8');
