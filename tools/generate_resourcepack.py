@@ -566,7 +566,7 @@ def write_armor_resources():
             model_path.write_text(json.dumps({
                 "parent": "minecraft:item/generated",
                 "textures": {"layer0": f"cityawakening:item/armor/{name}"}
-            }, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+            }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             cmd = 601 + role_index * 4 + piece_index
             overrides_by_piece[piece].append({
                 "predicate": {"custom_model_data": cmd},
@@ -589,7 +589,7 @@ def write_armor_resources():
                 "parent": "minecraft:item/generated",
                 "textures": {"layer0": f"minecraft:item/{base_item}"},
                 "overrides": overrides
-            }, ensure_ascii=False, indent=2) + "\\n",
+            }, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8"
         )
     print("Generated 16 class armor inventory models and all 16 leather CMD routes; worn armor uses vanilla leather UVs with per-role dye colors.")
