@@ -726,7 +726,7 @@ def main():
         ]
     }
     (vanilla_models / "iron_sword.json").write_text(
-        json.dumps(weapon_overrides, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(weapon_overrides, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8"
     )
 
