@@ -13,6 +13,9 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.LeatherArmorMeta;
+import org.bukkit.inventory.EquipmentSlotGroup;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
@@ -231,10 +234,29 @@ public final class PlayerClassManager implements Listener {
         if (meta instanceof LeatherArmorMeta leatherMeta && role.leatherColor != null)
             leatherMeta.setColor(role.leatherColor);
         meta.setCustomModelData(armorModelData(role, partName));
+        meta.setUnbreakable(true);
+        double armorBonus = switch (role) {
+            case GUARDIAN -> 0.50;
+            case ASSAULT -> 1.50;
+            case RECON -> 2.00;
+            case MEDIC -> 1.25;
+        };
+        double toughnessBonus = switch (role) {
+            case GUARDIAN -> 0.50;
+            case ASSAULT -> 0.25;
+            case RECON, MEDIC -> 0.0;
+        };
+        meta.addAttributeModifier(Attribute.ARMOR, new AttributeModifier(
+            new NamespacedKey(plugin, "armor_" + role.name().toLowerCase() + "_" + partName),
+            armorBonus, AttributeModifier.Operation.ADD_NUMBER, EquipmentSlotGroup.ARMOR));
+        if (toughnessBonus > 0.0) meta.addAttributeModifier(Attribute.ARMOR_TOUGHNESS, new AttributeModifier(
+            new NamespacedKey(plugin, "toughness_" + role.name().toLowerCase() + "_" + partName),
+            toughnessBonus, AttributeModifier.Operation.ADD_NUMBER, EquipmentSlotGroup.ARMOR));
         meta.setDisplayName(ChatColor.GOLD + role.displayName + " " + partName);
         meta.setLore(List.of(
             ChatColor.GRAY + role.classDescription,
             ChatColor.GRAY + role.equipmentDescription,
+            ChatColor.GRAY + "내구도: 무제한",
             ChatColor.DARK_GRAY + "CITY: AWAKENING 직업 장비"
         ));
         meta.getPersistentDataContainer().set(armorRoleKey, PersistentDataType.STRING, role.name());
