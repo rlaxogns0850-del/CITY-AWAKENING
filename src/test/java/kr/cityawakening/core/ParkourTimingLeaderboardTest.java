@@ -29,8 +29,8 @@ class ParkourTimingLeaderboardTest {
         String parkour=Files.readString(Path.of("src/main/java/kr/cityawakening/core/ParkourManager.java"));
         assertTrue(source.contains("updateParkourBoard(List<String> lines)"));
         assertTrue(source.contains("city_parkour_record_board"));
-        assertTrue(parkour.contains("PadKind.DROP"));
-        assertTrue(parkour.contains("runTaskLater(plugin"));
+        assertFalse(parkour.contains("PadKind.DROP"), "The beginner course must not contain collapsing platforms.");
+        assertFalse(parkour.contains("triggerDropPlatform"), "The course must not schedule disappearing platforms.");
         assertTrue(source.contains("lobby hub v0.13.8 forgiving-3x3-moving-course"));
         String board = source.substring(source.indexOf("private void buildParkourBoard()"), source.indexOf("public void updateParkourBoard(List<String> lines)"));
         assertTrue(board.contains("ArmorStand line="));
