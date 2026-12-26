@@ -32,7 +32,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public final class AbilityManager implements Listener {
     private enum Skill { DASH, BLAST, HEAL, SHIELD, HASTE, FLAME, PULL, SMOKE, SCAN, LEAP }
-    private record Ability(String id, String name, String weapon, Material icon, Skill skill, int signature, double power, double radius, double weaponDamageBonus, int cooldown) {}
+    private record Ability(String id, String name, String weapon, Material icon, Skill skill, int signature, double power, double radius, double weaponDamageBonus, double damageMultiplier, int cooldown) {}
 
     private static final String DRAFT_TITLE = ChatColor.DARK_AQUA + "CITY 능력 드래프트";
     private final CityAwakeningPlugin plugin;
@@ -174,7 +174,7 @@ public final class AbilityManager implements Listener {
             double radius = 4.0 + (index % 4) * 1.5;
             double weaponDamageBonus = 0.25 + (index % 3) * 0.25;
             abilities.add(new Ability(row[0], row[1], row[2], icon, Skill.valueOf(row[4]), index,
-                power, radius, weaponDamageBonus, Integer.parseInt(row[5])));
+                power, radius, weaponDamageBonus, 1.0, Integer.parseInt(row[5])));
         }
         if (abilities.size() != 50) throw new IllegalStateException("Expected 50 abilities, got " + abilities.size());
     }
@@ -367,7 +367,7 @@ public final class AbilityManager implements Listener {
         double multiplier = progression.effectMultiplier(player.getUniqueId());
         double cooldownMultiplier = progression.cooldownMultiplier(player.getUniqueId());
         return new Ability(base.id, base.name, base.weapon, base.icon, base.skill, base.signature,
-            base.power * multiplier, base.radius, base.weaponDamageBonus,
+            base.power, base.radius, base.weaponDamageBonus, multiplier,
             Math.max(1, (int) Math.ceil(base.cooldown * cooldownMultiplier)));
     }
 
@@ -502,12 +502,12 @@ public final class AbilityManager implements Listener {
         switch (ability.skill) {
             case DASH -> {
                 player.setVelocity(player.getLocation().getDirection().multiply(2.0 + ability.power).setY(0.6 + ability.power * 0.2));
-                damageNearby(player, ability.radius, 3.0, ability.radius, 5.0 * ability.power);
+                damageNearby(player, ability.radius, 3.0, ability.radius, 5.0 * ability.power * ability.damageMultiplier);
             }
             case BLAST -> {
                 world.spawnParticle(Particle.EXPLOSION, player.getLocation(), 5, 1.5, 0.5, 1.5, 0.1);
                 world.playSound(player.getLocation(), Sound.ENTITY_GENERIC_EXPLODE, 1.5f, 0.8f);
-                damageNearby(player, ability.radius + 5.0, 5.0, ability.radius + 5.0, 8.0 * ability.power);
+                damageNearby(player, ability.radius + 5.0, 5.0, ability.radius + 5.0, 8.0 * ability.power * ability.damageMultiplier);
             }
             case HEAL -> {
                 player.setHealth(Math.min(player.getMaxHealth(), player.getHealth() + 8.0 * ability.power));
@@ -536,7 +536,7 @@ public final class AbilityManager implements Listener {
                 for (var entity : player.getNearbyEntities(ability.radius + 2.0, 4, ability.radius + 2.0)) {
                     if (entity instanceof LivingEntity target && isEnemyTarget(player, target)) {
                         target.setFireTicks((int)(60 + ability.power * 60));
-                        target.damage(4.0 * ability.power, player);
+                        target.damage(4.0 * ability.power * ability.damageMultiplier, player);
                     }
                 }
                 world.spawnParticle(Particle.FLAME, player.getLocation(), 100, 3, 1, 3, 0.08);
@@ -547,7 +547,7 @@ public final class AbilityManager implements Listener {
                         Vector pull = player.getLocation().toVector().subtract(target.getLocation().toVector())
                             .normalize().multiply(0.8 + ability.power * 0.5).setY(0.25 + ability.power * 0.1);
                         target.setVelocity(pull);
-                        target.damage(3.0 * ability.power, player);
+                        target.damage(3.0 * ability.power * ability.damageMultiplier, player);
                     }
                 }
                 world.spawnParticle(Particle.PORTAL, player.getLocation(), 100, 4, 2, 4, 0.2);
@@ -603,7 +603,7 @@ public final class AbilityManager implements Listener {
             case BLAST -> {
                 player.getWorld().spawnParticle(Particle.EXPLOSION, player.getLocation(), 1);
                 for (var entity : player.getNearbyEntities(ability.radius, 3, ability.radius))
-                    if (entity instanceof LivingEntity target && isEnemyTarget(player, target)) target.damage(3.0 + ability.power * 2.0, player);
+                    if (entity instanceof LivingEntity target && isEnemyTarget(player, target)) target.damage((3.0 + ability.power * 2.0) * ability.damageMultiplier, player);
             }
             case HEAL -> {
                 player.setHealth(Math.min(player.getMaxHealth(), player.getHealth() + 4.0 + ability.power * 2.0));
