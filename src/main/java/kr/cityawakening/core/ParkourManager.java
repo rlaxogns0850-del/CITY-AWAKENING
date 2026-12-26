@@ -38,10 +38,11 @@ public final class ParkourManager implements Listener {
         new Pad(51,102,-4,Material.AMETHYST_BLOCK,PadKind.MOVING,1),
         new Pad(47,102,-4,Material.CYAN_CONCRETE,PadKind.NORMAL,1),
         new Pad(47,102,0,Material.GOLD_BLOCK,PadKind.CHECKPOINT,1),
-        new Pad(51,102,0,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,1),
-        new Pad(55,103,0,Material.SEA_LANTERN,PadKind.NORMAL,1),
-        new Pad(59,103,0,Material.CYAN_CONCRETE,PadKind.NORMAL,1),
-        new Pad(63,103,0,Material.DIAMOND_BLOCK,PadKind.FINISH,1)
+        // Offset the return lane so it cannot touch the moving platform's swept 3x3 area.
+        new Pad(47,102,4,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,1),
+        new Pad(51,103,4,Material.SEA_LANTERN,PadKind.NORMAL,1),
+        new Pad(55,103,4,Material.CYAN_CONCRETE,PadKind.NORMAL,1),
+        new Pad(59,103,4,Material.DIAMOND_BLOCK,PadKind.FINISH,1)
     );    private final CityAwakeningPlugin plugin;
     private final LobbyManager lobby;
     private final TitleManager titles;
