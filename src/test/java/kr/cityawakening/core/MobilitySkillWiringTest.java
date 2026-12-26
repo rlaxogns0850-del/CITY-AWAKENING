@@ -27,7 +27,8 @@ class MobilitySkillWiringTest {
     void rightClickAndSneakRightClickSelectDifferentMovementProfiles() throws IOException {
         String ability = source("AbilityManager");
         assertTrue(ability.contains("MobilitySkillPolicy.Mode.SPRINT"));
-        assertTrue(ability.contains("MobilitySkillPolicy.Mode.LEAP"));
+        assertTrue(ability.contains("MobilitySkillPolicy.Mode.DASH"));
+        assertFalse(ability.contains("MobilitySkillPolicy.Mode.LEAP"), "Default mobility must not use the old leap profile.");
         assertTrue(ability.contains("전방 돌진!"));
         assertFalse(ability.contains("질풍 도약!"),"Normal mobility must be presented as a forward dash, not a jump.");
         assertTrue(ability.contains("boolean sprint = player.isSneaking();"));
