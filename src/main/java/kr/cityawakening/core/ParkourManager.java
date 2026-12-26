@@ -34,14 +34,14 @@ public final class ParkourManager implements Listener {
         new Pad(67,102,-4,Material.SEA_LANTERN,PadKind.NORMAL,1),
         new Pad(63,102,-4,Material.CYAN_CONCRETE,PadKind.NORMAL,1),
         new Pad(59,102,-4,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,1),
-        new Pad(55,102,-4,Material.SEA_LANTERN,PadKind.NORMAL,0),
-        new Pad(53,102,-4,Material.AMETHYST_BLOCK,PadKind.MOVING,0),
-        new Pad(51,102,-4,Material.CYAN_CONCRETE,PadKind.NORMAL,0),
-        new Pad(51,102,0,Material.GOLD_BLOCK,PadKind.CHECKPOINT,1),
-        new Pad(55,102,0,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,1),
-        new Pad(59,103,0,Material.SEA_LANTERN,PadKind.NORMAL,1),
-        new Pad(63,103,0,Material.CYAN_CONCRETE,PadKind.NORMAL,1),
-        new Pad(67,103,0,Material.DIAMOND_BLOCK,PadKind.FINISH,1)
+        new Pad(55,102,-4,Material.SEA_LANTERN,PadKind.NORMAL,1),
+        new Pad(51,102,-4,Material.AMETHYST_BLOCK,PadKind.MOVING,1),
+        new Pad(47,102,-4,Material.CYAN_CONCRETE,PadKind.NORMAL,1),
+        new Pad(47,102,0,Material.GOLD_BLOCK,PadKind.CHECKPOINT,1),
+        new Pad(51,102,0,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,1),
+        new Pad(55,103,0,Material.SEA_LANTERN,PadKind.NORMAL,1),
+        new Pad(59,103,0,Material.CYAN_CONCRETE,PadKind.NORMAL,1),
+        new Pad(63,103,0,Material.DIAMOND_BLOCK,PadKind.FINISH,1)
     );    private final CityAwakeningPlugin plugin;
     private final LobbyManager lobby;
     private final TitleManager titles;
@@ -181,37 +181,56 @@ public final class ParkourManager implements Listener {
     private void initializeMovingPlatform() {
         World world=lobby.getWorld();
         if(world==null) return;
-        for(int z=-5;z<=-3;z++) {
-            Block block=world.getBlockAt(53,102,z);
-            if(block.getType()==Material.AMETHYST_BLOCK||block.getType()==Material.SEA_LANTERN)
-                block.setType(Material.AIR,false);
-        }
-        world.getBlockAt(53,102,movingPlatformZ).setType(Material.AMETHYST_BLOCK,false);
+        // Clear the full swept 3x3 footprint before the platform starts moving.
+        for(int x=50;x<=52;x++) for(int z=-6;z<=-2;z++)
+            world.getBlockAt(x,102,z).setType(Material.AIR,false);
+        placeMovingPlatform(world,movingPlatformZ);
     }
 
-    /** Moves a one-block platform sideways; players standing on it are carried safely. */
+    private void clearMovingPlatform(World world,int centreZ) {
+        for(int x=50;x<=52;x++) for(int z=centreZ-1;z<=centreZ+1;z++) {
+            Block block=world.getBlockAt(x,102,z);
+            if(block.getType()==Material.AMETHYST_BLOCK) block.setType(Material.AIR,false);
+        }
+    }
+
+    private boolean movingPlatformAreaIsClear(World world,int centreZ) {
+        for(int x=50;x<=52;x++) for(int z=centreZ-1;z<=centreZ+1;z++)
+            if(!world.getBlockAt(x,102,z).getType().isAir()) return false;
+        return true;
+    }
+
+    private void placeMovingPlatform(World world,int centreZ) {
+        for(int x=50;x<=52;x++) for(int z=centreZ-1;z<=centreZ+1;z++)
+            world.getBlockAt(x,102,z).setType(Material.AMETHYST_BLOCK,false);
+    }
+
+    /** Moves a forgiving 3x3 platform sideways; players standing anywhere on it are carried. */
     private void movePlatform() {
         World world=lobby.getWorld();
         if(world==null) return;
-        int nextZ=movingPlatformZ+movingPlatformDirection;
+        int oldZ=movingPlatformZ;
+        int nextZ=oldZ+movingPlatformDirection;
         if(nextZ<-5||nextZ>-3) {
             movingPlatformDirection=-movingPlatformDirection;
-            nextZ=movingPlatformZ+movingPlatformDirection;
+            nextZ=oldZ+movingPlatformDirection;
         }
-        Block oldBlock=world.getBlockAt(53,102,movingPlatformZ);
-        if(oldBlock.getType()==Material.AMETHYST_BLOCK) oldBlock.setType(Material.AIR,false);
-        Block nextBlock=world.getBlockAt(53,102,nextZ);
-        if(!nextBlock.getType().isAir()) {
+        clearMovingPlatform(world,oldZ);
+        if(!movingPlatformAreaIsClear(world,nextZ)) {
             movingPlatformDirection=-movingPlatformDirection;
-            nextZ=movingPlatformZ+movingPlatformDirection;
-            nextBlock=world.getBlockAt(53,102,nextZ);
+            nextZ=oldZ+movingPlatformDirection;
         }
-        nextBlock.setType(Material.AMETHYST_BLOCK,false);
-        world.spawnParticle(Particle.END_ROD,new Location(world,53.5,103.15,nextZ+0.5),4,0.12,0.08,0.12,0.01);
-        int delta=nextZ-movingPlatformZ;
+        if(!movingPlatformAreaIsClear(world,nextZ)) {
+            placeMovingPlatform(world,oldZ);
+            return;
+        }
+        placeMovingPlatform(world,nextZ);
+        world.spawnParticle(Particle.END_ROD,new Location(world,51.5,103.15,nextZ+0.5),8,0.55,0.08,0.55,0.01);
+        int delta=nextZ-oldZ;
         for(Player player:world.getPlayers()) {
             Location feet=player.getLocation();
-            if(feet.getBlockX()==53&&feet.getBlockY()==103&&feet.getBlockZ()==movingPlatformZ) {
+            if(feet.getBlockX()>=50&&feet.getBlockX()<=52&&feet.getBlockY()==103
+                &&Math.abs(feet.getBlockZ()-oldZ)<=1) {
                 player.teleport(feet.clone().add(0,0,delta));
                 player.setFallDistance(0);
             }
@@ -223,7 +242,7 @@ public final class ParkourManager implements Listener {
         for(int i=0;i<COURSE.size();i++) {
             Pad p=COURSE.get(i);
             if(p.kind()==PadKind.MOVING) {
-                if(y==p.y()&&x==p.x()&&z==movingPlatformZ) return i;
+                if(y==p.y()&&Math.abs(x-p.x())<=1&&Math.abs(z-movingPlatformZ)<=1) return i;
             } else if(y==p.y()&&Math.abs(x-p.x())<=p.radius()&&Math.abs(z-p.z())<=p.radius()) return i;
         }
         return -1;
