@@ -590,17 +590,10 @@ def armor_item_icon(role, piece):
 
 def write_armor_resources():
     """Write class armor item models plus the worn armor layer textures Minecraft actually renders."""
-    armor_textures = RP / "assets" / "minecraft" / "textures" / "models" / "armor"
-    armor_textures.mkdir(parents=True, exist_ok=True)
-    for material in ("iron", "chainmail", "gold"):
-        for layer in (1, 2):
-            image = armor_layer_texture(material, layer)
-            write_png(armor_textures / f"{material}_layer_{layer}.png", 64, 32, image.p)
-    for layer in (1, 2):
-        base = armor_layer_texture("leather", layer, overlay=False)
-        overlay = armor_layer_texture("leather", layer, overlay=True)
-        write_png(armor_textures / f"leather_layer_{layer}.png", 64, 32, base.p)
-        write_png(armor_textures / f"leather_layer_{layer}_overlay.png", 64, 32, overlay.p)
+    # Do not replace vanilla worn-armor layer textures with hand-drawn atlas
+    # rectangles. Armor layer UVs are model-specific; incorrect UV layouts
+    # stretch unrelated regions across the player mesh. Keep vanilla layer
+    # textures until proper UV-authored armor layers are supplied.
 
     vanilla_models = RP / "assets" / "minecraft" / "models" / "item"
     item_textures = OUT / "textures" / "item" / "armor"
@@ -715,6 +708,27 @@ def main():
         model_path.write_text(
             json.dumps(make_model(index),ensure_ascii=False,separators=(",",":"))+"\n",
             encoding="utf-8")
+
+    # AbilityManager assigns iron swords CustomModelData 1..50. Generate the
+    # matching vanilla item override table so Minecraft actually selects the
+    # custom weapon models instead of silently showing the default iron sword.
+    vanilla_models = RP / "assets" / "minecraft" / "models" / "item"
+    vanilla_models.mkdir(parents=True, exist_ok=True)
+    weapon_overrides = {
+        "parent": "minecraft:item/handheld",
+        "textures": {"layer0": "minecraft:item/iron_sword"},
+        "overrides": [
+            {
+                "predicate": {"custom_model_data": index + 1},
+                "model": f"cityawakening:item/weapon_{index+1:02d}"
+            }
+            for index in range(50)
+        ]
+    }
+    (vanilla_models / "iron_sword.json").write_text(
+        json.dumps(weapon_overrides, ensure_ascii=False, indent=2) + "\\n",
+        encoding="utf-8"
+    )
 
     write_png(TEXTURE, CELL*COLS, CELL*ROWS, atlas)
     write_png(TEXTURE_DIR / "weapon_edge.png", 16, 16,
