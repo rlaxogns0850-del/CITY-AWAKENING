@@ -38,6 +38,8 @@ public final class CityMapBuilder implements Listener {
 
     private final CityAwakeningPlugin plugin;
     private BukkitTask task;
+    private boolean planning;
+    private long buildGeneration;
     private UUID owner;
     private CommandSender reporter;
     private World world;
@@ -56,7 +58,7 @@ public final class CityMapBuilder implements Listener {
 
     public CityMapBuilder(CityAwakeningPlugin plugin) { this.plugin = plugin; }
 
-    public boolean isRunning() { return task != null; }
+    public boolean isRunning() { return planning || task != null; }
 
     @EventHandler
     public void onOwnerQuit(PlayerQuitEvent event) {
@@ -70,7 +72,7 @@ public final class CityMapBuilder implements Listener {
 
     private boolean startInternal(Player player, CommandSender sender) {
         if (isRunning()) return false;
-        reporter = sender;
+        reporter = player == null ? Bukkit.getConsoleSender() : sender;
         returnLocation = player == null ? null : player.getLocation();
         world = Bukkit.getWorld("city_build");
         if (world == null) {
@@ -118,12 +120,44 @@ public final class CityMapBuilder implements Listener {
         scanIndex = 0;
         jobIndex = 0;
         placed = 0;
+        plannedBlocks = 0;
         scanning = true;
         jobs.clear();
-        buildPlan();
-        plannedBlocks = jobs.stream().mapToLong(j ->
-            (long)(j.x2-j.x1+1)*(j.y2-j.y1+1)*(j.z2-j.z1+1)).sum();
-        sender.sendMessage(ChatColor.YELLOW + "도시 생성 전 448x448x80 공간을 검사합니다. 전체가 비어 있어야 진행됩니다.");
+        planning = true;
+        long generation = ++buildGeneration;
+        sender.sendMessage(ChatColor.YELLOW + "도시 생성 계획을 비동기로 준비합니다. 448x448x80 공간 검사는 계획 준비 후 시작합니다.");
+
+        // CityBlueprint and CitySitePlan are pure data builders (no Bukkit world access).
+        // Generate the cuboid plan off-thread so a long /city build cannot time out RCON
+        // or freeze the Paper main thread before the bounded block-placement task begins.
+        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+            final List<Cuboid> plan;
+            final long totalBlocks;
+            try {
+                plan = CityBlueprint.create();
+                totalBlocks = plan.stream().mapToLong(c ->
+                    (long)(c.x2-c.x1+1)*(c.y2-c.y1+1)*(c.z2-c.z1+1)).sum();
+            } catch (RuntimeException ex) {
+                Bukkit.getScheduler().runTask(plugin, () -> {
+                    if (generation != buildGeneration || !planning) return;
+                    planning = false;
+                    cancelBuild("도시 생성 계획을 만들지 못했습니다: " + ex.getMessage());
+                });
+                return;
+            }
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                if (generation != buildGeneration || !planning) return;
+                jobs.addAll(plan);
+                plannedBlocks = totalBlocks;
+                planning = false;
+                if (!jobs.isEmpty()) resetCursor(jobs.get(0));
+                startBuildTask();
+            });
+        });
+        return true;
+    }
+
+    private void startBuildTask() {
         task = new BukkitRunnable() {
             @Override public void run() {
                 Player p = owner == null ? null : Bukkit.getPlayer(owner);
@@ -198,7 +232,6 @@ public final class CityMapBuilder implements Listener {
                 }
             }
         }.runTaskTimer(plugin, 1L, 1L);
-        return true;
     }
 
     public boolean visit(Player player) {
@@ -213,6 +246,8 @@ public final class CityMapBuilder implements Listener {
     }
 
     public void cancelBuild(String reason) {
+        buildGeneration++;
+        planning = false;
         if (task != null) { task.cancel(); task = null; }
         Player p = owner == null ? null : Bukkit.getPlayer(owner);
         if (p != null) {
