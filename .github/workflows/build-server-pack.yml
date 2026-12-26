@@ -256,8 +256,8 @@ jobs:
           }
           download_modrinth ecqqLKUO worldedit-bukkit-7.3.8.jar
           download_modrinth J66QOTLZ worldguard-bukkit-7.0.12.jar
-      - name: Install pinned Minecraft protocol smoke client
-        run: npm install --no-save --package-lock=false minecraft-protocol@1.68.0
+      - name: Install pinned Minecraft protocol and RCON smoke clients
+        run: npm install --no-save --package-lock=false minecraft-protocol@1.68.0 rcon-client@4
       - name: Paper startup, generate city world, and integration test
         id: integration
         continue-on-error: true
