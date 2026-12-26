@@ -64,8 +64,10 @@ class WeaponModelTextureCoverageTest {
         String classes = Files.readString(Path.of(
             "src/main/java/kr/cityawakening/core/PlayerClassManager.java"));
         assertTrue(generator.contains("def write_armor_resources()"));
-        assertTrue(generator.contains("armor_layer_texture"));
-        assertTrue(generator.contains("leather_layer_{layer}_overlay.png"));
+        assertTrue(generator.contains("armor_item_icon"));
+        assertTrue(generator.contains("Vanilla worn-armor layer textures"));
+        assertFalse(generator.contains("write_png(armor_textures / f\"{material}_layer_{layer}.png\""),
+            "The generator must never overwrite vanilla worn-armor UV textures.");
         assertTrue(validator.contains("validate_armor_resources()"));
         assertTrue(classes.contains("meta.setCustomModelData(armorModelData(role, partName))"));
         assertTrue(classes.contains("return 601 + role.ordinal() * 4 + piece"));
