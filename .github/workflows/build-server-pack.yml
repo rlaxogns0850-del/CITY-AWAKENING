@@ -295,7 +295,7 @@ jobs:
           (cd smoke && timeout 600s java -Dcity.snapshot.selftest=true -Dcity.ability.usage.selftest=true -Xms1G -Xmx3G -jar paper.jar --nogui > startup.log 2>&1) &
           SERVER_PID=$!
           rcon() {
-            node -e 'const { Rcon } = require("rcon-client"); (async () => { const client = await Rcon.connect({host:"127.0.0.1",port:25575,password:"city-awakening-smoke-rcon"}); try { const response = await client.send(process.argv[1]); if (response) process.stdout.write(response + "\\n"); } finally { client.end(); } })().catch(error => { console.error(error); process.exit(1); });' "$1"
+            node -e 'const { Rcon } = require("rcon-client"); (async () => { const client = await Rcon.connect({host:"127.0.0.1",port:25575,password:"city-awakening-smoke-rcon"}); try { const response = await client.send(process.argv[1]); if (response) process.stdout.write(response + "\n"); } finally { client.end(); } })().catch(error => { console.error(error); process.exit(1); });' "$1"
           }
           for _ in $(seq 1 120); do
             if grep -q 'Done (' smoke/startup.log 2>/dev/null; then break; fi
@@ -347,9 +347,14 @@ jobs:
             cat smoke/city_build/CITY-AWAKENING-GENERATED
             exit 1
           fi
-          rcon 'city stats top'
+          rcon 'city stats top' | tee smoke/rcon-city-stats-top-initial.log
           sleep 2
-          if ! grep -q '아직 기록이 없습니다' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
+          if ! grep -q '아직 기록이 없습니다' smoke/rcon-city-stats-top-initial.log; then
+            echo 'Initial stats response was not empty.'
+            cat smoke/rcon-city-stats-top-initial.log
+            cat smoke/startup.log
+            exit 1
+          fi
 
           # Connect one protocol client and verify that the real server refuses to start with one player.
           node tools/protocol-smoke.js smoke > smoke/protocol-bots.log 2>&1 &
@@ -460,10 +465,11 @@ jobs:
             exit 1
           fi
 
-          rcon 'city status'
+          rcon 'city status' | tee smoke/rcon-city-status-solo-active.log
           sleep 2
-          if ! grep -q '상태: .*ACTIVE' smoke/startup.log || ! grep -q '경기 참가자: .*2' smoke/startup.log; then
+          if ! grep -q '상태: .*ACTIVE' smoke/rcon-city-status-solo-active.log || ! grep -q '경기 참가자: .*2' smoke/rcon-city-status-solo-active.log; then
             echo 'Expected ACTIVE solo match with two participants.'
+            cat smoke/rcon-city-status-solo-active.log
             cat smoke/startup.log
             exit 1
           fi
@@ -502,10 +508,11 @@ jobs:
             cat smoke/protocol-bots.log
             exit 1
           fi
-          rcon 'city stats top'
+          rcon 'city stats top' | tee smoke/rcon-city-stats-top-solo.log
           sleep 2
-          if ! grep -qF '| 경기 1' smoke/startup.log; then
+          if ! grep -qF '| 경기 1' smoke/rcon-city-stats-top-solo.log; then
             echo 'Solo match statistics were not recorded.'
+            cat smoke/rcon-city-stats-top-solo.log
             cat smoke/startup.log
             exit 1
           fi
@@ -522,14 +529,15 @@ jobs:
           fi
 
           rcon 'city stop'
-          rcon 'city status'
           for _ in $(seq 1 20); do
-            if grep -q '상태: LOBBY' smoke/startup.log; then break; fi
+            rcon 'city status' | tee smoke/rcon-city-status-solo-stopped.log
+            if grep -q '상태: LOBBY' smoke/rcon-city-status-solo-stopped.log; then break; fi
             if ! kill -0 "$SERVER_PID" 2>/dev/null; then cat smoke/startup.log; exit 1; fi
             sleep 1
           done
-          if ! grep -q '상태: LOBBY' smoke/startup.log; then
+          if ! grep -q '상태: LOBBY' smoke/rcon-city-status-solo-stopped.log; then
             echo 'Solo match stop did not return the server to the lobby.'
+            cat smoke/rcon-city-status-solo-stopped.log
             cat smoke/startup.log
             exit 1
           fi
@@ -570,17 +578,19 @@ jobs:
             exit 1
           fi
 
-          rcon 'city status'
+          rcon 'city status' | tee smoke/rcon-city-status-team-active.log
           sleep 2
-          if ! grep -q '상태: .*ACTIVE' smoke/startup.log || ! grep -q '경기 참가자: .*16' smoke/startup.log; then
+          if ! grep -q '상태: .*ACTIVE' smoke/rcon-city-status-team-active.log || ! grep -q '경기 참가자: .*16' smoke/rcon-city-status-team-active.log; then
             echo 'Expected ACTIVE team match with sixteen participants.'
+            cat smoke/rcon-city-status-team-active.log
             cat smoke/startup.log
             exit 1
           fi
-          rcon 'city stats top'
+          rcon 'city stats top' | tee smoke/rcon-city-stats-top-team.log
           sleep 2
-          if ! grep -qF '| 경기 2' smoke/startup.log; then
+          if ! grep -qF '| 경기 2' smoke/rcon-city-stats-top-team.log; then
             echo 'Players from the solo match did not receive a second match record.'
+            cat smoke/rcon-city-stats-top-team.log
             cat smoke/startup.log
             exit 1
           fi
@@ -592,14 +602,15 @@ jobs:
           fi
 
           rcon 'city stop'
-          rcon 'city status'
           for _ in $(seq 1 20); do
-            if grep -q '상태: LOBBY' smoke/startup.log; then break; fi
+            rcon 'city status' | tee smoke/rcon-city-status-team-stopped.log
+            if grep -q '상태: LOBBY' smoke/rcon-city-status-team-stopped.log; then break; fi
             if ! kill -0 "$SERVER_PID" 2>/dev/null; then cat smoke/startup.log; exit 1; fi
             sleep 1
           done
-          if ! grep -q '상태: LOBBY' smoke/startup.log; then
+          if ! grep -q '상태: LOBBY' smoke/rcon-city-status-team-stopped.log; then
             echo 'Team match stop did not return the server to the lobby.'
+            cat smoke/rcon-city-status-team-stopped.log
             cat smoke/startup.log
             exit 1
           fi
@@ -644,14 +655,15 @@ jobs:
             exit 1
           fi
           rcon 'city stop'
-          rcon 'city status'
           for _ in $(seq 1 45); do
-            if grep -q '상태: LOBBY' smoke/startup.log && grep -Eq 'PvE expedition cleanup removed=([1-9]|10|11)' smoke/startup.log; then break; fi
+            rcon 'city status' | tee smoke/rcon-city-status-pve-team-stopped.log
+            if grep -q '상태: LOBBY' smoke/rcon-city-status-pve-team-stopped.log && grep -Eq 'PvE expedition cleanup removed=([1-9]|10|11)' smoke/startup.log; then break; fi
             if ! kill -0 "$SERVER_PID" 2>/dev/null; then cat smoke/startup.log; exit 1; fi
             sleep 1
           done
-          if ! grep -q '상태: LOBBY' smoke/startup.log || ! grep -Eq 'PvE expedition cleanup removed=([1-9]|10|11)' smoke/startup.log; then
+          if ! grep -q '상태: LOBBY' smoke/rcon-city-status-pve-team-stopped.log || ! grep -Eq 'PvE expedition cleanup removed=([1-9]|10|11)' smoke/startup.log; then
             echo 'Co-op PvE stop did not return to lobby and clean up tagged enemies.'
+            cat smoke/rcon-city-status-pve-team-stopped.log
             cat smoke/startup.log
             exit 1
           fi
@@ -682,14 +694,15 @@ jobs:
             exit 1
           fi
           rcon 'city stop'
-          rcon 'city status'
           for _ in $(seq 1 45); do
-            if grep -q '상태: LOBBY' smoke/startup.log && grep -q 'PvE expedition cleanup removed=5' smoke/startup.log; then break; fi
+            rcon 'city status' | tee smoke/rcon-city-status-pve-solo-stopped.log
+            if grep -q '상태: LOBBY' smoke/rcon-city-status-pve-solo-stopped.log && grep -q 'PvE expedition cleanup removed=5' smoke/startup.log; then break; fi
             if ! kill -0 "$SERVER_PID" 2>/dev/null; then cat smoke/startup.log; exit 1; fi
             sleep 1
           done
-          if ! grep -q '상태: LOBBY' smoke/startup.log || ! grep -q 'PvE expedition cleanup removed=5' smoke/startup.log; then
+          if ! grep -q '상태: LOBBY' smoke/rcon-city-status-pve-solo-stopped.log || ! grep -q 'PvE expedition cleanup removed=5' smoke/startup.log; then
             echo 'Single-player PvE stop did not return to lobby and clean up all five tagged enemies.'
+            cat smoke/rcon-city-status-pve-solo-stopped.log
             cat smoke/startup.log
             exit 1
           fi
@@ -753,6 +766,7 @@ jobs:
           path: |
             smoke/startup.log
             smoke/protocol-bots.log
+            smoke/rcon-*.log
             smoke/plugins/CityAwakening/config.yml
             smoke/plugins/CityAwakening/player-snapshots.yml
             smoke/city_build/CITY-AWAKENING-GENERATED
