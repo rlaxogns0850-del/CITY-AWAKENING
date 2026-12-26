@@ -30,7 +30,7 @@ import java.util.List;
 public final class LobbyManager implements Listener {
     private static final int Y=100, R=64;
     private static final int MATCH_START_X=9, MATCH_START_Y=101, MATCH_START_Z=36;
-    private static final String LOBBY_LAYOUT_VERSION="CITY: AWAKENING lobby hub v0.13.4 readable-board-safe-offset";
+    private static final String LOBBY_LAYOUT_VERSION="CITY: AWAKENING lobby hub v0.13.5 readable-board-safe-offset";
     private final CityAwakeningPlugin plugin;
     private final String worldName;
     private World world;
@@ -92,7 +92,7 @@ public final class LobbyManager implements Listener {
                 throw new IllegalStateException("Lobby match-start corridor is blocked at "+x+","+y+","+z);
         }
         world.save();
-        plugin.getLogger().info("Lobby hub prepared v0.13.4: spawn="+spawn.getBlockX()+","+spawn.getBlockY()+","+spawn.getBlockZ()
+        plugin.getLogger().info("Lobby hub prepared v0.13.5: spawn="+spawn.getBlockX()+","+spawn.getBlockY()+","+spawn.getBlockZ()
             +"; match-start="+MATCH_START_X+","+MATCH_START_Y+","+MATCH_START_Z+"; world="+worldName);
     }
     private boolean isLegacyDefaultSpawn(FileConfiguration c) {
