@@ -573,6 +573,13 @@ def write_armor_resources():
                 "model": f"cityawakening:item/{name}"
             })
 
+    # Remove the old role-material overrides. They changed vanilla iron,
+    # chainmail and gold item models globally even though the worn armor was
+    # not actually custom.
+    for material in ("iron", "chainmail", "golden"):
+        for piece in pieces:
+            (vanilla_models / f"{material}_{piece}.json").unlink(missing_ok=True)
+
     # Aggregate before writing: the previous loop wrote the same vanilla
     # leather item model repeatedly, leaving only the final role's CMD route.
     for piece, overrides in overrides_by_piece.items():
