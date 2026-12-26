@@ -57,12 +57,12 @@ class ParkourTimingLeaderboardTest {
             Integer.parseInt(matcher.group(3)), Integer.parseInt(matcher.group(5))
         });
         assertEquals(19,pads.size(),"The full route must have 19 ordered landing platforms.");
-        for(int i=0;i<pads.size();i++) assertEquals(i==12?0:1,pads.get(i)[3],"Only the moving platform is a one-block precision landing.");
+        for(int i=0;i<pads.size();i++) assertEquals(i>=11&&i<=13?0:1,pads.get(i)[3],"The moving-platform section uses three deliberate one-block precision landings.");
         for(int i=1;i<pads.size();i++) {
             int dx=Math.abs(pads.get(i)[0]-pads.get(i-1)[0]);
             int dz=Math.abs(pads.get(i)[2]-pads.get(i-1)[2]);
             int dy=Math.abs(pads.get(i)[1]-pads.get(i-1)[1]);
-            assertTrue(((i==12||i==13)?dx+dz==2:dx+dz==4) && (dx==0 || dz==0),"Jump spacing must match the moving platform segment at pad "+i);
+            assertTrue((i>=11&&i<=13?dx+dz==2:dx+dz==4) && (dx==0 || dz==0),"Jump spacing must match the moving platform segment at pad "+i);
             assertTrue(dy<=1,"Vertical rise/drop exceeds one block at pad "+i);
         }
         int courseStart=source.indexOf("private static final List<Pad> COURSE=List.of(");
