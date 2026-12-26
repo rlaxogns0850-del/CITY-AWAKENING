@@ -18,7 +18,7 @@ import java.io.IOException;
 import java.util.*;
 
 public final class ParkourManager implements Listener {
-    public enum PadKind { START, CHECKPOINT, NORMAL, DROP, FINISH }
+    public enum PadKind { START, CHECKPOINT, NORMAL, MOVING, DROP, FINISH }
     public record Pad(int x,int y,int z,Material core,PadKind kind,int radius) {}
     private static final List<Pad> COURSE=List.of(
         // 3x3 landing pads separated by exactly one air block; all jumps are cardinal,
@@ -34,8 +34,9 @@ public final class ParkourManager implements Listener {
         new Pad(67,102,-4,Material.SEA_LANTERN,PadKind.NORMAL,1),
         new Pad(63,102,-4,Material.CYAN_CONCRETE,PadKind.NORMAL,1),
         new Pad(59,102,-4,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,1),
-        new Pad(55,102,-4,Material.SEA_LANTERN,PadKind.NORMAL,1),
-        new Pad(51,102,-4,Material.CYAN_CONCRETE,PadKind.NORMAL,1),
+        new Pad(55,102,-4,Material.SEA_LANTERN,PadKind.NORMAL,0),
+        new Pad(53,102,-4,Material.AMETHYST_BLOCK,PadKind.MOVING,0),
+        new Pad(51,102,-4,Material.CYAN_CONCRETE,PadKind.NORMAL,0),
         new Pad(51,102,0,Material.GOLD_BLOCK,PadKind.CHECKPOINT,1),
         new Pad(55,102,0,Material.LIGHT_BLUE_CONCRETE,PadKind.NORMAL,1),
         new Pad(59,103,0,Material.SEA_LANTERN,PadKind.NORMAL,1),
@@ -49,6 +50,9 @@ public final class ParkourManager implements Listener {
     private final Map<UUID,ParkourRecord> records=new HashMap<>();
     private final Map<Location,Material> collapsingPads=new HashMap<>();
     private BukkitTask boardTask;
+    private BukkitTask movingPlatformTask;
+    private int movingPlatformZ=-4;
+    private int movingPlatformDirection=1;
 
     public ParkourManager(CityAwakeningPlugin plugin,LobbyManager lobby,TitleManager titles) {
         this.plugin=plugin;
@@ -59,6 +63,8 @@ public final class ParkourManager implements Listener {
         restoreDropPads();
         refreshBoard();
         boardTask=Bukkit.getScheduler().runTaskTimer(plugin,this::refreshBoard,20L,20L);
+        initializeMovingPlatform();
+        movingPlatformTask=Bukkit.getScheduler().runTaskTimer(plugin,this::movePlatform,20L,20L);
     }
     public static List<Pad> coursePads() { return COURSE; }
 
@@ -112,6 +118,9 @@ public final class ParkourManager implements Listener {
             run.checkpointIndex=padIndex;
             player.sendTitle(ChatColor.GOLD+"체크포인트 저장",ChatColor.GRAY+"이제 여기서 다시 시작합니다.",5,35,10);
             player.playSound(to,Sound.BLOCK_BEACON_ACTIVATE,0.6f,1.6f);
+        } else if(pad.kind()==PadKind.MOVING) {
+            player.sendTitle(ChatColor.LIGHT_PURPLE+"이동 발판!",ChatColor.GRAY+"발판의 움직임에 맞춰 다음 발판으로 점프하세요.",3,30,8);
+            player.playSound(to,Sound.BLOCK_AMETHYST_BLOCK_CHIME,0.7f,1.4f);
         } else if(pad.kind()==PadKind.DROP) {
             triggerDropPlatform(pad);
             player.sendTitle(ChatColor.RED+"붕괴 발판!",ChatColor.GRAY+"다음 발판으로 바로 이동하세요.",0,25,5);
@@ -169,10 +178,53 @@ public final class ParkourManager implements Listener {
         },60L);
     }
 
+    private void initializeMovingPlatform() {
+        World world=lobby.getWorld();
+        if(world==null) return;
+        for(int z=-5;z<=-3;z++) {
+            Block block=world.getBlockAt(53,102,z);
+            if(block.getType()==Material.AMETHYST_BLOCK||block.getType()==Material.SEA_LANTERN)
+                block.setType(Material.AIR,false);
+        }
+        world.getBlockAt(53,102,movingPlatformZ).setType(Material.AMETHYST_BLOCK,false);
+    }
+
+    /** Moves a one-block platform sideways; players standing on it are carried safely. */
+    private void movePlatform() {
+        World world=lobby.getWorld();
+        if(world==null) return;
+        int nextZ=movingPlatformZ+movingPlatformDirection;
+        if(nextZ<-5||nextZ>-3) {
+            movingPlatformDirection=-movingPlatformDirection;
+            nextZ=movingPlatformZ+movingPlatformDirection;
+        }
+        Block oldBlock=world.getBlockAt(53,102,movingPlatformZ);
+        if(oldBlock.getType()==Material.AMETHYST_BLOCK) oldBlock.setType(Material.AIR,false);
+        Block nextBlock=world.getBlockAt(53,102,nextZ);
+        if(!nextBlock.getType().isAir()) {
+            movingPlatformDirection=-movingPlatformDirection;
+            nextZ=movingPlatformZ+movingPlatformDirection;
+            nextBlock=world.getBlockAt(53,102,nextZ);
+        }
+        nextBlock.setType(Material.AMETHYST_BLOCK,false);
+        world.spawnParticle(Particle.END_ROD,new Location(world,53.5,103.15,nextZ+0.5),4,0.12,0.08,0.12,0.01);
+        int delta=nextZ-movingPlatformZ;
+        for(Player player:world.getPlayers()) {
+            Location feet=player.getLocation();
+            if(feet.getBlockX()==53&&feet.getBlockY()==103&&feet.getBlockZ()==movingPlatformZ) {
+                player.teleport(feet.clone().add(0,0,delta));
+                player.setFallDistance(0);
+            }
+        }
+        movingPlatformZ=nextZ;
+    }
+
     private int padIndexAt(int x,int y,int z) {
         for(int i=0;i<COURSE.size();i++) {
             Pad p=COURSE.get(i);
-            if(y==p.y()&&Math.abs(x-p.x())<=p.radius()&&Math.abs(z-p.z())<=p.radius()) return i;
+            if(p.kind()==PadKind.MOVING) {
+                if(y==p.y()&&x==p.x()&&z==movingPlatformZ) return i;
+            } else if(y==p.y()&&Math.abs(x-p.x())<=p.radius()&&Math.abs(z-p.z())<=p.radius()) return i;
         }
         return -1;
     }
@@ -250,11 +302,17 @@ public final class ParkourManager implements Listener {
     }
     public void shutdown() {
         if(boardTask!=null) boardTask.cancel();
-        boardTask=null;
+        if(movingPlatformTask!=null) movingPlatformTask.cancel();
+        boardTask=null; movingPlatformTask=null;
         for(var entry:collapsingPads.entrySet())
             entry.getKey().getBlock().setType(entry.getValue(),false);
         collapsingPads.clear();
         restoreDropPads();
+        World world=lobby.getWorld();
+        if(world!=null) for(int z=-5;z<=-3;z++) {
+            Block block=world.getBlockAt(53,102,z);
+            if(block.getType()==Material.AMETHYST_BLOCK) block.setType(Material.AIR,false);
+        }
         for(UUID id:new ArrayList<>(runs.keySet())) runs.remove(id);
     }
 

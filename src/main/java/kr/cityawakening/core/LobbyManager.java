@@ -30,7 +30,7 @@ import java.util.List;
 public final class LobbyManager implements Listener {
     private static final int Y=100, R=64;
     private static final int MATCH_START_X=9, MATCH_START_Y=101, MATCH_START_Z=36;
-    private static final String LOBBY_LAYOUT_VERSION="CITY: AWAKENING lobby hub v0.13.4 readable-board-safe-offset";
+    private static final String LOBBY_LAYOUT_VERSION="CITY: AWAKENING lobby hub v0.13.6 parkour-landmarks-safe-clearance";
     private final CityAwakeningPlugin plugin;
     private final String worldName;
     private World world;
@@ -92,7 +92,7 @@ public final class LobbyManager implements Listener {
                 throw new IllegalStateException("Lobby match-start corridor is blocked at "+x+","+y+","+z);
         }
         world.save();
-        plugin.getLogger().info("Lobby hub prepared v0.13.4: spawn="+spawn.getBlockX()+","+spawn.getBlockY()+","+spawn.getBlockZ()
+        plugin.getLogger().info("Lobby hub prepared v0.13.5: spawn="+spawn.getBlockX()+","+spawn.getBlockY()+","+spawn.getBlockZ()
             +"; match-start="+MATCH_START_X+","+MATCH_START_Y+","+MATCH_START_Z+"; world="+worldName);
     }
     private boolean isLegacyDefaultSpawn(FileConfiguration c) {
@@ -386,9 +386,34 @@ public final class LobbyManager implements Listener {
                         set(cx+dx,y,cz+dz,Material.AIR);
             }
         }
-        // The route is kept physically open, including through any remnants of the old
-        // spiral/vortex obstacle. Decorative scenery must never occupy the jump corridor.
+        // The jump path remains physically open. The overhead vortex landmark is kept
+        // above the validated player-clearance envelope so it cannot recreate the old blocker.
+        buildParkourLandmarks();
         buildParkourBoard();
+    }
+
+    private void buildParkourLandmarks() {
+        // Purple overhead vortex ring: visual guidance only, five blocks above the highest pad.
+        // It is deliberately not a collision obstacle in the playable jump corridor.
+        int cx=63, cz=-4, ringY=109;
+        for(int angle=0;angle<360;angle+=10) {
+            double radians=Math.toRadians(angle);
+            int x=cx+(int)Math.round(Math.cos(radians)*7.0);
+            int z=cz+(int)Math.round(Math.sin(radians)*7.0);
+            set(x,ringY,z,Material.AMETHYST_BLOCK);
+            if(angle%30==0) {
+                set(x,ringY+1,z,Material.PURPLE_STAINED_GLASS);
+                set(x,ringY+2,z,Material.END_ROD);
+            }
+        }
+        // Four luminous pylons frame the route without narrowing any landing or jump.
+        for(int[] point:new int[][]{{52,-10},{74,-10},{52,2},{74,2}}) {
+            set(point[0],106,point[1],Material.POLISHED_DEEPSLATE);
+            set(point[0],107,point[1],Material.AMETHYST_BLOCK);
+            set(point[0],108,point[1],Material.SEA_LANTERN);
+        }
+        hologram(63.5,114.0,-4.5,ChatColor.LIGHT_PURPLE+"회오리 구간");
+        hologram(67.5,108.0,1.5,ChatColor.GOLD+"체크포인트 · 순서대로 점프");
     }
 
     private void buildParkourBoard() {

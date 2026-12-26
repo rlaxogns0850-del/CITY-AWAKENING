@@ -15,6 +15,9 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.EquipmentSlotGroup;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -29,7 +32,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public final class AbilityManager implements Listener {
     private enum Skill { DASH, BLAST, HEAL, SHIELD, HASTE, FLAME, PULL, SMOKE, SCAN, LEAP }
-    private record Ability(String id, String name, String weapon, Material icon, Skill skill, int signature, double power, double radius, double weaponDamageBonus, int cooldown) {}
+    private record Ability(String id, String name, String weapon, Material icon, Skill skill, int signature, double power, double radius, double weaponDamageBonus, double damageMultiplier, int cooldown) {}
 
     private static final String DRAFT_TITLE = ChatColor.DARK_AQUA + "CITY 능력 드래프트";
     private final CityAwakeningPlugin plugin;
@@ -169,9 +172,9 @@ public final class AbilityManager implements Listener {
             int index = abilities.size();
             double power = 1.0 + (index % 5) * 0.15;
             double radius = 4.0 + (index % 4) * 1.5;
-            double weaponDamageBonus = 0.5 + (index % 6) * 0.25;
+            double weaponDamageBonus = 0.25 + (index % 3) * 0.25;
             abilities.add(new Ability(row[0], row[1], row[2], icon, Skill.valueOf(row[4]), index,
-                power, radius, weaponDamageBonus, Integer.parseInt(row[5])));
+                power, radius, weaponDamageBonus, 1.0, Integer.parseInt(row[5])));
         }
         if (abilities.size() != 50) throw new IllegalStateException("Expected 50 abilities, got " + abilities.size());
     }
@@ -235,7 +238,7 @@ public final class AbilityManager implements Listener {
         player.closeInventory();
         player.sendMessage(ChatColor.GREEN + "선택한 능력: " + ability.name + " / 무기: " + ability.weapon);
         player.sendMessage(ChatColor.LIGHT_PURPLE + "우클릭: 액티브 / 궁극기 아이템 우클릭: 궁극기");
-        player.sendMessage(ChatColor.AQUA + "기동 장치 우클릭: 전방 돌진 / 웅크리고 우클릭: 강력 전술 질주 (공유 쿨다운 16초)");
+        player.sendMessage(ChatColor.AQUA + "기동 장치 우클릭: 낮은 전방 돌진 / 웅크리고 우클릭: 강력 전술 질주 (공유 쿨다운 16초)");
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.2f);
     }
 
@@ -309,13 +312,19 @@ public final class AbilityManager implements Listener {
         ItemMeta meta = item.getItemMeta();
         meta.setDisplayName(ChatColor.GOLD + ability.name + (draft ? ChatColor.YELLOW + " — 선택" : ChatColor.GRAY + " — " + ability.weapon));
         meta.setCustomModelData(abilities.indexOf(ability) + 1);
+        meta.setUnbreakable(true);
+        double attackBonus = 0.75 + (ability.signature % 5) * 0.25;
+        meta.addAttributeModifier(Attribute.GENERIC_ATTACK_DAMAGE, new AttributeModifier(
+            new NamespacedKey(plugin, "weapon_attack_" + ability.id), attackBonus,
+            AttributeModifier.Operation.ADD_NUMBER, EquipmentSlotGroup.MAINHAND));
         meta.setLore(List.of(
             ChatColor.GRAY + "무기: " + ability.weapon,
             ChatColor.YELLOW + "액티브 (우클릭)",
             ChatColor.WHITE + UniqueAbilityEngine.activeDescription(ability.id),
             ChatColor.LIGHT_PURPLE + "궁극기 (별 아이템 우클릭)",
             ChatColor.WHITE + UniqueAbilityEngine.ultimateDescription(ability.id),
-            ChatColor.GRAY + "근접 추가 피해: +" + String.format(Locale.US, "%.2f", ability.weaponDamageBonus),
+            ChatColor.GRAY + "기본 공격력: " + String.format(Locale.US, "%.2f", 6.0 + 0.75 + (ability.signature % 5) * 0.25 + ability.weaponDamageBonus),
+            ChatColor.GRAY + "내구도: 무제한",
             ChatColor.GRAY + "능력 위력: " + String.format(Locale.US, "%.2f", ability.power),
             ChatColor.GRAY + "재사용 대기시간: " + ability.cooldown + "초"));
         if (!draft) meta.getPersistentDataContainer().set(abilityKey, PersistentDataType.STRING, ability.id);
@@ -358,7 +367,7 @@ public final class AbilityManager implements Listener {
         double multiplier = progression.effectMultiplier(player.getUniqueId());
         double cooldownMultiplier = progression.cooldownMultiplier(player.getUniqueId());
         return new Ability(base.id, base.name, base.weapon, base.icon, base.skill, base.signature,
-            base.power * multiplier, base.radius * multiplier, base.weaponDamageBonus,
+            base.power, base.radius, base.weaponDamageBonus, multiplier,
             Math.max(1, (int) Math.ceil(base.cooldown * cooldownMultiplier)));
     }
 
@@ -372,8 +381,7 @@ public final class AbilityManager implements Listener {
         String id = held.getItemMeta().getPersistentDataContainer().get(abilityKey, PersistentDataType.STRING);
         Ability ability = selected.get(player.getUniqueId());
         if (id != null && ability != null && ability.id.equals(id))
-            event.setDamage((event.getDamage() + ability.weaponDamageBonus)
-                * plugin.getProgressionManager().weaponMultiplier(player.getUniqueId()));
+            event.setDamage(event.getDamage() + ability.weaponDamageBonus);
     }
 
     @EventHandler
@@ -453,7 +461,7 @@ public final class AbilityManager implements Listener {
 
         boolean sprint = player.isSneaking();
         MobilitySkillPolicy.Mode mode = sprint
-            ? MobilitySkillPolicy.Mode.SPRINT : MobilitySkillPolicy.Mode.LEAP;
+            ? MobilitySkillPolicy.Mode.SPRINT : MobilitySkillPolicy.Mode.DASH;
         float yaw = player.getLocation().getYaw();
         double radians = Math.toRadians(yaw);
         double directionX = -Math.sin(radians);
@@ -484,7 +492,7 @@ public final class AbilityManager implements Listener {
             world.spawnParticle(Particle.CLOUD, location, 22, 0.45, 0.18, 0.45, 0.04);
             world.spawnParticle(Particle.END_ROD, location.clone().add(0, 0.7, 0), 16, 0.22, 0.45, 0.22, 0.035);
             world.playSound(location, Sound.ITEM_TRIDENT_RIPTIDE_1, 0.9f, 1.25f);
-            player.sendMessage(ChatColor.AQUA + "전방 돌진!");
+            player.sendMessage(ChatColor.AQUA + "낮은 전방 돌진!");
         }
         mobilityCooldowns.put(player.getUniqueId(), now + MOBILITY_COOLDOWN_MILLIS);
     }
@@ -494,12 +502,12 @@ public final class AbilityManager implements Listener {
         switch (ability.skill) {
             case DASH -> {
                 player.setVelocity(player.getLocation().getDirection().multiply(2.0 + ability.power).setY(0.6 + ability.power * 0.2));
-                damageNearby(player, ability.radius, 3.0, ability.radius, 5.0 * ability.power);
+                damageNearby(player, ability.radius, 3.0, ability.radius, 5.0 * ability.power * ability.damageMultiplier);
             }
             case BLAST -> {
                 world.spawnParticle(Particle.EXPLOSION, player.getLocation(), 5, 1.5, 0.5, 1.5, 0.1);
                 world.playSound(player.getLocation(), Sound.ENTITY_GENERIC_EXPLODE, 1.5f, 0.8f);
-                damageNearby(player, ability.radius + 5.0, 5.0, ability.radius + 5.0, 8.0 * ability.power);
+                damageNearby(player, ability.radius + 5.0, 5.0, ability.radius + 5.0, 8.0 * ability.power * ability.damageMultiplier);
             }
             case HEAL -> {
                 player.setHealth(Math.min(player.getMaxHealth(), player.getHealth() + 8.0 * ability.power));
@@ -528,7 +536,7 @@ public final class AbilityManager implements Listener {
                 for (var entity : player.getNearbyEntities(ability.radius + 2.0, 4, ability.radius + 2.0)) {
                     if (entity instanceof LivingEntity target && isEnemyTarget(player, target)) {
                         target.setFireTicks((int)(60 + ability.power * 60));
-                        target.damage(4.0 * ability.power, player);
+                        target.damage(4.0 * ability.power * ability.damageMultiplier, player);
                     }
                 }
                 world.spawnParticle(Particle.FLAME, player.getLocation(), 100, 3, 1, 3, 0.08);
@@ -539,7 +547,7 @@ public final class AbilityManager implements Listener {
                         Vector pull = player.getLocation().toVector().subtract(target.getLocation().toVector())
                             .normalize().multiply(0.8 + ability.power * 0.5).setY(0.25 + ability.power * 0.1);
                         target.setVelocity(pull);
-                        target.damage(3.0 * ability.power, player);
+                        target.damage(3.0 * ability.power * ability.damageMultiplier, player);
                     }
                 }
                 world.spawnParticle(Particle.PORTAL, player.getLocation(), 100, 4, 2, 4, 0.2);
@@ -595,7 +603,7 @@ public final class AbilityManager implements Listener {
             case BLAST -> {
                 player.getWorld().spawnParticle(Particle.EXPLOSION, player.getLocation(), 1);
                 for (var entity : player.getNearbyEntities(ability.radius, 3, ability.radius))
-                    if (entity instanceof LivingEntity target && isEnemyTarget(player, target)) target.damage(3.0 + ability.power * 2.0, player);
+                    if (entity instanceof LivingEntity target && isEnemyTarget(player, target)) target.damage((3.0 + ability.power * 2.0) * ability.damageMultiplier, player);
             }
             case HEAL -> {
                 player.setHealth(Math.min(player.getMaxHealth(), player.getHealth() + 4.0 + ability.power * 2.0));
