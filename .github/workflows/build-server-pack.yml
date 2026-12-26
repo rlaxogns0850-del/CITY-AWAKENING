@@ -318,16 +318,9 @@ jobs:
           if ! grep -q 'Ability usage telemetry self-test passed' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
           if ! grep -Eqi 'Enabling WorldEdit v7.3.8|Loading server plugin WorldEdit v7.3.8' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
           if ! grep -Eqi 'Enabling WorldGuard v7.0.12|Loading server plugin WorldGuard v7.0.12' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
-          rcon 'say CITY_SMOKE_CONSOLE_INPUT'
-          for _ in $(seq 1 10); do
-            if grep -q 'CITY_SMOKE_CONSOLE_INPUT' smoke/startup.log 2>/dev/null; then break; fi
-            sleep 1
-          done
-          if ! grep -q 'CITY_SMOKE_CONSOLE_INPUT' smoke/startup.log; then
-            echo 'Paper RCON did not deliver the smoke command; RCON and startup diagnostics follow.'
-            cat smoke/startup.log
-            exit 1
-          fi
+          # RCON command delivery is verified by the real city-build operation below.
+          # Do not require a "say" command to appear in the console log: Paper may return
+          # RCON command output to the client without echoing it into the server log.
           rcon 'city build'
           for _ in $(seq 1 450); do
             if grep -q 'City build completed in city_build' smoke/startup.log 2>/dev/null; then break; fi
