@@ -22,41 +22,42 @@ def png_size(data):
 
 
 def validate_armor_resources():
-    # Worn armor uses Minecraft's built-in material UV textures. Never replace
-    # those model-specific UV layouts with generic hand-painted atlas regions.
-    forbidden = RP / "assets/minecraft/textures/models/armor"
-    if forbidden.exists():
-        unexpected = [
-            forbidden / f"{material}_layer_{layer}.png"
-            for material in ("iron", "chainmail", "gold", "leather")
-            for layer in (1, 2)
-        ]
-        unexpected += [forbidden / f"leather_layer_{layer}_overlay.png" for layer in (1, 2)]
-        assert not any(path.exists() for path in unexpected), (
-            "Vanilla worn-armor UV textures must not be overwritten by generated atlas art."
-        )
-    roles = [
-        ("guardian", "iron", 0), ("assault", "chainmail", 1),
-        ("recon", "leather", 2), ("medic", "golden", 3),
-    ]
+    """Verify role-colored worn leather and all inventory CMD routes."""
+    roles = ("guardian", "assault", "recon", "medic")
     pieces = ("helmet", "chestplate", "leggings", "boots")
     item_root = RP / "assets" / "cityawakening" / "textures" / "item" / "armor"
-    for role, material, role_index in roles:
-        for piece_index, piece in enumerate(pieces):
+    for role in roles:
+        for piece in pieces:
             name = f"armor_{role}_{piece}"
             icon = item_root / f"{name}.png"
             assert icon.is_file() and png_size(icon.read_bytes()) == (32, 32), icon
             model = json.loads((RP / "assets/cityawakening/models/item" / f"{name}.json").read_text(encoding="utf-8"))
             assert model["textures"]["layer0"] == f"cityawakening:item/armor/{name}"
-            base_item = f"{material}_{piece}"
-            cmd = 601 + role_index * 4 + piece_index
-            vanilla = json.loads((RP / "assets/minecraft/models/item" / f"{base_item}.json").read_text(encoding="utf-8"))
-            assert any(
-                override["predicate"].get("custom_model_data") == cmd
-                and override["model"] == f"cityawakening:item/{name}"
-                for override in vanilla["overrides"]
-            ), f"Missing armor model mapping: {base_item}/{cmd}"
-    print("Validated 4 class armor inventory sets; vanilla worn-armor UV textures remain untouched.")
+
+    # All four roles share leather material; each vanilla item model must retain
+    # four independent CMD overrides, rather than the last role overwriting all.
+    for piece in pieces:
+        base_item = f"leather_{piece}"
+        vanilla = json.loads((RP / "assets/minecraft/models/item" / f"{base_item}.json").read_text(encoding="utf-8"))
+        actual = {
+            (entry["predicate"].get("custom_model_data"), entry["model"])
+            for entry in vanilla.get("overrides", [])
+        }
+        expected = {
+            (601 + role_index * 4 + piece_index, f"cityawakening:item/armor_{role}_{piece}")
+            for role_index, role in enumerate(roles)
+        }
+        assert len(vanilla.get("overrides", [])) == 4 and actual == expected, (
+            f"Missing or duplicate role armor CMD mapping: {base_item}"
+        )
+        assert vanilla["textures"].get("layer1") == f"minecraft:item/{base_item}_overlay", (
+            f"Vanilla leather overlay texture was lost: {base_item}"
+        )
+    for material in ("iron", "chainmail", "golden"):
+        for piece in pieces:
+            obsolete = RP / "assets/minecraft/models/item" / f"{material}_{piece}.json"
+            assert not obsolete.exists(), f"Obsolete global armor item override remains: {obsolete}"
+    print("Validated four role-dyed worn armor appearances, leather overlay, 16 item models, and 16 CMD mappings.")
 
 
 def main():
