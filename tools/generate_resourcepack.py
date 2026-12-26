@@ -587,7 +587,10 @@ def write_armor_resources():
         (vanilla_models / f"{base_item}.json").write_text(
             json.dumps({
                 "parent": "minecraft:item/generated",
-                "textures": {"layer0": f"minecraft:item/{base_item}"},
+                "textures": {
+                    "layer0": f"minecraft:item/{base_item}",
+                    "layer1": f"minecraft:item/{base_item}_overlay"
+                },
                 "overrides": overrides
             }, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8"
