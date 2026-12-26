@@ -304,14 +304,14 @@ jobs:
           done
           if ! grep -q 'Done (' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
           if ! grep -q 'CITY: AWAKENING enabled' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
-          if ! grep -q 'Lobby hub prepared v0.13.7: spawn=-8,101,24; match-start=9,101,36; world=city_lobby' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
+          if ! grep -q 'Lobby hub prepared v0.13.8: spawn=-8,101,24; match-start=9,101,36; world=city_lobby' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
           if ! test -f smoke/city_lobby/CITY-LOBBY-GENERATED; then
             echo 'Floating lobby world was not generated.'
             find smoke/city_lobby -maxdepth 2 -type f -print 2>/dev/null || true
             cat smoke/startup.log
             exit 1
           fi
-          grep -q 'lobby hub v0.13.7 text-only-leaderboard' smoke/city_lobby/CITY-LOBBY-GENERATED
+          grep -q 'lobby hub v0.13.8 forgiving-3x3-moving-course' smoke/city_lobby/CITY-LOBBY-GENERATED
           grep -q 'match-start=9,101,36' smoke/startup.log
           if ! grep -q 'abilities=50' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
           if ! grep -q 'Player snapshot persistence self-test passed' smoke/startup.log; then cat smoke/startup.log; exit 1; fi
@@ -826,7 +826,7 @@ jobs:
           test -f dist/CITY-AWAKENING-Server/city_build/CITY-AWAKENING-GENERATED
           grep -q 'human-scale-parcel-plan-448x448' dist/CITY-AWAKENING-Server/city_build/CITY-AWAKENING-GENERATED
           test -f dist/CITY-AWAKENING-Server/city_lobby/CITY-LOBBY-GENERATED
-          grep -q 'lobby hub v0.13.7 text-only-leaderboard' dist/CITY-AWAKENING-Server/city_lobby/CITY-LOBBY-GENERATED
+          grep -q 'lobby hub v0.13.8 forgiving-3x3-moving-course' dist/CITY-AWAKENING-Server/city_lobby/CITY-LOBBY-GENERATED
           unzip -t dist/CITY-AWAKENING-Server/resourcepacks/CITY-AWAKENING-ResourcePack.zip
           printf 'Source commit: %s\nPaper version: 1.21.1 build %s\nCITY plugin: 0.13.5\nCity map: v0.13.0 human-scale parcel plan, 38 compact 18-21 block building masses on separate lots, 18 architecture profiles, front-oriented facades, compact interiors, setbacks and pocket gardens; 7-block main and 3-block district/local carriageways, stadium, park, plaza, 80-block scan volume\nResource pack SHA-1: %s\nWorldEdit: 7.3.8\nWorldGuard: 7.0.12\n' "$GITHUB_SHA" "$PAPER_BUILD" "$RESOURCE_PACK_SHA1" > dist/CITY-AWAKENING-Server/BUILD-INFO.txt
           (cd dist && zip -qr CITY-AWAKENING-Server-Pack-v0.13.5.zip CITY-AWAKENING-Server)
