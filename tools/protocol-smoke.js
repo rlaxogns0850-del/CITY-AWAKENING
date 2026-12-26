@@ -330,8 +330,10 @@ async function main() {
     await waitForSignal('bots-ability-used.ready', 10000);
 
     await waitForSignal('connect-rest.signal');
+    console.log('BOT_CONNECT_REST_SIGNAL_RECEIVED');
     for (let index = 3; index <= 16; index++) {
       await connectBot(index);
+      console.log(`BOT_LOGIN_SUCCESS=${index}`);
       // Spread the handshakes slightly so Paper can finish each login.
       await delay(120);
     }
