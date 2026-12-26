@@ -69,6 +69,13 @@ class ParkourTimingLeaderboardTest {
             assertTrue(dx+dz==4 && (dx==0 || dz==0),"Every jump must remain cardinal with exactly one air block between 3x3 pads at pad "+i);
             assertTrue(dy<=1,"Vertical rise/drop exceeds one block at pad "+i);
         }
+        // The post-checkpoint return lane must not touch the 3x3 moving platform's swept area.
+        for(int i=14;i<pads.size();i++) {
+            int minX=pads.get(i)[0]-1, maxX=pads.get(i)[0]+1;
+            int minZ=pads.get(i)[2]-1, maxZ=pads.get(i)[2]+1;
+            boolean separated=maxX<49||minX>53||maxZ<-7||minZ>-1;
+            assertTrue(separated,"Return-lane pad "+i+" must not connect to the moving platform sweep.");
+        }
         int courseStart=source.indexOf("private static final List<Pad> COURSE=List.of(");
         int courseEnd=source.indexOf(");",courseStart);
         assertTrue(courseStart>=0 && courseEnd>courseStart);
