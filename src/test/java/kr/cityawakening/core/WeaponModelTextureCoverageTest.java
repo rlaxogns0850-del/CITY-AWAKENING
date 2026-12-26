@@ -64,6 +64,7 @@ class WeaponModelTextureCoverageTest {
         String classes = Files.readString(Path.of(
             "src/main/java/kr/cityawakening/core/PlayerClassManager.java"));
         assertTrue(generator.contains("overrides_by_piece = {piece: [] for piece in pieces}"));
+        assertTrue(generator.contains('"layer1": f"minecraft:item/{base_item}_overlay"'));
         assertTrue(generator.contains("leaving only the final role's CMD route"));
         assertTrue(validator.contains("four independent CMD overrides"));
         assertTrue(classes.contains("Color.fromRGB(75, 116, 151)"));
